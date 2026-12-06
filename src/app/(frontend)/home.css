@@ -1405,3 +1405,46 @@
     animation: none;
   }
 }
+
+/* Demo-only package strip above the site, and the "not in this package" page. */
+.pkgbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 9px clamp(16px, 4vw, 40px);
+  background: #1c1633;
+  color: #fff;
+  font: 500 14px/1.4 'Figtree Variable', Figtree, system-ui, sans-serif;
+}
+.pkgbar__what { margin: 0; }
+.pkgbar__what b { color: #ffb08a; font-weight: 800; }
+.pkgbar__what span { color: #d9d3f3; }
+.pkgbar__switch { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+.pkgbar__switch a { padding: 6px 14px; border-radius: 999px; color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.pkgbar__switch a:hover { background: rgba(255, 255, 255, 0.14); }
+.pkgbar__switch a[aria-current='true'] { background: #fff; color: #1c1633; }
+@media (max-width: 640px) {
+  .pkgbar__what span { display: none; }
+  .pkgbar { justify-content: center; }
+}
+.pkg-locked {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px clamp(20px, 5vw, 40px);
+  font: 500 19px/1.55 'Figtree Variable', Figtree, system-ui, sans-serif;
+  color: #1c1633;
+}
+.pkg-locked h1 { margin: 0; font: 800 clamp(30px, 5vw, 46px)/1.1 'Figtree Variable', Figtree, system-ui, sans-serif; letter-spacing: -0.02em; }
+.pkg-locked p { margin: 0; color: #5d5876; }
+.pkg-locked__kicker { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #c2410c !important; }
+.pkg-locked__btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.pkg-locked .btn { display: inline-flex; align-items: center; padding: 14px 24px; border-radius: 999px; font-weight: 800; text-decoration: none; }
+.pkg-locked .btn--violet { background: #5b3fd9; color: #fff; }
+.pkg-locked .btn--line { border: 2px solid #e2dcf3; color: #1c1633; }

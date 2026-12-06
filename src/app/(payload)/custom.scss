@@ -2078,3 +2078,31 @@
     font-size: 16px; /* stops phones zooming in on tap */
   }
 }
+
+/* Demo-only package strip across the top of the dashboard. */
+.ch-pkgbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 18px;
+  padding: 8px 20px;
+  background: #1c1633;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.4;
+  position: relative;
+  z-index: 31;
+  p { margin: 0; color: #d9d3f3; }
+  b { color: #ffb08a; }
+}
+.ch-pkgbar__switch {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  a { padding: 4px 12px; border-radius: 999px; color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  a:hover { background: rgba(255, 255, 255, 0.14); }
+  a[aria-current='true'] { background: #fff; color: #1c1633; }
+}

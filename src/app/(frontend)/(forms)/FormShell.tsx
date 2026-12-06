@@ -1,4 +1,6 @@
 import React from 'react'
+import { GATED_PAGES, has } from '@/lib/packageView'
+import { viewPackage } from '@/lib/viewPackage'
 import type { SiteInfo } from '@/lib/site'
 import '../forms.css'
 
@@ -81,11 +83,17 @@ const LINKS = [
   ['/prayer', 'Submit a prayer request'],
 ] as const
 
-export function OtherSteps({ current }: { current: string }) {
+export async function OtherSteps({ current }: { current: string }) {
+  // Leave out pages the package being viewed doesn't include.
+  const pkg = await viewPackage()
+  const open = (h: string) => {
+    const f = GATED_PAGES[h.split('/')[1] ?? '']
+    return !f || has(pkg, f)
+  }
   return (
     <div className="info">
       <h3>Other next steps</h3>
-      {LINKS.filter(([h]) => h !== current).map(([h, l]) => (
+      {LINKS.filter(([h]) => h !== current && open(h)).map(([h, l]) => (
         <a key={h} className="olink" href={h}>
           {l} <span aria-hidden="true">→</span>
         </a>

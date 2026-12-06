@@ -333,7 +333,11 @@ export const Welcome = async ({ payload, user }: Props) => {
         </a>
       </div>
 
-      {teamCommOn() && user && <TeamBoard payload={payload} user={user} />}
+      {teamCommOn() && user && (
+        <div data-pk="team">
+          <TeamBoard payload={payload} user={user} />
+        </div>
+      )}
 
       {process.env.DEMO_RESET !== 'off' && u?.role !== 'admin' && (
         <div className="ch-tour">
@@ -397,8 +401,8 @@ export const Welcome = async ({ payload, user }: Props) => {
 
       {!isLeader && (
         <>
-          <h2 className="ch-tiles__h">Sundays &amp; care</h2>
-          <div className="ch-tiles">
+          <h2 className="ch-tiles__h" data-pk="sundays">Sundays &amp; care</h2>
+          <div className="ch-tiles" data-pk="sundays">
             {sundayTiles.map((t) => (
               <a key={t.title} href={t.href} className={`ch-tile${t.tone ? ` ch-tile--${t.tone}` : ''}`}>
                 <span className="ch-tile__ic">
@@ -414,7 +418,7 @@ export const Welcome = async ({ payload, user }: Props) => {
       )}
 
       {myTasks.length > 0 && (
-        <div className="ch-feed ch-tasks">
+        <div className="ch-feed ch-tasks" data-pk="guestCare">
           <div className="ch-feed__top">
             <h2>Your follow-ups</h2>
             <div className="ch-feed__keys">
@@ -474,7 +478,7 @@ export const Welcome = async ({ payload, user }: Props) => {
       )}
 
       {!isLeader && (
-        <div className={`ch-mail${emailService() ? ' is-on' : ''}`}>
+        <div className={`ch-mail${emailService() ? ' is-on' : ''}`} data-pk="emailList">
           <span className="ch-mail__dot" aria-hidden="true" />
           <p>
             {emailService() ? (

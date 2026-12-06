@@ -1,6 +1,7 @@
 import { CommentPanel as CommentPanel_48a316a83b66097a21b375b008628619 } from '@/components/admin/CommentPanel'
 import { RecapActions as RecapActions_bf74cca341d4da9d5c8463741ddf44b0 } from '@/components/admin/RecapActions'
 import { ServiceRowLabel as ServiceRowLabel_aea1494e32abb14c122cb1e5a420925a } from '@/components/admin/ServiceRowLabel'
+import { PackageBar as PackageBar_45e0c53ef1cca46ef4abb0b6df88adda } from '@/components/admin/PackageBar'
 import { Icon as Icon_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
 import { Logo as Logo_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
 import { Bell as Bell_0b9d1ea10048a1766bb622ffee3299ac } from '@/components/admin/Bell'
@@ -21,6 +22,7 @@ export const importMap = {
   "@/components/admin/CommentPanel#CommentPanel": CommentPanel_48a316a83b66097a21b375b008628619,
   "@/components/admin/RecapActions#RecapActions": RecapActions_bf74cca341d4da9d5c8463741ddf44b0,
   "@/components/admin/ServiceRowLabel#ServiceRowLabel": ServiceRowLabel_aea1494e32abb14c122cb1e5a420925a,
+  "@/components/admin/PackageBar#PackageBar": PackageBar_45e0c53ef1cca46ef4abb0b6df88adda,
   "@/components/admin/Brand#Icon": Icon_066c562e10ad4e70ff0de1a39f9b91f6,
   "@/components/admin/Brand#Logo": Logo_066c562e10ad4e70ff0de1a39f9b91f6,
   "@/components/admin/Bell#Bell": Bell_0b9d1ea10048a1766bb622ffee3299ac,
