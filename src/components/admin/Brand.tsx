@@ -54,7 +54,7 @@ export const PipelineLink = ({ user }: { user?: { role?: string } | null }) => {
 /** Extra links at the bottom of the side menu */
 export const ViewSiteLink = () => (
   <div className="ch-navfoot">
-    <a className="ch-viewsite" href="/" target="_blank" rel="noopener">
+    <a className="ch-viewsite" href="/?look=site" target="_blank" rel="noopener">
       View the website ↗
     </a>
     <span className="ch-powered">

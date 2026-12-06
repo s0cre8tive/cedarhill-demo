@@ -1406,29 +1406,7 @@
   }
 }
 
-/* Demo-only package strip above the site, and the "not in this package" page. */
-.pkgbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 20px;
-  padding: 9px clamp(16px, 4vw, 40px);
-  background: #1c1633;
-  color: #fff;
-  font: 500 14px/1.4 'Figtree Variable', Figtree, system-ui, sans-serif;
-}
-.pkgbar__what { margin: 0; }
-.pkgbar__what b { color: #ffb08a; font-weight: 800; }
-.pkgbar__what span { color: #d9d3f3; }
-.pkgbar__switch { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
-.pkgbar__switch a { padding: 6px 14px; border-radius: 999px; color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.pkgbar__switch a:hover { background: rgba(255, 255, 255, 0.14); }
-.pkgbar__switch a[aria-current='true'] { background: #fff; color: #1c1633; }
-@media (max-width: 640px) {
-  .pkgbar__what span { display: none; }
-  .pkgbar { justify-content: center; }
-}
+/* The "not in this package" page. */
 .pkg-locked {
   min-height: 100vh;
   display: grid;

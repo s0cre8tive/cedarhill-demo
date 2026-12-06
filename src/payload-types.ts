@@ -1364,6 +1364,11 @@ export interface Announcement {
  */
 export interface ChurchInfo {
   id: number;
+  /**
+   * Pick any of the nine designs. Your words, photos, events and sermons stay the same. Press Save to switch.
+   */
+  look?:
+    ('cedar' | 'lantern' | 'meadow' | 'summit' | 'riverbend' | 'daybreak' | 'overflow' | 'bloom' | 'anthem') | null;
   services?:
     | {
         name: string;
@@ -1404,6 +1409,7 @@ export interface AnnouncementSelect<T extends boolean = true> {
  * via the `definition` "church-info_select".
  */
 export interface ChurchInfoSelect<T extends boolean = true> {
+  look?: T;
   services?:
     | T
     | {

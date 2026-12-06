@@ -315,6 +315,12 @@ export const Welcome = async ({ payload, user }: Props) => {
           text: 'Times, leaders and photos',
           icon: ICONS.people,
         },
+        {
+          href: `${admin}/globals/church-info`,
+          title: 'Change the design',
+          text: 'Nine looks. Your content stays put',
+          icon: ICONS.photo,
+        },
       ]
 
   return (
@@ -328,7 +334,7 @@ export const Welcome = async ({ payload, user }: Props) => {
           </h1>
           <p className="ch-welcome__sub">What would you like to update today?</p>
         </div>
-        <a className="ch-btn" href="/" target="_blank" rel="noopener">
+        <a className="ch-btn" href="/?look=site" target="_blank" rel="noopener">
           View the website ↗
         </a>
       </div>
@@ -362,7 +368,7 @@ export const Welcome = async ({ payload, user }: Props) => {
               <>
                 <li>
                   <a href={`${admin}/globals/church-info`}>Change a service time</a>, press Save, then{' '}
-                  <a href="/" target="_blank" rel="noopener">
+                  <a href="/?look=site" target="_blank" rel="noopener">
                     view the website
                   </a>
                   . It’s already updated.
