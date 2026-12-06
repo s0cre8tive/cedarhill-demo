@@ -65,6 +65,8 @@ export default buildConfig({
         Logo: '@/components/admin/Brand#Logo',
         Icon: '@/components/admin/Brand#Icon',
       },
+      // Demo only: which package you're viewing, with a switch. Hidden when KIT_PACKAGE pins the site.
+      header: ['@/components/admin/PackageBar#PackageBar'],
       beforeDashboard: ['@/components/admin/Welcome#Welcome'],
       // Cathedral: the bell with the unread count, on every page.
       actions: ['@/components/admin/Bell#Bell'],

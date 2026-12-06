@@ -75,7 +75,10 @@ function useScrollY(off: boolean) {
   return off ? Math.min(y, 1) : y
 }
 
-export default function Home({ data }: { data: HomeData }) {
+type On = { guestCare: boolean; sundays: boolean; emailList: boolean; library: boolean }
+const ALL_ON: On = { guestCare: true, sundays: true, emailList: true, library: true }
+
+export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On }) {
   const { info, announcement, events, sermons, leaders, ministries, photos } = data
   const reduce = useReducedMotion()
   const y = useScrollY(reduce)
@@ -104,18 +107,22 @@ export default function Home({ data }: { data: HomeData }) {
   const [latest, ...older] = sermons
   const latestArt = latest?.video ? youTubeThumb(latest.video) : null
 
+  // With the sermon library (Cathedral) sermons open on the Watch page; without it they open on YouTube.
+  const sermonHref = (s: { id: string | number; video?: string | null }) => (on.library ? `/watch?s=${s.id}` : s.video || '#watch')
+  const sermonOut = on.library ? {} : { target: '_blank', rel: 'noopener' }
+
   const nav: Array<[string, string]> = [
     ['/#about', 'About'],
     ['/#ministries', 'Ministries'],
     ['/#events', 'Events'],
-    ['/watch', 'Watch'],
-    ['/serve', 'Serve'],
+    [on.library ? '/watch' : '/#watch', 'Watch'],
+    ...(on.sundays ? ([['/serve', 'Serve']] as Array<[string, string]>) : []),
     ['/#visit', 'Visit'],
   ]
 
   const ctas: Array<[string, string, boolean]> = [
     ['/visit', 'Plan your visit', true],
-    ['/watch', 'Watch online', false],
+    [on.library ? '/watch' : '/#watch', 'Watch online', false],
     ['/member', 'Get connected', false],
   ]
 
@@ -377,22 +384,24 @@ export default function Home({ data }: { data: HomeData }) {
               </p>
               {latest.summary && <p className="watch__sum">{latest.summary}</p>}
               <div className="watch__btns">
-                <a className="btn btn--white" href={`/watch?s=${latest.id}`}>
-                  {latest.video ? 'Watch the sermon' : 'All messages'} <Arrow />
-                </a>
+                {(on.library || latest.video) && (
+                  <a className="btn btn--white" href={sermonHref(latest)} {...sermonOut}>
+                    {latest.video ? 'Watch the sermon' : 'All messages'} <Arrow />
+                  </a>
+                )}
               </div>
               {older.length > 0 && (
                 <ul className="watch__older" aria-label="Earlier sermons">
                   {older.map((s) => (
                     <li key={s.id}>
-                      <a href={`/watch?s=${s.id}`}>{s.title}</a>
+                      {on.library || s.video ? <a href={sermonHref(s)} {...sermonOut}>{s.title}</a> : <span>{s.title}</span>}
                       <time>{fmtDate(s.date).long}</time>
                     </li>
                   ))}
                 </ul>
               )}
             </div>
-            <a className="watch__art" href={`/watch?s=${latest.id}`} aria-label={`Watch ${latest.title}`}>
+            <a className="watch__art" href={sermonHref(latest)} {...sermonOut} aria-label={`Watch ${latest.title}`}>
               {latestArt ? <img src={latestArt} alt="" loading="lazy" /> : <Img p={photos.sermon} />}
               <span className="watch__play" aria-hidden="true">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
@@ -520,21 +529,21 @@ export default function Home({ data }: { data: HomeData }) {
               <b>Church</b>
               <a href="/#about">About</a>
               <a href="/#pastors">Our pastors</a>
-              <a href="/watch">Watch &amp; catch up</a>
-              <a href="/recap">Sunday Recap</a>
+              {on.library && <a href="/watch">Watch &amp; catch up</a>}
+              {on.sundays && <a href="/recap">Sunday Recap</a>}
               <a href="/admin">Staff sign-in</a>
             </nav>
             <nav aria-label="Get involved">
               <b>Get involved</b>
               <a href="/#ministries">Ministries</a>
               <a href="/#events">Events</a>
-              <a href="/serve">Serve on a team</a>
+              {on.sundays && <a href="/serve">Serve on a team</a>}
               <a href="/member">Become a member</a>
             </nav>
             <nav aria-label="Connect">
               <b>Connect</b>
               <a href="/visit">Plan a visit</a>
-              <a href="/connect">Connect card</a>
+              {on.guestCare && <a href="/connect">Connect card</a>}
               <a href="/prayer">Prayer request</a>
               <a href="/salvation">I said yes to Jesus</a>
             </nav>
@@ -551,10 +560,12 @@ export default function Home({ data }: { data: HomeData }) {
           </p>
         </div>
       </footer>
-      <ConnectPopup
-        photo={{ url: '/demo/jacob-renee-walker.jpg', alt: '' }}
-        caption="Pastors Jacob & Renee Walker"
-      />
+      {on.emailList && (
+        <ConnectPopup
+          photo={{ url: '/demo/jacob-renee-walker.jpg', alt: '' }}
+          caption="Pastors Jacob & Renee Walker"
+        />
+      )}
     </div>
   )
 }
