@@ -43,6 +43,9 @@ const EXTRA_CSS = `
 .lk .lib article a{color:inherit;text-decoration:none;display:contents}
 `
 
+// Cedar Hill's headline lines are longer than the template's, so the poster type steps down to keep two lines.
+const POSTER_CSS = '.lk .hero h1{font-size:clamp(68px,16vw,250px)}'
+
 export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: LookOn }) {
   const { info, announcement, events, sermons, leaders, ministries, photos } = data
   const sunday = info.services[0]
@@ -355,7 +358,7 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS[look.slug]} precedence="default" />
-      <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS + (look.hero === 'poster' ? POSTER_CSS : '') }} />
 
       {announcement && (
         <div className="ann" id="top" role="region" aria-label="Announcement">
