@@ -1,20 +1,42 @@
 import React from 'react'
 import { PACKAGES, type KitPackage } from '@/lib/packageView'
+import { LOOKS, type LookSlug } from '@/looks/looks'
+import './pkgbar.css'
 
-/** Demo-only strip above the website: which package you're viewing, and a switch. */
-export function PackageBar({ pkg, path = '/' }: { pkg: KitPackage; path?: string }) {
+/** Demo-only strip above the website: which package and design you're viewing, with a switch for each. */
+export function PackageBar({ pkg, look = 'cedar' }: { pkg: KitPackage; look?: LookSlug }) {
   const current = PACKAGES.find((p) => p.id === pkg)!
+  const design = LOOKS.find((l) => l.slug === look)!
+  const here = look === 'cedar' ? '/' : `/look/${look}`
   return (
-    <aside className="pkgbar" aria-label="Kingdom Kit demo package">
+    <aside className="pkgbar" aria-label="Kingdom Kit demo">
       <p className="pkgbar__what">
-        <b>Kingdom Kit demo.</b> <span>You’re viewing the {current.label} package: {current.adds.replace(/^Adds /, 'adds ').replace(/^W/, 'w')}.</span>
+        <b>Kingdom Kit demo.</b>{' '}
+        <span>
+          {current.label} package, {design.name} design. Same church, same dashboard.
+        </span>
       </p>
-      <div className="pkgbar__switch" role="group" aria-label="View as">
-        {PACKAGES.map((p) => (
-          <a key={p.id} href={`${path}?package=${p.id}`} aria-current={p.id === pkg ? 'true' : undefined} title={`${p.size}. ${p.adds}.`}>
-            {p.label}
-          </a>
-        ))}
+      <div className="pkgbar__right">
+        <details className="pkgbar__looks">
+          <summary>Design: {design.name}</summary>
+          <div className="pkgbar__menu">
+            {LOOKS.map((l) => (
+              <a key={l.slug} href={`/look/${l.slug}`} aria-current={l.slug === look ? 'true' : undefined}>
+                <b>
+                  {l.name} · {l.tier}
+                </b>
+                <small>{l.blurb}</small>
+              </a>
+            ))}
+          </div>
+        </details>
+        <div className="pkgbar__switch" role="group" aria-label="View as package">
+          {PACKAGES.map((p) => (
+            <a key={p.id} href={`${here}?package=${p.id}`} aria-current={p.id === pkg ? 'true' : undefined} title={`${p.size}. ${p.adds}.`}>
+              {p.label}
+            </a>
+          ))}
+        </div>
       </div>
     </aside>
   )

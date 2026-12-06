@@ -1,0 +1,37 @@
+/* Demo-only strip above the site: package switch and design menu. */
+.pkgbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 9px clamp(16px, 4vw, 40px);
+  background: #1c1633;
+  color: #fff;
+  font: 500 14px/1.4 'Figtree Variable', Figtree, system-ui, sans-serif;
+}
+.pkgbar__what { margin: 0; }
+.pkgbar__what b { color: #ffb08a; font-weight: 800; }
+.pkgbar__what span { color: #d9d3f3; }
+.pkgbar__switch { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+.pkgbar__switch a { padding: 6px 14px; border-radius: 999px; color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.pkgbar__switch a:hover { background: rgba(255, 255, 255, 0.14); }
+.pkgbar__switch a[aria-current='true'] { background: #fff; color: #1c1633; }
+@media (max-width: 640px) {
+  .pkgbar__what span { display: none; }
+  .pkgbar { justify-content: center; }
+}
+.pkgbar__right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.pkgbar__looks { position: relative; }
+.pkgbar__looks summary { list-style: none; cursor: pointer; padding: 9px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: #fff; font-weight: 700; white-space: nowrap; }
+.pkgbar__looks summary::-webkit-details-marker { display: none; }
+.pkgbar__looks summary::after { content: ' ▾'; }
+.pkgbar__looks[open] summary { background: #fff; color: #1c1633; }
+.pkgbar__menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 200; width: 290px; padding: 8px; border-radius: 16px; background: #fff; box-shadow: 0 18px 50px rgba(28, 22, 51, 0.3); display: grid; gap: 2px; }
+.pkgbar__menu a { display: grid; gap: 1px; padding: 9px 12px; border-radius: 10px; color: #1c1633; text-decoration: none; }
+.pkgbar__menu a:hover { background: #f3f0fb; }
+.pkgbar__menu a[aria-current='true'] { background: #5b3fd9; color: #fff; }
+.pkgbar__menu b { font-weight: 800; }
+.pkgbar__menu small { font-size: 12.5px; opacity: 0.75; }
+.pkgbar { position: relative; z-index: 60; }
+@media (max-width: 640px) { .pkgbar__menu { right: auto; left: 50%; transform: translateX(-50%); } .pkgbar__right { justify-content: center; } }

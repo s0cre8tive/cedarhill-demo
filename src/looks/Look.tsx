@@ -1,0 +1,788 @@
+import React from 'react'
+import type { HomeData, Photo } from '@/lib/site'
+import { LOOK_CSS, LOOK_FONTS } from './css'
+import { LookBehaviors } from './LookBehaviors'
+import type { Look as LookDef } from './looks'
+
+/**
+ * Cedar Hill in one of the eight ready-made designs. Everything shown comes from the same back office
+ * as the original design: service times, events, ministries, sermons, pastors, photos and the banner.
+ */
+export type LookOn = { guestCare: boolean; sundays: boolean; emailList: boolean; library: boolean }
+
+const Arrow = () => <span aria-hidden="true">→</span>
+const Play = () => (
+  <span className="play">
+    <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 5v14l11-7z" fill="currentColor" />
+    </svg>
+  </span>
+)
+const Img = ({ p, alt, eager }: { p: Photo | null | undefined; alt?: string; eager?: boolean }) =>
+  p ? <img src={p.url} alt={alt ?? p.alt ?? ''} loading={eager ? undefined : 'lazy'} /> : null
+
+const fmt = (iso: string) => {
+  const d = new Date(iso)
+  const o = (x: Intl.DateTimeFormatOptions) => d.toLocaleString('en-US', { ...x, timeZone: 'UTC' })
+  return { month: o({ month: 'short' }), day: o({ day: 'numeric' }), weekday: o({ weekday: 'long' }), long: o({ month: 'long', day: 'numeric' }) }
+}
+const thumb = (url: string) => {
+  const m = url.match(/(?:youtu\.be\/|v=|\/embed\/|\/live\/|\/shorts\/)([\w-]{11})/)
+  return m ? `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` : null
+}
+
+const EXTRA_CSS = `
+.lk .pause .i-play,.lk .pause[data-state=paused] .i-pause{display:none}
+.lk .pause[data-state=paused] .i-play{display:block}
+.lk .brand img{width:40px;height:40px;border-radius:50%;flex:none}
+.lk .visit .form ul{display:grid;gap:10px;margin:4px 0 8px}
+.lk .visit .form li{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.lk .visit .form li b{font-weight:800}
+.lk .ev-rows a,.lk .ev-cards a{color:inherit;text-decoration:none}
+.lk .prev a{color:inherit;text-decoration:none}
+.lk .lib article a{color:inherit;text-decoration:none;display:contents}
+`
+
+export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: LookOn }) {
+  const { info, announcement, events, sermons, leaders, ministries, photos } = data
+  const sunday = info.services[0]
+  const city = info.cityLine.split(',')[0]
+  const latest = sermons[0]
+  const older = sermons.slice(1, 3)
+  const next = events[0]
+  const pics = [...photos.heroes, ...photos.gallery, photos.visit].filter((p): p is Photo => Boolean(p))
+  const when = sunday ? `${sunday.day ? `${sunday.day}s` : sunday.name} at ${sunday.time}` : 'Sundays'
+  const eyebrow = `${when} · ${city}`
+  const sub = 'A church family in Maple Grove for people who are curious, tired, hopeful or all three.'
+  const watchHref = (s: { id: string; video: string }) => (on.library ? `/watch?s=${s.id}` : s.video || '#watch')
+  const out = on.library ? {} : { target: '_blank', rel: 'noopener' }
+  const over = look.hero === 'photo' || look.hero === 'video'
+
+  const nav: Array<[string, string]> = [
+    ['#about', 'About'],
+    ['#ministries', 'Ministries'],
+    ['#events', 'Events'],
+    ['#watch', 'Watch'],
+    ...(on.library && look.tier !== 'Care' ? ([['#library', 'Sermons']] as Array<[string, string]>) : []),
+    ['#visit', 'Visit'],
+  ]
+  const steps: Array<[string, string, string]> = [
+    ['/visit', 'Plan your first visit', 'Tell us you’re coming and someone will save you a seat and meet you at the door.'],
+    ['/member', 'Make Cedar Hill home', 'Ready to belong? Start membership and we’ll connect you with a ministry.'],
+    ['/salvation', 'I said yes to Jesus', 'Tell us about your decision so we can celebrate and help with what comes next.'],
+    ['/prayer', 'Ask for prayer', 'Share what’s on your heart. Our prayer team reads every request.'],
+  ]
+  const ctas = (second: [string, string]) => (
+    <div className="ctas">
+      <a className="btn btn--acc" href="/visit">
+        Plan your visit <Arrow />
+      </a>
+      <a className="btn btn--line" href={second[0]}>
+        {second[1]}
+      </a>
+    </div>
+  )
+  const h1 = (
+    <h1>
+      <span>Deep roots.</span>
+      <span>Open doors.</span>
+    </h1>
+  )
+  const slides = (
+    <>
+      {photos.heroes.map((p, i) => (
+        <div key={p.url} className={`slide${i === 0 ? ' on' : ''}`}>
+          <Img p={p} eager={i === 0} />
+        </div>
+      ))}
+      <div className="shade" />
+    </>
+  )
+  const ctrl = (
+    <div className="ctrl">
+      {photos.heroes.length > 1 && (
+        <div className="dots">
+          {photos.heroes.map((p, i) => (
+            <button key={p.url} type="button" className={i === 0 ? 'on' : ''} aria-label={`Photo ${i + 1}`}>
+              <i />
+            </button>
+          ))}
+        </div>
+      )}
+      <button className="pause" type="button" aria-label="Pause the slideshow">
+        <svg className="i-pause" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" />
+        </svg>
+        <svg className="i-play" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5v14l11-7z" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  )
+
+  let hero: React.ReactNode
+  switch (look.hero) {
+    case 'arch':
+      hero = (
+        <section className="hero" aria-label="Welcome">
+          <div className="wrap">
+            <div>
+              <p className="eyebrow">{eyebrow}</p>
+              {h1}
+              <p className="sub">{sub}</p>
+              {ctas(['#watch', 'This Sunday’s message'])}
+              <p className="vs">
+                “They will be called oaks of righteousness, a planting of the Lord.”<span>Isaiah 61:3</span>
+              </p>
+            </div>
+            <div className="pic">
+              <div className="ph arch">
+                <Img p={pics[0]} eager />
+              </div>
+              <div className="ph round">
+                <Img p={pics[3] ?? pics[1]} eager />
+              </div>
+            </div>
+          </div>
+        </section>
+      )
+      break
+    case 'collage':
+      hero = (
+        <section className="hero" aria-label="Welcome">
+          <div className="wrap">
+            <p className="tag">{eyebrow}</p>
+            {h1}
+            <p className="sub">{sub}</p>
+            {ctas(['#pastors', 'Meet our pastors'])}
+            <div className="pills">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="ph">
+                  <Img p={pics[i % pics.length]} eager />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+      break
+    case 'stats':
+      hero = (
+        <section className="hero" aria-label="Welcome">
+          <div className="wrap">
+            <p className="wel">{eyebrow}</p>
+            {h1}
+            <div className="row">
+              <div>
+                <p className="sub">{sub}</p>
+                {ctas(on.library ? ['#library', 'Browse sermons'] : ['#watch', 'Watch the latest'])}
+              </div>
+              <div className="stats">
+                <div>
+                  <b>{info.services.length}</b>Weekly gatherings
+                </div>
+                <div>
+                  <b>{ministries.length}</b>Ministries
+                </div>
+                <div>
+                  <b>{events.length}</b>Events coming up
+                </div>
+              </div>
+            </div>
+            <a className="player" href="#watch" style={{ display: 'block' }}>
+              <Img p={pics[0]} eager />
+              <Play />
+              <em>Watch Sunday’s message</em>
+            </a>
+          </div>
+        </section>
+      )
+      break
+    case 'journal':
+      hero = (
+        <section className="hero" aria-label="Welcome">
+          <div className="wrap">
+            <div className="mast">
+              <span>Cedar Hill Church</span>
+              <span>{city}</span>
+              <span>{info.services.slice(0, 2).map((s) => `${s.day ? `${s.day}s` : s.name} ${s.time}`).join(' · ')}</span>
+            </div>
+            <div className="g">
+              <div>
+                {h1}
+                <p className="sub">{sub}</p>
+                {ctas(on.library ? ['#library', 'Read and listen'] : ['#watch', 'Read and listen'])}
+              </div>
+              <figure>
+                <div className="ph">
+                  <Img p={photos.sermon ?? pics[0]} eager />
+                </div>
+                {latest && <figcaption>This week: {latest.title}{latest.scripture ? `, ${latest.scripture}` : ''}.</figcaption>}
+              </figure>
+            </div>
+            <div className="teasers">
+              {latest && (
+                <a href="#watch">
+                  <small>Latest sermon</small>
+                  <b>{latest.title}</b>
+                  <span className="mute">{latest.scripture || latest.preacher}</span>
+                </a>
+              )}
+              <a href="/visit">
+                <small>New here</small>
+                <b>What to expect on your first visit</b>
+                <span className="mute">Plan your visit in two minutes</span>
+              </a>
+              {next && (
+                <a href={`/events/${next.id}`}>
+                  <small>Coming up</small>
+                  <b>{next.title}</b>
+                  <span className="mute">
+                    {fmt(next.date).weekday}, {fmt(next.date).long}
+                  </span>
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+      )
+      break
+    case 'photo':
+      hero = (
+        <section className="hero hero--center" aria-label="Welcome">
+          {slides}
+          <div className="wrap">
+            <p className="wel">{eyebrow}</p>
+            {h1}
+            <p className="sub">{sub}</p>
+            {ctas(on.library ? ['#library', 'Browse sermons'] : ['#watch', 'Watch the latest'])}
+          </div>
+          {ctrl}
+        </section>
+      )
+      break
+    case 'video':
+      hero = (
+        <section className="hero" aria-label="Welcome">
+          {slides}
+          <div className="wrap">
+            <p className="wel">{eyebrow}</p>
+            {h1}
+            <p className="sub">{sub}</p>
+            {ctas(['#watch', 'Watch the latest'])}
+          </div>
+          {ctrl}
+        </section>
+      )
+      break
+    case 'polaroid':
+      hero = (
+        <section className="hero" aria-label="Welcome">
+          <div className="wrap">
+            <div>
+              <p className="eyebrow">{eyebrow}</p>
+              {h1}
+              <p className="sub">{sub}</p>
+              {ctas(['#events', 'See this week'])}
+            </div>
+            <div className="stack">
+              {[
+                [pics[3] ?? pics[0], 'Sunday mornings'],
+                [pics[4] ?? pics[1], 'Coffee after service'],
+                [pics[0], 'Sunday at Cedar Hill'],
+              ].map(([p, cap], i) => (
+                <div key={i} className="pol">
+                  <div className="ph">
+                    <Img p={p as Photo} eager />
+                  </div>
+                  <small>{cap as string}</small>
+                </div>
+              ))}
+              <div className="stk a">
+                New here?
+                <br />
+                Hi!
+              </div>
+              <div className="stk b">
+                Good
+                <br />
+                coffee
+              </div>
+            </div>
+          </div>
+        </section>
+      )
+      break
+    default: {
+      const tick = [
+        ...info.services.map((s) => `${s.day ? `${s.day}s` : s.name} ${s.time}`),
+        info.street,
+        ...(next ? [`${next.title} · ${fmt(next.date).long}`] : []),
+      ]
+        .map((t) => `${t} ★ `)
+        .join('')
+      hero = (
+        <section className="hero" aria-label="Welcome">
+          <div className="wrap">
+            <div className="top">
+              <span>{eyebrow}</span>
+              <span>{info.services.map((s) => s.time).slice(0, 2).join(' & ')}</span>
+              <span>{info.street}</span>
+            </div>
+            {h1}
+            <div className="row">
+              <div>
+                <p className="sub">{sub}</p>
+                {ctas(['#watch', 'Watch the latest'])}
+              </div>
+              <div className="ph">
+                <Img p={pics[2] ?? pics[0]} eager />
+              </div>
+            </div>
+          </div>
+          <div className="tick" aria-hidden="true">
+            <div>{tick.repeat(4)}</div>
+          </div>
+        </section>
+      )
+    }
+  }
+
+  const eventMeta = (e: (typeof events)[number]) => [`${fmt(e.date).weekday}${e.time ? `, ${e.time}` : ''}`, e.location].filter(Boolean).join(' · ')
+
+  return (
+    <div className="lk">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+      <link rel="stylesheet" href={LOOK_FONTS[look.slug]} precedence="default" />
+      <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS }} />
+
+      {announcement && (
+        <div className="ann" id="top" role="region" aria-label="Announcement">
+          {announcement.message}
+          {announcement.linkUrl && <a href={announcement.linkUrl}>{announcement.linkText || 'Details'}</a>}
+        </div>
+      )}
+      <div className="hero-shell">
+        <header className={`nav${over ? ' nav--over' : ''}`}>
+          <div className="nav__in">
+            <a className="brand" href="/">
+              <img src="/cedarhill-logo.png" alt="" width={40} height={40} />
+              <span>Cedar Hill</span>
+            </a>
+            <nav className="nav__links" aria-label="Primary">
+              {nav.map(([h, l]) => (
+                <a key={h} href={h}>
+                  {l}
+                </a>
+              ))}
+            </nav>
+            <div className="nav__cta">
+              {info.givingLink && (
+                <a className="btn btn--sm btn--acc" href={info.givingLink}>
+                  Give
+                </a>
+              )}
+              <button className="menu" type="button" aria-label="Menu" aria-expanded="false">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h10" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <nav className="mobile" aria-label="Mobile">
+            {nav.map(([h, l]) => (
+              <a key={h} href={h}>
+                {l}
+              </a>
+            ))}
+          </nav>
+        </header>
+        {hero}
+      </div>
+
+      <section className="times" aria-label="Service times">
+        <div className="wrap">
+          <div className="times__lead">
+            <b>Join us this week</b>
+            <span>
+              {info.street}, {city}
+            </span>
+          </div>
+          <ul>
+            {info.services.map((s) => (
+              <li key={s.name + s.time}>
+                <span>{s.day ? `${s.day}s` : s.name}</span>
+                <b>{s.time}</b>
+                <small>{s.name}</small>
+              </li>
+            ))}
+          </ul>
+          <a className="btn btn--hi btn--sm" href="/visit">
+            Plan your visit
+          </a>
+        </div>
+      </section>
+
+      <section id="about">
+        <div className="wrap">
+          <div className="about__in">
+            <h2>A church you can grow up in.</h2>
+            <div className="about__text">
+              <p>
+                Cedars grow slowly and live for centuries. We think faith works the same way: rooted in Scripture, held together by
+                people who show up for each other, and strong enough to give shade to the whole neighborhood.
+              </p>
+              <p>Sundays are a little loud, the coffee is good, and the kids’ rooms are checked in and safe. You don’t need to know anything to belong here.</p>
+              <a className="link" href="#pastors">
+                Meet our pastors <Arrow />
+              </a>
+            </div>
+          </div>
+          <div className="about__ph">
+            {photos.gallery.map((p, i) => (
+              <figure key={i}>
+                <div className="ph">
+                  <Img p={p} />
+                </div>
+                {p?.caption && <figcaption>{p.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {events.length > 0 && (
+        <section id="events" className={look.eventsAlt ? 'alt' : ''}>
+          <div className="wrap">
+            <div className="head">
+              <h2>Coming up</h2>
+              <p>There’s always room for one more.</p>
+            </div>
+            {look.events === 'rows' ? (
+              <ul className="ev-rows">
+                {events.map((e) => (
+                  <li key={e.id}>
+                    <div className="date">
+                      {fmt(e.date).month}
+                      <b>{fmt(e.date).day}</b>
+                    </div>
+                    <div>
+                      <small>{eventMeta(e)}</small>
+                      <h3>
+                        <a href={`/events/${e.id}`}>{e.title}</a>
+                      </h3>
+                    </div>
+                    <p>{e.details}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="ev-cards">
+                {events.map((e) => (
+                  <article key={e.id}>
+                    <div className="ph">
+                      <Img p={e.image} alt={e.title} />
+                      <div className="date">
+                        {fmt(e.date).month}
+                        <b>{fmt(e.date).day}</b>
+                      </div>
+                    </div>
+                    <div className="tx">
+                      <small>{eventMeta(e)}</small>
+                      <h3>
+                        <a href={`/events/${e.id}`}>{e.title}</a>
+                      </h3>
+                      <p>{e.details}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {ministries.length > 0 && (
+        <section id="ministries" className={look.ministriesDark ? 'dark' : ''}>
+          <div className="wrap">
+            <div className="head">
+              <h2>Find your people</h2>
+              <p>Every age and stage has a place to plug in.</p>
+            </div>
+            {look.ministries === 'rows' && (
+              <ul className="min-rows">
+                {ministries.map((m, i) => (
+                  <li key={m.id}>
+                    <span className="n">{String(i + 1).padStart(2, '0')}</span>
+                    <h3>{m.name}</h3>
+                    <p className="mute">{m.tagline}</p>
+                    <small>{m.meets}</small>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {look.ministries === 'circles' && (
+              <div className="min-circ">
+                {ministries.map((m) => (
+                  <div key={m.id}>
+                    <div className="ph">
+                      <Img p={m.photo} alt={m.name} />
+                    </div>
+                    <h3>{m.name}</h3>
+                    <p>{m.meets}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {look.ministries === 'grid' && (
+              <div className="min-grid">
+                {ministries.map((m) => (
+                  <a key={m.id} href="/member">
+                    <Img p={m.photo} alt={m.name} />
+                    <div>
+                      <h3>{m.name}</h3>
+                      <p>
+                        {m.tagline}
+                        <br />
+                        {m.meets}
+                      </p>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {latest && (
+        <section id="watch" className="dark" style={{ '--line-d': 'rgba(255,255,255,.2)' } as React.CSSProperties}>
+          <div className="wrap watch__in">
+            <a className="player" href={watchHref(latest)} {...out} aria-label={`Watch ${latest.title}`}>
+              {thumb(latest.video) ? <img src={thumb(latest.video)!} alt="" loading="lazy" /> : <Img p={photos.sermon} />}
+              <Play />
+            </a>
+            <div className="watch__tx">
+              <p className="eyebrow">Latest sermon · {fmt(latest.date).long}</p>
+              <h2>{latest.title}</h2>
+              <p className="mute">{[latest.preacher, latest.scripture].filter(Boolean).join(' · ')}</p>
+              {older.length > 0 && (
+                <ul className="prev">
+                  {older.map((s) => (
+                    <li key={s.id}>
+                      <b>{on.library || s.video ? <a href={watchHref(s)} {...out}>{s.title}</a> : s.title}</b>
+                      <span>{fmt(s.date).long}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {on.library && (
+                <a className="link" href="/watch">
+                  All sermons <Arrow />
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {on.library && look.tier !== 'Care' && sermons.length > 0 && (
+        <section id="library" className="alt">
+          <div className="wrap">
+            <div className="head">
+              <h2>Sermon library</h2>
+              <p>Every message staff post in the dashboard shows up here, newest first.</p>
+            </div>
+            <div className="lib__tools">
+              <input id="lib-q" type="search" placeholder="Search by title, passage or speaker" aria-label="Search sermons" />
+            </div>
+            <div className="lib" id="lib">
+              {sermons.map((s) => (
+                <article key={s.id} data-q={`${s.title} ${s.scripture} ${s.preacher}`.toLowerCase()}>
+                  <a href={`/watch?s=${s.id}`}>
+                    <div className="ph">{thumb(s.video) ? <img src={thumb(s.video)!} alt="" loading="lazy" /> : <Img p={photos.sermon} alt="" />}</div>
+                    <div className="tx">
+                      <small>{fmt(s.date).long}</small>
+                      <h3>{s.title}</h3>
+                      <p>{[s.preacher, s.scripture].filter(Boolean).join(' · ')}</p>
+                    </div>
+                  </a>
+                </article>
+              ))}
+            </div>
+            <p className="lib__none" id="lib-none">
+              No sermons match that search.
+            </p>
+          </div>
+        </section>
+      )}
+
+      <section id="steps">
+        <div className="wrap">
+          <div className="head">
+            <h2>Take a next step</h2>
+            <p>Each takes about two minutes, and a real person reads every one.</p>
+          </div>
+          <div className="steps">
+            {steps.map(([href, title, text], i) => (
+              <a key={href} href={href}>
+                <span className="n">{i + 1}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <span className="go">
+                  Start <Arrow />
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {leaders.length > 0 && (
+        <section id="pastors" className={look.tier === 'Care' ? 'alt' : ''}>
+          <div className="wrap">
+            <div className="head">
+              <h2>Our pastors</h2>
+              <p>Say hi after service. They’ll probably remember your name by week two.</p>
+            </div>
+            <div className="pastors">
+              {leaders.map((l) => (
+                <article key={l.id}>
+                  <div className="ph">
+                    <Img p={l.photo} alt={l.name} />
+                  </div>
+                  <h3>{l.name}</h3>
+                  <small>{l.title}</small>
+                  <p>{l.bio}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section id="visit" className="dark visit">
+        <div className="wrap visit__in">
+          <div className="visit__tx">
+            <p className="eyebrow">Your first Sunday</p>
+            <h2>We’ll save you a seat.</h2>
+            <p>
+              Park anywhere in the front lot and look for the people in green lanyards. They’ll walk you to kids’ check-in, point you to
+              coffee and help you find a seat. Services last about 75 minutes.
+            </p>
+            <dl>
+              <div>
+                <dt>Where</dt>
+                <dd>
+                  {info.street}
+                  <br />
+                  {info.cityLine}
+                </dd>
+              </div>
+              <div>
+                <dt>Questions</dt>
+                <dd>
+                  <a href={info.phoneHref}>{info.phone}</a>
+                  {info.email && (
+                    <>
+                      <br />
+                      <a href={`mailto:${info.email}`}>{info.email}</a>
+                    </>
+                  )}
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <div className="form">
+            <h3>Plan your visit</h3>
+            <ul>
+              {info.services.map((s) => (
+                <li key={s.name + s.time}>
+                  <span>{s.name}</span>
+                  <b>
+                    {s.day ? `${s.day} ` : ''}
+                    {s.time}
+                  </b>
+                </li>
+              ))}
+            </ul>
+            <a className="btn btn--acc" href="/visit">
+              Save my seat <Arrow />
+            </a>
+            <a className="link" href={info.mapLink} target="_blank" rel="noopener">
+              Get directions <Arrow />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {info.givingLink && (
+        <section id="give" className="give">
+          <div className="wrap">
+            <div>
+              <h2>Give online</h2>
+              <p>Thank you for helping Cedar Hill care for our neighbors. Giving is safe and takes about a minute.</p>
+            </div>
+            <a className="btn btn--light" href={info.givingLink}>
+              Give now <Arrow />
+            </a>
+          </div>
+        </section>
+      )}
+
+      <footer style={{ '--line-d': 'rgba(255,255,255,.2)' } as React.CSSProperties}>
+        <div className="wrap">
+          <div className="foot">
+            <div>
+              <a className="brand" href="/">
+                <img src="/cedarhill-logo.png" alt="" width={40} height={40} />
+                <span>Cedar Hill Church</span>
+              </a>
+              <p style={{ marginTop: 14, opacity: 0.85 }}>
+                {info.street}
+                <br />
+                {info.cityLine}
+                <br />
+                {info.phone}
+              </p>
+            </div>
+            <div>
+              <h4>Church</h4>
+              <ul>
+                <li><a href="#about">About</a></li>
+                <li><a href="#pastors">Our pastors</a></li>
+                {on.library && <li><a href="/watch">Watch &amp; catch up</a></li>}
+                {on.sundays && <li><a href="/recap">Sunday Recap</a></li>}
+                <li><a href="/admin">Staff sign-in</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4>Get involved</h4>
+              <ul>
+                <li><a href="#ministries">Ministries</a></li>
+                <li><a href="#events">Events</a></li>
+                {on.sundays && <li><a href="/serve">Serve on a team</a></li>}
+                <li><a href="/member">Become a member</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4>Connect</h4>
+              <ul>
+                <li><a href="/visit">Plan a visit</a></li>
+                {on.guestCare && <li><a href="/connect">Connect card</a></li>}
+                <li><a href="/prayer">Prayer request</a></li>
+                <li><a href="/salvation">I said yes to Jesus</a></li>
+              </ul>
+            </div>
+          </div>
+          <p className="fine">
+            Demo site for Kingdom Kit, shown in the “{look.name}” design. Cedar Hill Church and everyone named here are fictional. Photos from
+            Unsplash. <a href="/admin">Try the staff dashboard</a>
+          </p>
+        </div>
+      </footer>
+      <LookBehaviors />
+    </div>
+  )
+}

@@ -1,8 +1,9 @@
 import React from 'react'
+import { redirect } from 'next/navigation'
 import { getHomeData } from '@/lib/site'
 import Home from './Home'
 import { PackageBar } from './PackageBar'
-import { canSwitchPackage, viewPackage } from '@/lib/viewPackage'
+import { canSwitchPackage, previewLook, viewPackage } from '@/lib/viewPackage'
 import { has } from '@/lib/packageView'
 import './home.css'
 
@@ -10,7 +11,10 @@ import './home.css'
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const [data, pkg] = await Promise.all([getHomeData(), viewPackage()])
+  const [data, pkg, preview] = await Promise.all([getHomeData(), viewPackage(), previewLook()])
+  // The design staff picked in the dashboard (or, on the demo, the one this visitor is previewing).
+  const look = preview ?? data.info.look
+  if (look !== 'cedar') redirect(`/look/${look}`)
   // What this package includes decides which links and extras the homepage shows.
   const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library') }
   return (

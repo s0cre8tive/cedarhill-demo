@@ -4,6 +4,7 @@ import type { Media } from '@/payload-types'
 import { STOCK, stockUrl, type StockKey } from './starter'
 import { portraitFor } from './portraits'
 import { LEAD_PASTORS } from './starter'
+import { asLook, type LookSlug } from '../looks/looks'
 
 export type Photo = { url: string; alt: string; caption?: string | null }
 export type Service = { name: string; day?: string | null; time: string; note?: string | null }
@@ -18,6 +19,8 @@ export type SiteInfo = {
   givingLink: string
   liveLink: string
   mapLink: string
+  /** The design staff picked in the dashboard. */
+  look: LookSlug
 }
 
 export type Announcement = {
@@ -36,6 +39,7 @@ const FALLBACK: SiteInfo = {
   givingLink: '',
   liveLink: '',
   mapLink: '',
+  look: 'cedar',
 }
 
 export const photo = (m: unknown, size: 'card' | 'large' = 'large'): Photo | null => {
@@ -82,6 +86,7 @@ export async function getSiteInfo(): Promise<{ info: SiteInfo; announcement: Ann
     givingLink: ci.givingLink || '',
     liveLink: ci.liveLink || '',
     mapLink: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street} ${cityLine}`)}`,
+    look: asLook((ci as { look?: string | null }).look) ?? 'cedar',
   }
 
   const expired = an.hideAfter

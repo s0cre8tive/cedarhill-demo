@@ -3,6 +3,7 @@ import * as migration_20261105_143347_crm from './20261105_143347_crm';
 import * as migration_20261105_150051_connect_popup from './20261105_150051_connect_popup';
 import * as migration_20261113_025151_sundays from './20261113_025151_sundays';
 import * as migration_20261116_174259_team_communication from './20261116_174259_team_communication';
+import * as migration_20261206_222849_design_looks from './20261206_222849_design_looks';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261116_174259_team_communication.up,
     down: migration_20261116_174259_team_communication.down,
-    name: '20261116_174259_team_communication'
+    name: '20261116_174259_team_communication',
+  },
+  {
+    up: migration_20261206_222849_design_looks.up,
+    down: migration_20261206_222849_design_looks.down,
+    name: '20261206_222849_design_looks'
   },
 ];

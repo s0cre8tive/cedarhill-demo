@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { LOOKS } from '../looks/looks'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { logGlobal } from '../lib/changeLog'
 
@@ -14,6 +15,17 @@ export const ChurchInfo: GlobalConfig = {
   access: { read: anyone, update: isStaff },
   hooks: { afterChange: logGlobal('Service times & contact', 'church-info') },
   fields: [
+    {
+      name: 'look',
+      label: 'Website design',
+      type: 'select',
+      defaultValue: 'cedar',
+      options: LOOKS.map((l) => ({ label: `${l.name} · ${l.blurb}`, value: l.slug })),
+      admin: {
+        isClearable: false,
+        description: 'Pick any of the nine designs. Your words, photos, events and sermons stay the same. Press Save to switch.',
+      },
+    },
     {
       name: 'services',
       label: 'Service times',

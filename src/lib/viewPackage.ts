@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers'
+import { asLook, LOOK_COOKIE, type LookSlug } from '../looks/looks'
 import { asPackage, has, PACKAGE_COOKIE, pinnedPackage, type Feature, type KitPackage } from './packageView'
 
 /** The package this visitor is looking at: the site's pinned package, else their demo choice, else Cathedral. */
@@ -15,4 +16,14 @@ export async function viewPackage(): Promise<KitPackage> {
 export const canSwitchPackage = () => !pinnedPackage()
 export async function viewHas(f: Feature) {
   return has(await viewPackage(), f)
+}
+
+/** A demo visitor's own design choice (/?look=meadow), if they made one. Never used on a pinned church site. */
+export async function previewLook(): Promise<LookSlug | null> {
+  if (!canSwitchPackage()) return null
+  try {
+    return asLook((await cookies()).get(LOOK_COOKIE)?.value)
+  } catch {
+    return null
+  }
 }

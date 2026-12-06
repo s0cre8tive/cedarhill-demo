@@ -205,7 +205,7 @@ export async function loadStarterContent(payload: Payload, opts: { reset?: boole
   payload.logger.info('Loading Cedar Hill demo content…')
 
   if (firstTime || opts.reset) {
-    await payload.updateGlobal({ slug: 'church-info', context: ctx, data: STARTER_INFO as never })
+    await payload.updateGlobal({ slug: 'church-info', context: ctx, data: { ...STARTER_INFO, look: 'cedar' } as never })
     await payload.updateGlobal({ slug: 'announcement', context: ctx, data: STARTER_ANNOUNCEMENT })
   }
 

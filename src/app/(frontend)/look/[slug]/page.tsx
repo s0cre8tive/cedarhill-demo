@@ -1,0 +1,25 @@
+import React from 'react'
+import { notFound } from 'next/navigation'
+import { getHomeData } from '@/lib/site'
+import { has } from '@/lib/packageView'
+import { canSwitchPackage, viewPackage } from '@/lib/viewPackage'
+import { asLook, lookBySlug } from '@/looks/looks'
+import { Look } from '@/looks/Look'
+import { PackageBar } from '../../PackageBar'
+
+// Always show what staff saved most recently.
+export const dynamic = 'force-dynamic'
+
+/** Cedar Hill in one of the ready-made designs. The original design lives at "/" (the proxy sends /look/cedar there). */
+export default async function LookPage({ params }: { params: Promise<{ slug: string }> }) {
+  const slug = asLook((await params).slug)
+  if (!slug || slug === 'cedar') notFound()
+  const [data, pkg] = await Promise.all([getHomeData(), viewPackage()])
+  const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library') }
+  return (
+    <>
+      {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} />}
+      <Look look={lookBySlug(slug)} data={data} on={on} />
+    </>
+  )
+}
