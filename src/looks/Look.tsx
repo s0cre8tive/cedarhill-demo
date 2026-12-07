@@ -3,6 +3,7 @@ import type { HomeData, Photo } from '@/lib/site'
 import { LOOK_CSS, LOOK_FONTS } from './css'
 import { LookBehaviors } from './LookBehaviors'
 import type { Look as LookDef } from './looks'
+import type { LookExtras } from './extras'
 
 /**
  * Cedar Hill in one of the eight ready-made designs. Everything shown comes from the same back office
@@ -41,12 +42,13 @@ const EXTRA_CSS = `
 .lk .ev-rows a,.lk .ev-cards a{color:inherit;text-decoration:none}
 .lk .prev a{color:inherit;text-decoration:none}
 .lk .lib article a{color:inherit;text-decoration:none;display:contents}
+.lk .feed .tx a{color:inherit;text-decoration:none}
 `
 
 // Cedar Hill's headline lines are longer than the template's, so the poster type steps down to keep two lines.
 const POSTER_CSS = '.lk .hero h1{font-size:clamp(68px,16vw,250px)}'
 
-export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: LookOn }) {
+export function Look({ look, data, on, extras: x }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras }) {
   const { info, announcement, events, sermons, leaders, ministries, photos } = data
   const sunday = info.services[0]
   const city = info.cityLine.split(',')[0]
@@ -59,6 +61,9 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
   const sub = 'A church family in Maple Grove for people who are curious, tired, hopeful or all three.'
   const watchHref = (s: { id: string; video: string }) => (on.library ? `/watch?s=${s.id}` : s.video || '#watch')
   const out = on.library ? {} : { target: '_blank', rel: 'noopener' }
+  const growth = look.tier !== 'Care'
+  const social = look.tier === 'Social'
+  const library = x.library.length ? x.library : sermons
   const over = look.hero === 'photo' || look.hero === 'video'
 
   const nav: Array<[string, string]> = [
@@ -404,6 +409,25 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
         {hero}
       </div>
 
+      {social && sunday && (
+        <section className="live" aria-label="Next live service">
+          <div className="wrap">
+            <b className="dot">Next live service</b>
+            <div className="count" id="count" data-day={sunday.day || 'Sunday'} data-time={sunday.time}>
+              {(['d', 'h', 'm', 's'] as const).map((u) => (
+                <div key={u}>
+                  <b data-u={u}>{u === 'd' ? '0' : '00'}</b>
+                  {{ d: 'days', h: 'hours', m: 'min', s: 'sec' }[u]}
+                </div>
+              ))}
+            </div>
+            <a className="btn btn--acc btn--sm" href={info.liveLink || '#watch'}>
+              Watch live
+            </a>
+          </div>
+        </section>
+      )}
+
       <section className="times" aria-label="Service times">
         <div className="wrap">
           <div className="times__lead">
@@ -454,6 +478,65 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
           </div>
         </div>
       </section>
+
+      {social && x.posts.length > 0 && (
+        <section id="social" className="alt">
+          <div className="wrap">
+            <div className="head">
+              <h2>This week on social</h2>
+              <p>Fresh posts keep the homepage from ever looking stale.</p>
+            </div>
+            <div className="feed">
+              {x.posts.map((p, i) => (
+                <article key={i}>
+                  <div className="ph">
+                    <Img p={p.image} alt={p.label} />
+                    <b>{p.label}</b>
+                  </div>
+                  <div className="tx">
+                    <b>{x.handle}</b>
+                    {p.link ? <a href={p.link} target="_blank" rel="noopener">{p.caption}</a> : p.caption}
+                  </div>
+                </article>
+              ))}
+            </div>
+            {x.socials.length > 0 && (
+              <div style={{ marginTop: 26 }}>
+                <div className="follow" aria-label="Follow us">
+                  {x.socials.map(([name, url]) => (
+                    <a key={name} href={url} target="_blank" rel="noopener">
+                      {name} <span>{x.handle}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {social && x.clips.length > 0 && (
+        <section id="clips" className="dark">
+          <div className="wrap">
+            <div className="head">
+              <h2>Sermon clips</h2>
+              <p>Short clips from Sunday’s message, made for sharing.</p>
+            </div>
+            <div className="clips" tabIndex={0} aria-label="Sermon clips">
+              {x.clips.map((c) => (
+                <a key={c.id} href={c.video} target="_blank" rel="noopener">
+                  <Img p={c.image} alt={c.title} />
+                  {c.length && <i>{c.length}</i>}
+                  <div>
+                    {c.title}
+                    <span>{[c.detail, fmt(c.date).long].filter(Boolean).join(' · ')}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {events.length > 0 && (
         <section id="events" className={look.eventsAlt ? 'alt' : ''}>
@@ -590,7 +673,7 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
         </section>
       )}
 
-      {on.library && look.tier !== 'Care' && sermons.length > 0 && (
+      {on.library && growth && library.length > 0 && (
         <section id="library" className="alt">
           <div className="wrap">
             <div className="head">
@@ -601,7 +684,7 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
               <input id="lib-q" type="search" placeholder="Search by title, passage or speaker" aria-label="Search sermons" />
             </div>
             <div className="lib" id="lib">
-              {sermons.map((s) => (
+              {library.map((s) => (
                 <article key={s.id} data-q={`${s.title} ${s.scripture} ${s.preacher}`.toLowerCase()}>
                   <a href={`/watch?s=${s.id}`}>
                     <div className="ph">{thumb(s.video) ? <img src={thumb(s.video)!} alt="" loading="lazy" /> : <Img p={photos.sermon} alt="" />}</div>
@@ -642,6 +725,38 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
         </div>
       </section>
 
+      {growth && x.faqs.length > 0 && (
+        <section id="faq" className="alt">
+          <div className="wrap faq__in">
+            <div>
+              <p className="eyebrow">New here?</p>
+              <h2>Questions people ask before a first visit</h2>
+              <p className="mute" style={{ marginTop: 16 }}>
+                Don’t see yours? Call or email and a real person will answer.
+              </p>
+            </div>
+            <div className="faq">
+              {x.faqs.map((f, i) => (
+                <details key={f.id} open={i === 0}>
+                  <summary>{f.question}</summary>
+                  <p>{f.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: x.faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+              }).replace(/</g, '\\u003c'),
+            }}
+          />
+        </section>
+      )}
+
       {leaders.length > 0 && (
         <section id="pastors" className={look.tier === 'Care' ? 'alt' : ''}>
           <div className="wrap">
@@ -660,6 +775,126 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
                   <p>{l.bio}</p>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {growth && x.stories.length > 0 && (
+        <section id="stories" className="dark">
+          <div className="wrap">
+            <div className="head">
+              <h2>Stories from the family</h2>
+              <p>In their own words.</p>
+            </div>
+            <div className="stories">
+              {x.stories.map((s) => (
+                <blockquote key={s.id}>
+                  <p>“{s.quote}”</p>
+                  <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}</footer>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {growth && x.articles.length > 0 && (
+        <section id="articles">
+          <div className="wrap">
+            <div className="head">
+              <h2>From the journal</h2>
+              <p>Short reads for the questions people bring to church.</p>
+            </div>
+            <div className="arts">
+              {x.articles.map((a) => (
+                <article key={a.id}>
+                  <div className="ph">
+                    <Img p={a.image} alt={a.title} />
+                  </div>
+                  <small>{[`${a.minutes} min read`, a.author].filter(Boolean).join(' · ')}</small>
+                  <h3>{a.title}</h3>
+                  <p>{a.summary}</p>
+                  <a className="link" href={`/articles/${a.id}`}>
+                    Read <Arrow />
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {social && x.verse && (
+        <section id="verse" className="alt">
+          <div className="wrap verse__in">
+            <div className="vcard">
+              <q>{x.verse.text}</q>
+              <small>{[x.verse.ref, x.verse.version, x.handle].filter(Boolean).join(' · ')}</small>
+            </div>
+            <div className="verse__tx">
+              <p className="eyebrow">Verse of the week</p>
+              <h2>Made to be shared.</h2>
+              <p className="mute">Copy the caption, post the verse and tag the church. That’s how neighbors find us.</p>
+              <button
+                className="btn btn--acc"
+                type="button"
+                id="copy-cap"
+                data-done="Caption copied. Paste it under the graphic."
+                data-cap={`${x.verse.text} (${[x.verse.ref, x.verse.version].filter(Boolean).join(', ')}) ${[x.verse.hashtag, x.handle].filter(Boolean).join(' ')}`.trim()}
+              >
+                Copy the caption
+              </button>
+              <p className="copied" id="copied" role="status" />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {social && (
+        <section id="links" className="bio">
+          <div className="wrap bio__in">
+            <div>
+              <p className="eyebrow">Link in bio</p>
+              <h2>One link for every profile.</h2>
+              <p className="mute" style={{ margin: '14px 0 18px' }}>
+                Put this page in your Instagram, TikTok and Facebook profiles. It updates itself from the dashboard.
+              </p>
+              <a className="btn btn--acc" href="/links">
+                Open the link page <Arrow />
+              </a>
+            </div>
+            <div className="phone">
+              <div className="av">CH</div>
+              <b>Cedar Hill Church</b>
+              <small>{[x.handle, city].filter(Boolean).join(' · ')}</small>
+              <a href="/visit">Plan your visit</a>
+              <a href="#watch">Watch Sunday’s message</a>
+              <a href="#events">This week’s events</a>
+              {info.givingLink && <a href={info.givingLink}>Give</a>}
+              <a href="/prayer">Ask for prayer</a>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {growth && x.areas.length > 0 && (
+        <section id="areas" className="areas alt">
+          <div className="wrap areas__in">
+            <div>
+              <p className="eyebrow">Find us</p>
+              <h2>A church near you in {city}</h2>
+              <p className="mute" style={{ marginTop: 14 }}>
+                People drive in from all over the area. If you are looking for a church near any of these neighborhoods, we are 15 minutes or less away.
+              </p>
+              <ul>
+                {x.areas.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="ph">
+              <Img p={x.areaPhoto} alt="The front doors at Cedar Hill" />
             </div>
           </div>
         </section>

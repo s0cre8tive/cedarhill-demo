@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { loadStarterExtras } from './starterExtras'
 import { loadPortrait } from './portraits'
 import { loadStarterPeople } from './starterPeople'
 import { sundaysAgo } from './starterSundays'
@@ -191,6 +192,7 @@ export async function loadStarterContent(payload: Payload, opts: { reset?: boole
   const demo = process.env.DEMO_RESET !== 'off'
   // A real church site only ever gets starter content once. The demo also repairs itself.
   if (!firstTime && !opts.reset && !demo) return false
+  await loadStarterExtras(payload, { reset: opts.reset })
 
   const need = {
     ministries: await isEmpty(payload, 'ministries'),

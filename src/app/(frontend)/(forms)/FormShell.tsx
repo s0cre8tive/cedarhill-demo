@@ -2,6 +2,7 @@ import React from 'react'
 import { GATED_PAGES, has } from '@/lib/packageView'
 import { viewPackage } from '@/lib/viewPackage'
 import type { SiteInfo } from '@/lib/site'
+import { LookTheme } from '@/looks/LookTheme'
 import '../forms.css'
 
 type Props = {
@@ -24,6 +25,7 @@ export const BackArrow = () => (
 export function FormShell({ decor, kicker, title, lede, extra, aside, children }: Props) {
   return (
     <div className="fp">
+      <LookTheme />
       <div className="head">
         {decor === 'arc' && (
           <svg className="head-arc" viewBox="0 0 640 400" aria-hidden="true">
