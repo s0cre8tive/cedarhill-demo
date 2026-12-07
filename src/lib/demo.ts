@@ -64,7 +64,7 @@ export async function resetDemo(payload: Payload, by: string) {
   // Team Communication points at people, events and logins, so it goes first of all.
   await clearTeam(payload)
   // Order matters: things that point at photos/ministries go first.
-  for (const collection of ['signups', 'attendance', 'recaps', 'serve-slots', 'events', 'sermons', 'leaders', 'inbox', 'follow-ups', 'people', 'tags', 'ministries', 'changes'] as const) {
+  for (const collection of ['signups', 'attendance', 'recaps', 'serve-slots', 'events', 'sermons', 'leaders', 'faqs', 'stories', 'articles', 'clips', 'inbox', 'follow-ups', 'people', 'tags', 'ministries', 'changes'] as const) {
     await payload.delete({ collection, where: { id: { exists: true } }, context: ctx })
   }
   // Keep the starter photos (all named "cedarhill-…") so they don't have to be downloaded again.

@@ -68,6 +68,59 @@ export function LookBehaviors() {
         if (none) none.style.display = n ? 'none' : 'block'
       })
     }
+    // Countdown to the next service (Social designs).
+    const count = document.getElementById('count')
+    if (count) {
+      const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+      const want = Math.max(0, days.indexOf((count.dataset.day ?? 'sunday').toLowerCase()))
+      const m = (count.dataset.time ?? '').match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i)
+      let hour = m ? Number(m[1]) % 12 : 10
+      if (m?.[3]?.toLowerCase() === 'pm') hour += 12
+      const min = m?.[2] ? Number(m[2]) : 0
+      const next = () => {
+        const now = new Date()
+        const t = new Date(now)
+        t.setHours(hour, min, 0, 0)
+        t.setDate(t.getDate() + ((want - now.getDay() + 7) % 7))
+        if (t.getTime() <= now.getTime()) t.setDate(t.getDate() + 7)
+        return t
+      }
+      let target = next()
+      const tick = () => {
+        let left = Math.floor((target.getTime() - Date.now()) / 1000)
+        if (left < 0) {
+          target = next()
+          left = 0
+        }
+        const v = { d: Math.floor(left / 86400), h: Math.floor(left / 3600) % 24, m: Math.floor(left / 60) % 60, s: left % 60 }
+        ;(Object.keys(v) as Array<keyof typeof v>).forEach((k) => {
+          const el = count.querySelector(`[data-u=${k}]`)
+          if (el) el.textContent = k === 'd' ? String(v[k]) : String(v[k]).padStart(2, '0')
+        })
+      }
+      tick()
+      const iv = setInterval(tick, 1000)
+      off.push(() => clearInterval(iv))
+    }
+
+    // Copy the verse caption.
+    const cap = document.getElementById('copy-cap')
+    on(cap, 'click', () => {
+      const out = document.getElementById('copied')
+      const text = cap?.dataset.cap ?? ''
+      const done = (ok: boolean) => {
+        if (out) out.textContent = ok ? (cap?.dataset.done ?? 'Copied.') : text
+      }
+      try {
+        navigator.clipboard.writeText(text).then(
+          () => done(true),
+          () => done(false),
+        )
+      } catch {
+        done(false)
+      }
+    })
+
     return () => off.forEach((f) => f())
   }, [])
   return null

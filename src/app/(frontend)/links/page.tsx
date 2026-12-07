@@ -1,0 +1,68 @@
+import React from 'react'
+import { getLang } from '@/lib/langServer'
+import { makeT } from '@/lib/lang'
+import { getHomeData } from '@/lib/site'
+import { getLookExtras } from '@/looks/extras'
+import { LookTheme } from '@/looks/LookTheme'
+import { has } from '@/lib/packageView'
+import { viewPackage } from '@/lib/viewPackage'
+import '../forms.css'
+
+export const dynamic = 'force-dynamic'
+export const metadata = { title: 'Cedar Hill Church · Links', description: 'Everything in one place: plan a visit, watch, events, give and prayer.' }
+
+/** Link-in-bio page for social profiles. It fills itself from the dashboard: next event, latest sermon, giving link. */
+export default async function LinksPage() {
+  const lang = await getLang()
+  const t = makeT(lang)
+  const [data, x, pkg] = await Promise.all([getHomeData(), getLookExtras(), viewPackage()])
+  const { info, events, sermons } = data
+  const next = events[0]
+  const latest = sermons[0]
+  const day = (iso: string) => new Date(iso).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
+  const sunday = info.services[0]
+  const watch = latest ? (has(pkg, 'library') ? `/watch?s=${latest.id}` : latest.video || '/#watch') : null
+  return (
+    <div className="fp">
+      <LookTheme />
+      <main className="bio">
+        <img src="/cedarhill-logo.png" alt="" />
+        <h1 className="h1" style={{ fontSize: 30 }}>
+          {t('Cedar Hill Church')}
+        </h1>
+        <small>{[x.handle, info.cityLine.split(',')[0]].filter(Boolean).join(' · ')}</small>
+        <nav aria-label={t('Links')}>
+          <a className="hot" href="/visit">
+            {t('Plan your visit')}
+            {sunday && <span>{`${sunday.day ? t(`${sunday.day}s`) : sunday.name} at ${sunday.time}`}</span>}
+          </a>
+          {watch && latest && (
+            <a href={watch}>
+              {t('Watch Sunday’s message')}
+              <span>{latest.title}</span>
+            </a>
+          )}
+          {next && (
+            <a href={`/events/${next.id}`}>
+              {next.title}
+              <span>{day(next.date)}</span>
+            </a>
+          )}
+          {info.givingLink && <a href={info.givingLink}>{t('Give')}</a>}
+          <a href="/prayer">{t('Ask for prayer')}</a>
+          <a href="/">{t('Visit the website')}</a>
+        </nav>
+        {x.socials.length > 0 && (
+          <div className="soc">
+            {x.socials.map(([name, url]) => (
+              <a key={name} href={url} target="_blank" rel="noopener">
+                {name}
+              </a>
+            ))}
+          </div>
+        )}
+        <p className="fine">{info.street} · {info.cityLine}</p>
+      </main>
+    </div>
+  )
+}

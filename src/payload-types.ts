@@ -72,6 +72,10 @@ export interface Config {
     sermons: Sermon;
     media: Media;
     leaders: Leader;
+    faqs: Faq;
+    stories: Story;
+    articles: Article;
+    clips: Clip;
     people: Person;
     'follow-ups': FollowUp;
     tags: Tag;
@@ -114,6 +118,10 @@ export interface Config {
     sermons: SermonsSelect<false> | SermonsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     leaders: LeadersSelect<false> | LeadersSelect<true>;
+    faqs: FaqsSelect<false> | FaqsSelect<true>;
+    stories: StoriesSelect<false> | StoriesSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    clips: ClipsSelect<false> | ClipsSelect<true>;
     people: PeopleSelect<false> | PeopleSelect<true>;
     'follow-ups': FollowUpsSelect<false> | FollowUpsSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -144,10 +152,12 @@ export interface Config {
   globals: {
     announcement: Announcement;
     'church-info': ChurchInfo;
+    'site-extras': SiteExtra;
   };
   globalsSelect: {
     announcement: AnnouncementSelect<false> | AnnouncementSelect<true>;
     'church-info': ChurchInfoSelect<false> | ChurchInfoSelect<true>;
+    'site-extras': SiteExtrasSelect<false> | SiteExtrasSelect<true>;
   };
   locale: null;
   widgets: {
@@ -554,6 +564,93 @@ export interface Leader {
   createdAt: string;
 }
 /**
+ * Questions people ask before a first visit. Shown on the homepage in the Growth and Social designs, and written so search engines and AI assistants can read them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  question: string;
+  /**
+   * Two or three plain sentences.
+   */
+  answer: string;
+  /**
+   * 1 shows first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Short quotes from people in the church. Shown under "Stories from the family" in the Growth and Social designs. Ask permission before posting a quote.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories".
+ */
+export interface Story {
+  id: number;
+  /**
+   * One or two sentences, in their words.
+   */
+  quote: string;
+  name: string;
+  detail?: string | null;
+  /**
+   * 1 shows first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Short articles that answer the questions neighbors type into search. Shown under "From the journal" in the Growth and Social designs. Newest shows first.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: number;
+  title: string;
+  /**
+   * Shown on the homepage card.
+   */
+  summary: string;
+  /**
+   * Leave a blank line between paragraphs.
+   */
+  body?: string | null;
+  author?: string | null;
+  date: string;
+  image?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Short vertical clips cut from Sunday messages for Reels, TikTok and Shorts. Shown in the Social designs. Newest shows first.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clips".
+ */
+export interface Clip {
+  id: number;
+  title: string;
+  /**
+   * A YouTube Shorts, Instagram Reel or TikTok link.
+   */
+  video: string;
+  detail?: string | null;
+  length?: string | null;
+  date: string;
+  /**
+   * Optional. YouTube clips show their own cover.
+   */
+  image?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * A draft is ready every Monday morning. Add a note, press Preview, then Send.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -791,6 +888,22 @@ export interface PayloadLockedDocument {
         value: number | Leader;
       } | null)
     | ({
+        relationTo: 'faqs';
+        value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'stories';
+        value: number | Story;
+      } | null)
+    | ({
+        relationTo: 'articles';
+        value: number | Article;
+      } | null)
+    | ({
+        relationTo: 'clips';
+        value: number | Clip;
+      } | null)
+    | ({
         relationTo: 'people';
         value: number | Person;
       } | null)
@@ -1017,6 +1130,57 @@ export interface LeadersSelect<T extends boolean = true> {
   photo?: T;
   bio?: T;
   order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs_select".
+ */
+export interface FaqsSelect<T extends boolean = true> {
+  question?: T;
+  answer?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stories_select".
+ */
+export interface StoriesSelect<T extends boolean = true> {
+  quote?: T;
+  name?: T;
+  detail?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles_select".
+ */
+export interface ArticlesSelect<T extends boolean = true> {
+  title?: T;
+  summary?: T;
+  body?: T;
+  author?: T;
+  date?: T;
+  image?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clips_select".
+ */
+export interface ClipsSelect<T extends boolean = true> {
+  title?: T;
+  video?: T;
+  detail?: T;
+  length?: T;
+  date?: T;
+  image?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1391,6 +1555,53 @@ export interface ChurchInfo {
   createdAt?: string | null;
 }
 /**
+ * Used by the Growth and Social designs and by the link-in-bio page at /links.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-extras".
+ */
+export interface SiteExtra {
+  id: number;
+  /**
+   * Shown next to posts and on the link-in-bio page.
+   */
+  handle?: string | null;
+  instagram?: string | null;
+  facebook?: string | null;
+  youtube?: string | null;
+  tiktok?: string | null;
+  /**
+   * Up to four posts to feature on the homepage. Add the photo, a short caption and the link to the post.
+   */
+  posts?:
+    | {
+        label: string;
+        caption?: string | null;
+        link?: string | null;
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Keep it short enough to fit a square graphic.
+   */
+  verse?: string | null;
+  verseRef?: string | null;
+  verseVersion?: string | null;
+  hashtag?: string | null;
+  /**
+   * Towns and neighborhoods people drive in from. Helps "church near me" searches.
+   */
+  areas?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "announcement_select".
  */
@@ -1425,6 +1636,39 @@ export interface ChurchInfoSelect<T extends boolean = true> {
   email?: T;
   givingLink?: T;
   liveLink?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-extras_select".
+ */
+export interface SiteExtrasSelect<T extends boolean = true> {
+  handle?: T;
+  instagram?: T;
+  facebook?: T;
+  youtube?: T;
+  tiktok?: T;
+  posts?:
+    | T
+    | {
+        label?: T;
+        caption?: T;
+        link?: T;
+        image?: T;
+        id?: T;
+      };
+  verse?: T;
+  verseRef?: T;
+  verseVersion?: T;
+  hashtag?: T;
+  areas?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

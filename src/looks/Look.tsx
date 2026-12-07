@@ -3,12 +3,14 @@ import type { HomeData, Photo } from '@/lib/site'
 import { LOOK_CSS, LOOK_FONTS } from './css'
 import { LookBehaviors } from './LookBehaviors'
 import type { Look as LookDef } from './looks'
+import type { LookExtras } from './extras'
+import type { Lang, T } from '@/lib/lang'
 
 /**
  * Cedar Hill in one of the eight ready-made designs. Everything shown comes from the same back office
  * as the original design: service times, events, ministries, sermons, pastors, photos and the banner.
  */
-export type LookOn = { guestCare: boolean; sundays: boolean; emailList: boolean; library: boolean }
+export type LookOn = { guestCare: boolean; sundays: boolean; emailList: boolean; library: boolean; spanish?: boolean }
 
 const Arrow = () => <span aria-hidden="true">→</span>
 const Play = () => (
@@ -21,9 +23,9 @@ const Play = () => (
 const Img = ({ p, alt, eager }: { p: Photo | null | undefined; alt?: string; eager?: boolean }) =>
   p ? <img src={p.url} alt={alt ?? p.alt ?? ''} loading={eager ? undefined : 'lazy'} /> : null
 
-const fmt = (iso: string) => {
+const fmt = (lang: Lang, iso: string) => {
   const d = new Date(iso)
-  const o = (x: Intl.DateTimeFormatOptions) => d.toLocaleString('en-US', { ...x, timeZone: 'UTC' })
+  const o = (x: Intl.DateTimeFormatOptions) => d.toLocaleString(lang === 'es' ? 'es-US' : 'en-US', { ...x, timeZone: 'UTC' })
   return { month: o({ month: 'short' }), day: o({ day: 'numeric' }), weekday: o({ weekday: 'long' }), long: o({ month: 'long', day: 'numeric' }) }
 }
 const thumb = (url: string) => {
@@ -41,12 +43,16 @@ const EXTRA_CSS = `
 .lk .ev-rows a,.lk .ev-cards a{color:inherit;text-decoration:none}
 .lk .prev a{color:inherit;text-decoration:none}
 .lk .lib article a{color:inherit;text-decoration:none;display:contents}
+.lk .feed .tx a{color:inherit;text-decoration:none}
+.lk .langsw{font-weight:800;font-size:13px;padding:8px 12px;border:1.5px solid currentColor;border-radius:999px;text-decoration:none;color:inherit;white-space:nowrap}
+@media(max-width:520px){.lk .langsw{padding:6px 9px;font-size:12px}}
 `
 
 // Cedar Hill's headline lines are longer than the template's, so the poster type steps down to keep two lines.
 const POSTER_CSS = '.lk .hero h1{font-size:clamp(68px,16vw,250px)}'
+const POSTER_ES_CSS = '.lk .hero h1{font-size:clamp(54px,13.4vw,210px)}'
 
-export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: LookOn }) {
+export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
   const { info, announcement, events, sermons, leaders, ministries, photos } = data
   const sunday = info.services[0]
   const city = info.cityLine.split(',')[0]
@@ -54,11 +60,14 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
   const older = sermons.slice(1, 3)
   const next = events[0]
   const pics = [...photos.heroes, ...photos.gallery, photos.visit].filter((p): p is Photo => Boolean(p))
-  const when = sunday ? `${sunday.day ? `${sunday.day}s` : sunday.name} at ${sunday.time}` : 'Sundays'
+  const when = sunday ? `${sunday.day ? t(`${sunday.day}s`) : sunday.name} at ${sunday.time}` : 'Sundays'
   const eyebrow = `${when} · ${city}`
-  const sub = 'A church family in Maple Grove for people who are curious, tired, hopeful or all three.'
+  const sub = t('A church family in Maple Grove for people who are curious, tired, hopeful or all three.')
   const watchHref = (s: { id: string; video: string }) => (on.library ? `/watch?s=${s.id}` : s.video || '#watch')
   const out = on.library ? {} : { target: '_blank', rel: 'noopener' }
+  const growth = look.tier !== 'Care'
+  const social = look.tier === 'Social'
+  const library = x.library.length ? x.library : sermons
   const over = look.hero === 'photo' || look.hero === 'video'
 
   const nav: Array<[string, string]> = [
@@ -70,15 +79,15 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
     ['#visit', 'Visit'],
   ]
   const steps: Array<[string, string, string]> = [
-    ['/visit', 'Plan your first visit', 'Tell us you’re coming and someone will save you a seat and meet you at the door.'],
-    ['/member', 'Make Cedar Hill home', 'Ready to belong? Start membership and we’ll connect you with a ministry.'],
-    ['/salvation', 'I said yes to Jesus', 'Tell us about your decision so we can celebrate and help with what comes next.'],
-    ['/prayer', 'Ask for prayer', 'Share what’s on your heart. Our prayer team reads every request.'],
+    ['/visit', t('Plan your first visit'), t('Tell us you’re coming and someone will save you a seat and meet you at the door.')],
+    ['/member', t('Make Cedar Hill home'), t('Ready to belong? Start membership and we’ll connect you with a ministry.')],
+    ['/salvation', t('I said yes to Jesus'), t('Tell us about your decision so we can celebrate and help with what comes next.')],
+    ['/prayer', t('Ask for prayer'), t('Share what’s on your heart. Our prayer team reads every request.')],
   ]
   const ctas = (second: [string, string]) => (
     <div className="ctas">
       <a className="btn btn--acc" href="/visit">
-        Plan your visit <Arrow />
+        {t('Plan your visit')}{' '}<Arrow />
       </a>
       <a className="btn btn--line" href={second[0]}>
         {second[1]}
@@ -87,8 +96,8 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
   )
   const h1 = (
     <h1>
-      <span>Deep roots.</span>
-      <span>Open doors.</span>
+      <span>{t('Deep roots.')}</span>
+      <span>{t('Open doors.')}</span>
     </h1>
   )
   const slides = (
@@ -112,7 +121,7 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
           ))}
         </div>
       )}
-      <button className="pause" type="button" aria-label="Pause the slideshow">
+      <button className="pause" type="button" aria-label={t('Pause the slideshow')}>
         <svg className="i-pause" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" />
         </svg>
@@ -127,15 +136,15 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
   switch (look.hero) {
     case 'arch':
       hero = (
-        <section className="hero" aria-label="Welcome">
+        <section className="hero" aria-label={t('Welcome')}>
           <div className="wrap">
             <div>
               <p className="eyebrow">{eyebrow}</p>
               {h1}
               <p className="sub">{sub}</p>
-              {ctas(['#watch', 'This Sunday’s message'])}
+              {ctas(['#watch', t('This Sunday’s message')])}
               <p className="vs">
-                “They will be called oaks of righteousness, a planting of the Lord.”<span>Isaiah 61:3</span>
+                {t('“They will be called oaks of righteousness, a planting of the Lord.”')}<span>{t('Isaiah 61:3')}</span>
               </p>
             </div>
             <div className="pic">
@@ -152,12 +161,12 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
       break
     case 'collage':
       hero = (
-        <section className="hero" aria-label="Welcome">
+        <section className="hero" aria-label={t('Welcome')}>
           <div className="wrap">
             <p className="tag">{eyebrow}</p>
             {h1}
             <p className="sub">{sub}</p>
-            {ctas(['#pastors', 'Meet our pastors'])}
+            {ctas(['#pastors', t('Meet our pastors')])}
             <div className="pills">
               {[0, 1, 2, 3, 4].map((i) => (
                 <div key={i} className="ph">
@@ -171,31 +180,31 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
       break
     case 'stats':
       hero = (
-        <section className="hero" aria-label="Welcome">
+        <section className="hero" aria-label={t('Welcome')}>
           <div className="wrap">
             <p className="wel">{eyebrow}</p>
             {h1}
             <div className="row">
               <div>
                 <p className="sub">{sub}</p>
-                {ctas(on.library ? ['#library', 'Browse sermons'] : ['#watch', 'Watch the latest'])}
+                {ctas(on.library ? ['#library', t('Browse sermons')] : ['#watch', t('Watch the latest')])}
               </div>
               <div className="stats">
                 <div>
-                  <b>{info.services.length}</b>Weekly gatherings
+                  <b>{info.services.length}</b>{t('Weekly gatherings')}
                 </div>
                 <div>
-                  <b>{ministries.length}</b>Ministries
+                  <b>{ministries.length}</b>{t('Ministries')}
                 </div>
                 <div>
-                  <b>{events.length}</b>Events coming up
+                  <b>{events.length}</b>{t('Events coming up')}
                 </div>
               </div>
             </div>
             <a className="player" href="#watch" style={{ display: 'block' }}>
               <Img p={pics[0]} eager />
               <Play />
-              <em>Watch Sunday’s message</em>
+              <em>{t('Watch Sunday’s message')}</em>
             </a>
           </div>
         </section>
@@ -203,45 +212,45 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
       break
     case 'journal':
       hero = (
-        <section className="hero" aria-label="Welcome">
+        <section className="hero" aria-label={t('Welcome')}>
           <div className="wrap">
             <div className="mast">
-              <span>Cedar Hill Church</span>
+              <span>{t('Cedar Hill Church')}</span>
               <span>{city}</span>
-              <span>{info.services.slice(0, 2).map((s) => `${s.day ? `${s.day}s` : s.name} ${s.time}`).join(' · ')}</span>
+              <span>{info.services.slice(0, 2).map((s) => `${s.day ? t(`${s.day}s`) : s.name} ${s.time}`).join(' · ')}</span>
             </div>
             <div className="g">
               <div>
                 {h1}
                 <p className="sub">{sub}</p>
-                {ctas(on.library ? ['#library', 'Read and listen'] : ['#watch', 'Read and listen'])}
+                {ctas(on.library ? ['#library', t('Read and listen')] : ['#watch', t('Read and listen')])}
               </div>
               <figure>
                 <div className="ph">
                   <Img p={photos.sermon ?? pics[0]} eager />
                 </div>
-                {latest && <figcaption>This week: {latest.title}{latest.scripture ? `, ${latest.scripture}` : ''}.</figcaption>}
+                {latest && <figcaption>{t('This week:')}{' '}{latest.title}{latest.scripture ? `, ${latest.scripture}` : ''}.</figcaption>}
               </figure>
             </div>
             <div className="teasers">
               {latest && (
                 <a href="#watch">
-                  <small>Latest sermon</small>
+                  <small>{t('Latest sermon')}</small>
                   <b>{latest.title}</b>
                   <span className="mute">{latest.scripture || latest.preacher}</span>
                 </a>
               )}
               <a href="/visit">
-                <small>New here</small>
-                <b>What to expect on your first visit</b>
-                <span className="mute">Plan your visit in two minutes</span>
+                <small>{t('New here')}</small>
+                <b>{t('What to expect on your first visit')}</b>
+                <span className="mute">{t('Plan your visit in two minutes')}</span>
               </a>
               {next && (
                 <a href={`/events/${next.id}`}>
-                  <small>Coming up</small>
+                  <small>{t('Coming up')}</small>
                   <b>{next.title}</b>
                   <span className="mute">
-                    {fmt(next.date).weekday}, {fmt(next.date).long}
+                    {fmt(lang, next.date).weekday}, {fmt(lang, next.date).long}
                   </span>
                 </a>
               )}
@@ -252,13 +261,13 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
       break
     case 'photo':
       hero = (
-        <section className="hero hero--center" aria-label="Welcome">
+        <section className="hero hero--center" aria-label={t('Welcome')}>
           {slides}
           <div className="wrap">
             <p className="wel">{eyebrow}</p>
             {h1}
             <p className="sub">{sub}</p>
-            {ctas(on.library ? ['#library', 'Browse sermons'] : ['#watch', 'Watch the latest'])}
+            {ctas(on.library ? ['#library', t('Browse sermons')] : ['#watch', t('Watch the latest')])}
           </div>
           {ctrl}
         </section>
@@ -266,13 +275,13 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
       break
     case 'video':
       hero = (
-        <section className="hero" aria-label="Welcome">
+        <section className="hero" aria-label={t('Welcome')}>
           {slides}
           <div className="wrap">
             <p className="wel">{eyebrow}</p>
             {h1}
             <p className="sub">{sub}</p>
-            {ctas(['#watch', 'Watch the latest'])}
+            {ctas(['#watch', t('Watch the latest')])}
           </div>
           {ctrl}
         </section>
@@ -280,19 +289,19 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
       break
     case 'polaroid':
       hero = (
-        <section className="hero" aria-label="Welcome">
+        <section className="hero" aria-label={t('Welcome')}>
           <div className="wrap">
             <div>
               <p className="eyebrow">{eyebrow}</p>
               {h1}
               <p className="sub">{sub}</p>
-              {ctas(['#events', 'See this week'])}
+              {ctas(['#events', t('See this week')])}
             </div>
             <div className="stack">
               {[
-                [pics[3] ?? pics[0], 'Sunday mornings'],
-                [pics[4] ?? pics[1], 'Coffee after service'],
-                [pics[0], 'Sunday at Cedar Hill'],
+                [pics[3] ?? pics[0], t('Sunday mornings')],
+                [pics[4] ?? pics[1], t('Coffee after service')],
+                [pics[0], t('Sunday at Cedar Hill')],
               ].map(([p, cap], i) => (
                 <div key={i} className="pol">
                   <div className="ph">
@@ -302,14 +311,14 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
                 </div>
               ))}
               <div className="stk a">
-                New here?
+                {t('New here?')}
                 <br />
-                Hi!
+                {t('Hi!')}
               </div>
               <div className="stk b">
-                Good
+                {t('Good')}
                 <br />
-                coffee
+                {t('coffee')}
               </div>
             </div>
           </div>
@@ -318,14 +327,14 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
       break
     default: {
       const tick = [
-        ...info.services.map((s) => `${s.day ? `${s.day}s` : s.name} ${s.time}`),
+        ...info.services.map((s) => `${s.day ? t(`${s.day}s`) : s.name} ${s.time}`),
         info.street,
-        ...(next ? [`${next.title} · ${fmt(next.date).long}`] : []),
+        ...(next ? [`${next.title} · ${fmt(lang, next.date).long}`] : []),
       ]
         .map((t) => `${t} ★ `)
         .join('')
       hero = (
-        <section className="hero" aria-label="Welcome">
+        <section className="hero" aria-label={t('Welcome')}>
           <div className="wrap">
             <div className="top">
               <span>{eyebrow}</span>
@@ -336,7 +345,7 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
             <div className="row">
               <div>
                 <p className="sub">{sub}</p>
-                {ctas(['#watch', 'Watch the latest'])}
+                {ctas(['#watch', t('Watch the latest')])}
               </div>
               <div className="ph">
                 <Img p={pics[2] ?? pics[0]} eager />
@@ -351,19 +360,19 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
     }
   }
 
-  const eventMeta = (e: (typeof events)[number]) => [`${fmt(e.date).weekday}${e.time ? `, ${e.time}` : ''}`, e.location].filter(Boolean).join(' · ')
+  const eventMeta = (e: (typeof events)[number]) => [`${fmt(lang, e.date).weekday}${e.time ? `, ${e.time}` : ''}`, e.location].filter(Boolean).join(' · ')
 
   return (
     <div className="lk">
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS[look.slug]} precedence="default" />
-      <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS + (look.hero === 'poster' ? POSTER_CSS : '') }} />
+      <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS + (look.hero === 'poster' ? POSTER_CSS + (lang === 'es' ? POSTER_ES_CSS : '') : '') }} />
 
       {announcement && (
-        <div className="ann" id="top" role="region" aria-label="Announcement">
+        <div className="ann" id="top" role="region" aria-label={t('Announcement')}>
           {announcement.message}
-          {announcement.linkUrl && <a href={announcement.linkUrl}>{announcement.linkText || 'Details'}</a>}
+          {announcement.linkUrl && <a href={announcement.linkUrl}>{t(announcement.linkText || 'Details')}</a>}
         </div>
       )}
       <div className="hero-shell">
@@ -371,32 +380,37 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
           <div className="nav__in">
             <a className="brand" href="/">
               <img src="/cedarhill-logo.png" alt="" width={40} height={40} />
-              <span>Cedar Hill</span>
+              <span>{t('Cedar Hill')}</span>
             </a>
-            <nav className="nav__links" aria-label="Primary">
+            <nav className="nav__links" aria-label={t('Primary')}>
               {nav.map(([h, l]) => (
                 <a key={h} href={h}>
-                  {l}
+                  {t(l)}
                 </a>
               ))}
             </nav>
             <div className="nav__cta">
-              {info.givingLink && (
-                <a className="btn btn--sm btn--acc" href={info.givingLink}>
-                  Give
+              {on.spanish && (
+                <a className="langsw" href={lang === 'es' ? '?lang=en' : '?lang=es'} lang={lang === 'es' ? 'en' : 'es'}>
+                  {lang === 'es' ? 'English' : 'Español'}
                 </a>
               )}
-              <button className="menu" type="button" aria-label="Menu" aria-expanded="false">
+                            {info.givingLink && (
+                <a className="btn btn--sm btn--acc" href={info.givingLink}>
+                  {t('Give')}
+                </a>
+              )}
+              <button className="menu" type="button" aria-label={t('Menu')} aria-expanded="false">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M4 7h16M4 12h16M4 17h10" />
                 </svg>
               </button>
             </div>
           </div>
-          <nav className="mobile" aria-label="Mobile">
+          <nav className="mobile" aria-label={t('Mobile')}>
             {nav.map(([h, l]) => (
               <a key={h} href={h}>
-                {l}
+                {t(l)}
               </a>
             ))}
           </nav>
@@ -404,10 +418,29 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
         {hero}
       </div>
 
-      <section className="times" aria-label="Service times">
+      {social && sunday && (
+        <section className="live" aria-label={t('Next live service')}>
+          <div className="wrap">
+            <b className="dot">{t('Next live service')}</b>
+            <div className="count" id="count" data-day={sunday.day || 'Sunday'} data-time={sunday.time}>
+              {(['d', 'h', 'm', 's'] as const).map((u) => (
+                <div key={u}>
+                  <b data-u={u}>{u === 'd' ? '0' : '00'}</b>
+                  {t({ d: 'days', h: 'hours', m: 'min', s: 'sec' }[u])}
+                </div>
+              ))}
+            </div>
+            <a className="btn btn--acc btn--sm" href={info.liveLink || '#watch'}>
+              {t('Watch live')}
+            </a>
+          </div>
+        </section>
+      )}
+
+      <section className="times" aria-label={t('Service times')}>
         <div className="wrap">
           <div className="times__lead">
-            <b>Join us this week</b>
+            <b>{t('Join us this week')}</b>
             <span>
               {info.street}, {city}
             </span>
@@ -415,14 +448,14 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
           <ul>
             {info.services.map((s) => (
               <li key={s.name + s.time}>
-                <span>{s.day ? `${s.day}s` : s.name}</span>
+                <span>{s.day ? t(`${s.day}s`) : s.name}</span>
                 <b>{s.time}</b>
-                <small>{s.name}</small>
+                <small>{t(s.name)}</small>
               </li>
             ))}
           </ul>
           <a className="btn btn--hi btn--sm" href="/visit">
-            Plan your visit
+            {t('Plan your visit')}
           </a>
         </div>
       </section>
@@ -430,15 +463,14 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
       <section id="about">
         <div className="wrap">
           <div className="about__in">
-            <h2>A church you can grow up in.</h2>
+            <h2>{t('A church you can grow up in.')}</h2>
             <div className="about__text">
               <p>
-                Cedars grow slowly and live for centuries. We think faith works the same way: rooted in Scripture, held together by
-                people who show up for each other, and strong enough to give shade to the whole neighborhood.
+                {t('Cedars grow slowly and live for centuries. We think faith works the same way: rooted in Scripture, held together by people who show up for each other, and strong enough to give shade to the whole neighborhood.')}
               </p>
-              <p>Sundays are a little loud, the coffee is good, and the kids’ rooms are checked in and safe. You don’t need to know anything to belong here.</p>
+              <p>{t('Sundays are a little loud, the coffee is good, and the kids’ rooms are checked in and safe. You don’t need to know anything to belong here.')}</p>
               <a className="link" href="#pastors">
-                Meet our pastors <Arrow />
+                {t('Meet our pastors')}{' '}<Arrow />
               </a>
             </div>
           </div>
@@ -455,20 +487,79 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
         </div>
       </section>
 
+      {social && x.posts.length > 0 && (
+        <section id="social" className="alt">
+          <div className="wrap">
+            <div className="head">
+              <h2>{t('This week on social')}</h2>
+              <p>{t('Fresh posts keep the homepage from ever looking stale.')}</p>
+            </div>
+            <div className="feed">
+              {x.posts.map((p, i) => (
+                <article key={i}>
+                  <div className="ph">
+                    <Img p={p.image} alt={p.label} />
+                    <b>{p.label}</b>
+                  </div>
+                  <div className="tx">
+                    <b>{x.handle}</b>
+                    {p.link ? <a href={p.link} target="_blank" rel="noopener">{p.caption}</a> : p.caption}
+                  </div>
+                </article>
+              ))}
+            </div>
+            {x.socials.length > 0 && (
+              <div style={{ marginTop: 26 }}>
+                <div className="follow" aria-label={t('Follow us')}>
+                  {x.socials.map(([name, url]) => (
+                    <a key={name} href={url} target="_blank" rel="noopener">
+                      {name} <span>{x.handle}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {social && x.clips.length > 0 && (
+        <section id="clips" className="dark">
+          <div className="wrap">
+            <div className="head">
+              <h2>{t('Sermon clips')}</h2>
+              <p>{t('Short clips from Sunday’s message, made for sharing.')}</p>
+            </div>
+            <div className="clips" tabIndex={0} aria-label={t('Sermon clips')}>
+              {x.clips.map((c) => (
+                <a key={c.id} href={c.video} target="_blank" rel="noopener">
+                  <Img p={c.image} alt={c.title} />
+                  {c.length && <i>{c.length}</i>}
+                  <div>
+                    {c.title}
+                    <span>{[c.detail, fmt(lang, c.date).long].filter(Boolean).join(' · ')}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {events.length > 0 && (
         <section id="events" className={look.eventsAlt ? 'alt' : ''}>
           <div className="wrap">
             <div className="head">
-              <h2>Coming up</h2>
-              <p>There’s always room for one more.</p>
+              <h2>{t('Coming up')}</h2>
+              <p>{t('There’s always room for one more.')}</p>
             </div>
             {look.events === 'rows' ? (
               <ul className="ev-rows">
                 {events.map((e) => (
                   <li key={e.id}>
                     <div className="date">
-                      {fmt(e.date).month}
-                      <b>{fmt(e.date).day}</b>
+                      {fmt(lang, e.date).month}
+                      <b>{fmt(lang, e.date).day}</b>
                     </div>
                     <div>
                       <small>{eventMeta(e)}</small>
@@ -487,8 +578,8 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
                     <div className="ph">
                       <Img p={e.image} alt={e.title} />
                       <div className="date">
-                        {fmt(e.date).month}
-                        <b>{fmt(e.date).day}</b>
+                        {fmt(lang, e.date).month}
+                        <b>{fmt(lang, e.date).day}</b>
                       </div>
                     </div>
                     <div className="tx">
@@ -510,8 +601,8 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
         <section id="ministries" className={look.ministriesDark ? 'dark' : ''}>
           <div className="wrap">
             <div className="head">
-              <h2>Find your people</h2>
-              <p>Every age and stage has a place to plug in.</p>
+              <h2>{t('Find your people')}</h2>
+              <p>{t('Every age and stage has a place to plug in.')}</p>
             </div>
             {look.ministries === 'rows' && (
               <ul className="min-rows">
@@ -567,7 +658,7 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
               <Play />
             </a>
             <div className="watch__tx">
-              <p className="eyebrow">Latest sermon · {fmt(latest.date).long}</p>
+              <p className="eyebrow">{t('Latest sermon ·')}{' '}{fmt(lang, latest.date).long}</p>
               <h2>{latest.title}</h2>
               <p className="mute">{[latest.preacher, latest.scripture].filter(Boolean).join(' · ')}</p>
               {older.length > 0 && (
@@ -575,14 +666,14 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
                   {older.map((s) => (
                     <li key={s.id}>
                       <b>{on.library || s.video ? <a href={watchHref(s)} {...out}>{s.title}</a> : s.title}</b>
-                      <span>{fmt(s.date).long}</span>
+                      <span>{fmt(lang, s.date).long}</span>
                     </li>
                   ))}
                 </ul>
               )}
               {on.library && (
                 <a className="link" href="/watch">
-                  All sermons <Arrow />
+                  {t('All sermons')}{' '}<Arrow />
                 </a>
               )}
             </div>
@@ -590,23 +681,23 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
         </section>
       )}
 
-      {on.library && look.tier !== 'Care' && sermons.length > 0 && (
+      {on.library && growth && library.length > 0 && (
         <section id="library" className="alt">
           <div className="wrap">
             <div className="head">
-              <h2>Sermon library</h2>
-              <p>Every message staff post in the dashboard shows up here, newest first.</p>
+              <h2>{t('Sermon library')}</h2>
+              <p>{t('Every message staff post in the dashboard shows up here, newest first.')}</p>
             </div>
             <div className="lib__tools">
-              <input id="lib-q" type="search" placeholder="Search by title, passage or speaker" aria-label="Search sermons" />
+              <input id="lib-q" type="search" placeholder={t('Search by title, passage or speaker')} aria-label={t('Search sermons')} />
             </div>
             <div className="lib" id="lib">
-              {sermons.map((s) => (
+              {library.map((s) => (
                 <article key={s.id} data-q={`${s.title} ${s.scripture} ${s.preacher}`.toLowerCase()}>
                   <a href={`/watch?s=${s.id}`}>
                     <div className="ph">{thumb(s.video) ? <img src={thumb(s.video)!} alt="" loading="lazy" /> : <Img p={photos.sermon} alt="" />}</div>
                     <div className="tx">
-                      <small>{fmt(s.date).long}</small>
+                      <small>{fmt(lang, s.date).long}</small>
                       <h3>{s.title}</h3>
                       <p>{[s.preacher, s.scripture].filter(Boolean).join(' · ')}</p>
                     </div>
@@ -615,7 +706,7 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
               ))}
             </div>
             <p className="lib__none" id="lib-none">
-              No sermons match that search.
+              {t('No sermons match that search.')}
             </p>
           </div>
         </section>
@@ -624,8 +715,8 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
       <section id="steps">
         <div className="wrap">
           <div className="head">
-            <h2>Take a next step</h2>
-            <p>Each takes about two minutes, and a real person reads every one.</p>
+            <h2>{t('Take a next step')}</h2>
+            <p>{t('Each takes about two minutes, and a real person reads every one.')}</p>
           </div>
           <div className="steps">
             {steps.map(([href, title, text], i) => (
@@ -634,7 +725,7 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
                 <h3>{title}</h3>
                 <p>{text}</p>
                 <span className="go">
-                  Start <Arrow />
+                  {t('Start')}{' '}<Arrow />
                 </span>
               </a>
             ))}
@@ -642,12 +733,44 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
         </div>
       </section>
 
+      {growth && x.faqs.length > 0 && (
+        <section id="faq" className="alt">
+          <div className="wrap faq__in">
+            <div>
+              <p className="eyebrow">{t('New here?')}</p>
+              <h2>{t('Questions people ask before a first visit')}</h2>
+              <p className="mute" style={{ marginTop: 16 }}>
+                {t('Don’t see yours? Call or email and a real person will answer.')}
+              </p>
+            </div>
+            <div className="faq">
+              {x.faqs.map((f, i) => (
+                <details key={f.id} open={i === 0}>
+                  <summary>{f.question}</summary>
+                  <p>{f.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: x.faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
+              }).replace(/</g, '\\u003c'),
+            }}
+          />
+        </section>
+      )}
+
       {leaders.length > 0 && (
         <section id="pastors" className={look.tier === 'Care' ? 'alt' : ''}>
           <div className="wrap">
             <div className="head">
-              <h2>Our pastors</h2>
-              <p>Say hi after service. They’ll probably remember your name by week two.</p>
+              <h2>{t('Our pastors')}</h2>
+              <p>{t('Say hi after service. They’ll probably remember your name by week two.')}</p>
             </div>
             <div className="pastors">
               {leaders.map((l) => (
@@ -665,18 +788,137 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
         </section>
       )}
 
+      {growth && x.stories.length > 0 && (
+        <section id="stories" className="dark">
+          <div className="wrap">
+            <div className="head">
+              <h2>{t('Stories from the family')}</h2>
+              <p>{t('In their own words.')}</p>
+            </div>
+            <div className="stories">
+              {x.stories.map((s) => (
+                <blockquote key={s.id}>
+                  <p>“{s.quote}”</p>
+                  <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}</footer>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {growth && x.articles.length > 0 && (
+        <section id="articles">
+          <div className="wrap">
+            <div className="head">
+              <h2>{t('From the journal')}</h2>
+              <p>{t('Short reads for the questions people bring to church.')}</p>
+            </div>
+            <div className="arts">
+              {x.articles.map((a) => (
+                <article key={a.id}>
+                  <div className="ph">
+                    <Img p={a.image} alt={a.title} />
+                  </div>
+                  <small>{[`${a.minutes} min read`, a.author].filter(Boolean).join(' · ')}</small>
+                  <h3>{a.title}</h3>
+                  <p>{a.summary}</p>
+                  <a className="link" href={`/articles/${a.id}`}>
+                    {t('Read')}{' '}<Arrow />
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {social && x.verse && (
+        <section id="verse" className="alt">
+          <div className="wrap verse__in">
+            <div className="vcard">
+              <q>{x.verse.text}</q>
+              <small>{[x.verse.ref, x.verse.version, x.handle].filter(Boolean).join(' · ')}</small>
+            </div>
+            <div className="verse__tx">
+              <p className="eyebrow">{t('Verse of the week')}</p>
+              <h2>{t('Made to be shared.')}</h2>
+              <p className="mute">{t('Copy the caption, post the verse and tag the church. That’s how neighbors find us.')}</p>
+              <button
+                className="btn btn--acc"
+                type="button"
+                id="copy-cap"
+                data-done={t('Caption copied. Paste it under the graphic.')}
+                data-cap={`${x.verse.text} (${[x.verse.ref, x.verse.version].filter(Boolean).join(', ')}) ${[x.verse.hashtag, x.handle].filter(Boolean).join(' ')}`.trim()}
+              >
+                {t('Copy the caption')}
+              </button>
+              <p className="copied" id="copied" role="status" />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {social && (
+        <section id="links" className="bio">
+          <div className="wrap bio__in">
+            <div>
+              <p className="eyebrow">{t('Link in bio')}</p>
+              <h2>{t('One link for every profile.')}</h2>
+              <p className="mute" style={{ margin: '14px 0 18px' }}>
+                {t('Put this page in your Instagram, TikTok and Facebook profiles. It updates itself from the dashboard.')}
+              </p>
+              <a className="btn btn--acc" href="/links">
+                {t('Open the link page')}{' '}<Arrow />
+              </a>
+            </div>
+            <div className="phone">
+              <div className="av">{t('CH')}</div>
+              <b>{t('Cedar Hill Church')}</b>
+              <small>{[x.handle, city].filter(Boolean).join(' · ')}</small>
+              <a href="/visit">{t('Plan your visit')}</a>
+              <a href="#watch">{t('Watch Sunday’s message')}</a>
+              <a href="#events">{t('This week’s events')}</a>
+              {info.givingLink && <a href={info.givingLink}>{t('Give')}</a>}
+              <a href="/prayer">{t('Ask for prayer')}</a>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {growth && x.areas.length > 0 && (
+        <section id="areas" className="areas alt">
+          <div className="wrap areas__in">
+            <div>
+              <p className="eyebrow">{t('Find us')}</p>
+              <h2>{t('A church near you in')}{' '}{city}</h2>
+              <p className="mute" style={{ marginTop: 14 }}>
+                {t('People drive in from all over the area. If you are looking for a church near any of these neighborhoods, we are 15 minutes or less away.')}
+              </p>
+              <ul>
+                {x.areas.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="ph">
+              <Img p={x.areaPhoto} alt={t('The front doors at Cedar Hill')} />
+            </div>
+          </div>
+        </section>
+      )}
+
       <section id="visit" className="dark visit">
         <div className="wrap visit__in">
           <div className="visit__tx">
-            <p className="eyebrow">Your first Sunday</p>
-            <h2>We’ll save you a seat.</h2>
+            <p className="eyebrow">{t('Your first Sunday')}</p>
+            <h2>{t('We’ll save you a seat.')}</h2>
             <p>
-              Park anywhere in the front lot and look for the people in green lanyards. They’ll walk you to kids’ check-in, point you to
-              coffee and help you find a seat. Services last about 75 minutes.
+              {t('Park anywhere in the front lot and look for the people in green lanyards. They’ll walk you to kids’ check-in, point you to coffee and help you find a seat. Services last about 75 minutes.')}
             </p>
             <dl>
               <div>
-                <dt>Where</dt>
+                <dt>{t('Where')}</dt>
                 <dd>
                   {info.street}
                   <br />
@@ -684,7 +926,7 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
                 </dd>
               </div>
               <div>
-                <dt>Questions</dt>
+                <dt>{t('Questions')}</dt>
                 <dd>
                   <a href={info.phoneHref}>{info.phone}</a>
                   {info.email && (
@@ -698,11 +940,11 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
             </dl>
           </div>
           <div className="form">
-            <h3>Plan your visit</h3>
+            <h3>{t('Plan your visit')}</h3>
             <ul>
               {info.services.map((s) => (
                 <li key={s.name + s.time}>
-                  <span>{s.name}</span>
+                  <span>{t(s.name)}</span>
                   <b>
                     {s.day ? `${s.day} ` : ''}
                     {s.time}
@@ -711,10 +953,10 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
               ))}
             </ul>
             <a className="btn btn--acc" href="/visit">
-              Save my seat <Arrow />
+              {t('Save my seat')}{' '}<Arrow />
             </a>
             <a className="link" href={info.mapLink} target="_blank" rel="noopener">
-              Get directions <Arrow />
+              {t('Get directions')}{' '}<Arrow />
             </a>
           </div>
         </div>
@@ -724,11 +966,11 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
         <section id="give" className="give">
           <div className="wrap">
             <div>
-              <h2>Give online</h2>
-              <p>Thank you for helping Cedar Hill care for our neighbors. Giving is safe and takes about a minute.</p>
+              <h2>{t('Give online')}</h2>
+              <p>{t('Thank you for helping Cedar Hill care for our neighbors. Giving is safe and takes about a minute.')}</p>
             </div>
             <a className="btn btn--light" href={info.givingLink}>
-              Give now <Arrow />
+              {t('Give now')}{' '}<Arrow />
             </a>
           </div>
         </section>
@@ -740,7 +982,7 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
             <div>
               <a className="brand" href="/">
                 <img src="/cedarhill-logo.png" alt="" width={40} height={40} />
-                <span>Cedar Hill Church</span>
+                <span>{t('Cedar Hill Church')}</span>
               </a>
               <p style={{ marginTop: 14, opacity: 0.85 }}>
                 {info.street}
@@ -751,37 +993,36 @@ export function Look({ look, data, on }: { look: LookDef; data: HomeData; on: Lo
               </p>
             </div>
             <div>
-              <h4>Church</h4>
+              <h4>{t('Church')}</h4>
               <ul>
-                <li><a href="#about">About</a></li>
-                <li><a href="#pastors">Our pastors</a></li>
-                {on.library && <li><a href="/watch">Watch &amp; catch up</a></li>}
-                {on.sundays && <li><a href="/recap">Sunday Recap</a></li>}
-                <li><a href="/admin">Staff sign-in</a></li>
+                <li><a href="#about">{t('About')}</a></li>
+                <li><a href="#pastors">{t('Our pastors')}</a></li>
+                {on.library && <li><a href="/watch">{t('Watch & catch up')}</a></li>}
+                {on.sundays && <li><a href="/recap">{t('Sunday Recap')}</a></li>}
+                <li><a href="/admin">{t('Staff sign-in')}</a></li>
               </ul>
             </div>
             <div>
-              <h4>Get involved</h4>
+              <h4>{t('Get involved')}</h4>
               <ul>
-                <li><a href="#ministries">Ministries</a></li>
-                <li><a href="#events">Events</a></li>
-                {on.sundays && <li><a href="/serve">Serve on a team</a></li>}
-                <li><a href="/member">Become a member</a></li>
+                <li><a href="#ministries">{t('Ministries')}</a></li>
+                <li><a href="#events">{t('Events')}</a></li>
+                {on.sundays && <li><a href="/serve">{t('Serve on a team')}</a></li>}
+                <li><a href="/member">{t('Become a member')}</a></li>
               </ul>
             </div>
             <div>
-              <h4>Connect</h4>
+              <h4>{t('Connect')}</h4>
               <ul>
-                <li><a href="/visit">Plan a visit</a></li>
-                {on.guestCare && <li><a href="/connect">Connect card</a></li>}
-                <li><a href="/prayer">Prayer request</a></li>
-                <li><a href="/salvation">I said yes to Jesus</a></li>
+                <li><a href="/visit">{t('Plan a visit')}</a></li>
+                {on.guestCare && <li><a href="/connect">{t('Connect card')}</a></li>}
+                <li><a href="/prayer">{t('Prayer request')}</a></li>
+                <li><a href="/salvation">{t('I said yes to Jesus')}</a></li>
               </ul>
             </div>
           </div>
           <p className="fine">
-            Demo site for Kingdom Kit, shown in the “{look.name}” design. Cedar Hill Church and everyone named here are fictional. Photos from
-            Unsplash. <a href="/admin">Try the staff dashboard</a>
+            {t('Demo site for Kingdom Kit, shown in the “')}{look.name}{t('” design. Cedar Hill Church and everyone named here are fictional. Photos from Unsplash.')}{' '}<a href="/admin">{t('Try the staff dashboard')}</a>
           </p>
         </div>
       </footer>

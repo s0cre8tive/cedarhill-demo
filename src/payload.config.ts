@@ -11,6 +11,11 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Events } from './collections/Events'
 import { Sermons } from './collections/Sermons'
+import { Faqs } from './collections/Faqs'
+import { Stories } from './collections/Stories'
+import { Articles } from './collections/Articles'
+import { Clips } from './collections/Clips'
+import { SiteExtras } from './globals/SiteExtras'
 import { Leaders } from './collections/Leaders'
 import { Inbox } from './collections/Inbox'
 import { Ministries } from './collections/Ministries'
@@ -87,8 +92,8 @@ export default buildConfig({
     },
   },
   // Nav order = the order staff see in the side menu.
-  globals: [Announcement, ChurchInfo],
-  collections: [Events, Ministries, Sermons, Media, Leaders, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, Users],
+  globals: [Announcement, ChurchInfo, SiteExtras],
+  collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, Users],
   // Reminders, confirmations and the Sunday Recap. Turns on when RESEND_API_KEY and EMAIL_FROM are set.
   email:
     process.env.RESEND_API_KEY && process.env.EMAIL_FROM

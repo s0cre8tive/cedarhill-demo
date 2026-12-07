@@ -5,6 +5,9 @@ import { has } from '@/lib/packageView'
 import { canSwitchPackage, viewPackage } from '@/lib/viewPackage'
 import { asLook, lookBySlug } from '@/looks/looks'
 import { Look } from '@/looks/Look'
+import { getLang } from '@/lib/langServer'
+import { makeT } from '@/lib/lang'
+import { getLookExtras } from '@/looks/extras'
 import { PackageBar } from '../../PackageBar'
 
 // Always show what staff saved most recently.
@@ -14,12 +17,14 @@ export const dynamic = 'force-dynamic'
 export default async function LookPage({ params }: { params: Promise<{ slug: string }> }) {
   const slug = asLook((await params).slug)
   if (!slug || slug === 'cedar') notFound()
-  const [data, pkg] = await Promise.all([getHomeData(), viewPackage()])
-  const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library') }
+  const [data, pkg, extras] = await Promise.all([getHomeData(), viewPackage(), getLookExtras()])
+  const lang = await getLang()
+  const t = makeT(lang)
+  const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library'), spanish: has(pkg, 'spanish') }
   return (
     <>
       {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} />}
-      <Look look={lookBySlug(slug)} data={data} on={on} />
+      <Look look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
     </>
   )
 }

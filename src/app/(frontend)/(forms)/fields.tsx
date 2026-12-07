@@ -1,4 +1,5 @@
 import React from 'react'
+import { Tx } from '@/lib/LangClient'
 
 /** Small building blocks that keep the four forms consistent. */
 
@@ -9,7 +10,7 @@ export function Section({ n, title, children }: { n: string; title: string; chil
     <fieldset className="sec">
       <legend className="sec-h">
         <i>{n}</i>
-        {title}
+        <Tx>{title}</Tx>
       </legend>
       {children}
     </fieldset>
@@ -20,9 +21,13 @@ export function Field({ label, hint, req, children }: { label: string; hint?: st
   return (
     <label className="field">
       <span className="lab">
-        {label}
+        <Tx>{label}</Tx>
         {req && <Req />}
-        {hint && <small>{hint}</small>}
+        {hint && (
+          <small>
+            <Tx>{hint}</Tx>
+          </small>
+        )}
       </span>
       {children}
     </label>
@@ -49,7 +54,9 @@ export function Chips({
       {options.map(([value, label], i) => (
         <label className="chip" key={value}>
           <input type={type} name={name} value={value} defaultChecked={defaultValue === value} required={required && i === 0} />
-          <span>{label}</span>
+          <span>
+            <Tx>{label}</Tx>
+          </span>
         </label>
       ))}
     </div>
