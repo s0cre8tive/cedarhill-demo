@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { asLook, LOOK_COOKIE } from './looks/looks'
+import { asLang, LANG_COOKIE } from './lib/lang'
 import { asPackage, FEATURES, GATED_ADMIN_PAGES, GATED_COLLECTIONS, GATED_PAGES, has, PACKAGE_COOKIE, pinnedPackage, type Feature } from './lib/packageView'
 
 /**
@@ -18,6 +19,16 @@ export function proxy(req: NextRequest) {
     to.searchParams.delete('package')
     const res = NextResponse.redirect(to)
     res.cookies.set(PACKAGE_COOKIE, pick, { path: '/', maxAge: 60 * 60 * 24 * 30, sameSite: 'lax' })
+    return res
+  }
+
+  // /anything?lang=es → remember the language, then show the same page.
+  const lang = asLang(url.searchParams.get('lang'))
+  if (lang) {
+    const to = url.clone()
+    to.searchParams.delete('lang')
+    const res = NextResponse.redirect(to)
+    res.cookies.set(LANG_COOKIE, lang, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
     return res
   }
 

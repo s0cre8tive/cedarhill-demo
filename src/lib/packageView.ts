@@ -27,6 +27,7 @@ export const FEATURES = {
   emailList: 'sanctuary', // Kit / Mailchimp connection and the Stay connected pop-up
   team: 'cathedral', // Team Communication and campuses
   library: 'cathedral', // Watch & catch up sermon library
+  spanish: 'cathedral', // English / Español switch on the public site
 } as const satisfies Record<string, KitPackage>
 export type Feature = keyof typeof FEATURES
 
@@ -37,6 +38,7 @@ export const FEATURE_NAMES: Record<Feature, string> = {
   emailList: 'The email list',
   team: 'Team Communication',
   library: 'The sermon library',
+  spanish: 'Spanish',
 }
 
 export const has = (pkg: KitPackage, f: Feature) => RANK[pkg] >= RANK[FEATURES[f]]

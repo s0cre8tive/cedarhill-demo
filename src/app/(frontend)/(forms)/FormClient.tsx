@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState, useTransition } from 'react'
+import { useT } from '@/lib/LangClient'
 import { submitForm } from '../actions'
 
 type Props = {
@@ -22,6 +23,7 @@ const Arrow = () => (
 )
 
 export function FormClient({ type, label, submitLabel, fine, successTitle, successText, secondary, children }: Props) {
+  const t = useT()
   const [sent, setSent] = useState<null | string>(null)
   const [error, setError] = useState('')
   const [pending, start] = useTransition()
@@ -37,15 +39,15 @@ export function FormClient({ type, label, submitLabel, fine, successTitle, succe
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </span>
-        <h2>{successTitle.replace('{name}', sent || 'friend')}</h2>
-        <p>{successText}</p>
+        <h2>{t(successTitle).replace('{name}', sent || t('friend'))}</h2>
+        <p>{t(successText)}</p>
         <div className="done-btns">
           <a className="btn btn-ink" href="/">
-            Back to home
+            {t('Back to home')}
           </a>
           {secondary ? (
             <a className="btn btn-line" href={secondary.href}>
-              {secondary.label}
+              {t(secondary.label)}
             </a>
           ) : (
             <button
@@ -56,7 +58,7 @@ export function FormClient({ type, label, submitLabel, fine, successTitle, succe
                 setKey((k) => k + 1)
               }}
             >
-              Submit another
+              {t('Submit another')}
             </button>
           )}
         </div>
@@ -94,9 +96,9 @@ export function FormClient({ type, label, submitLabel, fine, successTitle, succe
       )}
       <div className="submit">
         <button className="btn btn-ink" type="submit" disabled={pending}>
-          {pending ? 'Sending…' : submitLabel} <Arrow />
+          {pending ? t('Sending…') : t(submitLabel)} <Arrow />
         </button>
-        <p className="fine">{fine}</p>
+        <p className="fine">{t(fine)}</p>
       </div>
     </form>
   )

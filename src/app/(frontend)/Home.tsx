@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
+import { useLang, useT } from '@/lib/LangClient'
 import { ConnectPopup } from './ConnectPopup'
 import type { HomeData, Photo } from '@/lib/site'
 
@@ -19,9 +20,9 @@ const Chevron = ({ left }: { left?: boolean }) => (
 const Img = ({ p, eager }: { p: Photo | null; eager?: boolean }) =>
   p ? <img src={p.url} alt={p.alt} loading={eager ? 'eager' : 'lazy'} /> : null
 
-const fmtDate = (iso: string) => {
+const fmtDate = (lang: string, iso: string) => {
   const d = new Date(iso)
-  const o = (x: Intl.DateTimeFormatOptions) => d.toLocaleString('en-US', { ...x, timeZone: 'UTC' })
+  const o = (x: Intl.DateTimeFormatOptions) => d.toLocaleString(lang === 'es' ? 'es-US' : 'en-US', { ...x, timeZone: 'UTC' })
   return {
     month: o({ month: 'short' }),
     day: o({ day: 'numeric' }),
@@ -75,10 +76,12 @@ function useScrollY(off: boolean) {
   return off ? Math.min(y, 1) : y
 }
 
-type On = { guestCare: boolean; sundays: boolean; emailList: boolean; library: boolean }
+type On = { guestCare: boolean; sundays: boolean; emailList: boolean; library: boolean; spanish?: boolean }
 const ALL_ON: On = { guestCare: true, sundays: true, emailList: true, library: true }
 
 export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On }) {
+  const t = useT()
+  const lang = useLang()
   const { info, announcement, events, sermons, leaders, ministries, photos } = data
   const reduce = useReducedMotion()
   const y = useScrollY(reduce)
@@ -121,16 +124,16 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
   ]
 
   const ctas: Array<[string, string, boolean]> = [
-    ['/visit', 'Plan your visit', true],
-    [on.library ? '/watch' : '/#watch', 'Watch online', false],
-    ['/member', 'Get connected', false],
+    ['/visit', t('Plan your visit'), true],
+    [on.library ? '/watch' : '/#watch', t('Watch online'), false],
+    ['/member', t('Get connected'), false],
   ]
 
   const steps: Array<[string, string, string]> = [
-    ['/visit', 'Plan your first visit', 'Tell us you’re coming and someone will save you a seat and meet you at the door.'],
-    ['/member', 'Make Cedar Hill home', 'Ready to belong? Start membership and we’ll connect you with a ministry.'],
-    ['/salvation', 'I said yes to Jesus', 'Tell us about your decision so we can celebrate and help with what comes next.'],
-    ['/prayer', 'Ask for prayer', 'Share what’s on your heart. Our prayer team reads every request.'],
+    ['/visit', t('Plan your first visit'), t('Tell us you’re coming and someone will save you a seat and meet you at the door.')],
+    ['/member', t('Make Cedar Hill home'), t('Ready to belong? Start membership and we’ll connect you with a ministry.')],
+    ['/salvation', t('I said yes to Jesus'), t('Tell us about your decision so we can celebrate and help with what comes next.')],
+    ['/prayer', t('Ask for prayer'), t('Share what’s on your heart. Our prayer team reads every request.')],
   ]
 
   const solid = y > 40 || menuOpen
@@ -138,32 +141,37 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
   return (
     <div className="ch">
       {announcement && (
-        <div className="ann" role="region" aria-label="Announcement">
+        <div className="ann" role="region" aria-label={t('Announcement')}>
           <p>{announcement.message}</p>
-          {announcement.linkUrl && <a href={announcement.linkUrl}>{announcement.linkText || 'Learn more'}</a>}
+          {announcement.linkUrl && <a href={announcement.linkUrl}>{announcement.linkText || t('Learn more')}</a>}
         </div>
       )}
 
       <header className={`nav${solid ? ' nav--solid' : ''}`}>
         <div className="nav__in">
-          <a className="brand" href="/" aria-label="Cedar Hill Church home">
+          <a className="brand" href="/" aria-label={t('Cedar Hill Church home')}>
             <img src="/cedarhill-logo.png" alt="" width={44} height={44} />
-            <span>Cedar Hill</span>
+            <span>{t('Cedar Hill')}</span>
           </a>
-          <nav className="nav__links" aria-label="Primary">
+          <nav className="nav__links" aria-label={t('Primary')}>
             {nav.map(([h, l]) => (
               <a key={h} href={h}>
-                {l}
+                {t(l)}
               </a>
             ))}
           </nav>
           <div className="nav__cta">
-            {info.givingLink && (
-              <a className="btn btn--white btn--sm" href={info.givingLink} target="_blank" rel="noopener">
-                Give
+            {on.spanish && (
+              <a className="langsw" href={lang === 'es' ? '?lang=en' : '?lang=es'} lang={lang === 'es' ? 'en' : 'es'}>
+                {lang === 'es' ? 'English' : 'Español'}
               </a>
             )}
-            <button className="nav__menu" type="button" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
+            {info.givingLink && (
+              <a className="btn btn--white btn--sm" href={info.givingLink} target="_blank" rel="noopener">
+                {t('Give')}
+              </a>
+            )}
+            <button className="nav__menu" type="button" aria-label={t('Menu')} aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d={menuOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h10'} />
               </svg>
@@ -171,19 +179,19 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
           </div>
         </div>
         {menuOpen && (
-          <nav className="nav__mobile" aria-label="Mobile">
+          <nav className="nav__mobile" aria-label={t('Mobile')}>
             {nav.map(([h, l]) => (
               <a key={h} href={h} onClick={() => setMenuOpen(false)}>
-                {l}
+                {t(l)}
               </a>
             ))}
-            {info.givingLink && <a href={info.givingLink}>Give</a>}
+            {info.givingLink && <a href={info.givingLink}>{t('Give')}</a>}
           </nav>
         )}
       </header>
 
       {/* HERO — full-bleed photo slideshow */}
-      <section className="hero" aria-label="Welcome">
+      <section className="hero" aria-label={t('Welcome')}>
         <div className="hero__media" style={{ transform: `translate3d(0, ${Math.round(y * 0.35)}px, 0)` }}>
           {slides.map((p, i) => (
             <div key={p.url + i} className={`hero__slide${i === slide ? ' is-on' : ''}`} aria-hidden={i !== slide}>
@@ -193,16 +201,16 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
         </div>
         <div className="hero__shade" aria-hidden="true" />
         <div className="hero__in" style={{ opacity: reduce ? 1 : Math.max(0, 1 - y / 700) }}>
-          <p className="hero__welcome">Welcome to Cedar Hill Church</p>
+          <p className="hero__welcome">{t('Welcome to Cedar Hill Church')}</p>
           <h1>
-            <span>Deep roots.</span>
-            <span>Open doors.</span>
+            <span>{t('Deep roots.')}</span>
+            <span>{t('Open doors.')}</span>
           </h1>
-          <p className="hero__sub">A church family in Maple Grove for people who are curious, tired, hopeful or all three.</p>
+          <p className="hero__sub">{t('A church family in Maple Grove for people who are curious, tired, hopeful or all three.')}</p>
           <div className="hero__ctas">
             {ctas.map(([h, l, primary]) => (
               <a key={l} className={`btn ${primary ? 'btn--violet' : 'btn--glass'}`} href={h} target={h.startsWith('http') ? '_blank' : undefined} rel="noopener">
-                {l}
+                {t(l)}
                 {primary && <Arrow />}
               </a>
             ))}
@@ -210,7 +218,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
         </div>
         {slides.length > 1 && (
           <div className="hero__ctrl">
-            <div className="hero__dots" role="tablist" aria-label="Header photos">
+            <div className="hero__dots" role="tablist" aria-label={t('Header photos')}>
               {slides.map((p, i) => (
                 <button key={i} type="button" role="tab" aria-selected={i === slide} aria-label={`Photo ${i + 1} of ${slides.length}`} onClick={() => setSlide(i)} className={i === slide ? 'is-on' : ''}>
                   <i style={{ animationPlayState: playing && !reduce ? 'running' : 'paused' }} />
@@ -236,10 +244,10 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
       </section>
 
       {/* SERVICE TIMES */}
-      <section className="times" aria-label="Service times">
+      <section className="times" aria-label={t('Service times')}>
         <div className="wrap times__in">
           <p className="times__lead">
-            <b>Join us this week</b>
+            <b>{t('Join us this week')}</b>
             <span>
               {info.street}, {info.cityLine.split(',')[0]}
             </span>
@@ -254,7 +262,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
             ))}
           </ul>
           <a className="btn btn--violet btn--sm" href="/visit">
-            Plan your visit
+            {t('Plan your visit')}
           </a>
         </div>
       </section>
@@ -262,15 +270,14 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
       {/* ABOUT */}
       <section id="about" className="about">
         <div className="wrap about__in">
-          <h2>A church you can grow up in.</h2>
+          <h2>{t('A church you can grow up in.')}</h2>
           <div className="about__text">
             <p>
-              Cedars grow slowly and live for centuries. We think faith works the same way: rooted in Scripture, held together by
-              people who show up for each other, and strong enough to give shade to the whole neighborhood.
+              {t('Cedars grow slowly and live for centuries. We think faith works the same way: rooted in Scripture, held together by people who show up for each other, and strong enough to give shade to the whole neighborhood.')}
             </p>
-            <p>Sundays are a little loud, the coffee is good, and the kids’ rooms are checked in and safe. You don’t need to know anything to belong here.</p>
+            <p>{t('Sundays are a little loud, the coffee is good, and the kids’ rooms are checked in and safe. You don’t need to know anything to belong here.')}</p>
             <a className="link" href="#pastors">
-              Meet our pastors <Arrow />
+              {t('Meet our pastors')}{' '}<Arrow />
             </a>
           </div>
         </div>
@@ -288,22 +295,22 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
       <section id="events" className="events">
         <div className="wrap">
           <div className="head">
-            <h2>Events</h2>
+            <h2>{t('Events')}</h2>
             {events.length > 1 && (
               <div className="rail-btns">
-                <button type="button" onClick={() => nudge(-1)} aria-label="Previous events">
+                <button type="button" onClick={() => nudge(-1)} aria-label={t('Previous events')}>
                   <Chevron left />
                 </button>
-                <button type="button" onClick={() => nudge(1)} aria-label="Next events">
+                <button type="button" onClick={() => nudge(1)} aria-label={t('Next events')}>
                   <Chevron />
                 </button>
               </div>
             )}
           </div>
           {events.length ? (
-            <div className="rail" ref={rail} tabIndex={0} aria-label="Upcoming events">
+            <div className="rail" ref={rail} tabIndex={0} aria-label={t('Upcoming events')}>
               {events.map((e) => {
-                const d = fmtDate(e.date)
+                const d = fmtDate(lang, e.date)
                 return (
                   <article className="ev-card" key={e.id}>
                     <div className="ev-card__ph">
@@ -324,12 +331,12 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
                       {e.details && <p className="ev-card__details">{e.details}</p>}
                       {e.signUp ? (
                         <a className="link" href={`/events/${e.id}`}>
-                          Sign up <Arrow />
+                          {t('Sign up')}{' '}<Arrow />
                         </a>
                       ) : (
                         e.link && (
                           <a className="link" href={e.link} target="_blank" rel="noopener">
-                            More information <Arrow />
+                            {t('More information')}{' '}<Arrow />
                           </a>
                         )
                       )}
@@ -340,7 +347,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
             </div>
           ) : (
             <p className="empty">
-              Nothing special on the calendar this month. Join us {sunday ? `${sunday.day ? sunday.day + 's' : ''} at ${sunday.time}` : 'on Sunday'}.
+              {t('Nothing special on the calendar this month. Join us')}{' '}{sunday ? `${sunday.day ? sunday.day + 's' : ''} at ${sunday.time}` : 'on Sunday'}.
             </p>
           )}
         </div>
@@ -351,8 +358,8 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
         <section id="ministries" className="ministries">
           <div className="wrap">
             <div className="head">
-              <h2>Find your people</h2>
-              <p>Every age and stage has a place to plug in.</p>
+              <h2>{t('Find your people')}</h2>
+              <p>{t('Every age and stage has a place to plug in.')}</p>
             </div>
             <div className="tiles">
               {ministries.map((m) => (
@@ -376,26 +383,26 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
         <section id="watch" className="watch">
           <div className="wrap watch__in">
             <div className="watch__copy">
-              <p className="watch__label">Latest sermon</p>
+              <p className="watch__label">{t('Latest sermon')}</p>
               <h2>{latest.title}</h2>
               <p className="watch__by">
                 {latest.preacher}
-                {latest.scripture ? `, ${latest.scripture}` : ''} · {fmtDate(latest.date).long}
+                {latest.scripture ? `, ${latest.scripture}` : ''} · {fmtDate(lang, latest.date).long}
               </p>
               {latest.summary && <p className="watch__sum">{latest.summary}</p>}
               <div className="watch__btns">
                 {(on.library || latest.video) && (
                   <a className="btn btn--white" href={sermonHref(latest)} {...sermonOut}>
-                    {latest.video ? 'Watch the sermon' : 'All messages'} <Arrow />
+                    {latest.video ? t('Watch the sermon') : t('All messages')} <Arrow />
                   </a>
                 )}
               </div>
               {older.length > 0 && (
-                <ul className="watch__older" aria-label="Earlier sermons">
+                <ul className="watch__older" aria-label={t('Earlier sermons')}>
                   {older.map((s) => (
                     <li key={s.id}>
                       {on.library || s.video ? <a href={sermonHref(s)} {...sermonOut}>{s.title}</a> : <span>{s.title}</span>}
-                      <time>{fmtDate(s.date).long}</time>
+                      <time>{fmtDate(lang, s.date).long}</time>
                     </li>
                   ))}
                 </ul>
@@ -417,8 +424,8 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
       <section className="steps">
         <div className="wrap">
           <div className="head">
-            <h2>Take a next step</h2>
-            <p>Each takes about two minutes, and a real person reads every one.</p>
+            <h2>{t('Take a next step')}</h2>
+            <p>{t('Each takes about two minutes, and a real person reads every one.')}</p>
           </div>
           <ul className="steps__list">
             {steps.map(([href, title, text]) => (
@@ -441,8 +448,8 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
         <section id="pastors" className="pastors">
           <div className="wrap">
             <div className="head">
-              <h2>Our pastors</h2>
-              <p>Say hi after service. They’ll probably remember your name by week two.</p>
+              <h2>{t('Our pastors')}</h2>
+              <p>{t('Say hi after service. They’ll probably remember your name by week two.')}</p>
             </div>
             <div className="pastor-grid">
               {leaders.map((l, i) => (
@@ -466,14 +473,13 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
           <Img p={photos.visit} />
         </div>
         <div className="visit__copy">
-          <h2>Your first Sunday</h2>
+          <h2>{t('Your first Sunday')}</h2>
           <p>
-            Park anywhere in the front lot and look for the people in green lanyards. They’ll walk you to kids’ check-in, point you
-            to coffee and help you find a seat. Services last about 75 minutes.
+            {t('Park anywhere in the front lot and look for the people in green lanyards. They’ll walk you to kids’ check-in, point you to coffee and help you find a seat. Services last about 75 minutes.')}
           </p>
           <dl className="visit__facts">
             <div>
-              <dt>Where</dt>
+              <dt>{t('Where')}</dt>
               <dd>
                 {info.street}
                 <br />
@@ -481,7 +487,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
               </dd>
             </div>
             <div>
-              <dt>Questions</dt>
+              <dt>{t('Questions')}</dt>
               <dd>
                 <a href={info.phoneHref}>{info.phone}</a>
                 {info.email && (
@@ -495,10 +501,10 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
           </dl>
           <div className="visit__btns">
             <a className="btn btn--violet" href="/visit">
-              Plan your visit <Arrow />
+              {t('Plan your visit')}{' '}<Arrow />
             </a>
             <a className="btn btn--line" href={info.mapLink} target="_blank" rel="noopener">
-              Get directions
+              {t('Get directions')}
             </a>
           </div>
         </div>
@@ -510,7 +516,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
             <div className="foot__brand">
               <a className="brand" href="/">
                 <img src="/cedarhill-logo.png" alt="" width={56} height={56} />
-                <span>Cedar Hill Church</span>
+                <span>{t('Cedar Hill Church')}</span>
               </a>
               <p>
                 {info.street}
@@ -521,41 +527,41 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
               </p>
               {info.givingLink && (
                 <a className="btn btn--white btn--sm" href={info.givingLink} target="_blank" rel="noopener">
-                  Give online
+                  {t('Give online')}
                 </a>
               )}
             </div>
-            <nav aria-label="Church">
-              <b>Church</b>
-              <a href="/#about">About</a>
-              <a href="/#pastors">Our pastors</a>
-              {on.library && <a href="/watch">Watch &amp; catch up</a>}
-              {on.sundays && <a href="/recap">Sunday Recap</a>}
-              <a href="/admin">Staff sign-in</a>
+            <nav aria-label={t('Church')}>
+              <b>{t('Church')}</b>
+              <a href="/#about">{t('About')}</a>
+              <a href="/#pastors">{t('Our pastors')}</a>
+              {on.library && <a href="/watch">{t('Watch & catch up')}</a>}
+              {on.sundays && <a href="/recap">{t('Sunday Recap')}</a>}
+              <a href="/admin">{t('Staff sign-in')}</a>
             </nav>
-            <nav aria-label="Get involved">
-              <b>Get involved</b>
-              <a href="/#ministries">Ministries</a>
-              <a href="/#events">Events</a>
-              {on.sundays && <a href="/serve">Serve on a team</a>}
-              <a href="/member">Become a member</a>
+            <nav aria-label={t('Get involved')}>
+              <b>{t('Get involved')}</b>
+              <a href="/#ministries">{t('Ministries')}</a>
+              <a href="/#events">{t('Events')}</a>
+              {on.sundays && <a href="/serve">{t('Serve on a team')}</a>}
+              <a href="/member">{t('Become a member')}</a>
             </nav>
-            <nav aria-label="Connect">
-              <b>Connect</b>
-              <a href="/visit">Plan a visit</a>
-              {on.guestCare && <a href="/connect">Connect card</a>}
-              <a href="/prayer">Prayer request</a>
-              <a href="/salvation">I said yes to Jesus</a>
+            <nav aria-label={t('Connect')}>
+              <b>{t('Connect')}</b>
+              <a href="/visit">{t('Plan a visit')}</a>
+              {on.guestCare && <a href="/connect">{t('Connect card')}</a>}
+              <a href="/prayer">{t('Prayer request')}</a>
+              <a href="/salvation">{t('I said yes to Jesus')}</a>
             </nav>
           </div>
           <p className="foot__demo">
-            Demo site for <b>Kingdom Kit</b>. Cedar Hill Church and everyone named here are fictional. Photos from Unsplash.{' '}
-            <a href="/admin">Try the staff dashboard</a>
+            {t('Demo site for')}{' '}<b>{t('Kingdom Kit')}</b>. Cedar Hill Church and everyone named here are fictional. Photos from Unsplash.{' '}
+            <a href="/admin">{t('Try the staff dashboard')}</a>
           </p>
           <p className="foot__demo foot__credit">
-            Designed and built by{' '}
+            {t('Designed and built by')}{' '}
             <a href="https://mindmap.veronicaessex.com/" target="_blank" rel="noopener">
-              Veronica Essex
+              {t('Veronica Essex')}
             </a>
           </p>
         </div>
@@ -563,7 +569,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
       {on.emailList && (
         <ConnectPopup
           photo={{ url: '/demo/jacob-renee-walker.jpg', alt: '' }}
-          caption="Pastors Jacob & Renee Walker"
+          caption={t('Pastors Jacob & Renee Walker')}
         />
       )}
     </div>

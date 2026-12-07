@@ -16,7 +16,7 @@ export default async function HomePage() {
   const look = preview ?? data.info.look
   if (look !== 'cedar') redirect(`/look/${look}`)
   // What this package includes decides which links and extras the homepage shows.
-  const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library') }
+  const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library'), spanish: has(pkg, 'spanish') }
   return (
     <>
       {canSwitchPackage() && <PackageBar pkg={pkg} />}

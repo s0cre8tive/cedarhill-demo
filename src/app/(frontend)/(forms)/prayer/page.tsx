@@ -1,4 +1,5 @@
 import React from 'react'
+import { getT } from '@/lib/langServer'
 import { getSiteInfo } from '@/lib/site'
 import { FormShell, OtherSteps } from '../FormShell'
 import { FormClient } from '../FormClient'
@@ -9,20 +10,21 @@ export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Prayer request · Cedar Hill' }
 
 export default async function PrayerPage() {
+  const t = await getT()
   const { info } = await getSiteInfo()
   const bible = info.services.find((s) => /group|bible|wednesday/i.test(s.name))
   return (
     <FormShell
       decor="glow"
-      kicker="Prayer Request"
+      kicker={t('Prayer Request')}
       title={
         <>
-          You don’t have to
+          {t('You don’t have to')}
           <br />
-          carry it <em>alone.</em>
+          {t('carry it')}{' '}<em>{t('alone.')}</em>
         </>
       }
-      lede="Whether you need prayer for strength, healing, direction, or peace, we are here for you. Share as much or as little as you’d like — our prayer team will lift you up."
+      lede={t('Whether you need prayer for strength, healing, direction, or peace, we are here for you. Share as much or as little as you’d like — our prayer team will lift you up.')}
       aside={
         <>
           <div className="info dark">
@@ -30,7 +32,7 @@ export default async function PrayerPage() {
             <small>1 Peter 5:7 (KJV)</small>
           </div>
           <div className="info">
-            <h3>Pray with us</h3>
+            <h3>{t('Pray with us')}</h3>
             <p>
               {bible ? `Join us ${bible.day ? bible.day + 's' : ''} at ${bible.time.replace(':00', '')} for groups and prayer, or call ${info.phone}.` : `Call us at ${info.phone}.`}
             </p>
@@ -41,13 +43,13 @@ export default async function PrayerPage() {
     >
       <FormClient
         type="prayer"
-        label="Prayer request form"
+        label={t('Prayer request form')}
         submitLabel="Send My Request"
         fine="Prayer requests are handled with care and kept confidential."
         successTitle="We’re praying with you."
         successText="Your request has been received and our team will lift it up in prayer. You are seen, you are loved, and you are not alone."
       >
-        <Section n="01" title="What can we pray for?">
+        <Section n="01" title={t('What can we pray for?')}>
           <Chips
             name="category"
             type="checkbox"
@@ -63,14 +65,14 @@ export default async function PrayerPage() {
               ['Thanksgiving & praise', 'Thanksgiving & praise'],
             ]}
           />
-          <Field label="Your prayer request" req>
-            <textarea className="inp" name="request" required placeholder="Share what’s on your heart…" style={{ minHeight: 180 }} />
+          <Field label={t('Your prayer request')} req>
+            <textarea className="inp" name="request" required placeholder={t('Share what’s on your heart…')} style={{ minHeight: 180 }} />
           </Field>
         </Section>
-        <Section n="02" title="About you">
+        <Section n="02" title={t('About you')}>
           <PrayerAbout />
           <Chips
-            legend="Who may see this request?"
+            legend={t('Who may see this request?')}
             name="visibility"
             options={[['pastors', 'Pastors only'], ['team', 'Pastors & prayer team']]}
             defaultValue="pastors"

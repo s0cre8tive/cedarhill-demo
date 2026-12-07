@@ -1,6 +1,8 @@
 import React from 'react'
+import { getLang, getT } from '@/lib/langServer'
+import { makeT } from '@/lib/lang'
 import { GATED_PAGES, has } from '@/lib/packageView'
-import { viewPackage } from '@/lib/viewPackage'
+import { viewHas, viewPackage } from '@/lib/viewPackage'
 import type { SiteInfo } from '@/lib/site'
 import { LookTheme } from '@/looks/LookTheme'
 import '../forms.css'
@@ -22,7 +24,9 @@ export const BackArrow = () => (
   </svg>
 )
 
-export function FormShell({ decor, kicker, title, lede, extra, aside, children }: Props) {
+export async function FormShell({ decor, kicker, title, lede, extra, aside, children }: Props) {
+  const [lang, spanish] = await Promise.all([getLang(), viewHas('spanish')])
+  const t = makeT(lang)
   return (
     <div className="fp">
       <LookTheme />
@@ -37,13 +41,18 @@ export function FormShell({ decor, kicker, title, lede, extra, aside, children }
         {decor === 'glow' && <div className="glow" aria-hidden="true" />}
         {decor === 'rays' && <div className="rays" aria-hidden="true" />}
         <div className="nav">
-          <a href="/" className="brand" aria-label="Cedar Hill Church home">
+          <a href="/" className="brand" aria-label={t('Cedar Hill Church home')}>
             <img className="emblem" src="/cedarhill-logo.png" alt="" />
-            <span className="brand-mark">Cedar Hill</span>
+            <span className="brand-mark">{t('Cedar Hill')}</span>
           </a>
+          {spanish && (
+            <a className="back" href={lang === 'es' ? '?lang=en' : '?lang=es'} style={{ marginLeft: 'auto' }}>
+              {lang === 'es' ? 'English' : 'Español'}
+            </a>
+          )}
           <a className="back" href="/">
             <BackArrow />
-            Back to home
+            {t('Back to home')}
           </a>
         </div>
         <div className="intro">
@@ -57,15 +66,16 @@ export function FormShell({ decor, kicker, title, lede, extra, aside, children }
         <div className="card">{children}</div>
         <div className="aside">{aside}</div>
       </div>
-      <div className="foot">Cedar Hill Church · demo site for Kingdom Kit. Cedar Hill is fictional.</div>
+      <div className="foot">{t('Cedar Hill Church · demo site for Kingdom Kit. Cedar Hill is fictional.')}</div>
     </div>
   )
 }
 
-export function TimesCard({ info, title = 'When we gather' }: { info: SiteInfo; title?: string }) {
+export async function TimesCard({ info, title = 'When we gather' }: { info: SiteInfo; title?: string }) {
+  const t = await getT()
   return (
     <div className="info dark">
-      <h3>{title}</h3>
+      <h3>{t(title)}</h3>
       {info.services.map((s) => (
         <div className="trow" key={s.name + s.time}>
           <b>{s.name}</b>
@@ -88,16 +98,17 @@ const LINKS = [
 export async function OtherSteps({ current }: { current: string }) {
   // Leave out pages the package being viewed doesn't include.
   const pkg = await viewPackage()
+  const t = await getT()
   const open = (h: string) => {
     const f = GATED_PAGES[h.split('/')[1] ?? '']
     return !f || has(pkg, f)
   }
   return (
     <div className="info">
-      <h3>Other next steps</h3>
+      <h3>{t('Other next steps')}</h3>
       {LINKS.filter(([h]) => h !== current && open(h)).map(([h, l]) => (
         <a key={h} className="olink" href={h}>
-          {l} <span aria-hidden="true">→</span>
+          {t(l)} <span aria-hidden="true">→</span>
         </a>
       ))}
     </div>

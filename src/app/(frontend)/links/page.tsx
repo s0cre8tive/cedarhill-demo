@@ -1,4 +1,6 @@
 import React from 'react'
+import { getLang } from '@/lib/langServer'
+import { makeT } from '@/lib/lang'
 import { getHomeData } from '@/lib/site'
 import { getLookExtras } from '@/looks/extras'
 import { LookTheme } from '@/looks/LookTheme'
@@ -11,11 +13,13 @@ export const metadata = { title: 'Cedar Hill Church · Links', description: 'Eve
 
 /** Link-in-bio page for social profiles. It fills itself from the dashboard: next event, latest sermon, giving link. */
 export default async function LinksPage() {
+  const lang = await getLang()
+  const t = makeT(lang)
   const [data, x, pkg] = await Promise.all([getHomeData(), getLookExtras(), viewPackage()])
   const { info, events, sermons } = data
   const next = events[0]
   const latest = sermons[0]
-  const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
+  const day = (iso: string) => new Date(iso).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
   const sunday = info.services[0]
   const watch = latest ? (has(pkg, 'library') ? `/watch?s=${latest.id}` : latest.video || '/#watch') : null
   return (
@@ -24,17 +28,17 @@ export default async function LinksPage() {
       <main className="bio">
         <img src="/cedarhill-logo.png" alt="" />
         <h1 className="h1" style={{ fontSize: 30 }}>
-          Cedar Hill Church
+          {t('Cedar Hill Church')}
         </h1>
         <small>{[x.handle, info.cityLine.split(',')[0]].filter(Boolean).join(' · ')}</small>
-        <nav aria-label="Links">
+        <nav aria-label={t('Links')}>
           <a className="hot" href="/visit">
-            Plan your visit
-            {sunday && <span>{`${sunday.day ? `${sunday.day}s` : sunday.name} at ${sunday.time}`}</span>}
+            {t('Plan your visit')}
+            {sunday && <span>{`${sunday.day ? t(`${sunday.day}s`) : sunday.name} at ${sunday.time}`}</span>}
           </a>
           {watch && latest && (
             <a href={watch}>
-              Watch Sunday’s message
+              {t('Watch Sunday’s message')}
               <span>{latest.title}</span>
             </a>
           )}
@@ -44,9 +48,9 @@ export default async function LinksPage() {
               <span>{day(next.date)}</span>
             </a>
           )}
-          {info.givingLink && <a href={info.givingLink}>Give</a>}
-          <a href="/prayer">Ask for prayer</a>
-          <a href="/">Visit the website</a>
+          {info.givingLink && <a href={info.givingLink}>{t('Give')}</a>}
+          <a href="/prayer">{t('Ask for prayer')}</a>
+          <a href="/">{t('Visit the website')}</a>
         </nav>
         {x.socials.length > 0 && (
           <div className="soc">
