@@ -2,17 +2,20 @@ import type { AdminViewServerProps } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { redirect } from 'next/navigation'
 import React from 'react'
-import { currentChurch } from '../../churches/current'
 import { CHURCHES } from '../../churches/churches'
 import { LOOK_CSS } from '../../looks/css'
 import { LOOKS } from '../../looks/looks'
 import { pinnedPackage } from '../../lib/packageView'
+import { canInviteStaff } from '../../lib/setupEndpoints'
+import { SAMPLE, STARTER_INFO } from '../../lib/starter'
 import { SetupClient, type SetupStart } from './SetupClient'
 
 /**
- * /admin/setup: the questionnaire a church answers at first sign-in. Six short screens: church name,
- * design, logo, colors, where and when, and the homepage headline. The answers are saved to
- * Brand & Church Details and Service Times & Contact, where staff can change them later.
+ * /admin/setup: the questionnaire a church answers at first sign-in. Ten short screens: church name,
+ * design, logo, colors, where and when, homepage words, pastors, ministries, photos, and links
+ * (an eleventh, inviting staff, shows for the Pastor / Admin on a church's own site). The answers are
+ * saved to the same places staff edit later: Brand & Church Details, Service Times & Contact, Leaders,
+ * Ministries, Photos, and Social. It ends on a checklist of what is theirs and what is still a sample.
  */
 export async function Setup({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
@@ -22,23 +25,36 @@ export async function Setup({ initPageResult, params, searchParams }: AdminViewS
   const role = (user as unknown as { role?: string }).role
   if (role !== 'admin' && role !== 'editor') redirect(admin)
 
-  const [brand, info, church] = await Promise.all([
+  const [brand, info, extras, leaders, ministries, photos] = await Promise.all([
     payload.findGlobal({ slug: 'brand', depth: 1 }),
     payload.findGlobal({ slug: 'church-info', depth: 0 }),
-    currentChurch(),
+    payload.findGlobal({ slug: 'site-extras', depth: 0 }),
+    payload.find({ collection: 'leaders', sort: 'order', limit: 20, depth: 1, pagination: false }),
+    payload.find({ collection: 'ministries', sort: 'order', limit: 40, depth: 0, pagination: false }),
+    payload.find({ collection: 'media', limit: 300, depth: 0, pagination: false }),
   ])
+  // Sample pastors and ministries are not offered back as the church's own: those screens start empty,
+  // and the samples are replaced when the church adds its first.
+  const sampleLeaders = leaders.docs.every((l) => SAMPLE.leaders.includes(l.name))
+  const sampleMinistries = ministries.docs.every((m) => SAMPLE.ministries.includes(m.name))
+  const ownPhotos = photos.docs.filter((p) => !String(p.filename ?? '').startsWith(SAMPLE.photoPrefix))
+  const count = (spot: string) => ownPhotos.filter((p) => p.spot === spot).length
+  const sp = (await searchParams) as Record<string, string | string[] | undefined> | undefined
+  const openAt = typeof sp?.step === 'string' ? sp.step : ''
   const demo = !pinnedPackage()
-  // On the demo the form starts empty, so a visitor sees their own answers take over a sample site.
-  const fresh = demo && !brand.setupDone
+  // Until the setup has been finished once, the form starts empty: on the demo so a visitor sees their own
+  // answers take over a sample site, and on a new church's site so it never opens pre-filled with the sample
+  // church's address. (A site whose details were already typed into Service Times & Contact keeps them.)
+  const fresh = !brand.setupDone && (demo || !info.street || info.street === STARTER_INFO.street)
   const url = (v: unknown) => (v && typeof v === 'object' ? ((v as { url?: string | null }).url ?? '') : '')
   const token = (slug: string, name: string) => LOOK_CSS[slug]?.match(new RegExp(`--${name}:(#[0-9A-Fa-f]{6})`))?.[1]
 
   const start: SetupStart = {
     demo,
     done: Boolean(brand.setupDone),
-    name: fresh ? '' : brand.name || church.name,
-    short: fresh ? '' : brand.short || church.short,
-    town: fresh ? '' : brand.town || church.town,
+    name: brand.name || '',
+    short: brand.short || '',
+    town: brand.town || '',
     look: String(info.look || 'cedar'),
     logo: url(brand.logo),
     logoDark: url(brand.logoDark),
@@ -54,6 +70,20 @@ export async function Setup({ initPageResult, params, searchParams }: AdminViewS
     headline2: fresh ? '' : brand.headline2 || '',
     lede: fresh ? '' : brand.lede || '',
     about: fresh ? '' : brand.about || '',
+    liveLink: fresh ? '' : info.liveLink || '',
+    handle: fresh ? '' : extras.handle || brand.handle || '',
+    instagram: fresh ? '' : extras.instagram || '',
+    facebook: fresh ? '' : extras.facebook || '',
+    youtube: fresh ? '' : extras.youtube || '',
+    tiktok: fresh ? '' : extras.tiktok || '',
+    notifyEmail: fresh ? '' : brand.notifyEmail || '',
+    leaders: sampleLeaders ? [] : leaders.docs.map((l) => ({ id: l.id, name: l.name, title: l.title || '', bio: l.bio || '', photo: url(l.photo) })),
+    replaceLeaders: sampleLeaders ? leaders.docs.map((l) => l.id) : [],
+    ministries: sampleMinistries ? [] : ministries.docs.map((m) => ({ id: m.id, name: m.name, meets: m.meets || '', leaderName: m.leaderName || '', tagline: m.tagline || '' })),
+    replaceMinistries: sampleMinistries ? ministries.docs.map((m) => m.id) : [],
+    photoCounts: { hero: count('hero'), gallery: count('gallery'), visit: count('visit') },
+    canInvite: role === 'admin' && canInviteStaff(),
+    openAt,
     looks: LOOKS.map((l) => ({
       slug: l.slug,
       name: l.name,

@@ -1,6 +1,7 @@
 import type { Payload, TypedUser, Where } from 'payload'
 import React from 'react'
 import { ResetDemo } from './ResetDemo'
+import { setupChecklist } from '../../lib/setupChecklist'
 import { emailService } from '../../lib/emailList'
 import { missingPeople } from '../../lib/care'
 import { openServeShifts } from '../../lib/recap'
@@ -52,6 +53,10 @@ const ago = (iso: string) => {
 export const Welcome = async ({ payload, user }: Props) => {
   const church = await currentChurch()
   const setupDone = Boolean((await payload.findGlobal({ slug: 'brand', depth: 0 })).setupDone)
+  // After setup: what is still sample content. On the demo, only for the visitor who set up their own church.
+  const staff = (user as unknown as U)?.role === 'admin' || (user as unknown as U)?.role === 'editor'
+  const checklist = staff && setupDone && (pinnedPackage() || church.fromSetup) ? await setupChecklist(payload, payload.config.routes.admin) : []
+  const todo = checklist.filter((i) => !i.done)
   const admin = payload.config.routes.admin
   const u = user as unknown as U
   const first = String(u?.name ?? '').split(' ')[0]
@@ -355,6 +360,30 @@ export const Welcome = async ({ payload, user }: Props) => {
           </div>
           <i aria-hidden="true">{setupDone ? 'Open →' : 'Start →'}</i>
         </a>
+      )}
+
+      {checklist.length > 0 && todo.length > 0 && (
+        <section className="ch-todo" aria-label="Finish setting up">
+          <header>
+            <b>
+              Finish setting up: {checklist.length - todo.length} of {checklist.length} done
+            </b>
+            <span className="ch-todo__bar" aria-hidden="true">
+              <i style={{ width: `${Math.round(((checklist.length - todo.length) / checklist.length) * 100)}%` }} />
+            </span>
+          </header>
+          <ul>
+            {todo.map((i) => (
+              <li key={i.key}>
+                <div>
+                  <b>{i.label}</b>
+                  <span>{i.note}</span>
+                </div>
+                <a href={i.href}>{i.action} →</a>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {teamCommOn() && user && (

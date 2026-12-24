@@ -2170,7 +2170,7 @@ button.ch-btn:disabled { opacity: 0.55; cursor: default; }
   display: grid; gap: 6px;
   > span { font-weight: 700; font-size: 14.5px; }
   small { color: #5d5876; font-size: 13px; line-height: 1.4; }
-  input[type='text'], textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #dcd6ee; background: #fff; color: var(--ch-ink); font: inherit; font-size: 16px; }
+  input[type='text'], input[type='email'], textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #dcd6ee; background: #fff; color: var(--ch-ink); font: inherit; font-size: 16px; }
   input:focus, textarea:focus { outline: 3px solid color-mix(in srgb, var(--ch-violet) 35%, transparent); border-color: var(--ch-violet); }
 }
 .ch-setup__color div { display: flex; gap: 10px; }
@@ -2204,7 +2204,68 @@ button.ch-btn:disabled { opacity: 0.55; cursor: default; }
 .ch-setup__add { justify-self: start; padding: 0; border: 0; background: none; color: var(--ch-violet); font: inherit; font-weight: 800; cursor: pointer; }
 .ch-setup__fine { margin: 0; font-size: 13.5px; line-height: 1.5; color: #5d5876; }
 .ch-setup__error { margin: 16px 0 0; padding: 12px 16px; border-radius: 12px; background: #fff1ec; color: #9a2c06; font-weight: 700; }
-.ch-setup__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+.ch-setup__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; > .ch-setup__row { align-items: center; justify-content: flex-end; margin-left: auto; } }
 .ch-setup__skip { font-weight: 700; color: #5d5876; }
 .ch-setup__row { display: flex; flex-wrap: wrap; gap: 12px; }
 .ch-setup__done { display: grid; gap: 16px; justify-items: start; padding: 40px 0; p { margin: 0; max-width: 620px; font-size: 17px; line-height: 1.55; } }
+
+
+/* Setup: pastors, ministries, photos, the closing checklist */
+.ch-setup__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ch-setup__add--quiet { color: #5d5876; font-weight: 700; font-size: 14px; }
+.ch-setup__person {
+  display: grid; grid-template-columns: 112px 1fr; gap: 18px; padding: 18px; border-radius: 16px; border: 1.5px solid #e7e2f5;
+  @media (max-width: 560px) { grid-template-columns: 1fr; }
+}
+.ch-setup__face {
+  display: grid; gap: 8px; align-content: start; cursor: pointer;
+  div { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; overflow: hidden; background: var(--ch-bg2); box-shadow: inset 0 0 0 1.5px #dcd6ee; }
+  img { width: 100%; height: 100%; object-fit: cover; }
+  em { font-style: normal; font-weight: 700; font-size: 13.5px; color: #5d5876; }
+  input { width: 112px; font-size: 12px; }
+}
+.ch-setup__chips {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  button { padding: 9px 15px; border-radius: 999px; border: 1.5px solid #dcd6ee; background: #fff; color: var(--ch-ink); font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+  button.is-on { background: var(--ch-violet); border-color: var(--ch-violet); color: #fff; }
+}
+.ch-setup__min {
+  display: grid; grid-template-columns: 1.1fr 1.4fr 1.2fr 1fr 44px; gap: 8px;
+  input { min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #dcd6ee; font: inherit; font-size: 15.5px; color: var(--ch-ink); background: #fff; }
+  button { border-radius: 12px; border: 1.5px solid #dcd6ee; background: #fff; font-size: 20px; cursor: pointer; color: var(--ch-ink); }
+  @media (max-width: 760px) { grid-template-columns: 1fr 1fr; padding: 12px; border-radius: 14px; border: 1.5px solid #e7e2f5; button { grid-column: 1 / -1; height: 40px; } }  @media (max-width: 560px) { grid-template-columns: 1fr; }
+}
+.ch-setup__photos { display: grid; gap: 8px; h2 small { font-size: 13px; font-weight: 700; color: #5d5876; } }
+.ch-setup__thumbs {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px;
+  figure { position: relative; display: grid; gap: 6px; margin: 0; }
+  img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+  figure input { min-width: 0; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #dcd6ee; font: inherit; font-size: 14px; color: var(--ch-ink); }
+  figure button { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(28, 22, 51, 0.82); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+}
+.ch-setup__pick {
+  display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 12px; border: 2px dashed #cfc7e8; cursor: pointer; position: relative;
+  em { font-style: normal; font-weight: 800; color: var(--ch-violet); font-size: 14.5px; }
+  input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  &:focus-within { outline: 3px solid color-mix(in srgb, var(--ch-violet) 35%, transparent); }
+}
+.ch-setup__check, .ch-todo {
+  width: 100%;
+  ul { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #fff; box-shadow: 0 1px 0 #e7e2f5, 0 6px 22px rgba(28, 22, 51, 0.05); }
+  li > i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #cfc7e8; font-style: normal; font-weight: 800; font-size: 14px; color: #fff; }
+  li.is-done > i { background: #1f7a4d; border-color: #1f7a4d; }
+  li div { display: grid; gap: 2px; min-width: 0; }
+  li b { font-size: 15.5px; }
+  li span { font-size: 13.5px; line-height: 1.4; color: #5d5876; }
+  li a { font-weight: 800; font-size: 14px; white-space: nowrap; color: var(--ch-violet); }
+  @media (max-width: 560px) { li { grid-template-columns: auto 1fr; } li a { grid-column: 2; } }
+}
+.ch-todo {
+  margin: 0 0 22px; padding: 18px 20px; border-radius: 18px; background: var(--ch-bg2); color: var(--ch-ink);
+  header { display: grid; gap: 10px; }
+  header b { font-size: 18px; }
+  li { grid-template-columns: 1fr auto; }
+  @media (max-width: 560px) { li { grid-template-columns: 1fr; } li a { grid-column: 1; } }
+}
+.ch-todo__bar { display: block; height: 8px; border-radius: 999px; background: #fff; overflow: hidden; i { display: block; height: 100%; border-radius: 999px; background: #1f7a4d; } }

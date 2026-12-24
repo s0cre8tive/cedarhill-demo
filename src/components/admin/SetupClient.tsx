@@ -1,10 +1,17 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { contrast, isHex, readable, textOn } from '../../churches/color'
+import type { ChecklistItem } from '../../lib/setupChecklist'
 
+type Id = string | number
 type Service = { name: string; day: string; time: string }
 type LookCard = { slug: string; name: string; tier: string; blurb: string; bg: string; main: string; accent: string; sample: string }
+type LeaderRow = { id?: Id; name: string; title: string; bio: string; photo: string; file?: File | null }
+type MinistryRow = { id?: Id; name: string; meets: string; leaderName: string; tagline: string }
+type Spot = 'hero' | 'gallery' | 'visit'
+type Pick = { file: File; alt: string; url: string }
+
 export type SetupStart = {
   demo: boolean
   done: boolean
@@ -26,64 +33,131 @@ export type SetupStart = {
   headline2: string
   lede: string
   about: string
+  liveLink: string
+  handle: string
+  instagram: string
+  facebook: string
+  youtube: string
+  tiktok: string
+  notifyEmail: string
+  leaders: LeaderRow[]
+  /** Sample pastors to remove when the church adds its own. */
+  replaceLeaders: Id[]
+  ministries: MinistryRow[]
+  replaceMinistries: Id[]
+  photoCounts: Record<Spot, number>
+  canInvite: boolean
+  openAt: string
   looks: LookCard[]
 }
 
-const STEPS = ['Your church', 'Design', 'Logo', 'Colors', 'Where and when', 'Homepage words'] as const
+const ALL_STEPS = [
+  { key: 'church', tab: 'Your church', title: 'Tell us about your church' },
+  { key: 'design', tab: 'Design', title: 'Pick your design' },
+  { key: 'logo', tab: 'Logo', title: 'Add your logo' },
+  { key: 'colors', tab: 'Colors', title: 'Choose your colors' },
+  { key: 'where', tab: 'Where and when', title: 'Where and when you meet' },
+  { key: 'words', tab: 'Homepage words', title: 'Words for your homepage' },
+  { key: 'pastors', tab: 'Pastors', title: 'Who leads your church' },
+  { key: 'ministries', tab: 'Ministries', title: 'Your ministries' },
+  { key: 'photos', tab: 'Photos', title: 'Add your photos' },
+  { key: 'connect', tab: 'Links', title: 'Stay connected' },
+  { key: 'team', tab: 'Your team', title: 'Invite your team' },
+] as const
+type StepKey = (typeof ALL_STEPS)[number]['key']
 
-/** Saves one global through the dashboard's own API (the signed-in staff member's permissions apply). */
-async function save(slug: string, data: Record<string, unknown>) {
-  const res = await fetch(`/api/globals/${slug}`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-  if (!res.ok) {
-    const j = await res.json().catch(() => null)
-    throw new Error(j?.errors?.[0]?.message || `Could not save (${res.status}).`)
-  }
+/** Ministries most churches have. Tapping one adds it; every name can be changed. */
+const MINISTRY_IDEAS: Array<Omit<MinistryRow, 'id' | 'leaderName'>> = [
+  { name: 'Kids', tagline: 'Birth through 5th grade', meets: 'Sundays · during service' },
+  { name: 'Youth', tagline: 'Middle and high school', meets: 'Wednesdays · 7:00 PM' },
+  { name: 'Worship Team', tagline: 'Musicians, singers and tech', meets: 'Thursdays · rehearsal' },
+  { name: 'Small Groups', tagline: 'Study, prayer and friendship in homes', meets: 'Weeknights' },
+  { name: 'Prayer Team', tagline: 'Standing with you in prayer', meets: 'Sundays · before service' },
+  { name: 'Outreach', tagline: 'Serving our neighbors', meets: 'Saturdays' },
+  { name: 'Men', tagline: 'Brotherhood and Bible study', meets: 'First Saturday · 8:00 AM' },
+  { name: 'Women', tagline: 'Friendship and Bible study', meets: 'Second Saturday · 10:00 AM' },
+  { name: 'Young Adults', tagline: 'College and twenties', meets: 'Fridays · 7:00 PM' },
+  { name: 'Seniors', tagline: 'Fellowship for 55 and up', meets: 'Tuesdays · 11:00 AM' },
+  { name: 'Marriage', tagline: 'Stronger together', meets: 'Monthly' },
+  { name: 'Welcome Team', tagline: 'Greeters, ushers and coffee', meets: 'Sundays' },
+]
+
+const PHOTO_SPOTS: Array<{ spot: Spot; label: string; hint: string; max: number; alt: string }> = [
+  { spot: 'hero', label: 'Header photos', hint: 'The big photos at the top of your homepage. Wide photos of your people worshipping or together work best.', max: 3, alt: 'worship service' },
+  { spot: 'gallery', label: 'Around the page', hint: 'Shown beside About and in the photo strip: fellowship, kids, serving.', max: 3, alt: 'church family' },
+  { spot: 'visit', label: 'Plan your visit', hint: 'One friendly photo: your front door, a greeter, your lobby.', max: 1, alt: 'welcome' },
+]
+
+const json = { 'Content-Type': 'application/json' }
+async function send(url: string, method: string, data?: Record<string, unknown>) {
+  const res = await fetch(url, { method, credentials: 'include', headers: data ? json : undefined, body: data ? JSON.stringify(data) : undefined })
+  const j = await res.json().catch(() => null)
+  if (!res.ok) throw new Error(j?.errors?.[0]?.message || j?.error || `Could not save (${res.status}).`)
+  return j
 }
+/** Saves one settings page through the dashboard's own API (the signed-in staff member's permissions apply). */
+const saveGlobal = (slug: string, data: Record<string, unknown>) => send(`/api/globals/${slug}`, 'POST', data)
+
 /**
- * Logos straight from a designer are often huge. The site never shows one wider than a few hundred pixels,
- * and the host refuses uploads over about 4 MB, so big ones are scaled down in the browser first.
- * PNG keeps a clear background. SVG files are small already and pass through untouched.
+ * Files straight from a designer or a phone are often huge, and the host refuses uploads over about 4 MB,
+ * so big ones are scaled down in the browser first. Logos stay PNG to keep a clear background; photos become
+ * JPEG. SVG files are small already and pass through untouched.
  */
-async function shrink(file: File): Promise<File> {
+async function shrink(file: File, kind: 'logo' | 'photo'): Promise<File> {
   if (file.type === 'image/svg+xml') return file
   try {
     const img = await createImageBitmap(file)
-    const max = 1600
+    const max = kind === 'logo' ? 1600 : 2400
     const scale = Math.min(1, max / Math.max(img.width, img.height))
     if (scale === 1 && file.size < 1_500_000) return file
     const canvas = document.createElement('canvas')
     canvas.width = Math.round(img.width * scale)
     canvas.height = Math.round(img.height * scale)
     canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
-    return blob ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.png', { type: 'image/png' }) : file
+    const type = kind === 'logo' ? 'image/png' : 'image/jpeg'
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, type, 0.86))
+    return blob ? new File([blob], file.name.replace(/\.[^.]+$/, '') + (kind === 'logo' ? '.png' : '.jpg'), { type }) : file
   } catch {
     return file
   }
 }
 
-async function upload(original: File, alt: string): Promise<string | number> {
-  const file = await shrink(original)
+async function upload(original: File, alt: string, spot: string, kind: 'logo' | 'photo'): Promise<Id> {
+  const file = await shrink(original, kind)
   const body = new FormData()
   body.append('file', file)
-  body.append('_payload', JSON.stringify({ alt, spot: 'library' }))
+  body.append('_payload', JSON.stringify({ alt, spot }))
   const res = await fetch('/api/media', { method: 'POST', credentials: 'include', body })
   const j = await res.json().catch(() => null)
-  if (!res.ok || !j?.doc?.id) throw new Error('That logo could not be uploaded.')
+  if (!res.ok || !j?.doc?.id) throw new Error('That file could not be uploaded.')
   return j.doc.id
 }
 
+const blankLeader = (): LeaderRow => ({ name: '', title: '', bio: '', photo: '' })
+
 export function SetupClient({ start, admin }: { start: SetupStart; admin: string }) {
-  const [step, setStep] = useState(0)
+  const STEPS = useMemo(() => ALL_STEPS.filter((s) => s.key !== 'team' || start.canInvite), [start.canInvite])
+  const [step, setStep] = useState(() => Math.max(0, STEPS.findIndex((s) => s.key === start.openAt)))
+  // Coming back to fix one thing: every screen is open, not only the ones already passed.
+  const [reached, setReached] = useState(() => (start.done || start.openAt ? STEPS.length - 1 : 0))
   const [a, setA] = useState(start)
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [darkFile, setDarkFile] = useState<File | null>(null)
   const [ownColors, setOwnColors] = useState(Boolean(start.main || start.accent))
+  const [leaders, setLeaders] = useState<LeaderRow[]>(start.leaders.length ? start.leaders : [blankLeader()])
+  const [ministries, setMinistries] = useState<MinistryRow[]>(start.ministries)
+  const [picks, setPicks] = useState<Record<Spot, Pick[]>>({ hero: [], gallery: [], visit: [] })
+  const [invite, setInvite] = useState({ name: '', email: '', role: 'editor' })
+  const [invited, setInvited] = useState<string[]>([])
+  const [inviteNote, setInviteNote] = useState('')
   const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState('')
   const [error, setError] = useState('')
   const [finished, setFinished] = useState(false)
-  const [logoMissed, setLogoMissed] = useState(false)
+  const [missed, setMissed] = useState<string[]>([])
+  const [list, setList] = useState<ChecklistItem[] | null>(null)
 
+  const key: StepKey = STEPS[step].key
   const set = <K extends keyof SetupStart>(k: K, v: SetupStart[K]) => setA((p) => ({ ...p, [k]: v }))
   const look = a.looks.find((l) => l.slug === a.look) ?? a.looks[0]
   const logoUrl = useMemo(() => (logoFile ? URL.createObjectURL(logoFile) : a.logo), [logoFile, a.logo])
@@ -95,25 +169,64 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const linkColor = readable(main, look.bg)
   const adjusted = ownColors && isHex(a.main) && linkColor.toUpperCase() !== a.main.toUpperCase()
 
-  const problem = (): string => {
-    if (step === 0 && !a.name.trim()) return 'Add your church’s name to continue.'
-    if (step === 3 && ownColors && ((a.main && !isHex(a.main)) || (a.accent && !isHex(a.accent)))) return 'Colors need a six-digit code, like #5B3FD9.'
-    if (step === 4 && a.services.some((s) => s.name.trim() && !s.time.trim())) return 'Add a time for each service, or remove the empty one.'
+  useEffect(() => {
+    if (finished) fetch('/api/setup-checklist', { credentials: 'include' }).then((r) => r.json()).then((j) => setList(j.items ?? [])).catch(() => setList([]))
+  }, [finished])
+
+  const email = (v: string) => !v.trim() || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim())
+  const link = (v: string) => !v.trim() || /^https?:\/\/\S+\.\S+/.test(v.trim())
+  const problemAt = (k: StepKey): string => {
+    if (k === 'church' && !a.name.trim()) return 'Add your church’s name to continue.'
+    if (k === 'colors' && ownColors && ((a.main && !isHex(a.main)) || (a.accent && !isHex(a.accent)))) return 'Colors need a six-digit code, like #5B3FD9.'
+    if (k === 'where' && a.services.some((s) => s.name.trim() && !s.time.trim())) return 'Add a time for each service, or remove the empty one.'
+    if (k === 'where' && !link(a.givingLink)) return 'The giving link should start with https://'
+    if (k === 'pastors' && leaders.some((l) => !l.name.trim() && (l.title.trim() || l.bio.trim() || l.file))) return 'Add a name for each person, or remove the empty one.'
+    if (k === 'ministries' && ministries.some((m) => !m.name.trim())) return 'Give each ministry a name, or remove the empty one.'
+    if (k === 'connect' && !email(a.notifyEmail)) return 'That email address does not look right.'
+    if (k === 'connect' && [a.instagram, a.facebook, a.youtube, a.tiktok, a.liveLink].some((v) => !link(v))) return 'Links should be the full address, starting with https://'
     return ''
   }
+  const go = (i: number) => {
+    setError('')
+    setStep(i)
+    setReached((r) => Math.max(r, i))
+    window.scrollTo({ top: 0 })
+  }
   const next = () => {
-    const p = problem()
+    const p = problemAt(key)
     setError(p)
-    if (!p) setStep((s) => Math.min(s + 1, STEPS.length - 1))
+    if (!p) go(Math.min(step + 1, STEPS.length - 1))
+  }
+
+  async function sendInvite() {
+    setInviteNote('')
+    if (!invite.name.trim() || !invite.email.trim() || !email(invite.email)) return setInviteNote('Add their name and a working email address.')
+    setBusy(true)
+    try {
+      await send('/api/setup-invite', 'POST', invite)
+      setInvited((p) => [...p, `${invite.name.trim()} (${invite.email.trim()})`])
+      setInvite({ name: '', email: '', role: invite.role })
+    } catch (e) {
+      setInviteNote((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function finish() {
-    const p = problem()
-    if (p) return setError(p)
+    for (const [i, s] of STEPS.entries()) {
+      const p = problemAt(s.key)
+      if (p) {
+        go(i)
+        return setError(p)
+      }
+    }
     setBusy(true)
     setError('')
+    const failed: string[] = []
     try {
       const name = a.name.trim()
+      const short = a.short.trim() || name
       const brand: Record<string, unknown> = {
         setupDone: true,
         name,
@@ -125,20 +238,22 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         headline2: a.headline2.trim(),
         lede: a.lede.trim(),
         about: a.about.trim(),
+        handle: a.handle.trim(),
+        notifyEmail: a.notifyEmail.trim() || null,
       }
-      // A logo that won't upload shouldn't lose the rest of the answers: finish without it and say so.
-      let missed = false
-      for (const [key, file, alt] of [['logo', logoFile, `${name} logo`], ['logoDark', darkFile, `${name} logo for dark backgrounds`]] as const) {
+      // A file that won't upload shouldn't lose the rest of the answers: finish without it and say so.
+      setProgress('Saving your logo…')
+      for (const [k, file, alt, what] of [['logo', logoFile, `${name} logo`, 'your logo'], ['logoDark', darkFile, `${name} logo for dark backgrounds`, 'your logo for dark backgrounds']] as const) {
         if (!file) continue
         try {
-          brand[key] = await upload(file, alt)
+          brand[k] = await upload(file, alt, 'library', 'logo')
         } catch {
-          missed = true
+          failed.push(what)
         }
       }
-      setLogoMissed(missed)
       // Service times and contact first, so the design switch and the brand land on a complete site.
-      await save('church-info', {
+      setProgress('Saving your details…')
+      await saveGlobal('church-info', {
         look: a.look,
         services: a.services.filter((s) => s.name.trim() && s.time.trim()).map((s) => ({ name: s.name.trim(), day: s.day.trim(), time: s.time.trim() })),
         street: a.street.trim(),
@@ -146,29 +261,79 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         phone: a.phone.trim(),
         email: a.email.trim(),
         givingLink: a.givingLink.trim(),
+        liveLink: a.liveLink.trim(),
       })
-      await save('brand', brand)
+      await saveGlobal('site-extras', { handle: a.handle.trim(), instagram: a.instagram.trim(), facebook: a.facebook.trim(), youtube: a.youtube.trim(), tiktok: a.tiktok.trim() })
+
+      // Pastors: the church's list replaces the samples. Anyone removed from the list is removed from the site.
+      const people = leaders.filter((l) => l.name.trim())
+      if (people.length) {
+        setProgress('Adding your pastors…')
+        const keep = new Set(people.map((l) => l.id).filter(Boolean))
+        for (const id of [...a.replaceLeaders, ...start.leaders.map((l) => l.id!).filter((id) => !keep.has(id))]) await send(`/api/leaders/${id}`, 'DELETE').catch(() => null)
+        for (const [i, l] of people.entries()) {
+          const data: Record<string, unknown> = { name: l.name.trim(), title: l.title.trim(), bio: l.bio.trim(), order: i + 1 }
+          if (l.file) {
+            try {
+              data.photo = await upload(l.file, `Portrait of ${l.name.trim()}`, 'library', 'photo')
+            } catch {
+              failed.push(`the photo of ${l.name.trim()}`)
+            }
+          }
+          await send(l.id ? `/api/leaders/${l.id}` : '/api/leaders', l.id ? 'PATCH' : 'POST', data)
+        }
+      }
+
+      const groups = ministries.filter((m) => m.name.trim())
+      if (groups.length) {
+        setProgress('Adding your ministries…')
+        const keep = new Set(groups.map((m) => m.id).filter(Boolean))
+        for (const id of [...a.replaceMinistries, ...start.ministries.map((m) => m.id!).filter((id) => !keep.has(id))]) await send(`/api/ministries/${id}`, 'DELETE').catch(() => null)
+        for (const [i, m] of groups.entries()) {
+          const data = { name: m.name.trim(), tagline: m.tagline.trim(), meets: m.meets.trim(), leaderName: m.leaderName.trim(), order: i + 1 }
+          await send(m.id ? `/api/ministries/${m.id}` : '/api/ministries', m.id ? 'PATCH' : 'POST', data)
+        }
+      }
+
+      // Photos last: they are the slowest, and the newest upload for a spot shows first, so the first pick goes in last.
+      const chosen = PHOTO_SPOTS.flatMap((s) => [...picks[s.spot]].reverse().map((p) => ({ ...p, spot: s.spot, fallback: `${short}: ${s.alt}` })))
+      for (const [i, p] of chosen.entries()) {
+        setProgress(`Uploading photo ${i + 1} of ${chosen.length}…`)
+        try {
+          await upload(p.file, p.alt.trim() || p.fallback, p.spot, 'photo')
+        } catch {
+          failed.push(`the photo “${p.file.name}”`)
+        }
+      }
+
+      setProgress('Finishing up…')
+      await saveGlobal('brand', brand)
+      setMissed(failed)
       setFinished(true)
+      window.scrollTo({ top: 0 })
     } catch (e) {
-      setError((e as Error).message)
+      setError(`${(e as Error).message} Your earlier answers are still here: press Finish to try again.`)
     } finally {
       setBusy(false)
+      setProgress('')
     }
   }
 
   if (finished) {
+    const groups: Array<{ id: ChecklistItem['group']; title: string }> = [
+      { id: 'basics', title: 'The basics' },
+      { id: 'content', title: 'Make it yours' },
+      { id: 'extras', title: 'Good to have' },
+    ]
+    const left = list?.filter((i) => !i.done).length ?? 0
     return (
       <div className="ch-setup__done">
-        <p className="ch-setup__kicker">All set</p>
-        <h1>{a.name.trim()} is ready.</h1>
-        <p>
-          Your name, logo, colors and service times are on every page, every form and this dashboard. The photos, events and sermons are samples:
-          replace them with your own from the menu on the left.
-        </p>
-        {logoMissed && (
+        <p className="ch-setup__kicker">Saved</p>
+        <h1>{a.name.trim()} is on the site.</h1>
+        <p>Your answers are on every page, every form and this dashboard.{list && (left ? ` ${left} ${left === 1 ? 'thing is' : 'things are'} left before it is fully yours.` : ' Everything on the list is yours. Nicely done.')}</p>
+        {missed.length > 0 && (
           <p className="ch-setup__error" role="alert" style={{ marginTop: 0 }}>
-            Everything was saved except your logo, which could not be uploaded. Your name shows in text for now. Try adding the logo again under Website →
-            Brand &amp; Church Details, using a PNG or JPG under 4 MB.
+            Everything was saved except {missed.join(', ')}, which could not be uploaded. Try again from the list below, using a PNG or JPG.
           </p>
         )}
         <div className="ch-setup__row">
@@ -179,21 +344,56 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
             Go to the dashboard
           </a>
         </div>
+        {list === null ? (
+          <p className="ch-setup__fine">Checking what is left…</p>
+        ) : (
+          groups.map((g) => {
+            const items = list.filter((i) => i.group === g.id)
+            if (!items.length) return null
+            return (
+              <section key={g.id} className="ch-setup__check" aria-label={g.title}>
+                <h2 className="ch-setup__h2">{g.title}</h2>
+                <ul>
+                  {items.map((i) => (
+                    <li key={i.key} className={i.done ? 'is-done' : ''}>
+                      <i aria-hidden="true">{i.done ? '✓' : ''}</i>
+                      <div>
+                        <b>{i.label}</b>
+                        <span>{i.note}</span>
+                      </div>
+                      <a href={i.href}>{i.done ? 'Change' : i.action}</a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          })
+        )}
         <p className="ch-setup__fine">
-          Change any of this later under Website → Brand &amp; Church Details and Service Times &amp; Contact.
+          This list stays on your dashboard home until everything is done. Change any answer later under Website in the menu.
           {a.demo && ' This is the demo, so your answers are cleared when it resets overnight.'}
         </p>
       </div>
     )
   }
 
-  const field = (label: string, key: keyof SetupStart, props: React.InputHTMLAttributes<HTMLInputElement> = {}, hint?: string) => (
+  const field = (label: string, k: keyof SetupStart, props: React.InputHTMLAttributes<HTMLInputElement> = {}, hint?: string) => (
     <label className="ch-setup__field">
       <span>{label}</span>
-      <input type="text" value={String(a[key] ?? '')} onChange={(e) => set(key, e.target.value as never)} {...props} />
+      <input type="text" value={String(a[k] ?? '')} onChange={(e) => set(k, e.target.value as never)} {...props} />
       {hint && <small>{hint}</small>}
     </label>
   )
+  const setLeader = (i: number, patch: Partial<LeaderRow>) => setLeaders((p) => p.map((l, j) => (j === i ? { ...l, ...patch } : l)))
+  const setMinistry = (i: number, patch: Partial<MinistryRow>) => setMinistries((p) => p.map((m, j) => (j === i ? { ...m, ...patch } : m)))
+  // "Harvest Kids" still counts as Kids, so the chip stays ticked after a rename. Whole words only: Men is not Women.
+  const matches = (m: MinistryRow, name: string) => new RegExp(`(^|\\s)${name}(\\s|$)`, 'i').test(m.name.trim())
+  const has = (name: string) => ministries.some((m) => matches(m, name))
+  const addPhotos = (spot: Spot, max: number, files: FileList | null) => {
+    if (!files) return
+    const added = [...files].filter((f) => f.type.startsWith('image/')).map((file) => ({ file, alt: '', url: URL.createObjectURL(file) }))
+    setPicks((p) => ({ ...p, [spot]: [...p[spot], ...added].slice(0, max) }))
+  }
 
   return (
     <div className="ch-setup__in">
@@ -201,12 +401,12 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         <p className="ch-setup__kicker">
           Step {step + 1} of {STEPS.length}
         </p>
-        <h1>{['Tell us about your church', 'Pick your design', 'Add your logo', 'Choose your colors', 'Where and when you meet', 'Words for your homepage'][step]}</h1>
+        <h1>{STEPS[step].title}</h1>
         <ol className="ch-setup__steps" aria-label="Setup steps">
           {STEPS.map((s, i) => (
-            <li key={s} className={i === step ? 'is-on' : i < step ? 'is-done' : ''}>
-              <button type="button" onClick={() => i < step && setStep(i)} disabled={i > step} aria-current={i === step ? 'step' : undefined}>
-                {s}
+            <li key={s.key} className={i === step ? 'is-on' : i <= reached ? 'is-done' : ''}>
+              <button type="button" onClick={() => i <= reached && i !== step && go(i)} disabled={i > reached} aria-current={i === step ? 'step' : undefined}>
+                {s.tab}
               </button>
             </li>
           ))}
@@ -214,7 +414,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
       </header>
 
       <div className="ch-setup__body">
-        {step === 0 && (
+        {key === 'church' && (
           <div className="ch-setup__grid">
             {field('Church name', 'name', { placeholder: 'Grace Community Church', autoFocus: true })}
             {field('Short name', 'short', { placeholder: 'Grace Community' }, 'How people say it. Leave empty and we’ll shorten the full name.')}
@@ -222,7 +422,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
           </div>
         )}
 
-        {step === 1 && (
+        {key === 'design' && (
           <>
             <p className="ch-setup__lead">Every design shows the same content, so you can switch later without losing anything.</p>
             <div className="ch-setup__looks" role="radiogroup" aria-label="Design">
@@ -245,7 +445,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
           </>
         )}
 
-        {step === 2 && (
+        {key === 'logo' && (
           <>
             <p className="ch-setup__lead">A PNG with a clear background works best. No logo yet? Skip this and your name shows in text.</p>
             <div className="ch-setup__grid ch-setup__grid--2">
@@ -274,7 +474,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
           </>
         )}
 
-        {step === 3 && (
+        {key === 'colors' && (
           <>
             <div className="ch-setup__choice" role="radiogroup" aria-label="Colors">
               <button type="button" role="radio" aria-checked={!ownColors} className={!ownColors ? 'is-on' : ''} onClick={() => setOwnColors(false)}>
@@ -312,13 +512,13 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
           </>
         )}
 
-        {step === 4 && (
+        {key === 'where' && (
           <>
             <div className="ch-setup__grid ch-setup__grid--2">
               {field('Street address', 'street', { placeholder: '120 Main Street' })}
               {field('City, State ZIP', 'cityLine', { placeholder: 'Annapolis, MD 21401' })}
               {field('Phone', 'phone', { placeholder: '(410) 555-0100', inputMode: 'tel' })}
-              {field('Office email', 'email', { placeholder: 'office@yourchurch.org', inputMode: 'email' })}
+              {field('Office email', 'email', { placeholder: 'office@yourchurch.org', inputMode: 'email' }, 'Shown on your site so people can reach you.')}
             </div>
             <h2 className="ch-setup__h2">Service times</h2>
             {a.services.map((s, i) => (
@@ -345,9 +545,9 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
           </>
         )}
 
-        {step === 5 && (
+        {key === 'words' && (
           <>
-            <p className="ch-setup__lead">All optional. Leave these empty and the design’s sample wording stays until you write your own.</p>
+            <p className="ch-setup__lead">Worth two minutes. Anything left empty keeps the design’s sample wording, which was written for a made-up church and may say things that aren’t true of yours.</p>
             <div className="ch-setup__grid ch-setup__grid--2">
               {field('Headline, first line', 'headline1', { placeholder: 'Deep roots.' })}
               {field('Headline, second line', 'headline2', { placeholder: 'Open doors.' })}
@@ -362,6 +562,184 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
             </label>
           </>
         )}
+
+        {key === 'pastors' && (
+          <>
+            <p className="ch-setup__lead">
+              Visitors want to see who they’ll meet. Start with your lead pastor; add more staff now or later.
+              {a.replaceLeaders.length > 0 && ' Your list replaces the sample pastors on the site.'}
+            </p>
+            {leaders.map((l, i) => {
+              const src = l.file ? URL.createObjectURL(l.file) : l.photo
+              return (
+                <div key={i} className="ch-setup__person">
+                  <label className="ch-setup__face">
+                    <span className="ch-setup__sr">Portrait of person {i + 1}</span>
+                    <div>{src ? <img src={src} alt="" /> : <em>Add photo</em>}</div>
+                    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setLeader(i, { file: e.target.files?.[0] ?? null })} />
+                  </label>
+                  <div className="ch-setup__grid">
+                    <div className="ch-setup__grid ch-setup__grid--2">
+                      <label className="ch-setup__field">
+                        <span>Name</span>
+                        <input type="text" value={l.name} placeholder="Pastor Jordan Ellis" onChange={(e) => setLeader(i, { name: e.target.value })} />
+                      </label>
+                      <label className="ch-setup__field">
+                        <span>Title</span>
+                        <input type="text" value={l.title} placeholder="Lead Pastor" onChange={(e) => setLeader(i, { title: e.target.value })} />
+                      </label>
+                    </div>
+                    <label className="ch-setup__field">
+                      <span>Short bio (two or three sentences)</span>
+                      <textarea rows={3} value={l.bio} onChange={(e) => setLeader(i, { bio: e.target.value })} />
+                    </label>
+                    {leaders.length > 1 && (
+                      <button type="button" className="ch-setup__add ch-setup__add--quiet" onClick={() => setLeaders((p) => p.filter((_, j) => j !== i))}>
+                        Remove {l.name.trim() || 'this person'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+            {leaders.length < 8 && (
+              <button type="button" className="ch-setup__add" onClick={() => setLeaders((p) => [...p, blankLeader()])}>
+                + Add another person
+              </button>
+            )}
+            <p className="ch-setup__fine">No portrait? Their initials show in a circle until you add one.</p>
+          </>
+        )}
+
+        {key === 'ministries' && (
+          <>
+            <p className="ch-setup__lead">
+              Tap the ones you have. Change any name to what you call it, and add your own.
+              {a.replaceMinistries.length > 0 && ' Your list replaces the sample ministries on the site.'}
+            </p>
+            <div className="ch-setup__chips">
+              {MINISTRY_IDEAS.map((m) => (
+                <button
+                  key={m.name}
+                  type="button"
+                  aria-pressed={has(m.name)}
+                  className={has(m.name) ? 'is-on' : ''}
+                  onClick={() => setMinistries((p) => (has(m.name) ? p.filter((x) => !matches(x, m.name)) : [...p, { ...m, leaderName: '' }]))}
+                >
+                  {has(m.name) ? '✓ ' : '+ '}
+                  {m.name}
+                </button>
+              ))}
+            </div>
+            {ministries.map((m, i) => (
+              <div key={i} className="ch-setup__min">
+                <input type="text" aria-label={`Ministry ${i + 1} name`} placeholder="Ministry name" value={m.name} onChange={(e) => setMinistry(i, { name: e.target.value })} />
+                <input type="text" aria-label={`Ministry ${i + 1} description`} placeholder="One line about it" value={m.tagline} onChange={(e) => setMinistry(i, { tagline: e.target.value })} />
+                <input type="text" aria-label={`When ministry ${i + 1} meets`} placeholder="When it meets" value={m.meets} onChange={(e) => setMinistry(i, { meets: e.target.value })} />
+                <input type="text" aria-label={`Who leads ministry ${i + 1}`} placeholder="Who leads it" value={m.leaderName} onChange={(e) => setMinistry(i, { leaderName: e.target.value })} />
+                <button type="button" aria-label={`Remove ${m.name || `ministry ${i + 1}`}`} onClick={() => setMinistries((p) => p.filter((_, j) => j !== i))}>
+                  ×
+                </button>
+              </div>
+            ))}
+            <button type="button" className="ch-setup__add" onClick={() => setMinistries((p) => [...p, { name: '', tagline: '', meets: '', leaderName: '' }])}>
+              + Add one that isn’t listed
+            </button>
+            <p className="ch-setup__fine">Photos and a longer description for each ministry can be added later under Website → Ministries.</p>
+          </>
+        )}
+
+        {key === 'photos' && (
+          <>
+            <p className="ch-setup__lead">Real photos of your people do more than anything else on the page. Phone photos are fine; we resize them for you. Skip any you don’t have yet.</p>
+            {PHOTO_SPOTS.map((s) => (
+              <div key={s.spot} className="ch-setup__photos">
+                <h2 className="ch-setup__h2">
+                  {s.label} <small>{s.max > 1 ? `up to ${s.max}` : 'one'}</small>
+                </h2>
+                <p className="ch-setup__fine">
+                  {s.hint}
+                  {a.photoCounts[s.spot] > 0 && ` You already have ${a.photoCounts[s.spot]} here; new ones show first.`}
+                </p>
+                <div className="ch-setup__thumbs">
+                  {picks[s.spot].map((p, i) => (
+                    <figure key={p.url}>
+                      <img src={p.url} alt="" />
+                      <input
+                        type="text"
+                        aria-label={`Describe ${s.label.toLowerCase()} ${i + 1}`}
+                        placeholder="Describe the photo"
+                        value={p.alt}
+                        onChange={(e) => setPicks((all) => ({ ...all, [s.spot]: all[s.spot].map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)) }))}
+                      />
+                      <button type="button" aria-label={`Remove ${s.label.toLowerCase()} ${i + 1}`} onClick={() => setPicks((all) => ({ ...all, [s.spot]: all[s.spot].filter((_, j) => j !== i) }))}>
+                        ×
+                      </button>
+                    </figure>
+                  ))}
+                  {picks[s.spot].length < s.max && (
+                    <label className="ch-setup__pick">
+                      <em>+ Choose {s.max > 1 ? 'photos' : 'a photo'}</em>
+                      <input type="file" accept="image/png,image/jpeg,image/webp" multiple={s.max > 1} aria-label={s.label} onChange={(e) => (addPhotos(s.spot, s.max, e.target.files), (e.target.value = ''))} />
+                    </label>
+                  )}
+                </div>
+              </div>
+            ))}
+            <p className="ch-setup__fine">A short description of each photo helps people who use screen readers, and helps search engines. Leave it empty and we write a simple one.</p>
+          </>
+        )}
+
+        {key === 'connect' && (
+          <>
+            <p className="ch-setup__lead">All optional. Icons and buttons only appear for the links you add.</p>
+            <div className="ch-setup__grid ch-setup__grid--2">
+              {field('Instagram', 'instagram', { placeholder: 'https://instagram.com/yourchurch', inputMode: 'url' })}
+              {field('Facebook', 'facebook', { placeholder: 'https://facebook.com/yourchurch', inputMode: 'url' })}
+              {field('YouTube', 'youtube', { placeholder: 'https://youtube.com/@yourchurch', inputMode: 'url' })}
+              {field('TikTok', 'tiktok', { placeholder: 'https://tiktok.com/@yourchurch', inputMode: 'url' })}
+              {field('Social handle', 'handle', { placeholder: '@yourchurch' }, 'Shown beside your posts and on your link page.')}
+              {field('Livestream link', 'liveLink', { placeholder: 'https://', inputMode: 'url' }, 'Where people watch live on Sunday. It becomes the Watch Live button.')}
+            </div>
+            <h2 className="ch-setup__h2">When someone fills in a form</h2>
+            {field('Email us at', 'notifyEmail', { placeholder: 'office@yourchurch.org', inputMode: 'email' }, 'Visit cards, prayer requests and sign-ups always land in your dashboard Inbox. Add an email here to also be told the moment one arrives.')}
+          </>
+        )}
+
+        {key === 'team' && (
+          <>
+            <p className="ch-setup__lead">Give your office and ministry leaders their own sign-in. Each person gets an email with a link to choose their own password, so nobody shares one.</p>
+            <div className="ch-setup__grid ch-setup__grid--2">
+              <label className="ch-setup__field">
+                <span>Their name</span>
+                <input type="text" value={invite.name} onChange={(e) => setInvite({ ...invite, name: e.target.value })} />
+              </label>
+              <label className="ch-setup__field">
+                <span>Their email</span>
+                <input type="email" value={invite.email} onChange={(e) => setInvite({ ...invite, email: e.target.value })} />
+              </label>
+            </div>
+            <div className="ch-setup__choice" role="radiogroup" aria-label="What they can do">
+              <button type="button" role="radio" aria-checked={invite.role === 'editor'} className={invite.role === 'editor' ? 'is-on' : ''} onClick={() => setInvite({ ...invite, role: 'editor' })}>
+                <b>Office</b>
+                <small>Updates the website and works the inbox.</small>
+              </button>
+              <button type="button" role="radio" aria-checked={invite.role === 'leader'} className={invite.role === 'leader' ? 'is-on' : ''} onClick={() => setInvite({ ...invite, role: 'leader' })}>
+                <b>Ministry leader</b>
+                <small>Posts events for their own ministry, held for the office to approve.</small>
+              </button>
+            </div>
+            <button type="button" className="ch-btn ch-btn--line" style={{ justifySelf: 'start' }} onClick={sendInvite} disabled={busy}>
+              Send invitation
+            </button>
+            {inviteNote && (
+              <p className="ch-setup__error" role="alert" style={{ marginTop: 0 }}>
+                {inviteNote}
+              </p>
+            )}
+            {invited.length > 0 && <p className="ch-setup__fine">Invited: {invited.join(', ')}. Add or remove people any time under People → Staff.</p>}
+          </>
+        )}
       </div>
 
       {error && (
@@ -371,7 +749,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
       )}
       <footer className="ch-setup__foot">
         {step > 0 ? (
-          <button type="button" className="ch-btn ch-btn--line" onClick={() => (setError(''), setStep(step - 1))} disabled={busy}>
+          <button type="button" className="ch-btn ch-btn--line" onClick={() => go(step - 1)} disabled={busy}>
             Back
           </button>
         ) : (
@@ -379,15 +757,27 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
             Do this later
           </a>
         )}
-        {step < STEPS.length - 1 ? (
-          <button type="button" className="ch-btn" onClick={next}>
-            Continue
-          </button>
-        ) : (
-          <button type="button" className="ch-btn" onClick={finish} disabled={busy}>
-            {busy ? 'Saving…' : 'Finish and build my site'}
-          </button>
-        )}
+        <div className="ch-setup__row">
+          {progress && (
+            <span className="ch-setup__fine" role="status">
+              {progress}
+            </span>
+          )}
+          {step < STEPS.length - 1 && reached === STEPS.length - 1 && (
+            <button type="button" className="ch-btn ch-btn--line" onClick={finish} disabled={busy}>
+              {busy ? 'Saving…' : 'Save and finish'}
+            </button>
+          )}
+          {step < STEPS.length - 1 ? (
+            <button type="button" className="ch-btn" onClick={next} disabled={busy}>
+              Continue
+            </button>
+          ) : (
+            <button type="button" className="ch-btn" onClick={finish} disabled={busy}>
+              {busy ? 'Saving…' : 'Finish and build my site'}
+            </button>
+          )}
+        </div>
       </footer>
     </div>
   )

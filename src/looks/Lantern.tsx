@@ -1,4 +1,5 @@
 import React from 'react'
+import { lanternColorCss } from '@/churches/color-css'
 import type { HomeData, Photo } from '@/lib/site'
 import type { Look as LookDef } from './looks'
 import type { LookExtras } from './extras'
@@ -54,7 +55,7 @@ const Lamp = () => (
 export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
-  const sample = demo && church.slug !== 'cedar'
+  const sample = demo && church.slug !== 'cedar' && !church.fromSetup
   const saved = sample ? church.photos : undefined
   const heroes = (saved?.heroes.length ? saved.heroes : photos.heroes).map(pic).filter((p): p is Pic => Boolean(p))
   const aboutPic = pic(saved?.about) ?? pic(photos.gallery[0])
@@ -109,6 +110,7 @@ export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data:
 
   return (
     <div className="ln">
+      {church.site && <style dangerouslySetInnerHTML={{ __html: lanternColorCss(church.site) }} />}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.lantern} precedence="default" />

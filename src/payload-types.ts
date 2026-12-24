@@ -1554,6 +1554,10 @@ export interface Brand {
    */
   about?: string | null;
   handle?: string | null;
+  /**
+   * Every new visit card, prayer request and sign-up is also emailed here. They are always kept in the Inbox, with or without this.
+   */
+  notifyEmail?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1677,6 +1681,7 @@ export interface BrandSelect<T extends boolean = true> {
   aboutTitle?: T;
   about?: T;
   handle?: T;
+  notifyEmail?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

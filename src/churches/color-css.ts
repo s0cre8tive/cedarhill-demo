@@ -1,4 +1,4 @@
-import { readable, textOn } from './color'
+import { darken, mix, readable, textOn } from './color'
 import type { Church } from './churches'
 
 /**
@@ -20,4 +20,28 @@ export function cedarColorCss(site: Church['site']) {
   if (site.main) out.push(`--violet:${readable(site.main, '#FFFFFF')}`)
   if (site.accent) out.push(`--coral:${readable(site.accent, '#FFFFFF')}`, `--peach:${readable(site.accent, '#1C1633', 3)}`)
   return out.length ? `.ch{${out.join(';')}}` : ''
+}
+
+/**
+ * Lantern: the main color becomes the deep panel and heading color (darkened until white text reads on it),
+ * the accent becomes the warm link color on paper and the glow on the dark panels.
+ */
+export function lanternColorCss(site: Church['site']) {
+  if (!site) return ''
+  const out: string[] = []
+  const ink = site.main ? readable(site.main, '#F8F5EE', 9) : '#14213D'
+  if (site.main) out.push(`--ink:${ink}`, `--navy2:${mix(ink, '#FFFFFF', 0.1)}`, `--muted:${mix(ink, '#F8F5EE', 0.28)}`)
+  if (site.accent) out.push(`--amber:${readable(site.accent, '#F8F5EE')}`, `--glow:${readable(site.accent, ink, 5)}`)
+  return out.length ? `.ln{${out.join(';')}}` : ''
+}
+/** Meadow: the main color takes the greens, the accent takes the clay links and the sunny highlight. */
+export function meadowColorCss(site: Church['site']) {
+  if (!site) return ''
+  const out: string[] = []
+  if (site.main) {
+    const green = readable(site.main, '#FAFCF5')
+    out.push(`--green:${green}`, `--green2:${darken(green, 0.18)}`)
+  }
+  if (site.accent) out.push(`--clay:${readable(site.accent, '#FAFCF5')}`, `--sun:${readable(site.accent, '#1F3324', 6)}`)
+  return out.length ? `.mw{${out.join(';')}}` : ''
 }

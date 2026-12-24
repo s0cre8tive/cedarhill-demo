@@ -75,6 +75,20 @@ export const STOCK = {
   },
 } as const
 
+/**
+ * Names of the sample records the starter content creates. The setup checklist uses them to tell a church
+ * which parts of its site are still samples. Keep in step with the lists in loadStarterContent below,
+ * and with the extra samples in demo.ts and starterSundays.ts.
+ */
+export const SAMPLE = {
+  leaders: ['Pastors Jacob & Renee Walker', 'Pastor Renee Walker', 'Rev. Daniel Okafor', 'Marcus Reed'],
+  ministries: ['Cedar Kids', 'Cedar Youth', 'Worship & Arts', 'Small Groups', 'Prayer Team', 'Neighbors Outreach'],
+  events: ['Fall Festival', 'Men’s Breakfast', 'Thanksgiving Food Drive', 'Christmas Eve Candlelight Service', 'Youth Lock-In', 'Volunteer Huddle & Lunch'],
+  sermons: ['Rooted: Planted by Streams of Water', 'Rooted: Deep Roots, Wide Branches', 'Rooted: The Cedar and the Storm', 'Open Doors: Blessed Are the Poor in Spirit', 'Open Doors: The God Who Comes Near'],
+  /** Starter photos are all saved under this file-name prefix. */
+  photoPrefix: 'cedarhill-',
+}
+
 export const LEAD_PASTORS = {
   name: 'Pastors Jacob & Renee Walker',
   title: 'Lead Pastors',
@@ -159,7 +173,7 @@ async function loadPhotos(payload: Payload, plan: PhotoPlan[], download: boolean
 }
 
 /** Service times and contact details a new site starts with: the church's own setup answers. */
-const EMPTY_BRAND = { setupDone: false, name: null, short: null, town: null, handle: null, logo: null, logoDark: null, mark: null, main: null, accent: null, headline1: null, headline2: null, lede: null, aboutTitle: null, about: null }
+const EMPTY_BRAND = { setupDone: false, name: null, short: null, town: null, handle: null, logo: null, logoDark: null, mark: null, main: null, accent: null, headline1: null, headline2: null, lede: null, aboutTitle: null, about: null, notifyEmail: null }
 
 const START = siteChurch()
 export const STARTER_INFO = {

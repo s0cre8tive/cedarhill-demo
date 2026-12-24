@@ -1,4 +1,5 @@
 import React from 'react'
+import { meadowColorCss } from '@/churches/color-css'
 import type { HomeData, Photo } from '@/lib/site'
 import type { Look as LookDef } from './looks'
 import type { LookExtras } from './extras'
@@ -80,7 +81,7 @@ const ICONS = [
 export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
-  const sample = demo && church.slug !== 'cedar'
+  const sample = demo && church.slug !== 'cedar' && !church.fromSetup
   const saved = sample ? church.photos : undefined
   const pool = (saved?.heroes.length ? saved.heroes : [...photos.heroes, ...photos.gallery, photos.visit]).map(pic).filter((p): p is Pic => Boolean(p))
   const pebble = (i: number) => pool[i % Math.max(pool.length, 1)] ?? null
@@ -131,6 +132,7 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
 
   return (
     <div className="mw">
+      {church.site && <style dangerouslySetInnerHTML={{ __html: meadowColorCss(church.site) }} />}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.meadow} precedence="default" />

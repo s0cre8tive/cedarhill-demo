@@ -90,5 +90,14 @@ export const Brand: GlobalConfig = {
       ],
     },
     { name: 'handle', label: 'Social handle (optional)', type: 'text', admin: { placeholder: '@gracecommunity' } },
+    {
+      name: 'notifyEmail',
+      label: 'Where website messages go',
+      type: 'email',
+      admin: {
+        placeholder: 'office@yourchurch.org',
+        description: 'Every new visit card, prayer request and sign-up is also emailed here. They are always kept in the Inbox, with or without this.',
+      },
+    },
   ],
 }
