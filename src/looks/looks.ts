@@ -1,8 +1,8 @@
 /**
  * The nine ready-made designs. On a church's own site they are nine looks for one church. On the demo each
  * design is shown as its own sample church (src/churches/churches.ts).
- * "cedar" is the original Cedar Hill design (src/app/(frontend)/Home.tsx). "lantern" has its own layout
- * (src/looks/Lantern.tsx). The other seven still share one layout (src/looks/Look.tsx) and take their colors,
+ * "cedar" is the original Cedar Hill design (src/app/(frontend)/Home.tsx). "lantern" and "meadow" have their own
+ * layouts (src/looks/Lantern.tsx, Meadow.tsx). The other six still share one layout (src/looks/Look.tsx) and take their colors,
  * type and hero from the template's own stylesheet.
  * No server-only imports here, so the request proxy can read it.
  */
@@ -24,7 +24,7 @@ export type Look = {
 export const LOOKS: Look[] = [
   { slug: 'cedar', name: 'Cedar', tier: 'Care', blurb: 'Bold type over a full-screen photo slideshow', hero: 'cedar', events: 'cards', ministries: 'grid' },
   { slug: 'lantern', name: 'Lantern', tier: 'Care', blurb: 'Script lettering, a rotating arched photo and pop-up forms', hero: 'arch', events: 'rows', ministries: 'rows', eventsAlt: true },
-  { slug: 'meadow', name: 'Meadow', tier: 'Care', blurb: 'Friendly and green, with a row of photos', hero: 'collage', events: 'cards', ministries: 'circles', eventsAlt: true },
+  { slug: 'meadow', name: 'Meadow', tier: 'Care', blurb: 'Friendly and green, with round photos that change and rolling hills', hero: 'collage', events: 'cards', ministries: 'circles', eventsAlt: true },
   { slug: 'summit', name: 'Summit', tier: 'Growth', blurb: 'Big and confident, with numbers up top', hero: 'stats', events: 'rows', ministries: 'grid', ministriesDark: true, eventsAlt: true },
   { slug: 'riverbend', name: 'Riverbend', tier: 'Growth', blurb: 'Reads like a journal, for teaching churches', hero: 'journal', events: 'cards', ministries: 'rows', eventsAlt: true },
   { slug: 'daybreak', name: 'Daybreak', tier: 'Growth', blurb: 'Full-screen photo slideshow, centered', hero: 'photo', events: 'cards', ministries: 'grid', eventsAlt: true },

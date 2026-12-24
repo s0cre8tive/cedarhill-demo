@@ -70,7 +70,7 @@ export type Church = {
   /** Up to three short reasons people choose this church. Designs that have a "why us" section show them. */
   reasons?: ChurchReason[]
   /** The church's own photos for the header and the About section, until staff upload theirs. */
-  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto }
+  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto }
   logo: ChurchLogo
   colors: ChurchColors
 }
@@ -156,10 +156,30 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     lede: 'New Meadow is a young church full of strollers, grandparents and first-timers. Wear what you’re wearing. Bring the kids.',
     about: { title: 'Room to breathe. Room to grow.', paragraphs: ['We started in a living room in 2019 and now fill a school gym every Sunday. We keep things simple: sing, open the Bible, pray for each other and eat together often.', 'Kids are loved here, noise is fine, and nobody will ask you to stand up and introduce yourself.'] },
     pastors: [
-      { name: 'Pastor Jordan Ellis', title: 'Lead Pastor', bio: 'Jordan and his wife, Amara, planted New Meadow with eleven friends. He coaches rec soccer on Saturdays.' },
-      { name: 'Amara Ellis', title: 'Family Ministries', bio: 'Amara leads Meadow Kids and makes sure every volunteer is trained and background-checked.' },
-      { name: 'Sam Whitlock', title: 'Groups & Outreach', bio: 'Sam connects people to small groups and organizes Fairbrook Serve Days.' },
+      { name: 'Pastor Jordan Ellis', title: 'Lead Pastor', bio: 'Jordan and his wife, Amara, planted New Meadow with eleven friends. He coaches rec soccer on Saturdays.', photo: { src: '/churches/meadow/face-jordan.jpg', alt: 'Pastor Jordan Ellis', at: '50% 30%' } },
+      { name: 'Amara Ellis', title: 'Family Ministries', bio: 'Amara leads Meadow Kids and makes sure every volunteer is trained and background-checked.', photo: { src: '/churches/meadow/face-amara.jpg', alt: 'Amara Ellis', at: '50% 30%' } },
+      { name: 'Sam Whitlock', title: 'Groups & Outreach', bio: 'Sam connects people to small groups and organizes Fairbrook Serve Days.', photo: { src: '/churches/meadow/face-sam.jpg', alt: 'Sam Whitlock', at: '50% 25%' } },
     ],
+    reasons: [
+      { title: 'Wear what you’re wearing', text: 'Jeans, work clothes, Sunday best. Nobody is checking.' },
+      { title: 'Bring the kids', text: 'Kids are loved here, and noise is fine.' },
+      { title: 'No spotlight', text: 'Nobody will ask you to stand up and introduce yourself.' },
+    ],
+    photos: {
+      heroes: [
+        { src: '/churches/meadow/worship.jpg', alt: 'The worship band leading songs in the school gym', at: '70% 25%' },
+        { src: '/churches/meadow/kids.jpg', alt: 'Children laughing over a craft with their leader', at: '35% 30%' },
+        { src: '/churches/meadow/families.jpg', alt: 'Two young families talking outside the school after the service', at: '50% 20%' },
+        { src: '/churches/meadow/serve.jpg', alt: 'Volunteers planting flowers at a neighborhood park', at: '60% 55%' },
+        { src: '/churches/meadow/group.jpg', alt: 'A small group talking with open Bibles and coffee in a living room', at: '50% 20%' },
+        { src: '/churches/meadow/kidstory.jpg', alt: 'A leader reading a picture book to a circle of children', at: '45% 40%' },
+        { src: '/churches/meadow/coffee.jpg', alt: 'Friends laughing over coffee outside after the service', at: '40% 30%' },
+        { src: '/churches/meadow/youth.jpg', alt: 'Teenagers laughing on a couch while one plays guitar', at: '42% 40%' },
+      ],
+      about: { src: '/churches/meadow/group.jpg', alt: 'A small group talking with open Bibles and coffee in a living room', at: '50% 20%' },
+      aboutInset: { src: '/churches/meadow/coffee.jpg', alt: 'Friends laughing over coffee outside after the service', at: '40% 30%' },
+      sermon: { src: '/churches/meadow/preaching.jpg', alt: 'A pastor preaching with an open Bible' },
+    },
     logo: { mark: '/logos/meadow-mark.png', onLight: '/logos/meadow-on-light.png', onDark: '/logos/meadow-on-dark.png', tall: true },
     colors: { main: '#2F6B3F', mainDeep: '#24552F', ink: '#1F3324', accent: '#A84B08' },
   },
