@@ -15,7 +15,11 @@ export type ChurchSlug =
   | 'overflow' | 'bloom' | 'anthem' | 'mosaic'
 
 export type ChurchService = { name: string; day?: string; time: string; note?: string }
-export type ChurchPastor = { name: string; title: string; bio: string }
+/** A photo that ships with the site (in /public). `at` is the CSS object-position that keeps faces in frame. */
+export type ChurchPhoto = { src: string; alt: string; at?: string }
+export type ChurchPastor = { name: string; title: string; bio: string; photo?: ChurchPhoto }
+/** One "what this church is about" row: a short title, a sentence, and a photo. */
+export type ChurchReason = { title: string; text: string; photo?: ChurchPhoto }
 
 export type ChurchLogo = {
   /** Small square icon, cut out: dashboard corner, and beside the name when there is no full logo. */
@@ -63,6 +67,10 @@ export type Church = {
   /** The About section: a short title and one or two paragraphs. */
   about: { title: string; paragraphs: string[] }
   pastors: ChurchPastor[]
+  /** Up to three short reasons people choose this church. Designs that have a "why us" section show them. */
+  reasons?: ChurchReason[]
+  /** The church's own photos for the header and the About section, until staff upload theirs. */
+  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto }
   logo: ChurchLogo
   colors: ChurchColors
   /** True when this church was built from the setup answers in the back office (Brand & Church Details). */
@@ -116,10 +124,23 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     lede: 'Lantern Street Chapel has gathered on this corner since 1921. Hymns, Scripture, the Lord’s Table, and a pew with room for you.',
     about: { title: 'Old hymns, open arms.', paragraphs: ['We are a small congregation with a long memory. Our worship follows the church calendar, our choir still rehearses on Thursdays, and communion is served every Sunday.', 'Whether you grew up in church or have never set foot in one, you are welcome to sit, listen and stay for coffee in the parish hall.'] },
     pastors: [
-      { name: 'Rev. Thomas Avery', title: 'Rector', bio: 'Father Tom has served Lantern Street for nine years. He preaches most Sundays and tends the chapel’s vegetable garden.' },
-      { name: 'Rev. Grace Lindqvist', title: 'Associate Pastor', bio: 'Grace leads pastoral care and the Wednesday evening prayer service.' },
-      { name: 'Naomi Carter', title: 'Director of Music', bio: 'Naomi directs the choir and plays the 1938 pipe organ every Sunday at 11:00.' },
+      { name: 'Rev. Thomas Avery', title: 'Senior Pastor', bio: 'Pastor Tom has served Lantern Street for nine years. He preaches most Sundays and tends the chapel’s vegetable garden.', photo: { src: '/churches/lantern/face-avery.jpg', alt: 'Rev. Thomas Avery' } },
+      { name: 'Rev. Grace Lindqvist', title: 'Associate Pastor', bio: 'Grace leads pastoral care and the Wednesday evening prayer service.', photo: { src: '/churches/lantern/face-lindqvist.jpg', alt: 'Rev. Grace Lindqvist', at: 'center 30%' } },
+      { name: 'Naomi Carter', title: 'Director of Music', bio: 'Naomi directs the choir and plays the 1938 pipe organ every Sunday at 11:00.', photo: { src: '/churches/lantern/face-carter.jpg', alt: 'Naomi Carter' } },
     ],
+    reasons: [
+      { title: 'Hymns & Scripture', text: 'Our worship follows the church calendar, and our choir still rehearses on Thursdays.', photo: { src: '/churches/lantern/bible.jpg', alt: 'An open Bible on a wooden table' } },
+      { title: 'The Lord’s Table', text: 'Communion is served every Sunday at both services.', photo: { src: '/churches/lantern/communion.jpg', alt: 'A chalice, a loaf of bread and two candles on the communion table' } },
+      { title: 'Room for You', text: 'Sit, listen and stay for coffee in the parish hall, whether you grew up in church or never set foot in one.', photo: { src: '/churches/lantern/coffee.jpg', alt: 'Neighbors talking over coffee after the service' } },
+    ],
+    photos: {
+      heroes: [
+        { src: '/churches/lantern/door.jpg', alt: 'A greeter shaking hands with a visitor at the chapel door', at: '35% center' },
+        { src: '/churches/lantern/fellowship.jpg', alt: 'Church members laughing together outside the chapel after the service' },
+        { src: '/churches/lantern/congregation.jpg', alt: 'Families singing from hymnals in the chapel pews', at: '38% center' },
+      ],
+      about: { src: '/churches/lantern/congregation.jpg', alt: 'Families singing from hymnals in the chapel pews' },
+    },
     logo: { mark: '/logos/lantern-mark.png', onLight: '/logos/lantern-on-light.png', onDark: '/logos/lantern-on-dark.png', tall: true },
     colors: { main: '#14213D', mainDeep: '#0C152B', ink: '#14213D', accent: '#8F5D00' },
   },
@@ -139,10 +160,30 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     lede: 'New Meadow is a young church full of strollers, grandparents and first-timers. Wear what you’re wearing. Bring the kids.',
     about: { title: 'Room to breathe. Room to grow.', paragraphs: ['We started in a living room in 2019 and now fill a school gym every Sunday. We keep things simple: sing, open the Bible, pray for each other and eat together often.', 'Kids are loved here, noise is fine, and nobody will ask you to stand up and introduce yourself.'] },
     pastors: [
-      { name: 'Pastor Jordan Ellis', title: 'Lead Pastor', bio: 'Jordan and his wife, Amara, planted New Meadow with eleven friends. He coaches rec soccer on Saturdays.' },
-      { name: 'Amara Ellis', title: 'Family Ministries', bio: 'Amara leads Meadow Kids and makes sure every volunteer is trained and background-checked.' },
-      { name: 'Sam Whitlock', title: 'Groups & Outreach', bio: 'Sam connects people to small groups and organizes Fairbrook Serve Days.' },
+      { name: 'Pastor Jordan Ellis', title: 'Lead Pastor', bio: 'Jordan and his wife, Amara, planted New Meadow with eleven friends. He coaches rec soccer on Saturdays.', photo: { src: '/churches/meadow/face-jordan.jpg', alt: 'Pastor Jordan Ellis', at: '50% 30%' } },
+      { name: 'Amara Ellis', title: 'Family Ministries', bio: 'Amara leads Meadow Kids and makes sure every volunteer is trained and background-checked.', photo: { src: '/churches/meadow/face-amara.jpg', alt: 'Amara Ellis', at: '50% 30%' } },
+      { name: 'Sam Whitlock', title: 'Groups & Outreach', bio: 'Sam connects people to small groups and organizes Fairbrook Serve Days.', photo: { src: '/churches/meadow/face-sam.jpg', alt: 'Sam Whitlock', at: '50% 25%' } },
     ],
+    reasons: [
+      { title: 'Wear what you’re wearing', text: 'Jeans, work clothes, Sunday best. Nobody is checking.' },
+      { title: 'Bring the kids', text: 'Kids are loved here, and noise is fine.' },
+      { title: 'No spotlight', text: 'Nobody will ask you to stand up and introduce yourself.' },
+    ],
+    photos: {
+      heroes: [
+        { src: '/churches/meadow/worship.jpg', alt: 'The worship band leading songs in the school gym', at: '70% 25%' },
+        { src: '/churches/meadow/kids.jpg', alt: 'Children laughing over a craft with their leader', at: '35% 30%' },
+        { src: '/churches/meadow/families.jpg', alt: 'Two young families talking outside the school after the service', at: '50% 20%' },
+        { src: '/churches/meadow/serve.jpg', alt: 'Volunteers planting flowers at a neighborhood park', at: '60% 55%' },
+        { src: '/churches/meadow/group.jpg', alt: 'A small group talking with open Bibles and coffee in a living room', at: '50% 20%' },
+        { src: '/churches/meadow/kidstory.jpg', alt: 'A leader reading a picture book to a circle of children', at: '45% 40%' },
+        { src: '/churches/meadow/coffee.jpg', alt: 'Friends laughing over coffee outside after the service', at: '40% 30%' },
+        { src: '/churches/meadow/youth.jpg', alt: 'Teenagers laughing on a couch while one plays guitar', at: '42% 40%' },
+      ],
+      about: { src: '/churches/meadow/group.jpg', alt: 'A small group talking with open Bibles and coffee in a living room', at: '50% 20%' },
+      aboutInset: { src: '/churches/meadow/coffee.jpg', alt: 'Friends laughing over coffee outside after the service', at: '40% 30%' },
+      sermon: { src: '/churches/meadow/preaching.jpg', alt: 'A pastor preaching with an open Bible' },
+    },
     logo: { mark: '/logos/meadow-mark.png', onLight: '/logos/meadow-on-light.png', onDark: '/logos/meadow-on-dark.png', tall: true },
     colors: { main: '#2F6B3F', mainDeep: '#24552F', ink: '#1F3324', accent: '#A84B08' },
   },

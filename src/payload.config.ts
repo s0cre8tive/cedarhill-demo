@@ -41,6 +41,7 @@ import { ChurchInfo } from './globals/ChurchInfo'
 import { Announcement } from './globals/Announcement'
 import { firstRun } from './lib/firstRun'
 import { resetDemo } from './lib/demo'
+import { setupEndpoints } from './lib/setupEndpoints'
 import { migrations } from './migrations'
 import { mailName } from './churches/pinned'
 
@@ -130,6 +131,7 @@ export default buildConfig({
   sharp,
   onInit: firstRun,
   endpoints: [
+    ...setupEndpoints,
     {
       // POST /api/reset-demo — Pastor / Admin only. Turn off with DEMO_RESET=off.
       path: '/reset-demo',
@@ -150,6 +152,8 @@ export default buildConfig({
   ],
   plugins: [
     // Online photo storage. Turns on automatically when Vercel Blob is connected.
+    // A token that is missing or not in Vercel's format turns storage off instead of taking the whole site down
+    // (seen on a preview deployment, Dec 2026).
     vercelBlobStorage({
       enabled: Boolean(blobToken),
       collections: { media: true, 'team-files': true },

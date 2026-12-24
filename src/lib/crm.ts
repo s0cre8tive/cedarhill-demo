@@ -21,6 +21,8 @@ const FORM_FOLLOW_UP: Record<string, { tag?: string; task?: (first: string) => s
   connect: { tag: 'Email list' },
   // Connect cards are handled below: check-in, tags from their answers, and a welcome.
   card: {},
+  // Ministry and kids' sign-ups: tagged with the ministry they asked about (handled below).
+  interest: {},
 }
 
 export type Contact = { name?: string | null; email?: string | null; phone?: string | null }
@@ -124,10 +126,11 @@ export async function linkResponseToPerson(
   const plan = doc.formType ? FORM_FOLLOW_UP[doc.formType] : undefined
   if (!plan) return
   const { payload } = req
-  const meta = (doc.meta ?? {}) as { visit?: string; wants?: string[]; serviceDate?: string }
-  const tags = [...(plan.tag ? [plan.tag] : []), ...(meta.wants ?? []).map((w) => CARD_TAGS[w]).filter(Boolean)]
+  const meta = (doc.meta ?? {}) as { visit?: string; wants?: string[]; serviceDate?: string; interest?: string }
+  const tags = [...(plan.tag ? [plan.tag] : []), ...(meta.wants ?? []).map((w) => CARD_TAGS[w]).filter(Boolean), ...(doc.formType === 'interest' && meta.interest ? [meta.interest] : [])]
   const found = await findOrCreatePerson(req, doc, {
-    source: doc.formType ?? undefined,
+    // People has no "ministry sign-up" source, so those are filed under Other.
+    source: doc.formType === 'interest' ? 'other' : (doc.formType ?? undefined),
     tags,
     stage: doc.formType === 'card' && meta.visit === 'home' ? 'connected' : 'new-guest',
   })
@@ -148,6 +151,11 @@ export async function linkResponseToPerson(
     req.context.skipLog = skipLog
     if (meta.visit === 'first' || isNew) await addFollowUp(req, person.id, `Welcome ${first}: thank them for visiting this week`, 1)
     else if ((meta.wants ?? []).length) await addFollowUp(req, person.id, `Connect ${first} with their next step from the card`, 2)
+    return
+  }
+
+  if (doc.formType === 'interest') {
+    await addFollowUp(req, person.id, `Connect ${first} with ${meta.interest || 'the ministry they asked about'}`)
     return
   }
 

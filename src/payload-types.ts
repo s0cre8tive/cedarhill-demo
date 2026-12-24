@@ -470,7 +470,7 @@ export interface FollowUp {
 export interface Inbox {
   id: number;
   status: 'new' | 'following-up' | 'done';
-  formType: 'visit' | 'member' | 'salvation' | 'prayer' | 'connect' | 'card';
+  formType: 'visit' | 'member' | 'salvation' | 'prayer' | 'connect' | 'card' | 'interest';
   /**
    * Added automatically for every form except prayer requests.
    */
