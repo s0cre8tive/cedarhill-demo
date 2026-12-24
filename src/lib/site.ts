@@ -179,7 +179,7 @@ export async function getHomeData() {
       summary: s.summary || '',
     })),
     leaders: usesSavedDetails(church)
-      ? church.pastors.map((p, i) => ({ id: `saved-${i}`, name: p.name, title: p.title, bio: p.bio, photo: null as Photo | null }))
+      ? church.pastors.map((p, i) => ({ id: `saved-${i}`, name: p.name, title: p.title, bio: p.bio, photo: (p.photo ? { url: p.photo.src, alt: p.photo.alt } : null) as Photo | null }))
       : leaders.docs.map((raw) => {
       // Older demos saved the lead pastor as "Pastor Renee Walker". Show the current version instead.
       const legacy = raw.name === 'Pastor Renee Walker'

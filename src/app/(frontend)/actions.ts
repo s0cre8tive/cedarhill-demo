@@ -40,6 +40,7 @@ const LABELS: Record<FormType, Record<string, string>> = {
     saved: 'Accepted Jesus as Lord and Savior',
     baptized: 'Baptized',
     join_type: 'Joining by',
+    notes: 'Notes',
     serve: 'Would love to serve in',
     family: 'Family members joining',
   },
@@ -48,6 +49,7 @@ const LABELS: Record<FormType, Record<string, string>> = {
     decision_date: 'When',
     decision_where: 'Where',
     next: 'Would like help with',
+    notes: 'They shared',
     prayer: 'How we can pray',
   },
   connect: {
@@ -144,7 +146,7 @@ export async function submitForm(type: FormType, formData: FormData): Promise<Su
     let answer = values.map((v) => v.charAt(0).toUpperCase() + v.slice(1)).join(', ')
     if (key === 'visit') answer = VISIT[values[0]] ?? answer
     if (key === 'wants') answer = values.map((v) => WANTS[v] ?? v).join(', ')
-    if (key === 'visibility') answer = answer === 'pastors' ? 'Pastors only' : 'Pastors & prayer team'
+    if (key === 'visibility') answer = values[0] === 'pastors' ? 'Pastors only' : 'Pastors & prayer team'
     lines.push(`${label}: ${answer}`)
   }
   if (anonymous) lines.unshift('Submitted anonymously')
@@ -181,6 +183,47 @@ export async function submitForm(type: FormType, formData: FormData): Promise<Su
   }
 
   return { ok: true, first: anonymous ? '' : first || name.split(' ')[0] || '' }
+}
+
+/**
+ * "I'm interested" and kids' sign-ups from a ministry card. Lands in the Inbox as its own kind of response,
+ * adds the person to People tagged with the ministry, and gives staff a follow-up.
+ */
+export async function submitInterest(formData: FormData): Promise<SubmitResult> {
+  if (clean(formData.get('website'))) return { ok: true, first: '' }
+  const started = Number(formData.get('_started'))
+  if (started && Date.now() - started < 3000) return { ok: true, first: '' }
+  const h = await headers()
+  const ip = (h.get('x-forwarded-for') || h.get('x-real-ip') || 'unknown').split(',')[0].trim()
+  if (tooMany(ip)) return { ok: false, error: 'Too many forms sent at once. Please wait a few minutes and try again.' }
+
+  const first = clean(formData.get('first_name'), 80)
+  const last = clean(formData.get('last_name'), 80)
+  const email = clean(formData.get('email'), 200)
+  const phone = clean(formData.get('phone'), 40)
+  const what = clean(formData.get('what'), 120)
+  if (!first) return { ok: false, error: 'Please add your first name.' }
+  if (!email && !phone) return { ok: false, error: 'Please add a phone number or email so we can reach you.' }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: 'That email doesn’t look quite right.' }
+
+  const lines = [
+    what && `Interested in: ${what}`,
+    clean(formData.get('child'), 120) && `Child’s name: ${clean(formData.get('child'), 120)}`,
+    clean(formData.get('grade'), 60) && `Age or grade: ${clean(formData.get('grade'), 60)}`,
+    clean(formData.get('notes')) && `Notes: ${clean(formData.get('notes'))}`,
+  ].filter(Boolean)
+
+  try {
+    const payload = await getPayloadClient()
+    await payload.create({
+      collection: 'inbox',
+      data: { formType: 'interest', status: 'new', name: [first, last].filter(Boolean).join(' '), email, phone, summary: lines.join('\n'), visibility: 'team', meta: { interest: what } },
+    })
+  } catch (err) {
+    console.error('Interest form failed', err)
+    return { ok: false, error: 'Something went wrong sending your form. Please try again, or call the church office.' }
+  }
+  return { ok: true, first }
 }
 
 export type SignUpResult = { ok: true; first: string; what: string } | { ok: false; error: string }

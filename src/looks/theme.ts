@@ -4,7 +4,7 @@ import type { LookSlug } from './looks'
 export type Theme = { ink: string; deep: string; link: string; paper: string; acc: string; fd: string; fb: string; weight: number; upper?: boolean; size?: number }
 
 export const THEMES: Partial<Record<LookSlug, Theme>> = {
-  lantern: { ink: '#14213D', deep: '#1E2E52', link: '#8F5D00', paper: '#F7F3EA', acc: '#F2B84B', fd: '"DM Serif Display",Georgia,serif', fb: '"DM Sans",system-ui,sans-serif', weight: 400, size: 0.82 },
+  lantern: { ink: '#14213D', deep: '#1E2E52', link: '#8F5D00', paper: '#F8F5EE', acc: '#F2B84B', fd: '"Archivo","Arial Black",sans-serif', fb: '"Barlow",system-ui,sans-serif', weight: 900, upper: true, size: 0.56 },
   meadow: { ink: '#1F3324', deep: '#2A4531', link: '#2F6B3F', paper: '#FAFCF5', acc: '#F9D65C', fd: '"Bricolage Grotesque",system-ui,sans-serif', fb: '"Nunito Sans",system-ui,sans-serif', weight: 700, size: 0.74 },
   summit: { ink: '#0B0D12', deep: '#161B28', link: '#1747E5', paper: '#FFFFFF', acc: '#8FB0FF', fd: '"Archivo Black","Arial Black",sans-serif', fb: '"Archivo",system-ui,sans-serif', weight: 400, upper: true, size: 0.66 },
   riverbend: { ink: '#10302E', deep: '#17423F', link: '#0F5F5A', paper: '#F2F6F5', acc: '#F0C9A0', fd: '"Fraunces",Georgia,serif', fb: '"Public Sans",system-ui,sans-serif', weight: 500, size: 0.8 },
