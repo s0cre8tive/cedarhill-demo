@@ -112,7 +112,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     lede: 'Lantern Street Chapel has gathered on this corner since 1921. Hymns, Scripture, the Lord’s Table, and a pew with room for you.',
     about: { title: 'Old hymns, open arms.', paragraphs: ['We are a small congregation with a long memory. Our worship follows the church calendar, our choir still rehearses on Thursdays, and communion is served every Sunday.', 'Whether you grew up in church or have never set foot in one, you are welcome to sit, listen and stay for coffee in the parish hall.'] },
     pastors: [
-      { name: 'Rev. Thomas Avery', title: 'Rector', bio: 'Father Tom has served Lantern Street for nine years. He preaches most Sundays and tends the chapel’s vegetable garden.' },
+      { name: 'Rev. Thomas Avery', title: 'Senior Pastor', bio: 'Pastor Tom has served Lantern Street for nine years. He preaches most Sundays and tends the chapel’s vegetable garden.' },
       { name: 'Rev. Grace Lindqvist', title: 'Associate Pastor', bio: 'Grace leads pastoral care and the Wednesday evening prayer service.' },
       { name: 'Naomi Carter', title: 'Director of Music', bio: 'Naomi directs the choir and plays the 1938 pipe organ every Sunday at 11:00.' },
     ],
