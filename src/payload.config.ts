@@ -49,6 +49,9 @@ const dirname = path.dirname(filename)
 const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || ''
 const dbUrl = process.env.DATABASE_URL || ''
 // Online: Postgres (e.g. Neon). On your computer: a simple SQLite file.
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN || ''
+const blobReady = /^vercel_blob_rw_[a-z\d]+_[a-z\d]+$/i.test(blobToken)
+if (blobToken && !blobReady) console.warn('BLOB_READ_WRITE_TOKEN is not in the vercel_blob_rw_<store>_<key> format. Photo storage is off for this deployment.')
 const usePostgres = /^postgres(ql)?:\/\//.test(dbUrl)
 
 export default buildConfig({
@@ -140,10 +143,12 @@ export default buildConfig({
   ],
   plugins: [
     // Online photo storage. Turns on automatically when Vercel Blob is connected.
+    // A token that is missing or not in Vercel's format turns storage off instead of taking the whole site down
+    // (seen on a preview deployment, Dec 2026).
     vercelBlobStorage({
-      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      enabled: blobReady,
       collections: { media: true, 'team-files': true },
-      token: process.env.BLOB_READ_WRITE_TOKEN,
+      token: blobReady ? blobToken : undefined,
       clientUploads: true, // lets staff upload big phone photos
     }),
   ],
