@@ -50,11 +50,12 @@ const dbUrl = process.env.DATABASE_URL || ''
 // Online: Postgres (e.g. Neon). On your computer: a simple SQLite file.
 const usePostgres = /^postgres(ql)?:\/\//.test(dbUrl)
 
-// The photo-storage key from Vercel. A key pasted with quotes or spaces around it is cleaned up. A key in the
-// wrong shape is ignored (uploads stay off) instead of stopping the whole site from starting.
-const pastedToken = (process.env.BLOB_READ_WRITE_TOKEN ?? '').trim().replace(/^["']+|["']+$/g, '')
-const blobToken = /^vercel_blob_rw_[a-z\d]+_[a-z\d]+$/i.test(pastedToken) ? pastedToken : undefined
-if (pastedToken && !blobToken) console.warn('BLOB_READ_WRITE_TOKEN is not in the expected format, so photo uploads are off.')
+// The photo-storage key from Vercel. It is picked out of whatever was pasted, so a key saved with quotes,
+// spaces or the whole "BLOB_READ_WRITE_TOKEN=..." line still works. If no key is found, uploads stay off
+// instead of stopping the whole site from starting.
+const pastedToken = process.env.BLOB_READ_WRITE_TOKEN ?? ''
+const blobToken = pastedToken.match(/vercel_blob_rw_[a-z\d]+_[a-z\d]+/i)?.[0]
+if (pastedToken && !blobToken) console.warn('BLOB_READ_WRITE_TOKEN does not contain a storage key, so photo uploads are off.')
 
 export default buildConfig({
   serverURL,
