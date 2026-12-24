@@ -39,7 +39,31 @@ async function save(slug: string, data: Record<string, unknown>) {
     throw new Error(j?.errors?.[0]?.message || `Could not save (${res.status}).`)
   }
 }
-async function upload(file: File, alt: string): Promise<string | number> {
+/**
+ * Logos straight from a designer are often huge. The site never shows one wider than a few hundred pixels,
+ * and the host refuses uploads over about 4 MB, so big ones are scaled down in the browser first.
+ * PNG keeps a clear background. SVG files are small already and pass through untouched.
+ */
+async function shrink(file: File): Promise<File> {
+  if (file.type === 'image/svg+xml') return file
+  try {
+    const img = await createImageBitmap(file)
+    const max = 1600
+    const scale = Math.min(1, max / Math.max(img.width, img.height))
+    if (scale === 1 && file.size < 1_500_000) return file
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(img.width * scale)
+    canvas.height = Math.round(img.height * scale)
+    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
+    return blob ? new File([blob], file.name.replace(/\.[^.]+$/, '') + '.png', { type: 'image/png' }) : file
+  } catch {
+    return file
+  }
+}
+
+async function upload(original: File, alt: string): Promise<string | number> {
+  const file = await shrink(original)
   const body = new FormData()
   body.append('file', file)
   body.append('_payload', JSON.stringify({ alt, spot: 'library' }))
