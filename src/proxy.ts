@@ -35,7 +35,8 @@ export function proxy(req: NextRequest) {
   // /look/meadow → show that design and remember it for this visitor, so "/" and the back links follow.
   // /look/cedar is the original design at "/". /?look=site forgets the choice (back to what staff picked).
   const seg = url.pathname.split('/').filter(Boolean)
-  const lookPick = seg[0] === 'look' && seg.length === 2 ? asLook(seg[1]) : null
+  // A design's own pages (/look/summit/sermons) count as that design too.
+  const lookPick = seg[0] === 'look' && seg.length >= 2 ? asLook(seg[1]) : null
   const keep = { path: '/', maxAge: 60 * 60 * 24 * 30, sameSite: 'lax' as const }
   if (lookPick === 'cedar') {
     const to = url.clone()
