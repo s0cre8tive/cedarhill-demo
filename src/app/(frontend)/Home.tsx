@@ -150,8 +150,8 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
       <header className={`nav${solid ? ' nav--solid' : ''}`}>
         <div className="nav__in">
           <a className="brand" href="/" aria-label={t('{church} home')}>
-            {church.logo.wordmark ? (
-              <img className="brand__logo" src={church.logo.chip ?? church.logo.wordmark} alt="" />
+            {church.logo.onDark ? (
+              <img className="brand__logo" src={church.logo.onDark} alt="" />
             ) : (
               <>
                 <img src={church.logo.mark} alt="" width={44} height={44} />
@@ -521,8 +521,8 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
           <div className="foot__grid">
             <div className="foot__brand">
               <a className="brand" href="/">
-                {church.logo.chip ? (
-                  <img className="brand__logo" src={church.logo.chip} alt={church.name} />
+                {church.logo.onDark ? (
+                  <img className="brand__logo" src={church.logo.onDark} alt={church.name} />
                 ) : (
                   <>
                     <img src={church.logo.mark} alt="" width={56} height={56} />

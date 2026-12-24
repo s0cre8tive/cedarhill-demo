@@ -45,8 +45,8 @@ export async function FormShell({ decor, kicker, title, lede, extra, aside, chil
         {decor === 'rays' && <div className="rays" aria-hidden="true" />}
         <div className="nav">
           <a href="/" className="brand" aria-label={t('{church} home')}>
-            {church.logo.chip ? (
-              <img className="emblem emblem--chip" src={church.logo.chip} alt="" />
+            {church.logo.onLight ? (
+              <img className="emblem emblem--logo" src={church.logo.onLight} alt="" />
             ) : (
               <>
                 <img className="emblem" src={church.logo.mark} alt="" />

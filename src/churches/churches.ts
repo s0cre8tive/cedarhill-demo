@@ -18,13 +18,13 @@ export type ChurchService = { name: string; day?: string; time: string; note?: s
 export type ChurchPastor = { name: string; title: string; bio: string }
 
 export type ChurchLogo = {
-  /** Small square icon: dashboard corner, connect-card sheet, and beside the name when there is no wordmark. */
+  /** Small square icon, cut out: dashboard corner, and beside the name when there is no full logo. */
   mark: string
-  /** Cut-out logo that already includes the church's name. Made for the menu bar color of its design. */
-  wordmark?: string
-  /** The same logo on its own background, safe on any color: footers, form headers, the sign-in screen. */
-  chip?: string
-  /** Stacked (tall) logos get more height in the menu bar than wide ones. */
+  /** Full logo (it includes the church's name), cut out with no background, for light backgrounds. */
+  onLight?: string
+  /** The same logo recolored for dark backgrounds: dark footers, dark menu bars, over photos. */
+  onDark?: string
+  /** Stacked (tall) logos get more height than wide ones. */
   tall?: boolean
 }
 
@@ -116,7 +116,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Rev. Grace Lindqvist', title: 'Associate Pastor', bio: 'Grace leads pastoral care and the Wednesday evening prayer service.' },
       { name: 'Naomi Carter', title: 'Director of Music', bio: 'Naomi directs the choir and plays the 1938 pipe organ every Sunday at 11:00.' },
     ],
-    logo: { mark: '/logos/lantern-mark.png', wordmark: '/logos/lantern.png', chip: '/logos/lantern-chip.jpg', tall: true },
+    logo: { mark: '/logos/lantern-mark.png', onLight: '/logos/lantern-on-light.png', onDark: '/logos/lantern-on-dark.png', tall: true },
     colors: { main: '#14213D', mainDeep: '#0C152B', ink: '#14213D', accent: '#8F5D00' },
   },
   meadow: {
@@ -139,7 +139,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Amara Ellis', title: 'Family Ministries', bio: 'Amara leads Meadow Kids and makes sure every volunteer is trained and background-checked.' },
       { name: 'Sam Whitlock', title: 'Groups & Outreach', bio: 'Sam connects people to small groups and organizes Fairbrook Serve Days.' },
     ],
-    logo: { mark: '/logos/meadow-mark.png', wordmark: '/logos/meadow.png', chip: '/logos/meadow-chip.jpg', tall: true },
+    logo: { mark: '/logos/meadow-mark.png', onLight: '/logos/meadow-on-light.png', onDark: '/logos/meadow-on-dark.png', tall: true },
     colors: { main: '#2F6B3F', mainDeep: '#24552F', ink: '#1F3324', accent: '#A84B08' },
   },
   hearth: {
@@ -162,7 +162,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Pastor Denise Calloway', title: 'Care & Prayer', bio: 'Denise leads the prayer team and visits every new family in their first month.' },
       { name: 'Daniel Kim', title: 'Kids & Youth', bio: 'Daniel runs Hearth Kids and Embers Youth, and somehow knows every child’s favorite snack.' },
     ],
-    logo: { mark: '/logos/hearth-mark.png', wordmark: '/logos/hearth.png', chip: '/logos/hearth-chip.jpg', tall: true },
+    logo: { mark: '/logos/hearth-mark.png', onLight: '/logos/hearth-on-light.png', onDark: '/logos/hearth-on-dark.png', tall: true },
     colors: { main: '#A8431F', mainDeep: '#8A3518', ink: '#2B1D14', accent: '#A8431F' },
   },
 
@@ -187,7 +187,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Pastor Lena Morales', title: 'Executive Pastor', bio: 'Lena leads the staff, the three-service Sunday and every volunteer team.' },
       { name: 'Chris Tan', title: 'Groups Pastor', bio: 'Chris has launched forty small groups and wants you in one by next month.' },
     ],
-    logo: { mark: '/logos/summit-mark.png', wordmark: '/logos/summit.png', chip: '/logos/summit-chip.jpg', tall: true },
+    logo: { mark: '/logos/summit-mark.png', onLight: '/logos/summit-on-light.png', onDark: '/logos/summit-on-dark.png', tall: true },
     colors: { main: '#1747E5', mainDeep: '#1038BD', ink: '#0B0D12', accent: '#1747E5' },
   },
   riverbend: {
@@ -210,7 +210,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Pastor Eli Brandt', title: 'Pastor of Formation', bio: 'Eli writes the weekly group guides and leads the fall retreat.' },
       { name: 'Joy Achebe', title: 'Community Life', bio: 'Joy runs Mill Race Meals and the first-Sunday soup lunch.' },
     ],
-    logo: { mark: '/logos/riverbend-mark.png', wordmark: '/logos/riverbend.png', chip: '/logos/riverbend-chip.jpg' },
+    logo: { mark: '/logos/riverbend-mark.png', onLight: '/logos/riverbend-on-light.png', onDark: '/logos/riverbend-on-dark.png' },
     colors: { main: '#0F5F5A', mainDeep: '#0A4A46', ink: '#10302E', accent: '#A03F27' },
   },
   daybreak: {
@@ -233,7 +233,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Pastor Simone Brooks', title: 'Teaching & Care', bio: 'Simone teaches once a month and leads the care team that follows up with every prayer request.' },
       { name: 'Luis Herrera', title: 'Next Steps Director', bio: 'Luis helps new people find a group, a team and a friend in their first month.' },
     ],
-    logo: { mark: '/logos/daybreak-mark.png', wordmark: '/logos/daybreak.png', chip: '/logos/daybreak-chip.jpg', tall: true },
+    logo: { mark: '/logos/daybreak-mark.png', onLight: '/logos/daybreak-on-light.png', onDark: '/logos/daybreak-on-dark.png', tall: true },
     colors: { main: '#B03E08', mainDeep: '#8F3206', ink: '#1F1630', accent: '#B03E08' },
   },
   renew: {
@@ -256,7 +256,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Pastor Camille Whitfield', title: 'Co-Pastor', bio: 'Camille leads HER Circle and the care ministry, and preaches several weekends a year.' },
       { name: 'Pastor Elena Ruiz', title: 'Campus Pastor, Linden Park', bio: 'Elena launched the Linden Park campus in 2022 and leads Renew the Block outreach across the church.' },
     ],
-    logo: { mark: '/logos/renew-mark.png', wordmark: '/logos/renew.png', chip: '/logos/renew-chip.jpg' },
+    logo: { mark: '/logos/renew-mark.png', onLight: '/logos/renew-on-light.png', onDark: '/logos/renew-on-dark.png' },
     colors: { main: '#1447E6', mainDeep: '#0F38BA', ink: '#000000', accent: '#1447E6' },
   },
 
@@ -281,7 +281,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Pastor Tori Jensen', title: 'Worship & Creative', bio: 'Tori leads the worship team and every camera you see on Sunday.' },
       { name: 'Daniel Park', title: 'Community Pastor', bio: 'Daniel runs groups, Pour Out and the 6 PM service.' },
     ],
-    logo: { mark: '/logos/overflow-mark.png', wordmark: '/logos/overflow.png', chip: '/logos/overflow-chip.jpg' },
+    logo: { mark: '/logos/overflow-mark.png', onLight: '/logos/overflow-on-light.png', onDark: '/logos/overflow-on-dark.png' },
     colors: { main: '#C2185B', mainDeep: '#9E1249', ink: '#0D0B14', accent: '#C2185B' },
   },
   bloom: {
@@ -304,7 +304,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Pastor Mateo Reyes', title: 'Executive Pastor', bio: 'Mateo keeps the lights on, the teams happy and the donut wall stocked.' },
       { name: 'Hannah Osei', title: 'Next Gen Director', bio: 'Hannah leads Seedlings and Wildflower Youth with 60 volunteers.' },
     ],
-    logo: { mark: '/logos/bloom-mark.png', wordmark: '/logos/bloom.png', chip: '/logos/bloom-chip.jpg', tall: true },
+    logo: { mark: '/logos/bloom-mark.png', onLight: '/logos/bloom-on-light.png', onDark: '/logos/bloom-on-dark.png', tall: true },
     colors: { main: '#2B3BE0', mainDeep: '#1F2DB8', ink: '#1B1B4B', accent: '#C2255C' },
   },
   anthem: {
@@ -327,7 +327,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Ruth Navarro', title: 'Worship Pastor', bio: 'Ruth leads the Anthem Collective and produced all three of its albums.' },
       { name: 'Pastor Ben Adeyemi', title: 'Discipleship', bio: 'Ben leads groups and baptism classes and will happily explain the bridge of any hymn.' },
     ],
-    logo: { mark: '/logos/anthem-mark.png', wordmark: '/logos/anthem.png', chip: '/logos/anthem-chip.jpg' },
+    logo: { mark: '/logos/anthem-mark.png', onLight: '/logos/anthem-on-light.png', onDark: '/logos/anthem-on-dark.png' },
     colors: { main: '#111111', mainDeep: '#000000', ink: '#111111', accent: '#6B5A00' },
   },
   mosaic: {
@@ -350,7 +350,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Pastor James Lin', title: 'Teaching & Groups', bio: 'James oversees small groups and the Tuesday-night Bible class that keeps outgrowing its room.' },
       { name: 'Andre Baptiste', title: 'Worship & Creative', bio: 'Andre leads worship and the creative team behind every clip and graphic you see here.' },
     ],
-    logo: { mark: '/logos/mosaic-mark.png', wordmark: '/logos/mosaic.png', chip: '/logos/mosaic-chip.jpg' },
+    logo: { mark: '/logos/mosaic-mark.png', onLight: '/logos/mosaic-on-light.png', onDark: '/logos/mosaic-on-dark.png' },
     colors: { main: '#A3128E', mainDeep: '#850E74', ink: '#1E1530', accent: '#A3128E' },
   },
 }

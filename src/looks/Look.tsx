@@ -41,7 +41,8 @@ const EXTRA_CSS = `
 .lk .brand--logo img{width:auto;height:44px;max-width:210px;border-radius:0;object-fit:contain}
 .lk .brand--tall{margin:6px 0}
 .lk .brand--tall img{height:66px}
-.lk .brand--chip img{display:block;width:240px;max-width:100%;height:auto;border-radius:12px}
+.lk .brand--foot img{height:56px;max-width:260px}
+.lk .brand--foot.brand--tall img{height:92px}
 @media(max-width:520px){.lk .brand--logo img{height:34px;max-width:150px}.lk .brand--tall img{height:50px}}
 .lk .pastors .ph-i{display:grid;place-items:center;width:100%;height:100%;background:var(--bg2);color:var(--muted);font:var(--hw) 44px var(--fd);letter-spacing:.02em}
 .lk .visit .form ul{display:grid;gap:10px;margin:4px 0 8px}
@@ -61,6 +62,8 @@ const POSTER_ES_CSS = '.lk .hero h1{font-size:clamp(54px,13.4vw,210px)}'
 
 export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
+  // Menu bars that are dark, or sit over the header photo, take the logo made for dark backgrounds.
+  const navLogo = ['summit', 'overflow', 'daybreak'].includes(look.slug) ? church.logo.onDark : church.logo.onLight
   const longHeadline = Math.max(...church.headline.map((l) => l.length)) > 9
   // Sample churches carry their own handle; a church's own handle comes from the dashboard.
   const handle = church.slug === 'cedar' ? x.handle : church.handle
@@ -390,9 +393,9 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
       <div className="hero-shell">
         <header className={`nav${over ? ' nav--over' : ''}`}>
           <div className="nav__in">
-            {church.logo.wordmark ? (
+            {navLogo ? (
               <a className={`brand brand--logo${church.logo.tall ? ' brand--tall' : ''}`} href="/">
-                <img src={church.logo.wordmark} alt={church.name} />
+                <img src={navLogo} alt={church.name} />
               </a>
             ) : (
               <a className="brand" href="/">
@@ -997,9 +1000,9 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
         <div className="wrap">
           <div className="foot">
             <div>
-              {church.logo.chip ? (
-                <a className="brand brand--chip" href="/">
-                  <img src={church.logo.chip} alt={church.name} loading="lazy" />
+              {church.logo.onDark ? (
+                <a className={`brand brand--logo brand--foot${church.logo.tall ? ' brand--tall' : ''}`} href="/">
+                  <img src={church.logo.onDark} alt={church.name} loading="lazy" />
                 </a>
               ) : (
                 <a className="brand" href="/">

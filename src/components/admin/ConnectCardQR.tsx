@@ -70,7 +70,7 @@ export async function ConnectCardQR({ initPageResult, params, searchParams }: Ad
 
         <div className="ch-qr__sheet">
           <div className="ch-qr__copy">
-            {church.logo.chip ? <img src={church.logo.chip} alt={church.name} style={{ width: 200, height: 'auto', borderRadius: 12 }} /> : <img src={church.logo.mark} alt="" width={64} height={64} />}
+            {church.logo.onLight ? <img src={church.logo.onLight} alt={church.name} style={{ width: 'auto', height: 84 }} /> : <img src={church.logo.mark} alt="" width={64} height={64} />}
             <p className="ch-qr__kicker">New here? We’re glad you came.</p>
             <h2>Scan to connect</h2>
             <p>Point your phone’s camera at the code. It takes about a minute.</p>

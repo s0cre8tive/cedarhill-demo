@@ -29,7 +29,7 @@ export default async function LinksPage() {
     <div className="fp">
       <LookTheme />
       <main className="bio">
-        {church.logo.chip ? <img className="bio-chip" src={church.logo.chip} alt="" /> : <img src={church.logo.mark} alt="" />}
+        {church.logo.onDark ? <img className="bio-logo" src={church.logo.onDark} alt="" /> : <img src={church.logo.mark} alt="" />}
         <h1 className="h1" style={{ fontSize: 30 }}>
           {t('{church}')}
         </h1>

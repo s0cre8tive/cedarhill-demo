@@ -16,11 +16,11 @@ const BrandColors = ({ church }: { church: Church }) => {
 export const Logo = async () => {
   const church = await currentChurch()
   return (
-    <div className={`ch-logo${church.logo.chip ? ' ch-logo--chip' : ''}`}>
+    <div className={`ch-logo${church.logo.onLight ? ' ch-logo--full' : ''}`}>
       <BrandColors church={church} />
-      {church.logo.chip ? <img className="ch-logo__chip" src={church.logo.chip} alt={church.name} /> : <img src={church.logo.mark} alt="" width={72} height={72} />}
+      {church.logo.onLight ? <img className="ch-logo__full" src={church.logo.onLight} alt={church.name} /> : <img src={church.logo.mark} alt="" width={72} height={72} />}
       <div>
-        {!church.logo.chip && <strong>{church.short}</strong>}
+        {!church.logo.onLight && <strong>{church.short}</strong>}
         <span>Website Dashboard</span>
       </div>
     </div>
@@ -33,7 +33,7 @@ export const Icon = async () => {
   return (
     <>
       <BrandColors church={church} />
-      <img src={church.logo.mark} alt={church.short} width={30} height={30} style={{ display: 'block', borderRadius: church.logo.chip ? 7 : undefined }} />
+      <img src={church.logo.mark} alt={church.short} width={30} height={30} style={{ display: 'block', objectFit: 'contain' }} />
     </>
   )
 }

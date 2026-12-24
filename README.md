@@ -71,8 +71,8 @@ service times, headline, intro, About wording and pastors.
 
 - `src/churches/churches.ts` holds twelve saved sets of those answers, one sample church per ready-made design
   (Cedar Hill, Lantern Street Chapel, New Meadow, Hearthside, Summit City, Riverbend, Daybreak, Renew City,
-  Overflow, Bloom City, Anthem, Mosaic). Logos are in `public/logos/`: `<name>.png` (cut out, for the menu bar),
-  `<name>-chip.jpg` (on its own background, safe on any color) and `<name>-mark.png` (square icon).
+  Overflow, Bloom City, Anthem, Mosaic). Logos are in `public/logos/`, all cut out with no background: `<name>-on-light.png` (for light
+  backgrounds), `<name>-on-dark.png` (recolored for dark backgrounds) and `<name>-mark.png` (the symbol alone).
 - **On the demo**, the church follows the design in view. Open `/look/lantern` and the site, the forms, the sign-in
   screen and the dashboard are Lantern Street Chapel's. Saving a different design in the dashboard moves you to
   that church.

@@ -242,7 +242,7 @@
 .fp .bio .soc a{padding:9px 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--paper) 35%,transparent);font-weight:700;font-size:14px;text-decoration:none}
 .fp .bio .fine{margin-top:22px;font-size:13px;color:var(--on2)}
 
-/* A church's own logo on its own background: readable on every design's header color. */
-.fp .emblem--chip{width:auto;height:64px;border-radius:10px}
-.fp .bio img.bio-chip{width:220px;max-width:80%;height:auto;border-radius:14px}
-@media(max-width:520px){.fp .emblem--chip{height:48px}}
+/* A church's own logo (it includes the name), cut out with no background. */
+.fp .emblem--logo{width:auto;height:64px;border-radius:0}
+.fp .bio img.bio-logo{width:auto;height:110px;max-width:80%;border-radius:0}
+@media(max-width:520px){.fp .emblem--logo{height:48px}}

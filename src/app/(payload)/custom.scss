@@ -120,17 +120,16 @@
 }
 
 /* ---------- Custom dashboard components ---------- */
-.ch-logo--chip {
+.ch-logo--full {
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
 }
-.ch-logo__chip {
+.ch-logo__full {
   display: block;
   width: auto;
   height: 96px;
   max-width: 100%;
-  border-radius: 14px;
 }
 .ch-logo {
   display: flex;
