@@ -70,7 +70,11 @@ export type Church = {
   /** Up to three short reasons people choose this church. Designs that have a "why us" section show them. */
   reasons?: ChurchReason[]
   /** The church's own photos for the header and the About section, until staff upload theirs. */
-  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto }
+  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[] }
+  /** A short line above the headline, for designs that have one. */
+  kicker?: string
+  /** Up to three big numbers for designs with a numbers strip. */
+  stats?: Array<{ n: number; label: string }>
   logo: ChurchLogo
   colors: ChurchColors
 }
@@ -224,10 +228,36 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     lede: 'One church, three Sunday services and forty small groups across Ridgemont. Find a seat, then find your people.',
     about: { title: 'Built for the climb.', paragraphs: ['Summit City exists to help people take their next step toward Jesus, whether that is a first visit or a fortieth year of faith.', 'Expect clear Bible teaching, music you can sing, and a kids’ ministry your children will ask to come back to.'] },
     pastors: [
-      { name: 'Pastor Andre Whitfield', title: 'Senior Pastor', bio: 'Andre has led Summit City since 2014 and teaches most weekends.' },
-      { name: 'Pastor Lena Morales', title: 'Executive Pastor', bio: 'Lena leads the staff, the three-service Sunday and every volunteer team.' },
-      { name: 'Chris Tan', title: 'Groups Pastor', bio: 'Chris has launched forty small groups and wants you in one by next month.' },
+      { name: 'Pastor Andre Whitfield', title: 'Senior Pastor', bio: 'Andre has led Summit City since 2014 and teaches most weekends.', photo: { src: '/churches/summit/face-andre.jpg', alt: 'Pastor Andre Whitfield', at: '50% 20%' } },
+      { name: 'Pastor Lena Morales', title: 'Executive Pastor', bio: 'Lena leads the staff, the three-service Sunday and every volunteer team.', photo: { src: '/churches/summit/face-lena.jpg', alt: 'Pastor Lena Morales', at: '50% 20%' } },
+      { name: 'Chris Tan', title: 'Groups Pastor', bio: 'Chris has launched forty small groups and wants you in one by next month.', photo: { src: '/churches/summit/face-chris.jpg', alt: 'Chris Tan', at: '50% 20%' } },
     ],
+    kicker: 'Three services every Sunday',
+    stats: [
+      { n: 3, label: 'Sunday services' },
+      { n: 40, label: 'Small groups' },
+      { n: 12, label: 'Years in the city' },
+    ],
+    photos: {
+      // Summit's header only uses large, full-room worship photos.
+      heroes: [
+        { src: '/churches/summit/worship.jpg', alt: 'A full room worshipping under blue stage lights' },
+        { src: '/churches/summit/worship-hands.jpg', alt: 'Hands raised across the main floor and balcony during worship', at: '50% 62%' },
+        { src: '/churches/summit/worship-cross.jpg', alt: 'The congregation worshipping toward a lit cross on stage', at: '60% 45%' },
+      ],
+      about: { src: '/churches/summit/door.jpg', alt: 'A greeter welcoming a family at the front doors', at: '60% center' },
+      aboutInset: { src: '/churches/summit/coffee.jpg', alt: 'Friends laughing over coffee after the service', at: '35% center' },
+      sermon: { src: '/churches/summit/preaching.jpg', alt: 'Pastor Andre Whitfield preaching on stage', at: '50% 20%' },
+      exterior: { src: '/churches/summit/exterior.jpg', alt: 'Families walking into the church building on a sunny morning', at: '60% center' },
+      library: [
+        { src: '/churches/summit/preaching.jpg', alt: '', at: '50% 20%' },
+        { src: '/churches/summit/congregation.jpg', alt: '' },
+        { src: '/churches/summit/worship.jpg', alt: '' },
+        { src: '/churches/summit/door.jpg', alt: '' },
+        { src: '/churches/summit/bible.jpg', alt: '' },
+        { src: '/churches/summit/quiet.jpg', alt: '' },
+      ],
+    },
     logo: { mark: '/logos/summit-mark.png', onLight: '/logos/summit-on-light.png', onDark: '/logos/summit-on-dark.png', tall: true },
     colors: { main: '#1747E5', mainDeep: '#1038BD', ink: '#0B0D12', accent: '#1747E5' },
   },
