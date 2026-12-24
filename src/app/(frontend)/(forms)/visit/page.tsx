@@ -6,7 +6,7 @@ import { FormClient } from '../FormClient'
 import { Chips, Consent, Field, NameEmail, Section } from '../fields'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Plan your visit · Cedar Hill' }
+export const metadata = { title: 'Plan your visit' }
 
 export default async function VisitPage() {
   const t = await getT()
@@ -112,7 +112,7 @@ export default async function VisitPage() {
             defaultValue="email"
           />
         </Section>
-        <Consent>{t('It’s okay for Cedar Hill to contact me about my visit. We never share your information.')}</Consent>
+        <Consent>{t('It’s okay for {short} to contact me about my visit. We never share your information.')}</Consent>
       </FormClient>
     </FormShell>
   )

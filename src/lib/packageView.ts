@@ -1,5 +1,5 @@
 /**
- * "View as" for the demo: one Cedar Hill site that can be seen as each Kingdom Kit package.
+ * "View as" for the demo: one site that can be seen as each Kingdom Kit package.
  *
  * - A real church site is pinned with KIT_PACKAGE in Vercel (see lib/package.ts). Nothing here changes that.
  * - The demo leaves KIT_PACKAGE empty, so the full Cathedral site is built, and each visitor can switch

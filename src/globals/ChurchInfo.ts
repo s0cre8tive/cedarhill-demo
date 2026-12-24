@@ -1,7 +1,25 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
 import { LOOKS } from '../looks/looks'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { logGlobal } from '../lib/changeLog'
+import { pinnedPackage } from '../lib/packageView'
+import { LOOK_COOKIE } from '../looks/looks'
+
+/**
+ * Demo only. Each visitor's design (and so their sample church) is remembered in a cookie, which wins over
+ * the design saved here. When someone saves a different design in the dashboard, their own cookie follows it,
+ * so "View the website" and the dashboard itself switch to the church they just picked.
+ */
+const followDesign: GlobalAfterChangeHook = async ({ doc, previousDoc }) => {
+  if (pinnedPackage() || !doc?.look || doc.look === previousDoc?.look) return doc
+  try {
+    const { cookies } = await import('next/headers')
+    ;(await cookies()).set(LOOK_COOKIE, String(doc.look), { path: '/', maxAge: 60 * 60 * 24 * 30, sameSite: 'lax' })
+  } catch {
+    // Saved outside a browser request (seeding, the nightly reset): there is no visitor to follow.
+  }
+  return doc
+}
 
 export const ChurchInfo: GlobalConfig = {
   slug: 'church-info',
@@ -13,7 +31,7 @@ export const ChurchInfo: GlobalConfig = {
     description: 'Service times show in the scrolling banner, the Visit section and on every form.',
   },
   access: { read: anyone, update: isStaff },
-  hooks: { afterChange: logGlobal('Service times & contact', 'church-info') },
+  hooks: { afterChange: [...logGlobal('Service times & contact', 'church-info'), followDesign] },
   fields: [
     {
       name: 'look',
@@ -23,7 +41,9 @@ export const ChurchInfo: GlobalConfig = {
       options: LOOKS.map((l) => ({ label: `${l.name} · ${l.blurb}`, value: l.slug })),
       admin: {
         isClearable: false,
-        description: 'Pick any of the nine designs. Your words, photos, events and sermons stay the same. Press Save to switch.',
+        description: pinnedPackage()
+          ? 'Pick any of the nine designs. Your words, photos, events and sermons stay the same. Press Save to switch.'
+          : 'Pick any of the nine designs and press Save. On this demo each design is its own sample church, so the name, logo and colors change with it.',
       },
     },
     {

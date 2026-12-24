@@ -58,7 +58,7 @@ export const ServeSlots: CollectionConfig = {
         { name: 'time', label: 'Time', type: 'text', admin: { width: '50%', placeholder: 'e.g. 10:00 – 11:45 AM' } },
       ],
     },
-    { name: 'notes', label: 'Anything they should know (optional)', type: 'text', admin: { placeholder: 'e.g. Wear your Cedar Hill shirt' } },
+    { name: 'notes', label: 'Anything they should know (optional)', type: 'text', admin: { placeholder: 'e.g. Wear your church shirt' } },
     {
       name: 'signups',
       label: 'Who’s serving',

@@ -1,0 +1,367 @@
+/**
+ * Church identity: the answers a church gives at setup (name, logo, colors, address, phone,
+ * service times, headline, pastors). Every page, form, email and the dashboard read the church
+ * from here through currentChurch() (src/churches/current.ts) instead of having a name written in.
+ *
+ * The twelve sample churches below are twelve saved sets of those answers, one per ready-made
+ * design. The live demo shows the church that belongs to the design in view. A real church's
+ * site (KIT_PACKAGE set) is always a single church.
+ *
+ * No server-only imports here, so client components and the request proxy can read it.
+ */
+export type ChurchSlug =
+  | 'cedar' | 'lantern' | 'meadow' | 'hearth'
+  | 'summit' | 'riverbend' | 'daybreak' | 'renew'
+  | 'overflow' | 'bloom' | 'anthem' | 'mosaic'
+
+export type ChurchService = { name: string; day?: string; time: string; note?: string }
+export type ChurchPastor = { name: string; title: string; bio: string }
+
+export type ChurchLogo = {
+  /** Small square icon: dashboard corner, connect-card sheet, and beside the name when there is no wordmark. */
+  mark: string
+  /** Cut-out logo that already includes the church's name. Made for the menu bar color of its design. */
+  wordmark?: string
+  /** The same logo on its own background, safe on any color: footers, form headers, the sign-in screen. */
+  chip?: string
+  /** Stacked (tall) logos get more height in the menu bar than wide ones. */
+  tall?: boolean
+}
+
+export type ChurchColors = {
+  /** Buttons and links in the dashboard. Dark enough for white text on it and for text on white. */
+  main: string
+  /** Hover / pressed shade of main. */
+  mainDeep: string
+  /** Darkest brand color: headings and dark panels. */
+  ink: string
+  /** Second color for small labels. Readable on white. */
+  accent: string
+}
+
+export type Church = {
+  slug: ChurchSlug
+  /** Full name: "Lantern Street Chapel" */
+  name: string
+  /** How people say it: "Lantern Street" */
+  short: string
+  /** Two letters for small badges. */
+  initials: string
+  town: string
+  street: string
+  /** City line as shown under the street. Sample churches use the town alone. */
+  cityLine: string
+  phone: string
+  email: string
+  /** Social handle shown on the link page. */
+  handle: string
+  services: ChurchService[]
+  /** Homepage headline, one entry per line. */
+  headline: string[]
+  /** One or two sentences under the headline. */
+  lede: string
+  /** The About section: a short title and one or two paragraphs. */
+  about: { title: string; paragraphs: string[] }
+  pastors: ChurchPastor[]
+  logo: ChurchLogo
+  colors: ChurchColors
+}
+
+const midweek = { name: 'Groups and Prayer', day: 'Wednesday', time: '7:00 PM' }
+
+export const CHURCHES: Record<ChurchSlug, Church> = {
+  // ---------- Care ----------
+  cedar: {
+    slug: 'cedar',
+    name: 'Cedar Hill Church',
+    short: 'Cedar Hill',
+    initials: 'CH',
+    town: 'Maple Grove',
+    street: '2140 Cedar Hill Road',
+    cityLine: 'Maple Grove, MD 20999',
+    phone: '(301) 555-0142',
+    email: 'hello@cedarhill.example',
+    handle: '@cedarhillchurch',
+    services: [
+      { name: 'Sunday Worship', day: 'Sunday', time: '10:30 AM', note: 'Kids check-in opens at 10:10' },
+      { name: 'Wednesday Night Groups', day: 'Wednesday', time: '7:00 PM', note: 'Dinner at 6:15 · all ages' },
+      { name: 'Neighbors Pantry', day: 'Saturday', time: '9–11 AM', note: 'Free groceries · no sign-up needed' },
+    ],
+    headline: ['Deep roots.', 'Open doors.'],
+    lede: 'A church family in Maple Grove for people who are curious, tired, hopeful or all three.',
+    about: { title: 'A church you can grow up in.', paragraphs: ['Cedars grow slowly and live for centuries. We think faith works the same way: rooted in Scripture, held together by people who show up for each other, and strong enough to give shade to the whole neighborhood.', 'Sundays are a little loud, the coffee is good, and the kids’ rooms are checked in and safe. You don’t need to know anything to belong here.'] },
+    pastors: [
+      { name: 'Pastors Jacob & Renee Walker', title: 'Lead Pastors', bio: 'Jacob and Renee have led Cedar Hill together for twelve years. They love a full fellowship hall, a long walk after Sunday dinner, and a sermon that sends people out ready to serve their neighbors.' },
+    ],
+    logo: { mark: '/cedarhill-logo.png' },
+    colors: { main: '#5B3FD9', mainDeep: '#4A2FC4', ink: '#1C1633', accent: '#C2410C' },
+  },
+  lantern: {
+    slug: 'lantern',
+    name: 'Lantern Street Chapel',
+    short: 'Lantern Street',
+    initials: 'LS',
+    town: 'Harbor Glen',
+    street: '18 Lantern Street',
+    cityLine: 'Harbor Glen',
+    phone: '(410) 555-0117',
+    email: 'hello@lanternstreetchapel.example',
+    handle: '@lanternstreetchapel',
+    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:00 & 11:00 AM' }, midweek, { name: 'Harbor Table', day: 'Saturday', time: '9–11 AM' }],
+    headline: ['A light on', 'in the window.'],
+    lede: 'Lantern Street Chapel has gathered on this corner since 1921. Hymns, Scripture, the Lord’s Table, and a pew with room for you.',
+    about: { title: 'Old hymns, open arms.', paragraphs: ['We are a small congregation with a long memory. Our worship follows the church calendar, our choir still rehearses on Thursdays, and communion is served every Sunday.', 'Whether you grew up in church or have never set foot in one, you are welcome to sit, listen and stay for coffee in the parish hall.'] },
+    pastors: [
+      { name: 'Rev. Thomas Avery', title: 'Rector', bio: 'Father Tom has served Lantern Street for nine years. He preaches most Sundays and tends the chapel’s vegetable garden.' },
+      { name: 'Rev. Grace Lindqvist', title: 'Associate Pastor', bio: 'Grace leads pastoral care and the Wednesday evening prayer service.' },
+      { name: 'Naomi Carter', title: 'Director of Music', bio: 'Naomi directs the choir and plays the 1938 pipe organ every Sunday at 11:00.' },
+    ],
+    logo: { mark: '/logos/lantern-mark.png', wordmark: '/logos/lantern.png', chip: '/logos/lantern-chip.jpg', tall: true },
+    colors: { main: '#14213D', mainDeep: '#0C152B', ink: '#14213D', accent: '#8F5D00' },
+  },
+  meadow: {
+    slug: 'meadow',
+    name: 'New Meadow Community Church',
+    short: 'New Meadow',
+    initials: 'NM',
+    town: 'Fairbrook',
+    street: '600 Meadow Lane',
+    cityLine: 'Fairbrook',
+    phone: '(240) 555-0166',
+    email: 'hello@newmeadowchurch.example',
+    handle: '@newmeadowchurch',
+    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '10:00 AM' }, midweek, { name: 'Fairbrook Serve Days', day: 'Saturday', time: '9–11 AM' }],
+    headline: ['Come grow', 'with us.'],
+    lede: 'New Meadow is a young church full of strollers, grandparents and first-timers. Wear what you’re wearing. Bring the kids.',
+    about: { title: 'Room to breathe. Room to grow.', paragraphs: ['We started in a living room in 2019 and now fill a school gym every Sunday. We keep things simple: sing, open the Bible, pray for each other and eat together often.', 'Kids are loved here, noise is fine, and nobody will ask you to stand up and introduce yourself.'] },
+    pastors: [
+      { name: 'Pastor Jordan Ellis', title: 'Lead Pastor', bio: 'Jordan and his wife, Amara, planted New Meadow with eleven friends. He coaches rec soccer on Saturdays.' },
+      { name: 'Amara Ellis', title: 'Family Ministries', bio: 'Amara leads Meadow Kids and makes sure every volunteer is trained and background-checked.' },
+      { name: 'Sam Whitlock', title: 'Groups & Outreach', bio: 'Sam connects people to small groups and organizes Fairbrook Serve Days.' },
+    ],
+    logo: { mark: '/logos/meadow-mark.png', wordmark: '/logos/meadow.png', chip: '/logos/meadow-chip.jpg', tall: true },
+    colors: { main: '#2F6B3F', mainDeep: '#24552F', ink: '#1F3324', accent: '#A84B08' },
+  },
+  hearth: {
+    slug: 'hearth',
+    name: 'Hearthside Church',
+    short: 'Hearthside',
+    initials: 'HC',
+    town: 'Willow Bend',
+    street: '75 Orchard Road',
+    cityLine: 'Willow Bend',
+    phone: '(443) 555-0128',
+    email: 'hello@hearthsidechurch.example',
+    handle: '@hearthsidechurch',
+    services: [{ name: 'Worship and Hearth Kids', day: 'Sunday', time: '10:00 AM' }, { name: 'Supper, Groups and Prayer', day: 'Wednesday', time: '7:00 PM' }, { name: 'Saturday Table', day: 'Saturday', time: '9–11 AM' }],
+    headline: ['Pull up a chair.', 'You’re family here.'],
+    lede: 'Hearthside is a church that feels like a kitchen table: Scripture opened, prayers said out loud, and always one more seat.',
+    about: { title: 'A warm place to land.', paragraphs: ['We are about two hundred people who know each other’s names. Sundays are simple: we sing, we open the Bible, we pray for whoever needs it, and most of us stay for lunch.', 'If church is new to you, or it has been a while, come as you are. Nobody is put on the spot, and the coffee is already on.'] },
+    pastors: [
+      { name: 'Pastor Ben Calloway', title: 'Lead Pastor', bio: 'Ben has pastored Hearthside for eight years. He preaches most Sundays and smokes the brisket for the fall picnic.' },
+      { name: 'Pastor Denise Calloway', title: 'Care & Prayer', bio: 'Denise leads the prayer team and visits every new family in their first month.' },
+      { name: 'Daniel Kim', title: 'Kids & Youth', bio: 'Daniel runs Hearth Kids and Embers Youth, and somehow knows every child’s favorite snack.' },
+    ],
+    logo: { mark: '/logos/hearth-mark.png', wordmark: '/logos/hearth.png', chip: '/logos/hearth-chip.jpg', tall: true },
+    colors: { main: '#A8431F', mainDeep: '#8A3518', ink: '#2B1D14', accent: '#A8431F' },
+  },
+
+  // ---------- Growth ----------
+  summit: {
+    slug: 'summit',
+    name: 'Summit City Church',
+    short: 'Summit City',
+    initials: 'SC',
+    town: 'Ridgemont',
+    street: '400 Granite Avenue',
+    cityLine: 'Ridgemont',
+    phone: '(202) 555-0190',
+    email: 'hello@summitcitychurch.example',
+    handle: '@summitcitychurch',
+    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:00, 10:45 AM & 5:00 PM' }, midweek, { name: 'City Serve', day: 'Saturday', time: '9–11 AM' }],
+    headline: ['Higher ground', 'for everyone.'],
+    lede: 'One church, three Sunday services and forty small groups across Ridgemont. Find a seat, then find your people.',
+    about: { title: 'Built for the climb.', paragraphs: ['Summit City exists to help people take their next step toward Jesus, whether that is a first visit or a fortieth year of faith.', 'Expect clear Bible teaching, music you can sing, and a kids’ ministry your children will ask to come back to.'] },
+    pastors: [
+      { name: 'Pastor Andre Whitfield', title: 'Senior Pastor', bio: 'Andre has led Summit City since 2014 and teaches most weekends.' },
+      { name: 'Pastor Lena Morales', title: 'Executive Pastor', bio: 'Lena leads the staff, the three-service Sunday and every volunteer team.' },
+      { name: 'Chris Tan', title: 'Groups Pastor', bio: 'Chris has launched forty small groups and wants you in one by next month.' },
+    ],
+    logo: { mark: '/logos/summit-mark.png', wordmark: '/logos/summit.png', chip: '/logos/summit-chip.jpg', tall: true },
+    colors: { main: '#1747E5', mainDeep: '#1038BD', ink: '#0B0D12', accent: '#1747E5' },
+  },
+  riverbend: {
+    slug: 'riverbend',
+    name: 'Riverbend Fellowship',
+    short: 'Riverbend',
+    initials: 'RF',
+    town: 'Alder Falls',
+    street: '75 Mill Race Road',
+    cityLine: 'Alder Falls',
+    phone: '(503) 555-0128',
+    email: 'hello@riverbendfellowship.example',
+    handle: '@riverbendfellowship',
+    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:30 & 11:15 AM' }, midweek, { name: 'Mill Race Meals', day: 'Saturday', time: '9–11 AM' }],
+    headline: ['Slow down.', 'Go deeper.'],
+    lede: 'Riverbend is a teaching church. We read whole books of the Bible together, write about what we learn, and practice it in small groups by the river.',
+    about: { title: 'A people shaped by the Word.', paragraphs: ['Every sermon here comes with study notes, a group guide and a short article, so Sunday keeps working on you through the week.', 'We are unhurried on purpose. Stay after the service; there is always soup on the first Sunday of the month.'] },
+    pastors: [
+      { name: 'Dr. Miriam Castellanos', title: 'Teaching Pastor', bio: 'Miriam taught New Testament for a decade before coming to Riverbend. She preaches three Sundays a month.' },
+      { name: 'Pastor Eli Brandt', title: 'Pastor of Formation', bio: 'Eli writes the weekly group guides and leads the fall retreat.' },
+      { name: 'Joy Achebe', title: 'Community Life', bio: 'Joy runs Mill Race Meals and the first-Sunday soup lunch.' },
+    ],
+    logo: { mark: '/logos/riverbend-mark.png', wordmark: '/logos/riverbend.png', chip: '/logos/riverbend-chip.jpg' },
+    colors: { main: '#0F5F5A', mainDeep: '#0A4A46', ink: '#10302E', accent: '#A03F27' },
+  },
+  daybreak: {
+    slug: 'daybreak',
+    name: 'Daybreak Church',
+    short: 'Daybreak',
+    initials: 'DC',
+    town: 'Eastfield',
+    street: '500 Sunrise Parkway',
+    cityLine: 'Eastfield',
+    phone: '(703) 555-0176',
+    email: 'hello@daybreakchurch.example',
+    handle: '@daybreakchurch',
+    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:00 & 11:00 AM' }, midweek, { name: 'Eastfield Breakfast Club', day: 'Saturday', time: '9–11 AM' }],
+    headline: ['New mercies.', 'Every morning.'],
+    lede: 'Daybreak is a church for fresh starts. Whatever yesterday looked like, Sunday is a new day, and there is a place for you in it.',
+    about: { title: 'Start again here.', paragraphs: ['We named the church after the promise that God’s mercies are new every morning. People come here tired and leave a little lighter.', 'Expect warm welcomes, music led by a full band, practical teaching from the Bible and a strong cup of coffee.'] },
+    pastors: [
+      { name: 'Pastor Nathan Brooks', title: 'Lead Pastor', bio: 'Nathan has led Daybreak since 2016. He is up at five most mornings and is weirdly cheerful about it.' },
+      { name: 'Pastor Simone Brooks', title: 'Teaching & Care', bio: 'Simone teaches once a month and leads the care team that follows up with every prayer request.' },
+      { name: 'Luis Herrera', title: 'Next Steps Director', bio: 'Luis helps new people find a group, a team and a friend in their first month.' },
+    ],
+    logo: { mark: '/logos/daybreak-mark.png', wordmark: '/logos/daybreak.png', chip: '/logos/daybreak-chip.jpg', tall: true },
+    colors: { main: '#B03E08', mainDeep: '#8F3206', ink: '#1F1630', accent: '#B03E08' },
+  },
+  renew: {
+    slug: 'renew',
+    name: 'Renew City Church',
+    short: 'Renew City',
+    initials: 'RC',
+    town: 'Brightwater',
+    street: '1200 Meridian Parkway',
+    cityLine: 'Brightwater',
+    phone: '(301) 555-0177',
+    email: 'hello@renewcitychurch.example',
+    handle: '@renewcitychurch',
+    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:00 & 11:30 AM' }, midweek],
+    headline: ['Renewed people.', 'Renewed city.'],
+    lede: 'When Jesus changes a person, that person changes their block. One church, three locations and online.',
+    about: { title: 'Vision and outreach', paragraphs: ['Renew City started in a hotel ballroom in 2011 with forty people and one conviction: when Jesus changes a person, that person changes their block. Today we meet in three locations and online.'] },
+    pastors: [
+      { name: 'Dr. Marcus Whitfield', title: 'Lead Pastor', bio: 'Dr. Whitfield founded Renew City with his wife, Camille. He teaches at all three campuses and writes the weekly study guide.' },
+      { name: 'Pastor Camille Whitfield', title: 'Co-Pastor', bio: 'Camille leads HER Circle and the care ministry, and preaches several weekends a year.' },
+      { name: 'Pastor Elena Ruiz', title: 'Campus Pastor, Linden Park', bio: 'Elena launched the Linden Park campus in 2022 and leads Renew the Block outreach across the church.' },
+    ],
+    logo: { mark: '/logos/renew-mark.png', wordmark: '/logos/renew.png', chip: '/logos/renew-chip.jpg' },
+    colors: { main: '#1447E6', mainDeep: '#0F38BA', ink: '#000000', accent: '#1447E6' },
+  },
+
+  // ---------- Social ----------
+  overflow: {
+    slug: 'overflow',
+    name: 'Overflow Church',
+    short: 'Overflow',
+    initials: 'OC',
+    town: 'Lakeshore',
+    street: '88 Canal Street, Warehouse B',
+    cityLine: 'Lakeshore',
+    phone: '(312) 555-0181',
+    email: 'hello@overflowchurch.example',
+    handle: '@overflow.church',
+    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '10:00 AM & 6:00 PM' }, midweek, { name: 'Pour Out (city outreach)', day: 'Saturday', time: '9–11 AM' }],
+    headline: ['More than', 'enough.'],
+    lede: 'Overflow is a church in a warehouse for people who thought church wasn’t for them. Loud worship, honest talk, good coffee.',
+    about: { title: 'Filled up to pour out.', paragraphs: ['We believe God gives more than enough grace, and that it is meant to spill over into this city.', 'Half of us are new to faith. Ask anything. Sit in the back. Follow along online until you are ready to walk in.'] },
+    pastors: [
+      { name: 'Pastor Malik Jensen', title: 'Lead Pastor', bio: 'Malik started Overflow in a coffee shop in 2021. He still pulls shots on Sunday mornings.' },
+      { name: 'Pastor Tori Jensen', title: 'Worship & Creative', bio: 'Tori leads the worship team and every camera you see on Sunday.' },
+      { name: 'Daniel Park', title: 'Community Pastor', bio: 'Daniel runs groups, Pour Out and the 6 PM service.' },
+    ],
+    logo: { mark: '/logos/overflow-mark.png', wordmark: '/logos/overflow.png', chip: '/logos/overflow-chip.jpg' },
+    colors: { main: '#C2185B', mainDeep: '#9E1249', ink: '#0D0B14', accent: '#C2185B' },
+  },
+  bloom: {
+    slug: 'bloom',
+    name: 'Bloom City Church',
+    short: 'Bloom City',
+    initials: 'BC',
+    town: 'Garden Heights',
+    street: '310 Magnolia Avenue',
+    cityLine: 'Garden Heights',
+    phone: '(404) 555-0133',
+    email: 'hello@bloomcitychurch.example',
+    handle: '@bloomcitychurch',
+    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:30 & 11:30 AM' }, midweek, { name: 'Garden Heights Gives', day: 'Saturday', time: '9–11 AM' }],
+    headline: ['Planted here.', 'Growing together.'],
+    lede: 'Bloom City is a joyful, come-as-you-are church for every generation. There is a seat, a snack and a small group with your name on it.',
+    about: { title: 'Where you’re planted, you’ll bloom.', paragraphs: ['We are a church of young families, college students and great-grandmothers who all sit together on purpose.', 'Sundays are bright and a little silly in the best way. Stay for the donut wall.'] },
+    pastors: [
+      { name: 'Pastor Bianca Reyes', title: 'Lead Pastor', bio: 'Bianca preaches with a whiteboard marker in one hand. She and Mateo have four kids and one very large dog.' },
+      { name: 'Pastor Mateo Reyes', title: 'Executive Pastor', bio: 'Mateo keeps the lights on, the teams happy and the donut wall stocked.' },
+      { name: 'Hannah Osei', title: 'Next Gen Director', bio: 'Hannah leads Seedlings and Wildflower Youth with 60 volunteers.' },
+    ],
+    logo: { mark: '/logos/bloom-mark.png', wordmark: '/logos/bloom.png', chip: '/logos/bloom-chip.jpg', tall: true },
+    colors: { main: '#2B3BE0', mainDeep: '#1F2DB8', ink: '#1B1B4B', accent: '#C2255C' },
+  },
+  anthem: {
+    slug: 'anthem',
+    name: 'Anthem Church',
+    short: 'Anthem',
+    initials: 'AC',
+    town: 'Union Park',
+    street: '1200 Foundry Row',
+    cityLine: 'Union Park',
+    phone: '(615) 555-0109',
+    email: 'hello@anthemchurch.example',
+    handle: '@anthem.church',
+    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:00 & 11:00 AM' }, midweek, { name: 'Foundry Row Free Store', day: 'Saturday', time: '9–11 AM' }],
+    headline: ['Sing it', 'like you', 'mean it.'],
+    lede: 'Anthem is a church that writes its own songs and sings them loud. Come for a Sunday, stay for a rehearsal.',
+    about: { title: 'One voice. One name.', paragraphs: ['Music is how this church prays. Our worship collective writes, records and releases songs for the Sunday gathering and for your Tuesday commute.', 'You do not have to sing well. You only have to show up.'] },
+    pastors: [
+      { name: 'Pastor Isaiah Cole', title: 'Lead Pastor', bio: 'Isaiah preaches short and plays bass badly. He has led Anthem since day one.' },
+      { name: 'Ruth Navarro', title: 'Worship Pastor', bio: 'Ruth leads the Anthem Collective and produced all three of its albums.' },
+      { name: 'Pastor Ben Adeyemi', title: 'Discipleship', bio: 'Ben leads groups and baptism classes and will happily explain the bridge of any hymn.' },
+    ],
+    logo: { mark: '/logos/anthem-mark.png', wordmark: '/logos/anthem.png', chip: '/logos/anthem-chip.jpg' },
+    colors: { main: '#111111', mainDeep: '#000000', ink: '#111111', accent: '#6B5A00' },
+  },
+  mosaic: {
+    slug: 'mosaic',
+    name: 'Mosaic City Church',
+    short: 'Mosaic',
+    initials: 'MC',
+    town: 'Calder Park',
+    street: '27 Union Square West',
+    cityLine: 'Calder Park',
+    phone: '(202) 555-0163',
+    email: 'hello@mosaiccity.example',
+    handle: '@mosaiccity',
+    services: [{ name: 'Worship and Mosaic Kids', day: 'Sunday', time: '10 AM & 12 PM' }, midweek, { name: 'Union Square Meals', day: 'Saturday', time: '9–11 AM' }],
+    headline: ['Many pieces.', 'One family.'],
+    lede: 'Mosaic is forty nationalities, four generations and one Jesus. Come see what God makes when everybody brings their piece.',
+    about: { title: 'Every piece belongs.', paragraphs: ['We meet in a converted print shop on Union Square. On any Sunday you will hear four languages in the lobby and one song in the room.', 'We believe the church should look like the city it loves. So we eat together, tell our stories out loud and make room at the front for voices that are usually at the back.'] },
+    pastors: [
+      { name: 'Pastor Sofia Mendes', title: 'Lead Pastor', bio: 'Sofia grew up six blocks from the church. She preaches in English and Portuguese, sometimes in the same sentence.' },
+      { name: 'Pastor James Lin', title: 'Teaching & Groups', bio: 'James oversees small groups and the Tuesday-night Bible class that keeps outgrowing its room.' },
+      { name: 'Andre Baptiste', title: 'Worship & Creative', bio: 'Andre leads worship and the creative team behind every clip and graphic you see here.' },
+    ],
+    logo: { mark: '/logos/mosaic-mark.png', wordmark: '/logos/mosaic.png', chip: '/logos/mosaic-chip.jpg' },
+    colors: { main: '#A3128E', mainDeep: '#850E74', ink: '#1E1530', accent: '#A3128E' },
+  },
+}
+
+export const asChurch = (v: unknown): ChurchSlug | null => {
+  const s = String(v ?? '').trim().toLowerCase()
+  return s in CHURCHES ? (s as ChurchSlug) : null
+}
+
+/** The names that fill {church}, {short} and {town} in the site's built-in wording (English and Spanish). */
+export type ChurchNames = { church: string; short: string; town: string }
+export const namesOf = (c: Church): ChurchNames => ({ church: c.name, short: c.short, town: c.town })
+export const fillNames = (s: string, n: ChurchNames) =>
+  s.indexOf('{') < 0 ? s : s.replace(/\{(church|short|town)\}/g, (_, k: keyof ChurchNames) => n[k])

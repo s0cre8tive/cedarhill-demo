@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { anyone, isLoggedIn, ministryOf, roleOf, staffOrOwnMinistry, isStaffField, hiddenForVolunteers } from '../access'
 import { logCollection } from '../lib/changeLog'
 import { teamCommOn } from '../lib/package'
+import { siteChurch } from '../churches/pinned'
 
 export const Events: CollectionConfig = {
   slug: 'events',
@@ -60,7 +61,7 @@ export const Events: CollectionConfig = {
         { name: 'time', label: 'Time', type: 'text', admin: { placeholder: 'e.g. 6:00 PM', width: '50%' } },
       ],
     },
-    { name: 'location', label: 'Where', type: 'text', defaultValue: 'Cedar Hill Church' },
+    { name: 'location', label: 'Where', type: 'text', defaultValue: siteChurch().name },
     { name: 'details', label: 'A few words about it', type: 'textarea', admin: { description: 'One or two sentences.' } },
     {
       type: 'row',

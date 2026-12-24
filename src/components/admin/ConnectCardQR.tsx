@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import QRCode from 'qrcode'
 import React from 'react'
 import { PrintButton } from './PrintButton'
+import { currentChurch } from '../../churches/current'
 
 /** /admin/connect-card: the QR code for the bulletin, the lobby sign and the screen. */
 export async function ConnectCardQR({ initPageResult, params, searchParams }: AdminViewServerProps) {
@@ -20,6 +21,7 @@ export async function ConnectCardQR({ initPageResult, params, searchParams }: Ad
   const proto = h.get('x-forwarded-proto') || (host.startsWith('localhost') ? 'http' : 'https')
   const site = (process.env.NEXT_PUBLIC_SERVER_URL || (host ? `${proto}://${host}` : '')).replace(/\/$/, '')
   const url = `${site}/connect`
+  const church = await currentChurch()
   const svg = await QRCode.toString(url, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#1C1633', light: '#FFFFFF' } })
 
   const weekAgo = new Date(Date.now() - 7 * 864e5).toISOString()
@@ -68,7 +70,7 @@ export async function ConnectCardQR({ initPageResult, params, searchParams }: Ad
 
         <div className="ch-qr__sheet">
           <div className="ch-qr__copy">
-            <img src="/cedarhill-logo.png" alt="" width={64} height={64} />
+            {church.logo.chip ? <img src={church.logo.chip} alt={church.name} style={{ width: 200, height: 'auto', borderRadius: 12 }} /> : <img src={church.logo.mark} alt="" width={64} height={64} />}
             <p className="ch-qr__kicker">New here? We’re glad you came.</p>
             <h2>Scan to connect</h2>
             <p>Point your phone’s camera at the code. It takes about a minute.</p>

@@ -36,7 +36,7 @@ const LABELS: Record<FormType, Record<string, string>> = {
     state: 'State',
     zip: 'ZIP',
     birthday: 'Birthday',
-    attending: 'Attending Cedar Hill for',
+    attending: 'Attending for',
     saved: 'Accepted Jesus as Lord and Savior',
     baptized: 'Baptized',
     join_type: 'Joining by',
@@ -68,7 +68,7 @@ const LABELS: Record<FormType, Record<string, string>> = {
   },
 }
 
-const VISIT: Record<string, string> = { first: 'First visit', few: 'Been a few times', home: 'Cedar Hill is home' }
+const VISIT: Record<string, string> = { first: 'First visit', few: 'Been a few times', home: 'Calls this church home' }
 const WANTS: Record<string, string> = {
   jesus: 'Know more about Jesus',
   group: 'Join a small group',

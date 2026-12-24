@@ -63,6 +63,28 @@ The seed also has Marcus post a **Youth Lock-In** so there's something waiting i
 
 ---
 
+## Church identity (name, logo, colors, details)
+
+No page, form, email or dashboard screen has a church's name written into it. They all ask for the current church
+(`currentChurch()` in `src/churches/current.ts`) and get its name, short name, logo, colors, town, address, phone,
+service times, headline, intro, About wording and pastors.
+
+- `src/churches/churches.ts` holds twelve saved sets of those answers, one sample church per ready-made design
+  (Cedar Hill, Lantern Street Chapel, New Meadow, Hearthside, Summit City, Riverbend, Daybreak, Renew City,
+  Overflow, Bloom City, Anthem, Mosaic). Logos are in `public/logos/`: `<name>.png` (cut out, for the menu bar),
+  `<name>-chip.jpg` (on its own background, safe on any color) and `<name>-mark.png` (square icon).
+- **On the demo**, the church follows the design in view. Open `/look/lantern` and the site, the forms, the sign-in
+  screen and the dashboard are Lantern Street Chapel's. Saving a different design in the dashboard moves you to
+  that church.
+- **On a real church's site** (`KIT_PACKAGE` set) there is one church and it never switches. Set `KIT_CHURCH` to
+  one of the saved sets (empty means Cedar Hill). Its address, phone and service times come from the dashboard.
+- Built-in wording uses `{church}`, `{short}` and `{town}` in place of a name, in English and Spanish
+  (`src/lib/lang.ts`, `src/lib/es.ts`).
+
+Not yet per church: events, sermons, ministries, people and the rest of the back office are still Cedar Hill's
+sample records under every sample church. Hearth, Renew and Mosaic have their saved answers and logos but are not
+built as designs yet.
+
 ## Team Communication (Cathedral package)
 
 *"Your whole team on the same page, in the same place you already run the church."*

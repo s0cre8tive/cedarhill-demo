@@ -41,6 +41,7 @@ import { Announcement } from './globals/Announcement'
 import { firstRun } from './lib/firstRun'
 import { resetDemo } from './lib/demo'
 import { migrations } from './migrations'
+import { mailName } from './churches/pinned'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -61,7 +62,7 @@ export default buildConfig({
     theme: 'light',
     avatar: 'default',
     meta: {
-      titleSuffix: ' · Cedar Hill Dashboard',
+      titleSuffix: ' · Website Dashboard',
       icons: [{ rel: 'icon', type: 'image/png', url: '/favicon.png' }],
       robots: 'noindex, nofollow',
     },
@@ -100,7 +101,7 @@ export default buildConfig({
       ? resendAdapter({
           apiKey: process.env.RESEND_API_KEY,
           defaultFromAddress: process.env.EMAIL_FROM,
-          defaultFromName: process.env.EMAIL_FROM_NAME || 'Cedar Hill Church',
+          defaultFromName: mailName(),
         })
       : undefined,
   editor: lexicalEditor(),

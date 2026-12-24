@@ -82,7 +82,7 @@ const ALL_ON: On = { guestCare: true, sundays: true, emailList: true, library: t
 export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On }) {
   const t = useT()
   const lang = useLang()
-  const { info, announcement, events, sermons, leaders, ministries, photos } = data
+  const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   const reduce = useReducedMotion()
   const y = useScrollY(reduce)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -131,7 +131,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
 
   const steps: Array<[string, string, string]> = [
     ['/visit', t('Plan your first visit'), t('Tell us you’re coming and someone will save you a seat and meet you at the door.')],
-    ['/member', t('Make Cedar Hill home'), t('Ready to belong? Start membership and we’ll connect you with a ministry.')],
+    ['/member', t('Make {short} home'), t('Ready to belong? Start membership and we’ll connect you with a ministry.')],
     ['/salvation', t('I said yes to Jesus'), t('Tell us about your decision so we can celebrate and help with what comes next.')],
     ['/prayer', t('Ask for prayer'), t('Share what’s on your heart. Our prayer team reads every request.')],
   ]
@@ -149,9 +149,15 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
 
       <header className={`nav${solid ? ' nav--solid' : ''}`}>
         <div className="nav__in">
-          <a className="brand" href="/" aria-label={t('Cedar Hill Church home')}>
-            <img src="/cedarhill-logo.png" alt="" width={44} height={44} />
-            <span>{t('Cedar Hill')}</span>
+          <a className="brand" href="/" aria-label={t('{church} home')}>
+            {church.logo.wordmark ? (
+              <img className="brand__logo" src={church.logo.chip ?? church.logo.wordmark} alt="" />
+            ) : (
+              <>
+                <img src={church.logo.mark} alt="" width={44} height={44} />
+                <span>{church.short}</span>
+              </>
+            )}
           </a>
           <nav className="nav__links" aria-label={t('Primary')}>
             {nav.map(([h, l]) => (
@@ -201,12 +207,13 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
         </div>
         <div className="hero__shade" aria-hidden="true" />
         <div className="hero__in" style={{ opacity: reduce ? 1 : Math.max(0, 1 - y / 700) }}>
-          <p className="hero__welcome">{t('Welcome to Cedar Hill Church')}</p>
+          <p className="hero__welcome">{t('Welcome to {church}')}</p>
           <h1>
-            <span>{t('Deep roots.')}</span>
-            <span>{t('Open doors.')}</span>
+            {church.headline.map((line) => (
+              <span key={line}>{t(line)}</span>
+            ))}
           </h1>
-          <p className="hero__sub">{t('A church family in Maple Grove for people who are curious, tired, hopeful or all three.')}</p>
+          <p className="hero__sub">{t(church.lede)}</p>
           <div className="hero__ctas">
             {ctas.map(([h, l, primary]) => (
               <a key={l} className={`btn ${primary ? 'btn--violet' : 'btn--glass'}`} href={h} target={h.startsWith('http') ? '_blank' : undefined} rel="noopener">
@@ -270,12 +277,11 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
       {/* ABOUT */}
       <section id="about" className="about">
         <div className="wrap about__in">
-          <h2>{t('A church you can grow up in.')}</h2>
+          <h2>{t(church.about.title)}</h2>
           <div className="about__text">
-            <p>
-              {t('Cedars grow slowly and live for centuries. We think faith works the same way: rooted in Scripture, held together by people who show up for each other, and strong enough to give shade to the whole neighborhood.')}
-            </p>
-            <p>{t('Sundays are a little loud, the coffee is good, and the kids’ rooms are checked in and safe. You don’t need to know anything to belong here.')}</p>
+            {church.about.paragraphs.map((p) => (
+              <p key={p}>{t(p)}</p>
+            ))}
             <a className="link" href="#pastors">
               {t('Meet our pastors')}{' '}<Arrow />
             </a>
@@ -515,8 +521,14 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
           <div className="foot__grid">
             <div className="foot__brand">
               <a className="brand" href="/">
-                <img src="/cedarhill-logo.png" alt="" width={56} height={56} />
-                <span>{t('Cedar Hill Church')}</span>
+                {church.logo.chip ? (
+                  <img className="brand__logo" src={church.logo.chip} alt={church.name} />
+                ) : (
+                  <>
+                    <img src={church.logo.mark} alt="" width={56} height={56} />
+                    <span>{church.name}</span>
+                  </>
+                )}
               </a>
               <p>
                 {info.street}
@@ -554,10 +566,12 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
               <a href="/salvation">{t('I said yes to Jesus')}</a>
             </nav>
           </div>
-          <p className="foot__demo">
-            {t('Demo site for')}{' '}<b>{t('Kingdom Kit')}</b>. Cedar Hill Church and everyone named here are fictional. Photos from Unsplash.{' '}
-            <a href="/admin">{t('Try the staff dashboard')}</a>
-          </p>
+          {demo && (
+            <p className="foot__demo">
+              {t('Demo site for')}{' '}<b>{t('Kingdom Kit')}</b>. {church.name} and everyone named here are fictional. Photos from Unsplash.{' '}
+              <a href="/admin">{t('Try the staff dashboard')}</a>
+            </p>
+          )}
           <p className="foot__demo foot__credit">
             {t('Designed and built by')}{' '}
             <a href="https://mindmap.veronicaessex.com/" target="_blank" rel="noopener">

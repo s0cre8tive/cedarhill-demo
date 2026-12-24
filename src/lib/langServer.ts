@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers'
 import { asLang, LANG_COOKIE, makeT, type Lang } from './lang'
 import { viewHas } from './viewPackage'
+import { currentNames } from '../churches/current'
 
 /** The language this visitor chose. Spanish is only offered when the package includes it. */
 export async function getLang(): Promise<Lang> {
@@ -11,6 +12,8 @@ export async function getLang(): Promise<Lang> {
     return 'en'
   }
 }
+/** Translator for server pages, with the current church's names filled in. */
 export async function getT() {
-  return makeT(await getLang())
+  const [lang, names] = await Promise.all([getLang(), currentNames()])
+  return makeT(lang, names)
 }

@@ -3,6 +3,7 @@ import { digits, findOrCreatePerson, serviceDay } from './crm'
 import { canEmail } from './emailList'
 import { logChange } from './changeLog'
 import { teamLabel } from '../collections/ServeSlots'
+import { currentChurch } from '../churches/current'
 
 /** The Eastern-time calendar day of a stored date, as noon UTC (what reminders look for). */
 export const dayOf = (iso: string) => serviceDay(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(iso)))
@@ -96,11 +97,13 @@ export async function signUpFor(payload: Payload, kind: 'event' | 'serve', id: s
   if (canEmail() && c.email) {
     const first = c.name.split(' ')[0]
     const site = (process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
+    // The church this visitor signed up with (on the demo, the sample church they were viewing).
+    const from = (await currentChurch()).name
     await payload
       .sendEmail({
         to: c.email,
         subject: `You’re signed up: ${what}`,
-        text: `Hi ${first},\n\nYou’re signed up for ${what}: ${detail}.\nWe’ll send a reminder the day before.\n\nThank you!\nCedar Hill Church\n${site}`,
+        text: `Hi ${first},\n\nYou’re signed up for ${what}: ${detail}.\nWe’ll send a reminder the day before.\n\nThank you!\n${from}\n${site}`,
       })
       .catch(() => null)
   }

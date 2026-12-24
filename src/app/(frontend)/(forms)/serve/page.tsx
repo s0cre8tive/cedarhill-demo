@@ -7,7 +7,7 @@ import { FormShell, OtherSteps } from '../FormShell'
 import { ServeBoard, type Shift } from './ServeBoard'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Serve · Cedar Hill' }
+export const metadata = { title: 'Serve' }
 
 export default async function ServePage() {
   const payload = await getPayloadClient()

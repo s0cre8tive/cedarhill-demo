@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, useTransition } from 'react'
 import { submitForm } from './actions'
+import { useChurchNames } from '@/lib/LangClient'
 
 type Props = { photo?: { url: string; alt: string } | null; caption?: string }
 
@@ -32,6 +33,7 @@ export function ConnectPopup({ photo, caption }: Props) {
   const [done, setDone] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [pending, start] = useTransition()
+  const { short } = useChurchNames()
   const [started, setStarted] = useState(0)
   const dialogRef = useRef<HTMLDivElement>(null)
   const firstRef = useRef<HTMLInputElement>(null)
@@ -125,7 +127,7 @@ export function ConnectPopup({ photo, caption }: Props) {
             <div role="status">
               <p className="cp__kicker">You’re on the list</p>
               <h2 id="cp-title">Thank you{done ? `, ${done}` : ''}!</h2>
-              <p className="cp__lede">Watch your inbox for what’s happening at Cedar Hill. We’re glad you’re here.</p>
+              <p className="cp__lede">Watch your inbox for what’s happening at {short}. We’re glad you’re here.</p>
               <div className="cp__actions">
                 <a className="btn btn--violet" href="/visit" onClick={() => setOpen(false)}>
                   Plan a visit
@@ -185,7 +187,7 @@ export function ConnectPopup({ photo, caption }: Props) {
                 <button className="btn btn--violet cp__submit" type="submit" disabled={pending}>
                   {pending ? 'Signing you up…' : 'Sign me up'}
                 </button>
-                <p className="cp__fine">We’ll only use this for Cedar Hill updates. Unsubscribe any time.</p>
+                <p className="cp__fine">We’ll only use this for {short} updates. Unsubscribe any time.</p>
               </form>
               <a className="cp__prayer" href="/prayer">
                 Need prayer? Send a prayer request →

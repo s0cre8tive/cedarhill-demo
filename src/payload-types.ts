@@ -1529,7 +1529,7 @@ export interface Announcement {
 export interface ChurchInfo {
   id: number;
   /**
-   * Pick any of the nine designs. Your words, photos, events and sermons stay the same. Press Save to switch.
+   * Pick any of the nine designs and press Save. On this demo each design is its own sample church, so the name, logo and colors change with it.
    */
   look?:
     ('cedar' | 'lantern' | 'meadow' | 'summit' | 'riverbend' | 'daybreak' | 'overflow' | 'bloom' | 'anthem') | null;

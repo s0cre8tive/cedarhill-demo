@@ -3,6 +3,7 @@ import { loadStarterExtras } from './starterExtras'
 import { loadPortrait } from './portraits'
 import { loadStarterPeople } from './starterPeople'
 import { sundaysAgo } from './starterSundays'
+import { siteChurch } from '../churches/pinned'
 
 /**
  * Cedar Hill Church — a fictional mid-size church used to demo Kingdom Kit.
@@ -156,16 +157,14 @@ async function loadPhotos(payload: Payload, plan: PhotoPlan[], download: boolean
   return ids
 }
 
+/** Service times and contact details a new site starts with: the church's own setup answers. */
+const START = siteChurch()
 export const STARTER_INFO = {
-  services: [
-    { name: 'Sunday Worship', day: 'Sunday', time: '10:30 AM', note: 'Kids check-in opens at 10:10' },
-    { name: 'Wednesday Night Groups', day: 'Wednesday', time: '7:00 PM', note: 'Dinner at 6:15 · all ages' },
-    { name: 'Neighbors Pantry', day: 'Saturday', time: '9–11 AM', note: 'Free groceries · no sign-up needed' },
-  ],
-  street: '2140 Cedar Hill Road',
-  cityLine: 'Maple Grove, MD 20999',
-  phone: '(301) 555-0142',
-  email: 'hello@cedarhill.example',
+  services: START.services,
+  street: START.street,
+  cityLine: START.cityLine,
+  phone: START.phone,
+  email: START.email,
   givingLink: 'https://example.com/give',
   liveLink: '',
 }

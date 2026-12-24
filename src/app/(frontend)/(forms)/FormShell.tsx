@@ -5,6 +5,9 @@ import { GATED_PAGES, has } from '@/lib/packageView'
 import { viewHas, viewPackage } from '@/lib/viewPackage'
 import type { SiteInfo } from '@/lib/site'
 import { LookTheme } from '@/looks/LookTheme'
+import { currentChurch } from '@/churches/current'
+import { namesOf } from '@/churches/churches'
+import { pinnedPackage } from '@/lib/packageView'
 import '../forms.css'
 
 type Props = {
@@ -25,8 +28,8 @@ export const BackArrow = () => (
 )
 
 export async function FormShell({ decor, kicker, title, lede, extra, aside, children }: Props) {
-  const [lang, spanish] = await Promise.all([getLang(), viewHas('spanish')])
-  const t = makeT(lang)
+  const [lang, spanish, church] = await Promise.all([getLang(), viewHas('spanish'), currentChurch()])
+  const t = makeT(lang, namesOf(church))
   return (
     <div className="fp">
       <LookTheme />
@@ -41,9 +44,15 @@ export async function FormShell({ decor, kicker, title, lede, extra, aside, chil
         {decor === 'glow' && <div className="glow" aria-hidden="true" />}
         {decor === 'rays' && <div className="rays" aria-hidden="true" />}
         <div className="nav">
-          <a href="/" className="brand" aria-label={t('Cedar Hill Church home')}>
-            <img className="emblem" src="/cedarhill-logo.png" alt="" />
-            <span className="brand-mark">{t('Cedar Hill')}</span>
+          <a href="/" className="brand" aria-label={t('{church} home')}>
+            {church.logo.chip ? (
+              <img className="emblem emblem--chip" src={church.logo.chip} alt="" />
+            ) : (
+              <>
+                <img className="emblem" src={church.logo.mark} alt="" />
+                <span className="brand-mark">{church.short}</span>
+              </>
+            )}
           </a>
           {spanish && (
             <a className="back" href={lang === 'es' ? '?lang=en' : '?lang=es'} style={{ marginLeft: 'auto' }}>
@@ -66,7 +75,7 @@ export async function FormShell({ decor, kicker, title, lede, extra, aside, chil
         <div className="card">{children}</div>
         <div className="aside">{aside}</div>
       </div>
-      <div className="foot">{t('Cedar Hill Church · demo site for Kingdom Kit. Cedar Hill is fictional.')}</div>
+      <div className="foot">{pinnedPackage() ? church.name : t('{church} · demo site for Kingdom Kit. {short} is fictional.')}</div>
     </div>
   )
 }

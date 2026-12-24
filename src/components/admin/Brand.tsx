@@ -1,21 +1,42 @@
 import React from 'react'
 import { teamCommOn } from '../../lib/package'
+import { currentChurch } from '../../churches/current'
+import type { Church } from '../../churches/churches'
+
+/**
+ * The church's own colors for the dashboard: buttons, links, headings and small labels.
+ * Rendered with the logo and the corner icon, so it is on the sign-in screen and every dashboard page.
+ */
+const BrandColors = ({ church }: { church: Church }) => {
+  const c = church.colors
+  return <style style={{ display: 'none' }} dangerouslySetInnerHTML={{ __html: `:root{--ch-violet:${c.main};--ch-violet-2:${c.mainDeep};--ch-ink:${c.ink};--ch-coral:${c.accent}}` }} />
+}
 
 /** Login-screen logo */
-export const Logo = () => (
-  <div className="ch-logo">
-    <img src="/cedarhill-logo.png" alt="" width={72} height={72} />
-    <div>
-      <strong>Cedar Hill</strong>
-      <span>Website Dashboard</span>
+export const Logo = async () => {
+  const church = await currentChurch()
+  return (
+    <div className={`ch-logo${church.logo.chip ? ' ch-logo--chip' : ''}`}>
+      <BrandColors church={church} />
+      {church.logo.chip ? <img className="ch-logo__chip" src={church.logo.chip} alt={church.name} /> : <img src={church.logo.mark} alt="" width={72} height={72} />}
+      <div>
+        {!church.logo.chip && <strong>{church.short}</strong>}
+        <span>Website Dashboard</span>
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 /** Small icon in the top-left of the dashboard */
-export const Icon = () => (
-  <img src="/cedarhill-logo.png" alt="Cedar Hill" width={30} height={30} style={{ display: 'block' }} />
-)
+export const Icon = async () => {
+  const church = await currentChurch()
+  return (
+    <>
+      <BrandColors church={church} />
+      <img src={church.logo.mark} alt={church.short} width={30} height={30} style={{ display: 'block', borderRadius: church.logo.chip ? 7 : undefined }} />
+    </>
+  )
+}
 
 /** Pinned at the top of the side menu. Volunteers (Cathedral) only get the team links. */
 export const PipelineLink = ({ user }: { user?: { role?: string } | null }) => {
@@ -54,7 +75,7 @@ export const PipelineLink = ({ user }: { user?: { role?: string } | null }) => {
 /** Extra links at the bottom of the side menu */
 export const ViewSiteLink = () => (
   <div className="ch-navfoot">
-    <a className="ch-viewsite" href="/?look=site" target="_blank" rel="noopener">
+    <a className="ch-viewsite" href="/" target="_blank" rel="noopener">
       View the website ↗
     </a>
     <span className="ch-powered">

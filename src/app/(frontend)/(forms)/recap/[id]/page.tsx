@@ -4,9 +4,10 @@ import { notFound } from 'next/navigation'
 import { getPayloadClient } from '@/lib/site'
 import { recapBody, recapData } from '@/lib/recap'
 import { FormShell, OtherSteps } from '../../FormShell'
+import { currentChurch } from '@/churches/current'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Sunday Recap · Cedar Hill', robots: { index: false } }
+export const metadata = { title: 'Sunday Recap', robots: { index: false } }
 
 /** The web version of a Sunday Recap. Drafts can only be previewed by signed-in staff. */
 export default async function RecapPage({ params }: { params: Promise<{ id: string }> }) {
@@ -46,7 +47,7 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
         </>
       }
     >
-      <div className="rc" dangerouslySetInnerHTML={{ __html: recapBody(r) }} />
+      <div className="rc" dangerouslySetInnerHTML={{ __html: recapBody(r, await currentChurch()) }} />
     </FormShell>
   )
 }

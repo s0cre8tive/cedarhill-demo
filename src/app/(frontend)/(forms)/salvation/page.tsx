@@ -6,7 +6,7 @@ import { FormClient } from '../FormClient'
 import { Chips, Consent, Field, NameEmail, Req, Section } from '../fields'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'I said yes · Cedar Hill' }
+export const metadata = { title: 'I said yes' }
 
 const NEXT = [
   ['Talk with a pastor', 'A personal call to celebrate and pray with you.'],
@@ -84,9 +84,9 @@ export default async function SalvationPage() {
               <input className="inp" type="date" name="decision_date" />
             </Field>
             <Field label={t('Where?')}>
-              <select className="inp" name="decision_where" defaultValue="At a Cedar Hill service">
-                {['At a Cedar Hill service', 'Watching online', 'At home or elsewhere'].map((o) => (
-                  <option key={o} value={o}>
+              <select className="inp" name="decision_where" defaultValue="At a church service">
+                {['At a {short} service', 'Watching online', 'At home or elsewhere'].map((o) => (
+                  <option key={o} value={o.replace('{short}', 'church')}>
                     {t(o)}
                   </option>
                 ))}
@@ -113,7 +113,7 @@ export default async function SalvationPage() {
             <textarea className="inp" name="prayer" />
           </Field>
         </Section>
-        <Consent>{t('It’s okay for a Cedar Hill pastor or ministry leader to contact me.')}</Consent>
+        <Consent>{t('It’s okay for a {short} pastor or ministry leader to contact me.')}</Consent>
       </FormClient>
     </FormShell>
   )

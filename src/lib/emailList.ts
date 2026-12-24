@@ -1,4 +1,5 @@
 import { createHash } from 'crypto'
+import { mailName } from '../churches/pinned'
 
 /**
  * Sends a "Stay connected" sign-up to the church's email service so it can send the
@@ -124,7 +125,7 @@ export async function sendBroadcast(b: Broadcast): Promise<SyncResult> {
       const camp = (await call('/campaigns', 'POST', {
         type: 'regular',
         recipients: { list_id: process.env.MAILCHIMP_AUDIENCE_ID },
-        settings: { subject_line: b.subject, preview_text: b.previewText ?? '', title: b.subject, from_name: b.fromName ?? 'Cedar Hill Church', reply_to: b.replyTo ?? process.env.EMAIL_FROM ?? '' },
+        settings: { subject_line: b.subject, preview_text: b.previewText ?? '', title: b.subject, from_name: b.fromName ?? mailName(), reply_to: b.replyTo ?? process.env.EMAIL_FROM ?? '' },
       })) as { id: string }
       await call(`/campaigns/${camp.id}/content`, 'PUT', { html: b.html })
       await call(`/campaigns/${camp.id}/actions/send`, 'POST')

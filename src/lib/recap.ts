@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 import { sendBroadcast, canEmail, emailService } from './emailList'
 import { teamLabel } from '../collections/ServeSlots'
+import { siteChurch } from '../churches/pinned'
 
 const site = () => (process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
@@ -113,14 +114,15 @@ export function recapHtml(r: RecapData) {
 }
 
 /** The recap itself, without the page around it (also used for the web version). */
-export function recapBody(r: RecapData) {
+/** `church` is the church named in the recap. Emails use the site's own church. */
+export function recapBody(r: RecapData, church: { name: string; short: string } = siteChurch()) {
   const url = site()
   const btn = (href: string, label: string) =>
     `<a href="${esc(href)}" style="display:inline-block;background:#C2410C;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;font-size:15px">${esc(label)}</a>`
   const h2 = (t: string) => `<h2 style="font-family:Impact,Anton,Arial Narrow,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.5px;font-size:24px;color:#1C1633;margin:32px 0 12px">${esc(t)}</h2>`
   const p = (t: string) => `<p style="margin:0 0 12px;font-size:16px;line-height:1.55;color:#3d3857">${esc(t).replace(/\n/g, '<br>')}</p>`
   const parts: string[] = []
-  parts.push(`<div style="background:#1C1633;padding:28px 28px 24px;border-radius:18px 18px 0 0"><p style="margin:0;color:#FF8A5B;font-weight:800;letter-spacing:3px;font-size:12px;text-transform:uppercase">Cedar Hill Church · Sunday Recap</p><h1 style="margin:8px 0 0;font-family:Impact,Anton,Arial Narrow,sans-serif;font-weight:400;text-transform:uppercase;font-size:34px;line-height:1.05;color:#ffffff">${esc(r.subject.replace(/^Sunday Recap:\s*/, ''))}</h1></div>`)
+  parts.push(`<div style="background:#1C1633;padding:28px 28px 24px;border-radius:18px 18px 0 0"><p style="margin:0;color:#FF8A5B;font-weight:800;letter-spacing:3px;font-size:12px;text-transform:uppercase">${esc(church.name)} · Sunday Recap</p><h1 style="margin:8px 0 0;font-family:Impact,Anton,Arial Narrow,sans-serif;font-weight:400;text-transform:uppercase;font-size:34px;line-height:1.05;color:#ffffff">${esc(r.subject.replace(/^Sunday Recap:\s*/, ''))}</h1></div>`)
   parts.push('<div style="background:#ffffff;padding:8px 28px 28px;border-radius:0 0 18px 18px">')
   if (r.note) parts.push(`<div style="margin-top:20px">${p(r.note)}</div>`)
   if (r.announcement) parts.push(`<div style="background:#FFEDE2;border-radius:12px;padding:14px 16px;margin-top:16px">${p(r.announcement)}</div>`)
@@ -133,7 +135,7 @@ export function recapBody(r: RecapData) {
     parts.push(btn(`${url}/watch`, 'Watch the message'))
   }
   if (r.events.length) {
-    parts.push(h2('This week at Cedar Hill'))
+    parts.push(h2(`This week at ${church.short}`))
     for (const e of r.events)
       parts.push(`<p style="margin:0 0 10px;font-size:16px;color:#3d3857"><b style="color:#1C1633">${esc(e.title)}</b><br>${esc([day(e.date), e.time, e.location].filter(Boolean).join(' · '))}${e.signUp ? ` · <a href="${url}/events/${e.id}" style="color:#C2410C;font-weight:700">Sign up</a>` : ''}</p>`)
   }

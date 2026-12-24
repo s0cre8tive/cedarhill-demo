@@ -7,7 +7,7 @@ import { Chips, Field, Section } from '../fields'
 import { PrayerAbout } from './PrayerFields'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Prayer request · Cedar Hill' }
+export const metadata = { title: 'Prayer request' }
 
 export default async function PrayerPage() {
   const t = await getT()
