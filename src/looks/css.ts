@@ -13,7 +13,7 @@ export const LOOK_CSS: Record<string, string> = {
 }
 
 export const LOOK_FONTS: Record<string, string> = {
-  "lantern": "https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400..800&display=swap",
+  "lantern": "https://fonts.googleapis.com/css2?family=Yellowtail&family=Archivo:wdth,wght@62..125,400..900&family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap",
   "meadow": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=Nunito+Sans:wght@400..800&display=swap",
   "summit": "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400..800&display=swap",
   "riverbend": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Public+Sans:wght@400..800&display=swap",

@@ -11,6 +11,7 @@ export const FORM_TYPES = [
   { label: 'Prayer Request', value: 'prayer' },
   { label: 'Stay Connected (email sign-up)', value: 'connect' },
   { label: 'Connect Card', value: 'card' },
+  { label: 'Ministry or Kids Sign-Up', value: 'interest' },
 ] as const
 
 /** Editors see everything except prayer requests marked "Pastors only". */
