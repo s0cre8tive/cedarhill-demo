@@ -52,6 +52,12 @@ const dbUrl = process.env.DATABASE_URL || ''
 // Online: Postgres (e.g. Neon). On your computer: a simple SQLite file.
 const usePostgres = /^postgres(ql)?:\/\//.test(dbUrl)
 
+// The photo-storage key from Vercel. A key pasted with quotes or spaces around it is cleaned up. A key in the
+// wrong shape is ignored (uploads stay off) instead of stopping the whole site from starting.
+const pastedToken = (process.env.BLOB_READ_WRITE_TOKEN ?? '').trim().replace(/^["']+|["']+$/g, '')
+const blobToken = /^vercel_blob_rw_[a-z\d]+_[a-z\d]+$/i.test(pastedToken) ? pastedToken : undefined
+if (pastedToken && !blobToken) console.warn('BLOB_READ_WRITE_TOKEN is not in the expected format, so photo uploads are off.')
+
 export default buildConfig({
   serverURL,
   // Only the site itself may talk to the API from a browser.
@@ -144,9 +150,9 @@ export default buildConfig({
   plugins: [
     // Online photo storage. Turns on automatically when Vercel Blob is connected.
     vercelBlobStorage({
-      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+      enabled: Boolean(blobToken),
       collections: { media: true, 'team-files': true },
-      token: process.env.BLOB_READ_WRITE_TOKEN,
+      token: blobToken,
       clientUploads: true, // lets staff upload big phone photos
     }),
   ],
