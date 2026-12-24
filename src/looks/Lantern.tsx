@@ -178,7 +178,7 @@ export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data:
             </div>
           </div>
           <div className="hero__ph">
-            <div id="ln-slides">
+            <div id="ln-slides" className="js-slides">
               {heroes.map((p, i) => (
                 <img key={p.url} className={i === 0 ? 'on' : undefined} src={p.url} alt={p.alt} style={p.at ? { objectPosition: p.at } : undefined} />
               ))}
@@ -315,7 +315,7 @@ export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data:
               <h2>{latest.title}</h2>
               <p>{by(latest, false)}</p>
               {older.length > 0 && (
-                <ul id="ln-sermons">
+                <ul id="ln-sermons" className="js-sermons">
                   {older.map((s, i) => {
                     const link = sermonLink(s)
                     return (
@@ -334,7 +334,7 @@ export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data:
                   </a>
                 )}
                 {older.length > 2 && (
-                  <button className="btn" type="button" id="ln-more" aria-expanded="false" aria-controls="ln-sermons" data-more={t('All sermons')} data-less={t('Show fewer')}>
+                  <button className="btn js-more" type="button" id="ln-more" aria-expanded="false" aria-controls="ln-sermons" data-more={t('All sermons')} data-less={t('Show fewer')}>
                     {t('All sermons')}
                   </button>
                 )}

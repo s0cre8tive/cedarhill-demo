@@ -408,4 +408,14 @@ export const ES: Record<string, string> = {
   "Wednesday": "Miércoles",
   "Saturday": "Sábado",
   "Senior Pastor": "Pastor principal",
+  // ---------- Meadow layout (Dec 2026): not yet reviewed by a Spanish speaker ----------
+  "About {short}": "Sobre {short}",
+  "Meet our team": "Conoce al equipo",
+  "Watch a message": "Ver un mensaje",
+  "Our team": "Nuestro equipo",
+  "Come to one thing. Meet a few people. See how it feels.": "Ven a una actividad. Conoce a algunas personas. Mira cómo te sientes.",
+  "Say hi after service": "Saluda después del servicio",
+  "They’ll probably remember your name by week two.": "Probablemente recordarán tu nombre para la segunda semana.",
+  "Welcome to": "Bienvenido a",
+  "Demo site for Kingdom Kit. {church} and everyone named here are fictional.": "Sitio de demostración de Kingdom Kit. {church} y todas las personas nombradas aquí son ficticias.",
 }

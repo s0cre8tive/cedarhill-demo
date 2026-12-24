@@ -194,7 +194,7 @@ function PopForm({ pop, services, onClose }: { pop: Pop; services: string[]; onC
  * Everything on the Lantern page that needs the browser: pop-up forms, the sermon video pop-up, the rotating
  * arch photo, the header that fills the window, the phone menu and the "All sermons" list.
  */
-export function LanternBehaviors({ services, fullSermons }: { services: string[]; fullSermons: boolean }) {
+export function LanternBehaviors({ services, fullSermons, root: rootSel = '.ln' }: { services: string[]; fullSermons: boolean; root?: string }) {
   const t = useT()
   const [pop, setPop] = useState<Pop | null>(null)
   const [video, setVideo] = useState<Video | null>(null)
@@ -202,7 +202,7 @@ export function LanternBehaviors({ services, fullSermons }: { services: string[]
   const vidRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
-    const root = document.querySelector<HTMLElement>('.ln')
+    const root = document.querySelector<HTMLElement>(rootSel)
     if (!root) return
     const onClick = (e: MouseEvent) => {
       // Let people open a link in a new tab the usual way.
@@ -227,10 +227,10 @@ export function LanternBehaviors({ services, fullSermons }: { services: string[]
         nav?.classList.remove('open')
         root.querySelector('.menu')?.setAttribute('aria-expanded', 'false')
       }
-      const more = el.closest<HTMLElement>('#ln-more')
+      const more = el.closest<HTMLElement>('.js-more')
       if (more) {
         const open = more.getAttribute('aria-expanded') !== 'true'
-        root.querySelectorAll<HTMLElement>('#ln-sermons .more').forEach((li) => (li.hidden = !open))
+        root.querySelectorAll<HTMLElement>('.js-sermons .more').forEach((li) => (li.hidden = !open))
         more.setAttribute('aria-expanded', String(open))
         more.textContent = (open ? more.dataset.less : more.dataset.more) ?? ''
       }
@@ -239,13 +239,18 @@ export function LanternBehaviors({ services, fullSermons }: { services: string[]
 
     // The header fills the window: measure what sits above it so the scrolling band lands on the bottom edge.
     const hero = root.querySelector<HTMLElement>('.hero')
-    const fit = () => hero && root.style.setProperty('--top', `${Math.round(hero.getBoundingClientRect().top + window.scrollY)}px`)
+    // A menu bar that floats over the header (Meadow) also tells the header how tall it is.
+    const bar = root.querySelector<HTMLElement>('.nav--float .nav__in')
+    const fit = () => {
+      if (bar) root.style.setProperty('--navh', `${bar.offsetHeight + 12}px`)
+      if (hero) root.style.setProperty('--top', `${Math.round(hero.getBoundingClientRect().top + window.scrollY)}px`)
+    }
     fit()
     window.addEventListener('resize', fit)
     window.addEventListener('load', fit)
 
     // The arch photo changes every few seconds (not for visitors who ask for reduced motion).
-    const slides = Array.from(root.querySelectorAll('#ln-slides img'))
+    const slides = Array.from(root.querySelectorAll('.js-slides img'))
     let timer: ReturnType<typeof setInterval> | undefined
     if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       let at = 0
@@ -255,13 +260,44 @@ export function LanternBehaviors({ services, fullSermons }: { services: string[]
         slides[at].classList.add('on')
       }, 5000)
     }
+    // Meadow: several round photos take turns changing to the next photo from a shared set.
+    const pebbles = Array.from(root.querySelectorAll<HTMLElement>('.js-pebble'))
+    let pool: Array<[string, string, string]> = []
+    try {
+      pool = JSON.parse(root.querySelector<HTMLElement>('[data-pool]')?.dataset.pool ?? '[]')
+    } catch {}
+    let pebbleTimer: ReturnType<typeof setInterval> | undefined
+    if (pebbles.length && pool.length > pebbles.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let turn = 0
+      let next = 0
+      pebbleTimer = setInterval(() => {
+        const peb = pebbles[turn++ % pebbles.length]
+        const showing = pebbles.map((p) => p.querySelector('img.on')?.getAttribute('src'))
+        let pick = pool[next++ % pool.length]
+        for (let i = 0; i < pool.length && showing.includes(pick[0]); i++) pick = pool[next++ % pool.length]
+        const old = peb.querySelector('img.on')
+        const img = new Image()
+        img.alt = old?.getAttribute('alt') ? pick[2] : ''
+        if (pick[1]) img.style.objectPosition = pick[1]
+        img.onload = () => {
+          peb.appendChild(img)
+          requestAnimationFrame(() => {
+            img.classList.add('on')
+            old?.classList.remove('on')
+            setTimeout(() => old?.remove(), 1200)
+          })
+        }
+        img.src = pick[0]
+      }, 2800)
+    }
     return () => {
+      clearInterval(pebbleTimer)
       root.removeEventListener('click', onClick)
       window.removeEventListener('resize', fit)
       window.removeEventListener('load', fit)
       clearInterval(timer)
     }
-  }, [])
+  }, [rootSel])
 
   useEffect(() => {
     if (!pop || !popRef.current || popRef.current.open) return
