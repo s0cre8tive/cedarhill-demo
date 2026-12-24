@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { pinnedPackage } from './packageView'
 import { loadStarterExtras } from './starterExtras'
 import { loadPortrait } from './portraits'
 import { loadStarterPeople } from './starterPeople'
@@ -158,6 +159,8 @@ async function loadPhotos(payload: Payload, plan: PhotoPlan[], download: boolean
 }
 
 /** Service times and contact details a new site starts with: the church's own setup answers. */
+const EMPTY_BRAND = { setupDone: false, name: null, short: null, town: null, handle: null, logo: null, logoDark: null, mark: null, main: null, accent: null, headline1: null, headline2: null, lede: null, aboutTitle: null, about: null }
+
 const START = siteChurch()
 export const STARTER_INFO = {
   services: START.services,
@@ -208,6 +211,8 @@ export async function loadStarterContent(payload: Payload, opts: { reset?: boole
   if (firstTime || opts.reset) {
     await payload.updateGlobal({ slug: 'church-info', context: ctx, data: { ...STARTER_INFO, look: 'cedar' } as never })
     await payload.updateGlobal({ slug: 'announcement', context: ctx, data: STARTER_ANNOUNCEMENT })
+    // The demo reset also clears whatever a visitor entered in the setup, so the next visitor starts clean.
+    if (opts.reset && !pinnedPackage()) await payload.updateGlobal({ slug: 'brand', context: ctx, data: EMPTY_BRAND as never })
   }
 
   // Photos. Header slideshow: newest shows first, so the main worship photo goes last.

@@ -4,6 +4,7 @@ import { LOOK_CSS, LOOK_FONTS } from './css'
 import { LookBehaviors } from './LookBehaviors'
 import type { Look as LookDef } from './looks'
 import type { LookExtras } from './extras'
+import { siteColorCss } from '@/churches/saved'
 import type { Lang, T } from '@/lib/lang'
 
 /**
@@ -62,6 +63,8 @@ const POSTER_ES_CSS = '.lk .hero h1{font-size:clamp(54px,13.4vw,210px)}'
 
 export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
+  // A church that chose its own colors at setup: they replace the design's button and highlight colors.
+  const ownColors = siteColorCss(church.site, LOOK_CSS[look.slug].match(/--bg:(#[0-9A-Fa-f]{6})/)?.[1])
   // Menu bars that are dark, or sit over the header photo, take the logo made for dark backgrounds.
   const navLogo = ['summit', 'overflow', 'daybreak'].includes(look.slug) ? church.logo.onDark : church.logo.onLight
   const longHeadline = Math.max(...church.headline.map((l) => l.length)) > 9
@@ -382,7 +385,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS[look.slug]} precedence="default" />
-      <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS + (look.hero === 'poster' && longHeadline ? POSTER_CSS + (lang === 'es' ? POSTER_ES_CSS : '') : '') }} />
+      <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS + ownColors + (look.hero === 'poster' && longHeadline ? POSTER_CSS + (lang === 'es' ? POSTER_ES_CSS : '') : '') }} />
 
       {announcement && (
         <div className="ann" id="top" role="region" aria-label={t('Announcement')}>

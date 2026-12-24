@@ -150,11 +150,13 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    brand: Brand;
     announcement: Announcement;
     'church-info': ChurchInfo;
     'site-extras': SiteExtra;
   };
   globalsSelect: {
+    brand: BrandSelect<false> | BrandSelect<true>;
     announcement: AnnouncementSelect<false> | AnnouncementSelect<true>;
     'church-info': ChurchInfoSelect<false> | ChurchInfoSelect<true>;
     'site-extras': SiteExtrasSelect<false> | SiteExtrasSelect<true>;
@@ -1502,6 +1504,56 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Your name, logo and colors. Change them here and the whole website and this dashboard update. Prefer to be walked through it? Open the setup at /admin/setup.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brand".
+ */
+export interface Brand {
+  id: number;
+  /**
+   * Ticked when the setup questionnaire has been completed.
+   */
+  setupDone?: boolean | null;
+  name?: string | null;
+  /**
+   * How people say it.
+   */
+  short?: string | null;
+  town?: string | null;
+  /**
+   * A PNG with a clear (transparent) background works best. Wide or stacked logos both fit.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * A white or light version. Without it, dark areas show your small icon and name in text.
+   */
+  logoDark?: (number | null) | Media;
+  /**
+   * Used in tight spots, like the corner of this dashboard. Without it, your main logo is used.
+   */
+  mark?: (number | null) | Media;
+  /**
+   * Buttons and links.
+   */
+  main?: string | null;
+  /**
+   * Highlights and small labels.
+   */
+  accent?: string | null;
+  headline1?: string | null;
+  headline2?: string | null;
+  lede?: string | null;
+  aboutTitle?: string | null;
+  /**
+   * One or two short paragraphs. Leave a blank line between them.
+   */
+  about?: string | null;
+  handle?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * A thin banner across the very top of the website. Great for weather closings or a special service.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1600,6 +1652,30 @@ export interface SiteExtra {
     | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brand_select".
+ */
+export interface BrandSelect<T extends boolean = true> {
+  setupDone?: T;
+  name?: T;
+  short?: T;
+  town?: T;
+  logo?: T;
+  logoDark?: T;
+  mark?: T;
+  main?: T;
+  accent?: T;
+  headline1?: T;
+  headline2?: T;
+  lede?: T;
+  aboutTitle?: T;
+  about?: T;
+  handle?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -7,6 +7,7 @@ import { openServeShifts } from '../../lib/recap'
 import { teamCommOn } from '../../lib/package'
 import { TeamBoard } from './TeamBoard'
 import { currentChurch } from '../../churches/current'
+import { pinnedPackage } from '../../lib/packageView'
 
 type Props = { payload: Payload; user?: TypedUser | null }
 type U = { name?: string; role?: string; ministry?: unknown } | null
@@ -50,6 +51,7 @@ const ago = (iso: string) => {
 
 export const Welcome = async ({ payload, user }: Props) => {
   const church = await currentChurch()
+  const setupDone = Boolean((await payload.findGlobal({ slug: 'brand', depth: 0 })).setupDone)
   const admin = payload.config.routes.admin
   const u = user as unknown as U
   const first = String(u?.name ?? '').split(' ')[0]
@@ -340,6 +342,20 @@ export const Welcome = async ({ payload, user }: Props) => {
           View the website ↗
         </a>
       </div>
+
+      {!isLeader && (!pinnedPackage() || !setupDone) && (
+        <a className="ch-setupcard" href={`${admin}/setup`}>
+          <div>
+            <b>{pinnedPackage() ? 'Set up your church: about five minutes' : setupDone ? 'Change your setup answers' : 'Try the setup with your own church'}</b>
+            <span>
+              {pinnedPackage()
+                ? 'Add your name, logo, colors and service times. Every page, form and this dashboard fill in from your answers.'
+                : 'Answer six short screens (name, design, logo, colors, service times) and watch a sample site become yours.'}
+            </span>
+          </div>
+          <i aria-hidden="true">{setupDone ? 'Open →' : 'Start →'}</i>
+        </a>
+      )}
 
       {teamCommOn() && user && (
         <div data-pk="team">

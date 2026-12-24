@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
+import { cedarColorCss } from '@/churches/color-css'
 import { useLang, useT } from '@/lib/LangClient'
 import { ConnectPopup } from './ConnectPopup'
 import type { HomeData, Photo } from '@/lib/site'
@@ -140,6 +141,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
 
   return (
     <div className="ch">
+      {church.site && <style dangerouslySetInnerHTML={{ __html: cedarColorCss(church.site) }} />}
       {announcement && (
         <div className="ann" role="region" aria-label={t('Announcement')}>
           <p>{announcement.message}</p>

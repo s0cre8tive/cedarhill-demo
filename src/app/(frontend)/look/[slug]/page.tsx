@@ -24,7 +24,7 @@ export default async function LookPage({ params }: { params: Promise<{ slug: str
   const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library'), spanish: has(pkg, 'spanish') }
   return (
     <>
-      {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} />}
+      {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} mine={data.church.fromSetup ? data.church.name : undefined} />}
       <Look look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
     </>
   )

@@ -5,7 +5,7 @@ import { CHURCHES } from '@/churches/churches'
 import './pkgbar.css'
 
 /** Demo-only strip above the website: which package and sample church (design) you're viewing, with a switch for each. */
-export function PackageBar({ pkg, look = 'cedar' }: { pkg: KitPackage; look?: LookSlug }) {
+export function PackageBar({ pkg, look = 'cedar', mine }: { pkg: KitPackage; look?: LookSlug; mine?: string }) {
   const current = PACKAGES.find((p) => p.id === pkg)!
   const design = LOOKS.find((l) => l.slug === look)!
   const here = look === 'cedar' ? '/' : `/look/${look}`
@@ -14,7 +14,14 @@ export function PackageBar({ pkg, look = 'cedar' }: { pkg: KitPackage; look?: Lo
       <p className="pkgbar__what">
         <b>Kingdom Kit demo.</b>{' '}
         <span>
-          {current.label} package, {design.name} design. Sample church: {CHURCHES[look].name}.
+          {current.label} package, {design.name} design.{' '}
+          {mine ? (
+            <>
+              Your setup: {mine}. <a href={`${here}?mine=off`}>Back to the sample churches</a>
+            </>
+          ) : (
+            <>Sample church: {CHURCHES[look].name}.</>
+          )}
         </span>
       </p>
       <div className="pkgbar__right">

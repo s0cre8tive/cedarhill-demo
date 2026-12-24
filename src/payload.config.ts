@@ -36,6 +36,7 @@ import { Notifications } from './collections/Notifications'
 import { ReadReceipts } from './collections/ReadReceipts'
 import { TeamFiles } from './collections/TeamFiles'
 import { resendAdapter } from '@payloadcms/email-resend'
+import { Brand } from './globals/Brand'
 import { ChurchInfo } from './globals/ChurchInfo'
 import { Announcement } from './globals/Announcement'
 import { firstRun } from './lib/firstRun'
@@ -85,6 +86,8 @@ export default buildConfig({
         // Cathedral: team spaces (/admin/teams and /admin/teams/:id) and My notifications.
         teams: { Component: '@/components/admin/Teams#Teams', path: '/teams' },
         notifications: { Component: '@/components/admin/Notifications#Notifications', path: '/notifications' },
+        // The setup questionnaire: design, logo, colors, church details, service times.
+        setup: { Component: '@/components/admin/Setup#Setup', path: '/setup' },
       },
       afterLogin: ['@/components/admin/Brand#LoginHelp'],
     },
@@ -93,7 +96,7 @@ export default buildConfig({
     },
   },
   // Nav order = the order staff see in the side menu.
-  globals: [Announcement, ChurchInfo, SiteExtras],
+  globals: [Brand, Announcement, ChurchInfo, SiteExtras],
   collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, Users],
   // Reminders, confirmations and the Sunday Recap. Turns on when RESEND_API_KEY and EMAIL_FROM are set.
   email:

@@ -19,7 +19,7 @@ export default async function HomePage() {
   const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library'), spanish: has(pkg, 'spanish') }
   return (
     <>
-      {canSwitchPackage() && <PackageBar pkg={pkg} />}
+      {canSwitchPackage() && <PackageBar pkg={pkg} mine={data.church.fromSetup ? data.church.name : undefined} />}
       <Home data={data} on={on} />
     </>
   )
