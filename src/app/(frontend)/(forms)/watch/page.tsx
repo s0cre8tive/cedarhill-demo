@@ -5,7 +5,7 @@ import { FormShell } from '../FormShell'
 import { WatchRoom, type Message } from './WatchRoom'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Watch & catch up · Cedar Hill' }
+export const metadata = { title: 'Watch & catch up' }
 
 /** "Is it Sunday morning service time right now?" in Eastern time. */
 function liveNow() {

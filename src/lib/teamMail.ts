@@ -2,6 +2,7 @@ import type { Payload, Where } from 'payload'
 import { canEmail } from './emailList'
 import { teamCommOn } from './package'
 import { announcementWhereFor, idOf, snippet, type Id, type NotifyType } from './team'
+import { mailName } from '../churches/pinned'
 
 /**
  * Team Communication emails (Cathedral): mentions and announcements right away,
@@ -10,7 +11,7 @@ import { announcementWhereFor, idOf, snippet, type Id, type NotifyType } from '.
  */
 
 const site = () => (process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
-const church = () => process.env.EMAIL_FROM_NAME || 'Cedar Hill Church'
+const church = mailName
 export const settingsUrl = () => `${site()}/admin/account`
 const abs = (link: string) => (/^https?:\/\//.test(link) ? link : `${site()}${link}`)
 

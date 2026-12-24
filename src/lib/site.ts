@@ -4,6 +4,8 @@ import type { Media } from '@/payload-types'
 import { STOCK, stockUrl, type StockKey } from './starter'
 import { portraitFor } from './portraits'
 import { LEAD_PASTORS } from './starter'
+import { currentChurch, usesSavedDetails } from '../churches/current'
+import { pinnedPackage } from './packageView'
 import { asLook, type LookSlug } from '../looks/looks'
 
 export type Photo = { url: string; alt: string; caption?: string | null }
@@ -29,19 +31,6 @@ export type Announcement = {
   linkUrl?: string | null
 } | null
 
-const FALLBACK: SiteInfo = {
-  services: [{ name: 'Sunday Worship', day: 'Sunday', time: '10:30 AM', note: '' }],
-  street: '2140 Cedar Hill Road',
-  cityLine: 'Maple Grove, MD 20999',
-  phone: '(301) 555-0142',
-  phoneHref: 'tel:+13015550142',
-  email: '',
-  givingLink: '',
-  liveLink: '',
-  mapLink: '',
-  look: 'cedar',
-}
-
 export const photo = (m: unknown, size: 'card' | 'large' = 'large'): Photo | null => {
   if (!m || typeof m !== 'object') return null
   const media = m as Media
@@ -63,26 +52,31 @@ export async function getPayloadClient() {
 
 export async function getSiteInfo(): Promise<{ info: SiteInfo; announcement: Announcement }> {
   const payload = await getPayloadClient()
-  const [ci, an] = await Promise.all([
+  const [ci, an, church] = await Promise.all([
     payload.findGlobal({ slug: 'church-info' }),
     payload.findGlobal({ slug: 'announcement' }),
+    currentChurch(),
   ])
 
-  const services = (ci.services || [])
+  // The back office is the source. The church's setup answers fill anything left blank.
+  // (Demo: sample churches other than Cedar Hill show their own saved details. See churches/current.ts.)
+  const saved = usesSavedDetails(church)
+  const typed: Service[] = (ci.services || [])
     .filter((s) => s?.name && s?.time)
     .map((s) => ({ name: s.name, day: s.day, time: s.time, note: s.note }))
-  const street = ci.street || FALLBACK.street
-  const cityLine = ci.cityLine || FALLBACK.cityLine
-  const phone = ci.phone || FALLBACK.phone
+  const services = saved || !typed.length ? church.services : typed
+  const street = (!saved && ci.street) || church.street
+  const cityLine = (!saved && ci.cityLine) || church.cityLine
+  const phone = (!saved && ci.phone) || church.phone
   const digits = phone.replace(/\D/g, '')
 
   const info: SiteInfo = {
-    services: services.length ? services : FALLBACK.services,
+    services,
     street,
     cityLine,
     phone,
     phoneHref: `tel:+${digits.length === 10 ? '1' + digits : digits}`,
-    email: (ci as { email?: string | null }).email || '',
+    email: saved ? church.email : (ci as { email?: string | null }).email || '',
     givingLink: ci.givingLink || '',
     liveLink: ci.liveLink || '',
     mapLink: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street} ${cityLine}`)}`,
@@ -114,7 +108,8 @@ export async function getHomeData() {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
 
-  const [{ info, announcement }, events, sermons, leaders, ministries, photos] = await Promise.all([
+  const [church, { info, announcement }, events, sermons, leaders, ministries, photos] = await Promise.all([
+    currentChurch(),
     getSiteInfo(),
     payload.find({
       collection: 'events',
@@ -146,12 +141,15 @@ export async function getHomeData() {
     .slice(0, 3)
     .map((p) => photo(p, 'large'))
   const galleryFallback = [
-    stock('congregation', 1600, 'Sunday mornings at Cedar Hill'),
+    stock('congregation', 1600, `Sunday mornings at ${church.short}`),
     stock('laughing', 1600, 'Coffee after service'),
     stock('door', 1600, 'Come on in — the door is open'),
   ]
 
   return {
+    church,
+    /** True on the shared demo, false on a real church's site (KIT_PACKAGE set). */
+    demo: !pinnedPackage(),
     info,
     announcement,
     events: events.docs.map((e, i) => ({
@@ -180,7 +178,9 @@ export async function getHomeData() {
       scripture: s.scripture || '',
       summary: s.summary || '',
     })),
-    leaders: leaders.docs.map((raw) => {
+    leaders: usesSavedDetails(church)
+      ? church.pastors.map((p, i) => ({ id: `saved-${i}`, name: p.name, title: p.title, bio: p.bio, photo: null as Photo | null }))
+      : leaders.docs.map((raw) => {
       // Older demos saved the lead pastor as "Pastor Renee Walker". Show the current version instead.
       const legacy = raw.name === 'Pastor Renee Walker'
       const l = legacy ? { ...raw, ...LEAD_PASTORS, photo: null } : raw

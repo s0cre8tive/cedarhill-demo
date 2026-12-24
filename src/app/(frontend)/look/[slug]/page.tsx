@@ -9,17 +9,18 @@ import { getLang } from '@/lib/langServer'
 import { makeT } from '@/lib/lang'
 import { getLookExtras } from '@/looks/extras'
 import { PackageBar } from '../../PackageBar'
+import { namesOf } from '@/churches/churches'
 
 // Always show what staff saved most recently.
 export const dynamic = 'force-dynamic'
 
-/** Cedar Hill in one of the ready-made designs. The original design lives at "/" (the proxy sends /look/cedar there). */
+/** The church in one of the ready-made designs. The original design lives at "/" (the proxy sends /look/cedar there). */
 export default async function LookPage({ params }: { params: Promise<{ slug: string }> }) {
   const slug = asLook((await params).slug)
   if (!slug || slug === 'cedar') notFound()
   const [data, pkg, extras] = await Promise.all([getHomeData(), viewPackage(), getLookExtras()])
   const lang = await getLang()
-  const t = makeT(lang)
+  const t = makeT(lang, namesOf(data.church))
   const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library'), spanish: has(pkg, 'spanish') }
   return (
     <>

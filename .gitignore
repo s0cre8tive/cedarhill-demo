@@ -55,3 +55,7 @@ node_modules/
 /media
 # Team Communication attachments uploaded while testing on your computer
 /team-files
+
+# Written by `next dev` on each run
+/AGENTS.md
+/CLAUDE.md

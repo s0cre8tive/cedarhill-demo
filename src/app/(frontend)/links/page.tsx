@@ -6,17 +6,20 @@ import { getLookExtras } from '@/looks/extras'
 import { LookTheme } from '@/looks/LookTheme'
 import { has } from '@/lib/packageView'
 import { viewPackage } from '@/lib/viewPackage'
+import { namesOf } from '@/churches/churches'
 import '../forms.css'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Cedar Hill Church · Links', description: 'Everything in one place: plan a visit, watch, events, give and prayer.' }
+export const metadata = { title: 'Links', description: 'Everything in one place: plan a visit, watch, events, give and prayer.' }
 
 /** Link-in-bio page for social profiles. It fills itself from the dashboard: next event, latest sermon, giving link. */
 export default async function LinksPage() {
   const lang = await getLang()
-  const t = makeT(lang)
   const [data, x, pkg] = await Promise.all([getHomeData(), getLookExtras(), viewPackage()])
-  const { info, events, sermons } = data
+  const { church, info, events, sermons } = data
+  const t = makeT(lang, namesOf(church))
+  // Sample churches carry their own handle; a church's own handle comes from the dashboard.
+  const handle = church.slug === 'cedar' ? x.handle : church.handle
   const next = events[0]
   const latest = sermons[0]
   const day = (iso: string) => new Date(iso).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
@@ -26,11 +29,11 @@ export default async function LinksPage() {
     <div className="fp">
       <LookTheme />
       <main className="bio">
-        <img src="/cedarhill-logo.png" alt="" />
+        {church.logo.onDark ? <img className="bio-logo" src={church.logo.onDark} alt="" /> : <img src={church.logo.mark} alt="" />}
         <h1 className="h1" style={{ fontSize: 30 }}>
-          {t('Cedar Hill Church')}
+          {t('{church}')}
         </h1>
-        <small>{[x.handle, info.cityLine.split(',')[0]].filter(Boolean).join(' · ')}</small>
+        <small>{[handle, info.cityLine.split(',')[0]].filter(Boolean).join(' · ')}</small>
         <nav aria-label={t('Links')}>
           <a className="hot" href="/visit">
             {t('Plan your visit')}

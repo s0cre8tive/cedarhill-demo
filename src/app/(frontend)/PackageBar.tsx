@@ -1,9 +1,10 @@
 import React from 'react'
 import { PACKAGES, type KitPackage } from '@/lib/packageView'
 import { LOOKS, type LookSlug } from '@/looks/looks'
+import { CHURCHES } from '@/churches/churches'
 import './pkgbar.css'
 
-/** Demo-only strip above the website: which package and design you're viewing, with a switch for each. */
+/** Demo-only strip above the website: which package and sample church (design) you're viewing, with a switch for each. */
 export function PackageBar({ pkg, look = 'cedar' }: { pkg: KitPackage; look?: LookSlug }) {
   const current = PACKAGES.find((p) => p.id === pkg)!
   const design = LOOKS.find((l) => l.slug === look)!
@@ -13,7 +14,7 @@ export function PackageBar({ pkg, look = 'cedar' }: { pkg: KitPackage; look?: Lo
       <p className="pkgbar__what">
         <b>Kingdom Kit demo.</b>{' '}
         <span>
-          {current.label} package, {design.name} design. Same church, same dashboard.
+          {current.label} package, {design.name} design. Sample church: {CHURCHES[look].name}.
         </span>
       </p>
       <div className="pkgbar__right">
@@ -25,7 +26,9 @@ export function PackageBar({ pkg, look = 'cedar' }: { pkg: KitPackage; look?: Lo
                 <b>
                   {l.name} · {l.tier}
                 </b>
-                <small>{l.blurb}</small>
+                <small>
+                  {CHURCHES[l.slug].name} · {l.blurb}
+                </small>
               </a>
             ))}
           </div>

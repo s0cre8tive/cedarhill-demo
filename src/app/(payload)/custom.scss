@@ -1,4 +1,5 @@
-/* Cedar Hill dashboard — Kingdom Kit palette: violet (dashboard), coral (email), emerald (approval) */
+/* Church dashboard. Default palette (Kingdom Kit): violet (dashboard), coral (email), emerald (approval).
+   --ch-violet, --ch-violet-2, --ch-ink and --ch-coral are replaced by each church's own colors (components/admin/Brand.tsx). */
 @import '@fontsource/anton/index.css';
 @import '@fontsource-variable/figtree/wght.css';
 
@@ -37,7 +38,7 @@
     --color-base-850: #1c1630;
     --color-base-900: #17122a;
     --color-base-950: #130f24;
-    --color-base-1000: #1c1633;
+    --color-base-1000: var(--ch-ink);
   }
 
   html[data-theme='light'] {
@@ -118,7 +119,18 @@
   }
 }
 
-/* ---------- Custom Cedar Hill components ---------- */
+/* ---------- Custom dashboard components ---------- */
+.ch-logo--full {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ch-logo__full {
+  display: block;
+  width: auto;
+  height: 96px;
+  max-width: 100%;
+}
 .ch-logo {
   display: flex;
   align-items: center;
@@ -130,7 +142,7 @@
     font-size: 40px;
     line-height: 1;
     text-transform: uppercase;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
   span {
     display: block;
@@ -138,7 +150,7 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
     font-weight: 800;
-    color: #5b3fd9;
+    color: var(--ch-violet);
     margin-top: 6px;
   }
 }
@@ -160,7 +172,7 @@
   font-size: 14px;
   &:hover {
     background: #a996ff;
-    color: #1c1633 !important;
+    color: var(--ch-ink) !important;
   }
 }
 .ch-powered {
@@ -177,7 +189,7 @@
   border-radius: 16px;
   background: #f3f0fb;
   border: 1.5px solid #e6e2f3;
-  color: #1c1633;
+  color: var(--ch-ink);
   font-size: 14px;
   line-height: 1.45;
   code {
@@ -253,7 +265,7 @@
   border-radius: 24px;
   background: linear-gradient(125deg, #eee8ff 0%, #f7f2ff 45%, #ffede2 100%);
   border: 1px solid rgba(28, 22, 51, 0.08);
-  color: #1c1633;
+  color: var(--ch-ink);
   h1 {
     font-family: 'Anton', sans-serif;
     font-weight: 400;
@@ -261,7 +273,7 @@
     line-height: 1;
     margin: 0;
     text-transform: uppercase;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
 }
 .ch-kicker {
@@ -271,7 +283,7 @@
   margin: 0 0 16px;
   font-size: 15px;
   font-weight: 800;
-  color: #c2410c;
+  color: var(--ch-coral);
   &::before {
     content: '';
     width: 34px;
@@ -290,13 +302,13 @@
   min-height: 46px;
   padding: 0 22px;
   border-radius: 999px;
-  background: #5b3fd9;
+  background: var(--ch-violet);
   color: #fff !important;
   font-weight: 800;
   font-size: 15px;
   text-decoration: none;
   &:hover {
-    background: #1c1633;
+    background: var(--ch-ink);
   }
 }
 .ch-tiles {
@@ -314,7 +326,7 @@
   border-radius: 20px;
   background: #fff;
   border: 1.5px solid #e6e2f3;
-  color: #1c1633 !important;
+  color: var(--ch-ink) !important;
   text-decoration: none;
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
   strong {
@@ -342,29 +354,29 @@
   height: 50px;
   border-radius: 16px;
   background: rgba(91, 63, 217, 0.1);
-  color: #5b3fd9;
+  color: var(--ch-violet);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 16px;
 }
 .ch-tile--violet {
-  background: #5b3fd9;
-  border-color: #5b3fd9;
+  background: var(--ch-violet);
+  border-color: var(--ch-violet);
   color: #fff !important;
   > span:last-child {
     color: #e6e0ff;
   }
   .ch-tile__ic {
     background: #fff;
-    color: #5b3fd9;
+    color: var(--ch-violet);
   }
 }
 .ch-tile--coral {
-  border-color: #c2410c;
+  border-color: var(--ch-coral);
   .ch-tile__ic {
     background: rgba(194, 65, 12, 0.1);
-    color: #c2410c;
+    color: var(--ch-coral);
   }
 }
 .ch-badge {
@@ -375,7 +387,7 @@
   height: 24px;
   padding: 0 7px;
   border-radius: 999px;
-  background: #c2410c;
+  background: var(--ch-coral);
   color: #fff;
   font-size: 13px;
   font-weight: 800;
@@ -406,7 +418,7 @@
     font-weight: 400;
     font-size: 24px;
     text-transform: uppercase;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
 }
 .ch-feed__keys {
@@ -417,7 +429,7 @@
   a {
     font-weight: 700;
     font-size: 14px;
-    color: #5b3fd9;
+    color: var(--ch-violet);
     text-decoration: none;
   }
 }
@@ -428,7 +440,7 @@
   align-items: center;
   padding: 14px 22px;
   border-bottom: 1px solid #efecf7;
-  color: #1c1633 !important;
+  color: var(--ch-ink) !important;
   text-decoration: none;
   &:last-child {
     border-bottom: 0;
@@ -467,11 +479,11 @@
 }
 .ch-chip--violet {
   background: rgba(91, 63, 217, 0.1);
-  color: #5b3fd9;
+  color: var(--ch-violet);
 }
 .ch-chip--coral {
   background: rgba(194, 65, 12, 0.1);
-  color: #c2410c;
+  color: var(--ch-coral);
 }
 .ch-chip--green {
   background: rgba(4, 120, 87, 0.12);
@@ -493,7 +505,7 @@
   border-radius: 20px;
   background: linear-gradient(125deg, #eee8ff 0%, #f7f2ff 45%, #ffede2 100%);
   border: 1.5px solid #e6e2f3;
-  color: #1c1633;
+  color: var(--ch-ink);
   ol {
     margin: 0;
     padding-left: 22px;
@@ -503,7 +515,7 @@
     line-height: 1.5;
   }
   a {
-    color: #4a2fc4;
+    color: var(--ch-violet-2);
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -555,7 +567,7 @@
 .ch-reset__note {
   margin-top: 10px !important;
   font-weight: 700;
-  color: #1c1633 !important;
+  color: var(--ch-ink) !important;
 }
 .ch-reset__note--ok {
   color: #047857 !important;
@@ -572,9 +584,9 @@
   min-height: 44px;
   padding: 0 20px;
   border-radius: 999px;
-  border: 1.5px solid #1c1633;
+  border: 1.5px solid var(--ch-ink);
   background: #fff;
-  color: #1c1633;
+  color: var(--ch-ink);
   font: inherit;
   font-weight: 700;
   font-size: 15px;
@@ -583,7 +595,7 @@
     background: #f3f0fb;
   }
   &:focus-visible {
-    outline: 3px solid #5b3fd9;
+    outline: 3px solid var(--ch-violet);
     outline-offset: 2px;
   }
   &:disabled {
@@ -621,13 +633,13 @@
   margin: 0 0 18px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #5b3fd9;
+  background: var(--ch-violet);
   color: #fff !important;
   text-decoration: none;
   font-weight: 700;
   font-size: 14px;
   &:hover {
-    background: #4a2fc4;
+    background: var(--ch-violet-2);
   }
   &:focus-visible {
     outline: 3px solid #a996ff;
@@ -672,7 +684,7 @@
     background: #fff;
     font: inherit;
     font-weight: 500;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
 }
 .ch-pipe__check {
@@ -683,7 +695,7 @@
   input {
     width: 18px;
     height: 18px;
-    accent-color: #5b3fd9;
+    accent-color: var(--ch-violet);
   }
 }
 .ch-pipe__spacer {
@@ -695,8 +707,8 @@
   min-height: 40px;
   padding: 0 16px;
   border-radius: 999px;
-  border: 1.5px solid #1c1633;
-  color: #1c1633 !important;
+  border: 1.5px solid var(--ch-ink);
+  color: var(--ch-ink) !important;
   text-decoration: none;
   font-weight: 700;
   font-size: 14px;
@@ -706,11 +718,11 @@
   }
 }
 .ch-pipe__btn--primary {
-  background: #5b3fd9;
-  border-color: #5b3fd9;
+  background: var(--ch-violet);
+  border-color: var(--ch-violet);
   color: #fff !important;
   &:hover {
-    background: #4a2fc4;
+    background: var(--ch-violet-2);
   }
 }
 .ch-pipe__status {
@@ -737,7 +749,7 @@
   border: 1.5px solid transparent;
   transition: border-color 0.15s, background 0.15s;
   &.is-over {
-    border-color: #5b3fd9;
+    border-color: var(--ch-violet);
     background: #eee8ff;
   }
   h2 {
@@ -785,10 +797,10 @@
   display: block;
   font-weight: 800;
   font-size: 15px;
-  color: #1c1633 !important;
+  color: var(--ch-ink) !important;
   text-decoration: none;
   &:hover {
-    color: #5b3fd9 !important;
+    color: var(--ch-violet) !important;
     text-decoration: underline;
   }
 }
@@ -801,7 +813,7 @@
     padding: 2px 8px;
     border-radius: 999px;
     background: #eee8ff;
-    color: #4a2fc4;
+    color: var(--ch-violet-2);
     font-size: 12px;
     font-weight: 700;
   }
@@ -827,7 +839,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: #1c1633;
+  background: var(--ch-ink);
   color: #fff;
   font-size: 11px;
   font-weight: 800;
@@ -846,7 +858,7 @@
     border-radius: 8px;
     border: 1px solid #d9d3ec;
     background: #fff;
-    color: #1c1633;
+    color: var(--ch-ink);
     font-size: 15px;
     cursor: pointer;
     &:hover:not(:disabled) {
@@ -858,7 +870,7 @@
       cursor: default;
     }
     &:focus-visible {
-      outline: 3px solid #5b3fd9;
+      outline: 3px solid var(--ch-violet);
       outline-offset: 1px;
     }
   }
@@ -891,7 +903,7 @@
     margin: 0;
   }
   b {
-    color: #1c1633;
+    color: var(--ch-ink);
   }
 }
 .ch-mail__dot {
@@ -899,7 +911,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #c2410c;
+  background: var(--ch-coral);
   box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.15);
 }
 .ch-mail.is-on .ch-mail__dot {
@@ -908,7 +920,7 @@
 }
 .ch-mail__link {
   font-weight: 700;
-  color: #4a2fc4 !important;
+  color: var(--ch-violet-2) !important;
 }
 
 /* ---------- Sunday Recap buttons ---------- */
@@ -932,7 +944,7 @@
   color: #5d5876;
   max-width: 560px;
   b {
-    color: #1c1633;
+    color: var(--ch-ink);
     font-size: 16px;
   }
 }
@@ -955,16 +967,16 @@
   min-height: 42px;
   padding: 0 18px;
   border-radius: 999px;
-  border: 1.5px solid #1c1633;
+  border: 1.5px solid var(--ch-ink);
   background: #fff;
-  color: #1c1633;
+  color: var(--ch-ink);
   font: inherit;
   font-weight: 800;
   font-size: 14px;
   text-decoration: none;
   cursor: pointer;
   &:hover {
-    background: #1c1633;
+    background: var(--ch-ink);
     color: #fff;
   }
   &[disabled] {
@@ -1014,7 +1026,7 @@
   border: 1.5px solid #d8d3ea;
   text-decoration: none;
   font-size: 18px;
-  color: #1c1633;
+  color: var(--ch-ink);
   &:hover {
     border-color: var(--ch-violet);
     color: var(--ch-violet);
@@ -1070,7 +1082,7 @@
   border-radius: 12px;
   background: #fff;
   text-decoration: none;
-  color: #1c1633;
+  color: var(--ch-ink);
   border: 1px solid #ffd2bd;
   span {
     font-size: 13.5px;
@@ -1131,7 +1143,7 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  color: #1c1633;
+  color: var(--ch-ink);
   transition:
     border-color 0.2s,
     background 0.2s;
@@ -1226,7 +1238,7 @@
     text-transform: uppercase;
     font-size: 64px;
     line-height: 0.95;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
   p {
     margin: 0 0 10px;
@@ -1241,7 +1253,7 @@
 }
 .ch-qr__url {
   font-weight: 800;
-  color: #1c1633 !important;
+  color: var(--ch-ink) !important;
 }
 .ch-qr__code {
   flex: none;
@@ -1268,7 +1280,7 @@
   }
   .ch-qr__sheet {
     box-shadow: none;
-    border: 2px solid #1c1633;
+    border: 2px solid var(--ch-ink);
   }
 }
 
@@ -1284,11 +1296,11 @@
 }
 .ch-navpipe--alt {
   background: #fff;
-  color: #1c1633 !important;
+  color: var(--ch-ink) !important;
   border: 1.5px solid #e2dcf3;
   &:hover {
     background: #f3f0fb;
-    border-color: #5b3fd9;
+    border-color: var(--ch-violet);
   }
 }
 .ch-tiles__h {
@@ -1297,7 +1309,7 @@
   font-weight: 400;
   text-transform: uppercase;
   font-size: 22px;
-  color: #1c1633;
+  color: var(--ch-ink);
 }
 
 /* ---------- Team Communication (Cathedral) ----------
@@ -1318,11 +1330,11 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  color: #1c1633 !important;
+  color: var(--ch-ink) !important;
   &:hover,
   &:focus-visible {
     background: #f3f0fb;
-    color: #5b3fd9 !important;
+    color: var(--ch-violet) !important;
   }
 }
 .ch-bell__n {
@@ -1334,7 +1346,7 @@
   padding: 0 5px;
   border-radius: 999px;
   background: #ff8a5b;
-  color: #1c1633;
+  color: var(--ch-ink);
   font-size: 11px;
   font-weight: 800;
   line-height: 19px;
@@ -1375,12 +1387,12 @@
     font-weight: 400;
     font-size: 22px;
     text-transform: uppercase;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
   > a {
     font-weight: 700;
     font-size: 14px;
-    color: #5b3fd9;
+    color: var(--ch-violet);
     text-decoration: none;
   }
 }
@@ -1391,7 +1403,7 @@
   padding: 0 8px;
   border-radius: 999px;
   background: #ff8a5b;
-  color: #1c1633;
+  color: var(--ch-ink);
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 800;
@@ -1417,7 +1429,7 @@
     border: 1.5px solid #e2dcf3;
     background: #fff;
     font: inherit;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
 }
 .ch-team__btn {
@@ -1429,14 +1441,14 @@
   border-radius: 999px;
   border: 1.5px solid #d8d3ea;
   background: #fff;
-  color: #1c1633 !important;
+  color: var(--ch-ink) !important;
   font: inherit;
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   &:hover:not(:disabled) {
-    border-color: #5b3fd9;
+    border-color: var(--ch-violet);
     background: #f3f0fb;
   }
   &:disabled {
@@ -1445,12 +1457,12 @@
   }
 }
 .ch-team__btn--go {
-  background: #5b3fd9;
-  border-color: #5b3fd9;
+  background: var(--ch-violet);
+  border-color: var(--ch-violet);
   color: #fff !important;
   &:hover:not(:disabled) {
-    background: #1c1633;
-    border-color: #1c1633;
+    background: var(--ch-ink);
+    border-color: var(--ch-ink);
   }
 }
 .ch-team__empty {
@@ -1463,7 +1475,7 @@
   margin: 10px 0 0;
   font-size: 14px;
   font-weight: 600;
-  color: #c2410c;
+  color: var(--ch-coral);
   &.is-ok {
     color: #047857;
   }
@@ -1473,7 +1485,7 @@
   margin-top: 6px;
   font-weight: 700;
   font-size: 14px;
-  color: #5b3fd9;
+  color: var(--ch-violet);
   text-decoration: none;
 }
 .ch-ann {
@@ -1489,7 +1501,7 @@
     border-color: #ffd9c7;
   }
   &.is-focus {
-    border-color: #5b3fd9;
+    border-color: var(--ch-violet);
     box-shadow: 0 0 0 4px rgba(91, 63, 217, 0.12);
   }
 }
@@ -1504,7 +1516,7 @@
     font-size: 17px;
     font-weight: 800;
     line-height: 1.3;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
 }
 .ch-ann__body {
@@ -1522,7 +1534,7 @@
   a {
     font-weight: 700;
     font-size: 14px;
-    color: #5b3fd9;
+    color: var(--ch-violet);
   }
 }
 .ch-ann__foot {
@@ -1546,7 +1558,7 @@
 .ch-ann__edit {
   font-size: 13px;
   font-weight: 700;
-  color: #5b3fd9;
+  color: var(--ch-violet);
 }
 .ch-ann__done {
   font-size: 13px;
@@ -1561,13 +1573,13 @@
   border-radius: 999px;
   border: 1.5px solid #d8d3ea;
   background: #fff;
-  color: #1c1633;
+  color: var(--ch-ink);
   font: inherit;
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
   &:hover {
-    border-color: #5b3fd9;
+    border-color: var(--ch-violet);
   }
   &.is-all {
     background: #e7f6ef;
@@ -1600,7 +1612,7 @@
   p {
     margin: 4px 0 0;
     line-height: 1.5;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
   .ch-team__btn {
     justify-self: start;
@@ -1618,7 +1630,7 @@
   border: 0;
   border-radius: 14px;
   background: #f8f6fd;
-  color: #1c1633;
+  color: var(--ch-ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -1680,12 +1692,12 @@
     padding: 0 14px;
     border-radius: 999px;
     background: #f3f0fb;
-    color: #1c1633;
+    color: var(--ch-ink);
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
     &:hover {
-      background: #5b3fd9;
+      background: var(--ch-violet);
       color: #fff;
     }
   }
@@ -1708,7 +1720,7 @@
   border-radius: 18px;
   background: #fff;
   border: 1.5px solid #e6e2f3;
-  color: #1c1633;
+  color: var(--ch-ink);
   text-decoration: none;
   strong {
     font-size: 18px;
@@ -1724,14 +1736,14 @@
     color: #625b82;
   }
   &:hover {
-    border-color: #5b3fd9;
+    border-color: var(--ch-violet);
     box-shadow: 0 6px 20px rgba(91, 63, 217, 0.1);
   }
 }
 .ch-teamcard__last {
   margin-top: 4px;
   font-weight: 700;
-  color: #5b3fd9 !important;
+  color: var(--ch-violet) !important;
 }
 .ch-campus {
   display: flex;
@@ -1752,13 +1764,13 @@
     border-radius: 999px;
     border: 1.5px solid #e2dcf3;
     background: #fff;
-    color: #1c1633;
+    color: var(--ch-ink);
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
     &.is-on {
-      background: #5b3fd9;
-      border-color: #5b3fd9;
+      background: var(--ch-violet);
+      border-color: var(--ch-violet);
       color: #fff;
     }
   }
@@ -1779,7 +1791,7 @@
   margin: 0 0 12px;
   font-size: 15px;
   font-weight: 800;
-  color: #1c1633;
+  color: var(--ch-ink);
 }
 .ch-roster {
   display: grid;
@@ -1793,13 +1805,13 @@
     gap: 10px;
     font-size: 14.5px;
     font-weight: 600;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
   small {
     display: block;
     font-size: 12px;
     font-weight: 700;
-    color: #5b3fd9;
+    color: var(--ch-violet);
   }
 }
 .ch-avatar {
@@ -1811,7 +1823,7 @@
   height: 36px;
   border-radius: 50%;
   background: #eee8ff;
-  color: #4a2fc4;
+  color: var(--ch-violet-2);
   font-size: 13px;
   font-weight: 800;
 }
@@ -1821,7 +1833,7 @@
   > label {
     font-size: 15px;
     font-weight: 800;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
   textarea {
     width: 100%;
@@ -1829,14 +1841,14 @@
     border-radius: 14px;
     border: 1.5px solid #d8d3ea;
     background: #fbfafe;
-    color: #1c1633;
+    color: var(--ch-ink);
     font: inherit;
     font-size: 15px;
     line-height: 1.5;
     resize: vertical;
     &:focus-visible {
       outline: 3px solid rgba(91, 63, 217, 0.25);
-      border-color: #5b3fd9;
+      border-color: var(--ch-violet);
     }
   }
 }
@@ -1856,7 +1868,7 @@
   position: relative;
   font-size: 14px;
   font-weight: 700;
-  color: #5b3fd9;
+  color: var(--ch-violet);
   cursor: pointer;
   input {
     position: absolute;
@@ -1880,7 +1892,7 @@
 .ch-post__who {
   margin: 0;
   font-size: 14.5px;
-  color: #1c1633;
+  color: var(--ch-ink);
   span {
     margin-left: 6px;
     font-size: 13px;
@@ -1913,7 +1925,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #5b3fd9;
+  color: var(--ch-violet);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -1936,7 +1948,7 @@
   gap: 10px;
   margin-top: 6px;
   font-size: 13px;
-  color: #c2410c;
+  color: var(--ch-coral);
 }
 .ch-notes {
   margin-top: 20px;
@@ -1962,7 +1974,7 @@
     margin: 0;
     font-size: 16px;
     font-weight: 800;
-    color: #1c1633;
+    color: var(--ch-ink);
   }
 }
 .ch-cm__sub,
@@ -2001,14 +2013,14 @@
     border-radius: 12px;
     border: 1.5px solid #d8d3ea;
     background: #fff;
-    color: #1c1633;
+    color: var(--ch-ink);
     font: inherit;
     font-size: 14px;
     line-height: 1.45;
     resize: vertical;
     &:focus-visible {
       outline: 3px solid rgba(91, 63, 217, 0.25);
-      border-color: #5b3fd9;
+      border-color: var(--ch-violet);
     }
   }
   .ch-team__btn {
@@ -2023,15 +2035,15 @@
     min-height: 32px;
     padding: 0 12px;
     border-radius: 999px;
-    border: 1.5px solid #5b3fd9;
+    border: 1.5px solid var(--ch-violet);
     background: #fff;
-    color: #5b3fd9;
+    color: var(--ch-violet);
     font: inherit;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
     &:hover {
-      background: #5b3fd9;
+      background: var(--ch-violet);
       color: #fff;
     }
   }
@@ -2087,7 +2099,7 @@
   justify-content: space-between;
   gap: 6px 18px;
   padding: 8px 20px;
-  background: #1c1633;
+  background: var(--ch-ink);
   color: #fff;
   font-size: 13px;
   line-height: 1.4;
@@ -2104,5 +2116,5 @@
   background: rgba(255, 255, 255, 0.12);
   a { padding: 4px 12px; border-radius: 999px; color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; }
   a:hover { background: rgba(255, 255, 255, 0.14); }
-  a[aria-current='true'] { background: #fff; color: #1c1633; }
+  a[aria-current='true'] { background: #fff; color: var(--ch-ink); }
 }

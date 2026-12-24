@@ -5,7 +5,7 @@ import { FormClient } from '../FormClient'
 import { Chips, Field, Section } from '../fields'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Connect card · Cedar Hill' }
+export const metadata = { title: 'Connect card' }
 
 /** The digital connect card. Scan the QR code on Sunday, fill it out in about a minute. */
 export default async function ConnectCardPage() {
@@ -66,7 +66,7 @@ export default async function ConnectCardPage() {
             options={[
               ['first', 'First visit'],
               ['few', 'Been a few times'],
-              ['home', 'Cedar Hill is home'],
+              ['home', '{short} is home'],
             ]}
             defaultValue="first"
           />

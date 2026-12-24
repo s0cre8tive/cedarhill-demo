@@ -1,5 +1,6 @@
 /**
- * The nine ready-made designs. One church, one back office, nine looks.
+ * The nine ready-made designs. On a church's own site they are nine looks for one church. On the demo each
+ * design is shown as its own sample church (src/churches/churches.ts).
  * "cedar" is the original Cedar Hill design (src/app/(frontend)/Home.tsx). The other eight share one
  * layout (src/looks/Look.tsx) and take their colors, type and hero from the template's own stylesheet.
  * No server-only imports here, so the request proxy can read it.

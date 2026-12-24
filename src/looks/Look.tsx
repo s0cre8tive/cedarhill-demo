@@ -7,8 +7,9 @@ import type { LookExtras } from './extras'
 import type { Lang, T } from '@/lib/lang'
 
 /**
- * Cedar Hill in one of the eight ready-made designs. Everything shown comes from the same back office
- * as the original design: service times, events, ministries, sermons, pastors, photos and the banner.
+ * The church in one of the eight ready-made designs. Its name, logo, headline and intro come from the church's
+ * identity (src/churches); service times, events, ministries, sermons, pastors, photos and the banner come from
+ * the back office.
  */
 export type LookOn = { guestCare: boolean; sundays: boolean; emailList: boolean; library: boolean; spanish?: boolean }
 
@@ -37,6 +38,13 @@ const EXTRA_CSS = `
 .lk .pause .i-play,.lk .pause[data-state=paused] .i-pause{display:none}
 .lk .pause[data-state=paused] .i-play{display:block}
 .lk .brand img{width:40px;height:40px;border-radius:50%;flex:none}
+.lk .brand--logo img{width:auto;height:44px;max-width:210px;border-radius:0;object-fit:contain}
+.lk .brand--tall{margin:6px 0}
+.lk .brand--tall img{height:66px}
+.lk .brand--foot img{height:56px;max-width:260px}
+.lk .brand--foot.brand--tall img{height:92px}
+@media(max-width:520px){.lk .brand--logo img{height:34px;max-width:150px}.lk .brand--tall img{height:50px}}
+.lk .pastors .ph-i{display:grid;place-items:center;width:100%;height:100%;background:var(--bg2);color:var(--muted);font:var(--hw) 44px var(--fd);letter-spacing:.02em}
 .lk .visit .form ul{display:grid;gap:10px;margin:4px 0 8px}
 .lk .visit .form li{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .lk .visit .form li b{font-weight:800}
@@ -48,12 +56,18 @@ const EXTRA_CSS = `
 @media(max-width:520px){.lk .langsw{padding:6px 9px;font-size:12px}}
 `
 
-// Cedar Hill's headline lines are longer than the template's, so the poster type steps down to keep two lines.
+// Headline lines longer than the Anthem template's own step the poster type down so each stays on one line.
 const POSTER_CSS = '.lk .hero h1{font-size:clamp(68px,16vw,250px)}'
 const POSTER_ES_CSS = '.lk .hero h1{font-size:clamp(54px,13.4vw,210px)}'
 
 export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
-  const { info, announcement, events, sermons, leaders, ministries, photos } = data
+  const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
+  // Menu bars that are dark, or sit over the header photo, take the logo made for dark backgrounds.
+  const navLogo = ['summit', 'overflow', 'daybreak'].includes(look.slug) ? church.logo.onDark : church.logo.onLight
+  const longHeadline = Math.max(...church.headline.map((l) => l.length)) > 9
+  // Sample churches carry their own handle; a church's own handle comes from the dashboard.
+  const handle = church.slug === 'cedar' ? x.handle : church.handle
+  const initials = (n: string) => n.replace(/^(Pastors?|Rev\.|Dr\.)\s+/, '').split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join('')
   const sunday = info.services[0]
   const city = info.cityLine.split(',')[0]
   const latest = sermons[0]
@@ -62,7 +76,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
   const pics = [...photos.heroes, ...photos.gallery, photos.visit].filter((p): p is Photo => Boolean(p))
   const when = sunday ? `${sunday.day ? t(`${sunday.day}s`) : sunday.name} at ${sunday.time}` : 'Sundays'
   const eyebrow = `${when} · ${city}`
-  const sub = t('A church family in Maple Grove for people who are curious, tired, hopeful or all three.')
+  const sub = t(church.lede)
   const watchHref = (s: { id: string; video: string }) => (on.library ? `/watch?s=${s.id}` : s.video || '#watch')
   const out = on.library ? {} : { target: '_blank', rel: 'noopener' }
   const growth = look.tier !== 'Care'
@@ -80,7 +94,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
   ]
   const steps: Array<[string, string, string]> = [
     ['/visit', t('Plan your first visit'), t('Tell us you’re coming and someone will save you a seat and meet you at the door.')],
-    ['/member', t('Make Cedar Hill home'), t('Ready to belong? Start membership and we’ll connect you with a ministry.')],
+    ['/member', t('Make {short} home'), t('Ready to belong? Start membership and we’ll connect you with a ministry.')],
     ['/salvation', t('I said yes to Jesus'), t('Tell us about your decision so we can celebrate and help with what comes next.')],
     ['/prayer', t('Ask for prayer'), t('Share what’s on your heart. Our prayer team reads every request.')],
   ]
@@ -96,8 +110,9 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
   )
   const h1 = (
     <h1>
-      <span>{t('Deep roots.')}</span>
-      <span>{t('Open doors.')}</span>
+      {church.headline.map((line) => (
+        <span key={line}>{t(line)}</span>
+      ))}
     </h1>
   )
   const slides = (
@@ -215,7 +230,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
         <section className="hero" aria-label={t('Welcome')}>
           <div className="wrap">
             <div className="mast">
-              <span>{t('Cedar Hill Church')}</span>
+              <span>{t('{church}')}</span>
               <span>{city}</span>
               <span>{info.services.slice(0, 2).map((s) => `${s.day ? t(`${s.day}s`) : s.name} ${s.time}`).join(' · ')}</span>
             </div>
@@ -301,7 +316,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
               {[
                 [pics[3] ?? pics[0], t('Sunday mornings')],
                 [pics[4] ?? pics[1], t('Coffee after service')],
-                [pics[0], t('Sunday at Cedar Hill')],
+                [pics[0], t('Sunday at {short}')],
               ].map(([p, cap], i) => (
                 <div key={i} className="pol">
                   <div className="ph">
@@ -367,7 +382,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS[look.slug]} precedence="default" />
-      <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS + (look.hero === 'poster' ? POSTER_CSS + (lang === 'es' ? POSTER_ES_CSS : '') : '') }} />
+      <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS + (look.hero === 'poster' && longHeadline ? POSTER_CSS + (lang === 'es' ? POSTER_ES_CSS : '') : '') }} />
 
       {announcement && (
         <div className="ann" id="top" role="region" aria-label={t('Announcement')}>
@@ -378,10 +393,16 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
       <div className="hero-shell">
         <header className={`nav${over ? ' nav--over' : ''}`}>
           <div className="nav__in">
-            <a className="brand" href="/">
-              <img src="/cedarhill-logo.png" alt="" width={40} height={40} />
-              <span>{t('Cedar Hill')}</span>
-            </a>
+            {navLogo ? (
+              <a className={`brand brand--logo${church.logo.tall ? ' brand--tall' : ''}`} href="/">
+                <img src={navLogo} alt={church.name} />
+              </a>
+            ) : (
+              <a className="brand" href="/">
+                <img src={church.logo.mark} alt="" width={40} height={40} />
+                <span>{church.short}</span>
+              </a>
+            )}
             <nav className="nav__links" aria-label={t('Primary')}>
               {nav.map(([h, l]) => (
                 <a key={h} href={h}>
@@ -463,12 +484,11 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
       <section id="about">
         <div className="wrap">
           <div className="about__in">
-            <h2>{t('A church you can grow up in.')}</h2>
+            <h2>{t(church.about.title)}</h2>
             <div className="about__text">
-              <p>
-                {t('Cedars grow slowly and live for centuries. We think faith works the same way: rooted in Scripture, held together by people who show up for each other, and strong enough to give shade to the whole neighborhood.')}
-              </p>
-              <p>{t('Sundays are a little loud, the coffee is good, and the kids’ rooms are checked in and safe. You don’t need to know anything to belong here.')}</p>
+              {church.about.paragraphs.map((p) => (
+                <p key={p}>{t(p)}</p>
+              ))}
               <a className="link" href="#pastors">
                 {t('Meet our pastors')}{' '}<Arrow />
               </a>
@@ -502,7 +522,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
                     <b>{p.label}</b>
                   </div>
                   <div className="tx">
-                    <b>{x.handle}</b>
+                    <b>{handle}</b>
                     {p.link ? <a href={p.link} target="_blank" rel="noopener">{p.caption}</a> : p.caption}
                   </div>
                 </article>
@@ -513,7 +533,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
                 <div className="follow" aria-label={t('Follow us')}>
                   {x.socials.map(([name, url]) => (
                     <a key={name} href={url} target="_blank" rel="noopener">
-                      {name} <span>{x.handle}</span>
+                      {name} <span>{handle}</span>
                     </a>
                   ))}
                 </div>
@@ -776,7 +796,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
               {leaders.map((l) => (
                 <article key={l.id}>
                   <div className="ph">
-                    <Img p={l.photo} alt={l.name} />
+                    {l.photo ? <Img p={l.photo} alt={l.name} /> : <span className="ph-i" aria-hidden="true">{initials(l.name)}</span>}
                   </div>
                   <h3>{l.name}</h3>
                   <small>{l.title}</small>
@@ -838,7 +858,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
           <div className="wrap verse__in">
             <div className="vcard">
               <q>{x.verse.text}</q>
-              <small>{[x.verse.ref, x.verse.version, x.handle].filter(Boolean).join(' · ')}</small>
+              <small>{[x.verse.ref, x.verse.version, handle].filter(Boolean).join(' · ')}</small>
             </div>
             <div className="verse__tx">
               <p className="eyebrow">{t('Verse of the week')}</p>
@@ -849,7 +869,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
                 type="button"
                 id="copy-cap"
                 data-done={t('Caption copied. Paste it under the graphic.')}
-                data-cap={`${x.verse.text} (${[x.verse.ref, x.verse.version].filter(Boolean).join(', ')}) ${[x.verse.hashtag, x.handle].filter(Boolean).join(' ')}`.trim()}
+                data-cap={`${x.verse.text} (${[x.verse.ref, x.verse.version].filter(Boolean).join(', ')}) ${[x.verse.hashtag, handle].filter(Boolean).join(' ')}`.trim()}
               >
                 {t('Copy the caption')}
               </button>
@@ -873,9 +893,9 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
               </a>
             </div>
             <div className="phone">
-              <div className="av">{t('CH')}</div>
-              <b>{t('Cedar Hill Church')}</b>
-              <small>{[x.handle, city].filter(Boolean).join(' · ')}</small>
+              <div className="av">{church.initials}</div>
+              <b>{t('{church}')}</b>
+              <small>{[handle, city].filter(Boolean).join(' · ')}</small>
               <a href="/visit">{t('Plan your visit')}</a>
               <a href="#watch">{t('Watch Sunday’s message')}</a>
               <a href="#events">{t('This week’s events')}</a>
@@ -902,7 +922,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
               </ul>
             </div>
             <div className="ph">
-              <Img p={x.areaPhoto} alt={t('The front doors at Cedar Hill')} />
+              <Img p={x.areaPhoto} alt={t('The front doors at {short}')} />
             </div>
           </div>
         </section>
@@ -967,7 +987,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
           <div className="wrap">
             <div>
               <h2>{t('Give online')}</h2>
-              <p>{t('Thank you for helping Cedar Hill care for our neighbors. Giving is safe and takes about a minute.')}</p>
+              <p>{t('Thank you for helping {short} care for our neighbors. Giving is safe and takes about a minute.')}</p>
             </div>
             <a className="btn btn--light" href={info.givingLink}>
               {t('Give now')}{' '}<Arrow />
@@ -980,10 +1000,16 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
         <div className="wrap">
           <div className="foot">
             <div>
-              <a className="brand" href="/">
-                <img src="/cedarhill-logo.png" alt="" width={40} height={40} />
-                <span>{t('Cedar Hill Church')}</span>
-              </a>
+              {church.logo.onDark ? (
+                <a className={`brand brand--logo brand--foot${church.logo.tall ? ' brand--tall' : ''}`} href="/">
+                  <img src={church.logo.onDark} alt={church.name} loading="lazy" />
+                </a>
+              ) : (
+                <a className="brand" href="/">
+                  <img src={church.logo.mark} alt="" width={40} height={40} />
+                  <span>{church.name}</span>
+                </a>
+              )}
               <p style={{ marginTop: 14, opacity: 0.85 }}>
                 {info.street}
                 <br />
@@ -1021,9 +1047,11 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
               </ul>
             </div>
           </div>
-          <p className="fine">
-            {t('Demo site for Kingdom Kit, shown in the “')}{look.name}{t('” design. Cedar Hill Church and everyone named here are fictional. Photos from Unsplash.')}{' '}<a href="/admin">{t('Try the staff dashboard')}</a>
-          </p>
+          {demo && (
+            <p className="fine">
+              {t('Demo site for Kingdom Kit, shown in the “')}{look.name}{t('” design. {church} and everyone named here are fictional. Photos from Unsplash.')}{' '}<a href="/admin">{t('Try the staff dashboard')}</a>
+            </p>
+          )}
         </div>
       </footer>
       <LookBehaviors />

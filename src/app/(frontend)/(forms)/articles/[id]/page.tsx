@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const a = await getArticle((await params).id)
-  return a ? { title: `${a.title} · Cedar Hill`, description: a.summary } : { title: 'Article · Cedar Hill' }
+  return a ? { title: a.title, description: a.summary } : { title: 'Article' }
 }
 
 /** One article from the journal. Staff write these under Website → Articles. */

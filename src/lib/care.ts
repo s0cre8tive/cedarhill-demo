@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 import { tagId } from './crm'
 import { canEmail } from './emailList'
+import { mailName, siteChurch } from '../churches/pinned'
 
 /** People who come regularly (second visit and beyond) but haven't been seen in three Sundays. */
 export const CARE_STAGES = ['second-visit', 'connected', 'member']
@@ -67,7 +68,7 @@ export async function scanCare(payload: Payload) {
         area: 'Care',
         source: 'system',
         status: 'live',
-        by: 'Cedar Hill',
+        by: siteChurch().short,
         href: '/admin/collections/follow-ups?where[title][like]=Check on&where[done][not_equals]=true',
       } as never,
     })
@@ -100,7 +101,7 @@ export async function sendReminders(payload: Payload) {
       await payload.sendEmail({
         to: s.email,
         subject: `Tomorrow: ${s.what}`,
-        text: `Hi ${first},\n\nJust a reminder that you’re signed up for ${s.what} tomorrow${where ? ` (${where})` : ''}.\n\nThank you! We’re glad you’re coming.\nCedar Hill Church\n${site}`,
+        text: `Hi ${first},\n\nJust a reminder that you’re signed up for ${s.what} tomorrow${where ? ` (${where})` : ''}.\n\nThank you! We’re glad you’re coming.\n${mailName()}\n${site}`,
       })
       await payload.update({ collection: 'signups', id: s.id, data: { reminderSent: true } as never, context: { skipLog: true } })
       sent++
@@ -118,7 +119,7 @@ export async function sendReminders(payload: Payload) {
       area: 'Reminders',
       source: 'system',
       status: canEmail() && sent === due.docs.length ? 'live' : 'blocked',
-      by: 'Cedar Hill',
+      by: siteChurch().short,
       href: `/admin/collections/signups?where[date][equals]=${encodeURIComponent(tomorrow)}`,
     } as never,
   })

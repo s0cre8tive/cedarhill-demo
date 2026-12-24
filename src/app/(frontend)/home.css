@@ -1427,3 +1427,10 @@
 .pkg-locked .btn--violet { background: #5b3fd9; color: #fff; }
 .pkg-locked .btn--line { border: 2px solid #e2dcf3; color: #1c1633; }
 .langsw{font-weight:800;font-size:13px;padding:8px 12px;border:1.5px solid currentColor;border-radius:999px;text-decoration:none;color:inherit;white-space:nowrap}
+
+/* A church's own logo (already includes its name), cut out with no background. */
+.brand .brand__logo {
+  width: auto;
+  height: 56px;
+  border-radius: 0;
+}

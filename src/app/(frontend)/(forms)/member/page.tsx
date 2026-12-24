@@ -6,7 +6,7 @@ import { FormClient } from '../FormClient'
 import { Chips, Consent, Field, NameEmail, Section } from '../fields'
 
 export const dynamic = 'force-dynamic'
-export const metadata = { title: 'Become a member · Cedar Hill' }
+export const metadata = { title: 'Become a member' }
 
 export default async function MemberPage() {
   const t = await getT()
@@ -33,7 +33,7 @@ export default async function MemberPage() {
                 <b>{t('A leader reaches out')}</b>{' '}{t('to welcome you and answer your questions.')}
               </li>
               <li>
-                <b>{t('Meet the pastors')}</b>{' '}{t('and learn the heart and vision of Cedar Hill.')}
+                <b>{t('Meet the pastors')}</b>{' '}{t('and learn the heart and vision of {short}.')}
               </li>
               <li>
                 <b>{t('Find your fit')}</b>{' '}{t('— connect with a ministry where you can grow and serve.')}
@@ -55,9 +55,9 @@ export default async function MemberPage() {
         type="member"
         label={t('Membership form')}
         submitLabel="Become a Member"
-        fine="Fields marked * are required. Your information stays with Cedar Hill leadership."
+        fine="Fields marked * are required. Your information stays with {short} leadership."
         successTitle="Welcome home, {name}."
-        successText="We’re so glad you’re joining the Cedar Hill family. A ministry leader will reach out within the week to welcome you and walk you through your next steps."
+        successText="We’re so glad you’re joining the {short} family. A ministry leader will reach out within the week to welcome you and walk you through your next steps."
       >
         <Section n="01" title={t('Your information')}>
           <NameEmail phoneRequired />
@@ -80,7 +80,7 @@ export default async function MemberPage() {
           </Field>
         </Section>
         <Section n="02" title={t('Your journey')}>
-          <Field label={t('How long have you been attending Cedar Hill?')}>
+          <Field label={t('How long have you been attending {short}?')}>
             <select className="inp" name="attending" defaultValue="">
               <option value="">{t('Select one')}</option>
               {['This is my first time', 'Less than 6 months', '6 months – 1 year', 'More than a year', 'I watch online'].map((o) => (
@@ -126,7 +126,7 @@ export default async function MemberPage() {
           </Field>
         </Section>
         <Consent name="covenant">
-          {t('I would like to become a member of Cedar Hill Church and agree to be contacted by a ministry leader.')}
+          {t('I would like to become a member of {church} and agree to be contacted by a ministry leader.')}
         </Consent>
       </FormClient>
     </FormShell>

@@ -6,6 +6,7 @@ import { missingPeople } from '../../lib/care'
 import { openServeShifts } from '../../lib/recap'
 import { teamCommOn } from '../../lib/package'
 import { TeamBoard } from './TeamBoard'
+import { currentChurch } from '../../churches/current'
 
 type Props = { payload: Payload; user?: TypedUser | null }
 type U = { name?: string; role?: string; ministry?: unknown } | null
@@ -48,6 +49,7 @@ const ago = (iso: string) => {
 }
 
 export const Welcome = async ({ payload, user }: Props) => {
+  const church = await currentChurch()
   const admin = payload.config.routes.admin
   const u = user as unknown as U
   const first = String(u?.name ?? '').split(' ')[0]
@@ -59,7 +61,7 @@ export const Welcome = async ({ payload, user }: Props) => {
       <section className="ch-welcome">
         <div className="ch-welcome__head">
           <div>
-            <p className="ch-kicker">Cedar Hill Church · Team</p>
+            <p className="ch-kicker">{church.name} · Team</p>
             <h1>
               {greeting()}
               {first ? `, ${first}` : ''}.
@@ -327,14 +329,14 @@ export const Welcome = async ({ payload, user }: Props) => {
     <section className="ch-welcome">
       <div className="ch-welcome__head">
         <div>
-          <p className="ch-kicker">{isLeader ? `${myMinistry?.name ?? 'Ministry'} · Leader view` : 'Cedar Hill Church · Website dashboard'}</p>
+          <p className="ch-kicker">{isLeader ? `${myMinistry?.name ?? 'Ministry'} · Leader view` : `${church.name} · Website dashboard`}</p>
           <h1>
             {greeting()}
             {first ? `, ${first}` : ''}.
           </h1>
           <p className="ch-welcome__sub">What would you like to update today?</p>
         </div>
-        <a className="ch-btn" href="/?look=site" target="_blank" rel="noopener">
+        <a className="ch-btn" href="/" target="_blank" rel="noopener">
           View the website ↗
         </a>
       </div>
@@ -368,7 +370,7 @@ export const Welcome = async ({ payload, user }: Props) => {
               <>
                 <li>
                   <a href={`${admin}/globals/church-info`}>Change a service time</a>, press Save, then{' '}
-                  <a href="/?look=site" target="_blank" rel="noopener">
+                  <a href="/" target="_blank" rel="noopener">
                     view the website
                   </a>
                   . It’s already updated.
