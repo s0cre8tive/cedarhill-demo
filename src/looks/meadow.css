@@ -279,7 +279,8 @@
 @media(max-width:620px){.mw .path[data-n="2"],.mw .path[data-n="3"]{grid-template-columns:1fr}.mw .team__g[data-n="2"]{grid-template-columns:1fr}}
 /* fit the header to the window when a banner or the demo bar sits above it */
 .mw .hero__g{padding-top:calc(var(--navh,82px) + clamp(6px,3vh,34px))}
-.mw .hero__ph{height:min(46vh,440px)}
+/* The photo columns keep their shape on narrower windows, so the two photos in each stay together. */
+.mw .hero__ph{height:auto;aspect-ratio:1/1.35;max-height:min(46vh,440px);align-self:center}
 @media(max-width:860px){
   .mw .hero__g{padding-top:calc(var(--navh,74px) + 12px)}
   .mw .hero__ph{aspect-ratio:auto;height:clamp(58px,calc(100svh - var(--top,60px) - 512px),124px)}
