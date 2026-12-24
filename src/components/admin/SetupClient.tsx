@@ -45,7 +45,7 @@ async function upload(file: File, alt: string): Promise<string | number> {
   body.append('_payload', JSON.stringify({ alt, spot: 'library' }))
   const res = await fetch('/api/media', { method: 'POST', credentials: 'include', body })
   const j = await res.json().catch(() => null)
-  if (!res.ok || !j?.doc?.id) throw new Error(j?.errors?.[0]?.message || 'That logo could not be uploaded. Try a PNG or JPG under 5 MB.')
+  if (!res.ok || !j?.doc?.id) throw new Error('That logo could not be uploaded.')
   return j.doc.id
 }
 
@@ -58,6 +58,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [finished, setFinished] = useState(false)
+  const [logoMissed, setLogoMissed] = useState(false)
 
   const set = <K extends keyof SetupStart>(k: K, v: SetupStart[K]) => setA((p) => ({ ...p, [k]: v }))
   const look = a.looks.find((l) => l.slug === a.look) ?? a.looks[0]
@@ -101,8 +102,17 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         lede: a.lede.trim(),
         about: a.about.trim(),
       }
-      if (logoFile) brand.logo = await upload(logoFile, `${name} logo`)
-      if (darkFile) brand.logoDark = await upload(darkFile, `${name} logo for dark backgrounds`)
+      // A logo that won't upload shouldn't lose the rest of the answers: finish without it and say so.
+      let missed = false
+      for (const [key, file, alt] of [['logo', logoFile, `${name} logo`], ['logoDark', darkFile, `${name} logo for dark backgrounds`]] as const) {
+        if (!file) continue
+        try {
+          brand[key] = await upload(file, alt)
+        } catch {
+          missed = true
+        }
+      }
+      setLogoMissed(missed)
       // Service times and contact first, so the design switch and the brand land on a complete site.
       await save('church-info', {
         look: a.look,
@@ -131,6 +141,12 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
           Your name, logo, colors and service times are on every page, every form and this dashboard. The photos, events and sermons are samples:
           replace them with your own from the menu on the left.
         </p>
+        {logoMissed && (
+          <p className="ch-setup__error" role="alert" style={{ marginTop: 0 }}>
+            Everything was saved except your logo, which could not be uploaded. Your name shows in text for now. Try adding the logo again under Website →
+            Brand &amp; Church Details, using a PNG or JPG under 4 MB.
+          </p>
+        )}
         <div className="ch-setup__row">
           <a className="ch-btn" href="/?look=site" target="_blank" rel="noopener">
             See your website
