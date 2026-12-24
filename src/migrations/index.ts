@@ -5,6 +5,7 @@ import * as migration_20261113_025151_sundays from './20261113_025151_sundays';
 import * as migration_20261116_174259_team_communication from './20261116_174259_team_communication';
 import * as migration_20261206_222849_design_looks from './20261206_222849_design_looks';
 import * as migration_20261207_100052_growth_social from './20261207_100052_growth_social';
+import * as migration_20261224_074233_storage_key from './20261224_074233_storage_key';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261207_100052_growth_social.up,
     down: migration_20261207_100052_growth_social.down,
-    name: '20261207_100052_growth_social'
+    name: '20261207_100052_growth_social',
+  },
+  {
+    up: migration_20261224_074233_storage_key.up,
+    down: migration_20261224_074233_storage_key.down,
+    name: '20261224_074233_storage_key'
   },
 ];
