@@ -72,7 +72,7 @@ export type Church = {
   /** Up to three short reasons people choose this church. Designs that have a "why us" section show them. */
   reasons?: ChurchReason[]
   /** The church's own photos for the header and the About section, until staff upload theirs. */
-  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[]; /** Three photos for designs that show a set of three. */ trio?: ChurchPhoto[]; /** Photos for a moving photo row. */ row?: ChurchPhoto[]; /** Stand-in pictures for event cards with no flyer. */ events?: ChurchPhoto[]; /** Short silent video clips for a video header, played in turn. Empty or missing: the header shows the hero photos. */ clips?: string[] }
+  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[]; /** Three photos for designs that show a set of three. */ trio?: ChurchPhoto[]; /** Photos for a moving photo row. */ row?: ChurchPhoto[]; /** Stand-in pictures for event cards with no flyer. */ events?: ChurchPhoto[]; /** Short silent video clips for a video header, played in turn. Empty or missing: the header shows the hero photos. */ clips?: string[]; /** A still of the first clip, shown while it loads and to visitors who ask for reduced motion. */ poster?: string }
   /** A short line above the headline, for designs that have one. */
   kicker?: string
   /** Up to three big numbers for designs with a numbers strip. */
@@ -340,12 +340,12 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     lede: 'Daybreak is a church for fresh starts. Whatever yesterday looked like, Sunday is a new day, and there is a place for you in it.',
     about: { title: 'Start again here.', paragraphs: ['We named the church after the promise that God’s mercies are new every morning. People come here tired and leave a little lighter.', 'Expect warm welcomes, music led by a full band, practical teaching from the Bible and a strong cup of coffee.'] },
     pastors: [
-      { name: 'Pastor Nathan Brooks', title: 'Lead Pastor', bio: 'Nathan has led Daybreak since 2016. He is up at five most mornings and is weirdly cheerful about it.' },
-      { name: 'Pastor Simone Brooks', title: 'Teaching & Care', bio: 'Simone teaches once a month and leads the care team that follows up with every prayer request.' },
-      { name: 'Luis Herrera', title: 'Next Steps Director', bio: 'Luis helps new people find a group, a team and a friend in their first month.' },
+      { name: 'Pastor Nathan Brooks', title: 'Lead Pastor', bio: 'Nathan has led Daybreak since 2016. He is up at five most mornings and is weirdly cheerful about it.', photo: { src: '/churches/daybreak/face-nathan.jpg', alt: 'Pastor Nathan Brooks laughing over coffee' } },
+      { name: 'Pastor Simone Brooks', title: 'Teaching & Care', bio: 'Simone teaches once a month and leads the care team that follows up with every prayer request.', photo: { src: '/churches/daybreak/face-simone.jpg', alt: 'Pastor Simone Brooks smiling in the lobby' } },
+      { name: 'Luis Herrera', title: 'Next Steps Director', bio: 'Luis helps new people find a group, a team and a friend in their first month.', photo: { src: '/churches/daybreak/face-luis.jpg', alt: 'Luis Herrera smiling at a breakfast table' } },
     ],
     photos: {
-      // The video header plays `clips` in turn. Until clips are added it shows these three photos.
+      // The video header plays `clips` in turn. These three photos are used elsewhere on the site (footer tile, page headers).
       heroes: [
         { src: '/churches/daybreak/worship.jpg', alt: 'A full room worshipping under stage lights' },
         { src: '/churches/daybreak/lobby.jpg', alt: 'Friends laughing together in the lobby', at: '50% 30%' },
@@ -353,6 +353,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       ],
       // Stand-in stock clips from Pexels (free license), eight seconds each with no sound. Swap for the church's own before a real site goes live.
       clips: ['/churches/daybreak/video/daybreak-1.mp4', '/churches/daybreak/video/daybreak-2.mp4', '/churches/daybreak/video/daybreak-3.mp4'],
+      poster: '/churches/daybreak/video/daybreak-1.jpg',
       // One photo per weekly gathering, in the order of `services`.
       trio: [
         { src: '/churches/daybreak/worship.jpg', alt: 'A full room worshipping together' },

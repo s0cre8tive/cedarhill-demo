@@ -379,7 +379,7 @@ export interface Ministry {
   createdAt: string;
 }
 /**
- * Upload a photo and choose where it should show. The newest photo for each spot is the one people see.
+ * Upload a photo and choose where it should show. The newest photo for each spot is the one people see. A design with a video header (Daybreak) also plays short video clips: upload an MP4 or WebM and choose “Homepage header”.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".

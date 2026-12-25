@@ -6,7 +6,7 @@ import { useT } from '@/lib/LangClient'
 
 /**
  * The parts of Daybreak's pages that need the browser and are Daybreak's alone: the full menu, the menu bar
- * turning solid on scroll, the header's video clips, the arrow buttons on the sideways rows, the featured
+ * turning solid on scroll, the header's reel of clips and photos, the arrow buttons on the sideways rows, the featured
  * event and announcement close buttons, the grain that drifts behind the page, and a search carried over
  * from the menu to the sermon library. Pop-up forms, the menu button and the changing header photo come
  * from LanternClient.tsx; the sermon library's series buttons and search come from SummitClient.tsx.
@@ -77,37 +77,43 @@ export function DaybreakBehaviors() {
       if (arrow && row) row.scrollBy({ left: (arrow.previousElementSibling ? 1 : -1) * row.clientWidth * 0.8, behavior: calm ? 'auto' : 'smooth' })
     })
 
-    // The header plays the church's short clips one after another. A clip that will not load is skipped,
-    // and when none play the photos stay.
-    const video = root.querySelector<HTMLVideoElement>('.js-hero-video')
-    const hero = root.querySelector<HTMLElement>('.hero')
-    let clips: string[] = []
-    try {
-      clips = JSON.parse(video?.dataset.clips ?? '[]')
-    } catch {
-      clips = []
-    }
-    if (video && hero && clips.length && !calm) {
+    // The header reel: each clip plays through and each photo holds for a few seconds, then the next one
+    // fades in over it. Something that will not load is skipped. Visitors who ask for reduced motion see
+    // the first one, still.
+    const reel = Array.from(root.querySelectorAll<HTMLElement>('.js-reel .clip'))
+    let hold: ReturnType<typeof setTimeout> | undefined
+    if (reel.length) {
       let at = 0
       let misses = 0
-      const play = () => {
-        video.src = clips[at]
-        video.play().catch(() => {})
+      const mark = (el: HTMLElement) => reel.forEach((o) => o.classList.toggle('on', o === el))
+      const show = (k: number) => {
+        at = k
+        const el = reel[k]
+        clearTimeout(hold)
+        if (el instanceof HTMLVideoElement) {
+          if (calm) return mark(el)
+          el.currentTime = 0
+          el.play().catch(() => {})
+        } else {
+          mark(el)
+          misses = 0
+          if (!calm && reel.length > 1) hold = setTimeout(next, 6000)
+        }
       }
-      const next = () => {
-        at = (at + 1) % clips.length
-        play()
-      }
-      on(video, 'playing', () => {
-        misses = 0
-        hero.classList.add('has-video')
+      const next = () => show((at + 1) % reel.length)
+      reel.forEach((el, k) => {
+        on(el, 'playing', () => {
+          misses = 0
+          mark(el)
+        })
+        on(el, 'ended', () => {
+          if (k === at) next()
+        })
+        on(el, 'error', () => {
+          if (k === at && ++misses < reel.length) next()
+        })
       })
-      on(video, 'ended', next)
-      on(video, 'error', () => {
-        if (++misses < clips.length) next()
-        else hero.classList.remove('has-video')
-      })
-      play()
+      show(0)
     }
 
     // A search typed in the menu arrives on the Sermons page as ?q=. Put it in the library's search box.
@@ -125,6 +131,7 @@ export function DaybreakBehaviors() {
     return () => {
       cancelAnimationFrame(tick)
       clearTimeout(later)
+      clearTimeout(hold)
       off.forEach((f) => f())
     }
   }, [])

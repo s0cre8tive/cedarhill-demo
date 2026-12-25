@@ -9,6 +9,8 @@ import { pinnedPackage } from './packageView'
 import { asLook, type LookSlug } from '../looks/looks'
 
 export type Photo = { url: string; alt: string; caption?: string | null }
+/** One item in a header that can play video: a photo or a short clip. */
+export type HeaderMedia = { kind: 'image' | 'video'; url: string; alt: string }
 export type Service = { name: string; day?: string | null; time: string; note?: string | null }
 
 export type SiteInfo = {
@@ -135,7 +137,9 @@ export async function getHomeData() {
     }),
   ])
 
-  const spot = (s: string) => photo(photos.docs.find((p) => p.spot === s))
+  const isClip = (p: { mimeType?: string | null }) => (p.mimeType ?? '').startsWith('video/')
+  // A video clip can only be used by a header that plays video, so every photo spot skips clips.
+  const spot = (s: string) => photo(photos.docs.find((p) => p.spot === s && !isClip(p)))
   const gallery = photos.docs
     .filter((p) => p.spot === 'gallery')
     .slice(0, 3)
@@ -211,7 +215,7 @@ export async function getHomeData() {
       // Header slideshow: newest 3 "hero" photos, topped up with stock photos.
       heroes: [
         ...photos.docs
-          .filter((p) => p.spot === 'hero')
+          .filter((p) => p.spot === 'hero' && !isClip(p))
           .slice(0, 3)
           .map((p) => photo(p, 'large')),
         stock('hero'),
@@ -220,6 +224,15 @@ export async function getHomeData() {
       ]
         .filter((p): p is Photo => Boolean(p))
         .slice(0, 3),
+      // For designs whose header plays video (Daybreak): the newest five header uploads, photos and clips alike.
+      heroMedia: photos.docs
+        .filter((p) => p.spot === 'hero')
+        .slice(0, 5)
+        .map((p): HeaderMedia | null => {
+          const url = isClip(p) ? p.url : p.sizes?.large?.url || p.url
+          return url ? { kind: isClip(p) ? 'video' : 'image', url, alt: p.alt || '' } : null
+        })
+        .filter((m): m is HeaderMedia => Boolean(m)),
       visit: spot('visit') ?? stock('welcome', 1400),
       sermon: spot('sermon') ?? stock('bible', 1400),
       gallery: [0, 1, 2].map((i) => gallery[i] ?? galleryFallback[i]),

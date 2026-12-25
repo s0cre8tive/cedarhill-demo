@@ -1,5 +1,5 @@
 import React from 'react'
-import type { HomeData, Photo } from '@/lib/site'
+import type { HeaderMedia, HomeData, Photo } from '@/lib/site'
 import type { Look as LookDef } from './looks'
 import type { LookExtras } from './extras'
 import type { LookOn } from './Look'
@@ -15,7 +15,7 @@ import './daybreak.css'
 
 /**
  * The Daybreak design, with its own layout: black, cream and white with a thin serif. A full-window header
- * that plays short video clips (or drifts through photos until clips are added), a menu bar that sits over
+ * that plays short video clips and photos one after another (staff upload them in Photos), a menu bar that sits over
  * it and a full menu that drops under the bar, numbered cards for the week's gatherings, photo cards with
  * glass labels, sideways rows for events and sermons, and a black footer with three photo tiles.
  *
@@ -113,7 +113,15 @@ export function Daybreak({
   const sample = demo && church.slug !== 'cedar'
   const saved = sample ? church.photos : undefined
   const heroes = pics(saved?.heroes.length ? saved.heroes : photos.heroes).slice(0, 4)
-  const clips = saved?.clips ?? []
+  // The header reel: photos and short clips that play one after another.
+  // A sample church plays the clips saved with it. A church's own site plays what staff uploaded to
+  // "Homepage header" in Photos (photos or clips), and falls back to its header photos.
+  const reel: HeaderMedia[] = saved?.clips?.length
+    ? saved.clips.map((url) => ({ kind: 'video', url, alt: '' }))
+    : !sample && photos.heroMedia.length
+      ? photos.heroMedia
+      : heroes.map((p) => ({ kind: 'image', url: p.url, alt: '' }))
+  const poster = saved?.clips?.length ? saved.poster : undefined
   const everything = pics([...photos.heroes, ...photos.gallery, ...ministries.map((m) => m.photo)])
   const savedRow = pics(saved?.row ?? [])
   /** The numbered photo from the church's saved set, or any photo the church has. */
@@ -519,11 +527,15 @@ export function Daybreak({
     body = (
       <main>
         <section className="hero" aria-label={t('Welcome')}>
-          <div className="hero__bg js-slides" aria-hidden="true">
-            {heroes.map((p, i) => (
-              <img key={p.url} className={i === 0 ? 'on' : undefined} src={p.url} alt="" style={at(p)} />
-            ))}
-            {clips.length > 0 && <video className="js-hero-video" muted playsInline preload="none" data-clips={JSON.stringify(clips)} />}
+          <div className="hero__bg js-reel" aria-hidden="true">
+            {poster && <img className="poster" src={poster} alt="" />}
+            {reel.map((m, i) =>
+              m.kind === 'video' ? (
+                <video key={m.url} className="clip" muted playsInline loop={reel.length === 1} preload={i === 0 ? 'auto' : 'metadata'} src={m.url} />
+              ) : (
+                <img key={m.url} className={i === 0 && !poster ? 'clip on' : 'clip'} src={m.url} alt="" />
+              ),
+            )}
           </div>
           <div className="hero__in">
             {church.kicker && <p className="lede">{t(church.kicker)}</p>}
