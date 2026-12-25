@@ -1012,6 +1012,8 @@ export function Daybreak({
                 {t(l)}
               </a>
             ))}
+            {/* Packages with Spanish show the language switch in the bar, and at the top of the phone menu. */}
+            {langLink}
           </nav>
           <button className="menu" type="button" aria-label={t('Menu')} aria-expanded="false" aria-controls="db-mega">
             {t('Menu')}
@@ -1047,6 +1049,11 @@ export function Daybreak({
                   {t(l)} <Arrow />
                 </a>
               ))}
+              {on.spanish && (
+                <a href={lang === 'es' ? '?lang=en' : '?lang=es'} lang={lang === 'es' ? 'en' : 'es'}>
+                  {lang === 'es' ? 'English' : 'Español'} <Arrow />
+                </a>
+              )}
             </div>
             <nav className="mega__cols" aria-label={t('All pages')}>
               <div>
