@@ -13,6 +13,7 @@ const SOURCES = {
   lantern: ['src/looks/Lantern.tsx'],
   meadow: ['src/looks/Meadow.tsx'],
   summit: ['src/looks/Summit.tsx', 'src/looks/SummitClient.tsx'],
+  riverbend: ['src/looks/Riverbend.tsx', 'src/looks/RiverbendClient.tsx'],
   shared: ['src/looks/Look.tsx'],
   popups: ['src/looks/LanternClient.tsx'],
   forms: [
@@ -77,7 +78,7 @@ function scan(file) {
     else if (/<header\b/.test(line)) section = 'Menu'
     else {
       const fn = line.match(/^(?:export )?(?:async )?function ([A-Z][A-Za-z]+)\(/)?.[1]
-      if (fn) section = /^(Lantern|Meadow|Summit|Look|Home|SummitClient)$/.test(fn) ? 'Menu and shared words' : nice(fn)
+      if (fn) section = /^(Lantern|Meadow|Summit|Riverbend|Look|Home|SummitClient|RiverbendClient)$/.test(fn) ? 'Menu and shared words' : nice(fn)
     }
     const re = /(\b(?:aria-label|alt|title|placeholder)=\{)?\bt\(\s*(['"`])((?:\\.|(?!\2).)*)\2\s*\)|<Tx>([^<{]+)<\/Tx>/g
     let m

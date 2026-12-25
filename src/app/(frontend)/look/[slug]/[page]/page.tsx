@@ -5,6 +5,7 @@ import { has } from '@/lib/packageView'
 import { canSwitchPackage, viewPackage } from '@/lib/viewPackage'
 import { asLook, lookBySlug } from '@/looks/looks'
 import { Summit, SUMMIT_PAGES, type SummitPage } from '@/looks/Summit'
+import { Riverbend } from '@/looks/Riverbend'
 import { getSermonLibrary, getUpcomingEvents } from '@/looks/summitData'
 import { getLang } from '@/lib/langServer'
 import { makeT } from '@/lib/lang'
@@ -17,9 +18,10 @@ import { namesOf } from '@/churches/churches'
 export const dynamic = 'force-dynamic'
 
 const TITLES: Record<string, string> = { sermons: 'Sermons', events: 'Events', new: 'New here' }
-/** Designs whose layout has pages of its own, and which pages. Summit is the first. */
+/** Designs whose layout has pages of its own, and which pages. Summit and Riverbend share one set. */
+const PAGED = { summit: Summit, riverbend: Riverbend } as const
 const pageOf = (slug: string | null, page: string): SummitPage | null =>
-  slug === 'summit' && (SUMMIT_PAGES as readonly string[]).includes(page) ? (page as SummitPage) : null
+  slug !== null && slug in PAGED && (SUMMIT_PAGES as readonly string[]).includes(page) ? (page as SummitPage) : null
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; page: string }> }) {
   const { slug, page } = await params
@@ -29,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: TITLES[page] }
 }
 
-/** A page of its own inside a ready-made design: /look/summit/sermons, /events and /new. */
+/** A page of its own inside a ready-made design: /look/summit/sermons, /look/riverbend/events and so on. */
 export default async function LookSubPage({ params, searchParams }: { params: Promise<{ slug: string; page: string }>; searchParams: Promise<{ s?: string }> }) {
   const p = await params
   const slug = asLook(p.slug)
@@ -44,10 +46,11 @@ export default async function LookSubPage({ params, searchParams }: { params: Pr
     events: page === 'events' ? await getUpcomingEvents() : undefined,
     pick: typeof sp.s === 'string' ? sp.s : undefined,
   }
+  const Design = PAGED[slug as keyof typeof PAGED]
   return (
     <>
       {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} />}
-      <Summit look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} page={page} more={more} />
+      <Design look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} page={page} more={more} />
     </>
   )
 }

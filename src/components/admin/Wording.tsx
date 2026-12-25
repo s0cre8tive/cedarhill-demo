@@ -11,8 +11,8 @@ import { WordingClient, type WordingSection } from './WordingClient'
 type Group = Array<{ label: string; items: Array<{ text: string; quiet?: boolean }> }>
 const M = manifest as Record<string, Group>
 /** Designs with their own layout have their own list; the rest still share one. Pop-up forms come with the newer layouts. */
-const OWN = ['cedar', 'lantern', 'meadow', 'summit']
-const POPUPS = ['lantern', 'meadow', 'summit']
+const OWN = ['cedar', 'lantern', 'meadow', 'summit', 'riverbend']
+const POPUPS = ['lantern', 'meadow', 'summit', 'riverbend']
 
 /** Where the things inside a section are edited: the wording page covers the built-in lines, these cover the content. */
 const CONTENT: Record<string, Array<[string, string]>> = {

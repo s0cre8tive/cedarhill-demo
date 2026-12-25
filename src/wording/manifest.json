@@ -1119,6 +1119,393 @@
    ]
   }
  ],
+ "riverbend": [
+  {
+   "label": "Menu and shared words",
+   "items": [
+    {
+     "text": "Plan your first visit"
+    },
+    {
+     "text": "Tell us you’re coming and someone will save you a seat and meet you at the door."
+    },
+    {
+     "text": "Make {short} home"
+    },
+    {
+     "text": "Ready to belong? Start membership and we’ll connect you with a ministry."
+    },
+    {
+     "text": "I said yes to Jesus"
+    },
+    {
+     "text": "Tell us about your decision so we can celebrate and help with what comes next."
+    },
+    {
+     "text": "Ask for prayer"
+    },
+    {
+     "text": "Share what’s on your heart. Our prayer team reads every request."
+    },
+    {
+     "text": "Sign up"
+    },
+    {
+     "text": "Details"
+    }
+   ]
+  },
+  {
+   "label": "Panel",
+   "items": [
+    {
+     "text": "Sign up for"
+    },
+    {
+     "text": "our newsletter"
+    },
+    {
+     "text": "One email a week: Sunday’s passage and what’s coming up."
+    },
+    {
+     "text": "Previous sermons"
+    },
+    {
+     "text": "Latest sermons"
+    },
+    {
+     "text": "Filter sermons",
+     "quiet": true
+    },
+    {
+     "text": "All"
+    },
+    {
+     "text": "Search by title, speaker or passage"
+    },
+    {
+     "text": "Search sermons",
+     "quiet": true
+    },
+    {
+     "text": "Watch"
+    },
+    {
+     "text": "No sermons match that search."
+    },
+    {
+     "text": "Nothing on the calendar this week. Check back soon."
+    },
+    {
+     "text": "Stories from the family"
+    }
+   ]
+  },
+  {
+   "label": "Sermons page",
+   "items": [
+    {
+     "text": "Sermons",
+     "quiet": true
+    },
+    {
+     "text": "Sermon library"
+    },
+    {
+     "text": "Every message, newest first. Search by title, speaker or passage."
+    },
+    {
+     "text": "Watch the latest messages from {short}."
+    },
+    {
+     "text": "Plan a visit"
+    }
+   ]
+  },
+  {
+   "label": "Player",
+   "items": [
+    {
+     "text": "Watch the message"
+    },
+    {
+     "text": "Latest sermon"
+    },
+    {
+     "text": "Now playing"
+    }
+   ]
+  },
+  {
+   "label": "Open",
+   "items": [
+    {
+     "text": "The first message will be posted here soon."
+    },
+    {
+     "text": "New here?"
+    },
+    {
+     "text": "Questions people ask before a first visit"
+    },
+    {
+     "text": "Park anywhere in the front lot and look for the welcome team. They’ll walk you to kids’ check-in, point you to coffee and help you find a seat."
+    },
+    {
+     "text": "You are invited"
+    },
+    {
+     "text": "Meet our pastors"
+    }
+   ]
+  },
+  {
+   "label": "Calendar and events page",
+   "items": [
+    {
+     "text": "Events",
+     "quiet": true
+    },
+    {
+     "text": "Upcoming events"
+    },
+    {
+     "text": "Come to one thing and meet a few people."
+    }
+   ]
+  },
+  {
+   "label": "Plan your visit page",
+   "items": [
+    {
+     "text": "Plan your visit",
+     "quiet": true
+    },
+    {
+     "text": "Your first Sunday"
+    },
+    {
+     "text": "Get directions"
+    }
+   ]
+  },
+  {
+   "label": "Plan your visit",
+   "items": [
+    {
+     "text": "We’ll save you a seat."
+    },
+    {
+     "text": "Tell us you’re coming and someone will meet you at the door."
+    },
+    {
+     "text": "Find us"
+    },
+    {
+     "text": "A church near you in"
+    },
+    {
+     "text": "People drive in from all over the area. If you are looking for a church near any of these neighborhoods, we are 15 minutes or less away."
+    },
+    {
+     "text": "Announcement",
+     "quiet": true
+    }
+   ]
+  },
+  {
+   "label": "Header",
+   "items": [
+    {
+     "text": "Welcome",
+     "quiet": true
+    },
+    {
+     "text": "Join us this"
+    },
+    {
+     "text": "at"
+    }
+   ]
+  },
+  {
+   "label": "About",
+   "items": [
+    {
+     "text": "We’d love to meet you."
+    },
+    {
+     "text": "Time & location"
+    },
+    {
+     "text": "What to expect"
+    }
+   ]
+  },
+  {
+   "label": "This week’s message",
+   "items": [
+    {
+     "text": "Watch the latest message"
+    },
+    {
+     "text": "Watch more messages"
+    }
+   ]
+  },
+  {
+   "label": "Calendar and events",
+   "items": [
+    {
+     "text": "Come to one thing and meet a few people. Sign-ups take less than a minute."
+    },
+    {
+     "text": "See more events"
+    }
+   ]
+  },
+  {
+   "label": "Ministries",
+   "items": [
+    {
+     "text": "Find your people"
+    },
+    {
+     "text": "Every age and stage has a place to plug in. Pick one and a leader will reach out this week."
+    }
+   ]
+  },
+  {
+   "label": "Next steps",
+   "items": [
+    {
+     "text": "Take a next step"
+    },
+    {
+     "text": "Each takes about two minutes, and a real person reads every one."
+    },
+    {
+     "text": "Start"
+    }
+   ]
+  },
+  {
+   "label": "Pastors",
+   "items": [
+    {
+     "text": "Our pastors"
+    },
+    {
+     "text": "Say hi after service"
+    },
+    {
+     "text": "They’ll probably remember your name by week two."
+    }
+   ]
+  },
+  {
+   "label": "Journal",
+   "items": [
+    {
+     "text": "From the journal"
+    },
+    {
+     "text": "Short reads from our pastors on the questions people ask most."
+    },
+    {
+     "text": "min read"
+    },
+    {
+     "text": "Read"
+    }
+   ]
+  },
+  {
+   "label": "Menu",
+   "items": [
+    {
+     "text": "home"
+    },
+    {
+     "text": "Primary",
+     "quiet": true
+    },
+    {
+     "text": "Menu",
+     "quiet": true
+    },
+    {
+     "text": "Mobile",
+     "quiet": true
+    }
+   ]
+  },
+  {
+   "label": "Footer",
+   "items": [
+    {
+     "text": "Say hello"
+    },
+    {
+     "text": "Footer",
+     "quiet": true
+    },
+    {
+     "text": "Home"
+    },
+    {
+     "text": "New here"
+    },
+    {
+     "text": "Become a member"
+    },
+    {
+     "text": "Prayer request"
+    },
+    {
+     "text": "Connect card"
+    },
+    {
+     "text": "Serve on a team"
+    },
+    {
+     "text": "Sunday Recap"
+    },
+    {
+     "text": "Give online"
+    },
+    {
+     "text": "Staff sign-in"
+    },
+    {
+     "text": "Demo site for Kingdom Kit. {church} and everyone named here are fictional."
+    },
+    {
+     "text": "Try the staff dashboard"
+    }
+   ]
+  },
+  {
+   "label": "Riverbend Newsletter",
+   "items": [
+    {
+     "text": "You’re on the list. Watch your inbox this week."
+    },
+    {
+     "text": "First name"
+    },
+    {
+     "text": "Email"
+    },
+    {
+     "text": "Sending…"
+    },
+    {
+     "text": "Subscribe"
+    }
+   ]
+  }
+ ],
  "shared": [
   {
    "label": "Menu and shared words",
