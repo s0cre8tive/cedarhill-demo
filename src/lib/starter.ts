@@ -228,7 +228,7 @@ export async function loadStarterContent(payload: Payload, opts: { reset?: boole
     // The demo reset also clears whatever a visitor entered in the setup, so the next visitor starts clean.
     if (opts.reset && !pinnedPackage()) await payload.updateGlobal({ slug: 'brand', context: ctx, data: EMPTY_BRAND as never })
     // A demo visitor's rewritten wording goes with their setup answers.
-    if (opts.reset && !pinnedPackage()) await payload.updateGlobal({ slug: 'wording', context: ctx, data: { overrides: {}, sections: {}, blocks: [] } as never })
+    if (opts.reset && !pinnedPackage()) await payload.updateGlobal({ slug: 'wording', context: ctx, data: { overrides: {}, sections: {}, blocks: [], pages: [] } as never })
   }
 
   // Photos. Header slideshow: newest shows first, so the main worship photo goes last.

@@ -679,6 +679,11 @@ export function Riverbend({
                 {t(l)}
               </a>
             ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
+              </a>
+            ))}
             {on.spanish && (
               <a href={lang === 'es' ? '?lang=en' : '?lang=es'} lang={lang === 'es' ? 'en' : 'es'}>
                 {lang === 'es' ? 'English' : 'Español'}
@@ -698,6 +703,11 @@ export function Riverbend({
           {nav.map(([p, l]) => (
             <a key={p} href={to(p)} aria-current={p === page ? 'page' : undefined}>
               {t(l)}
+            </a>
+          ))}
+          {data.pages.map((p) => (
+            <a key={p.slug} href={`/${p.slug}`}>
+              {p.title}
             </a>
           ))}
           <a href={to('new')}>{t('Plan a visit')}</a>

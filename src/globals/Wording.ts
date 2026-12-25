@@ -1,7 +1,9 @@
 import type { GlobalConfig } from 'payload'
 import { anyone, isStaff } from '../access'
 import { logGlobal } from '../lib/changeLog'
-import { cleanBlocks } from '../lib/blocks'
+import { APIError } from 'payload'
+import { cleanBlocks, cleanPages } from '../lib/blocks'
+import { asPackage, PACKAGE_COOKIE, PAGE_LIMIT, pinnedPackage } from '../lib/packageView'
 
 /**
  * The church's own version of the wording that comes with its design: section headings, intro lines,
@@ -18,7 +20,17 @@ export const Wording: GlobalConfig = {
   versions: { max: 60 },
   hooks: {
     beforeChange: [
-      ({ data, req }) => {
+      ({ data, req, originalDoc }) => {
+        // A plan's page limit: Care sites are one page, Growth has ten, Embark has no limit. Only adding is
+        // stopped, so a church that moved to a smaller plan keeps the pages it has.
+        const before = Array.isArray((originalDoc as { pages?: unknown[] } | undefined)?.pages) ? (originalDoc as { pages: unknown[] }).pages.length : 0
+        const after = Array.isArray(data?.pages) ? data.pages.length : before
+        if (after > before) {
+          const cookie = req.headers?.get?.('cookie') ?? ''
+          const pkg = pinnedPackage() ?? asPackage(cookie.match(new RegExp(`(?:^|;\\s*)${PACKAGE_COOKIE}=([a-z]+)`))?.[1]) ?? 'cathedral'
+          const limit = PAGE_LIMIT[pkg]
+          if (limit !== null && after > limit) throw new APIError(limit === 0 ? 'Adding pages comes with the Growth and Embark plans.' : `The Growth plan includes ${limit} pages. Remove one to add another, or move to Embark for as many as you need.`, 400)
+        }
         const u = req.user as { name?: string; email?: string } | null
         // Stamped on each save so the history can say who made the change.
         return { ...data, editedBy: u?.name || u?.email || 'Kingdom Kit' }
@@ -56,6 +68,15 @@ export const Wording: GlobalConfig = {
       type: 'json',
       validate: (v: unknown) => {
         const r = cleanBlocks(v)
+        return typeof r === 'string' ? r : true
+      },
+    },
+    {
+      // Pages the church added (Growth and Embark). Each is a name, an address and a list of sections.
+      name: 'pages',
+      type: 'json',
+      validate: (v: unknown) => {
+        const r = cleanPages(v)
         return typeof r === 'string' ? r : true
       },
     },

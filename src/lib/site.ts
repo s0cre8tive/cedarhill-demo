@@ -2,14 +2,19 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Media } from '@/payload-types'
 import { SAMPLE, STARTER_ANNOUNCEMENT, STOCK, stockUrl, type StockKey } from './starter'
+import type { Where } from 'payload'
 import { ownOnly } from '../collections/sample'
+import { SAMPLE_EXTRAS } from './starterExtras'
 import { portraitFor } from './portraits'
 import { LEAD_PASTORS } from './starter'
 import { currentChurch, usesSavedDetails } from '../churches/current'
 import { pinnedPackage } from './packageView'
 import { asLook, type LookSlug } from '../looks/looks'
-import { siteBlocks, sitePlan } from './wordingServer'
-import { isEmptyBlock } from './blocks'
+import { cache } from 'react'
+import { siteBlocks, sitePages, sitePlan } from './wordingServer'
+import { isEmptyBlock, type Block } from './blocks'
+import { has } from './packageView'
+import { viewPackage } from './viewPackage'
 import type { ShownBlock } from '../looks/Added'
 
 export type Photo = { url: string; alt: string; caption?: string | null }
@@ -115,8 +120,8 @@ const MINISTRY_STOCK: Record<string, StockKey> = {
 }
 
 /** The sections a church added, with each photo looked up in Photos. A section with nothing to show is left out. */
-async function shownBlocks(church: { fromSetup?: boolean }): Promise<ShownBlock[]> {
-  const blocks = (await siteBlocks(church)).filter((b) => !isEmptyBlock(b))
+export async function shownBlocks(list: Block[]): Promise<ShownBlock[]> {
+  const blocks = list.filter((b) => !isEmptyBlock(b))
   const ids = [...new Set(blocks.flatMap((b) => [b.photo, ...(b.photos ?? [])]).filter((id): id is string | number => id != null && id !== ''))]
   if (!ids.length) return blocks.map((b) => ({ ...b, shot: null, shots: [] }))
   const payload = await getPayloadClient()
@@ -127,6 +132,50 @@ async function shownBlocks(church: { fromSetup?: boolean }): Promise<ShownBlock[
     .map((b) => ({ ...b, shot: shot(b.photo, 'large'), shots: (b.photos ?? []).map((id) => shot(id, 'large')).filter((p): p is Photo => Boolean(p)) }))
     .filter((b) => b.type !== 'gallery' || b.shots.length > 0)
 }
+
+/** The church's own pages, when the plan in view includes pages. */
+export const ownPages = cache(async () => {
+  const church = await currentChurch()
+  if (!church.fromSetup || !has(await viewPackage(), 'pages')) return []
+  return sitePages(church)
+})
+/** The ones that belong in the menu: name and address only. */
+export const menuPages = async () => (await ownPages()).filter((p) => p.menu).map((p) => ({ slug: p.slug, title: p.title }))
+
+/**
+ * Sections a church's own site leaves out (nothing in them yet, or switched off), by the names the designs
+ * use for them in links. The menu and footer leave out the links that would lead to them.
+ */
+export const goneAnchors = cache(async (): Promise<string[]> => {
+  const church = await currentChurch()
+  if (!church.fromSetup) return []
+  try {
+    const payload = await getPayloadClient()
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const n = (collection: 'events' | 'ministries' | 'sermons' | 'leaders' | 'articles', field: string, names: readonly string[], more: Where[] = []) =>
+      payload.count({ collection, where: { and: [ownOnly(field, names), ...more] } }).then((r) => r.totalDocs)
+    const [events, ministries, sermons, leaders, articles, plan] = await Promise.all([
+      n('events', 'title', SAMPLE.events, [{ date: { greater_than_equal: today.toISOString() } }, { approval: { not_equals: 'pending' } }]),
+      n('ministries', 'name', SAMPLE.ministries),
+      n('sermons', 'title', SAMPLE.sermons),
+      n('leaders', 'name', SAMPLE.leaders),
+      n('articles', 'title', SAMPLE_EXTRAS.articles),
+      sitePlan(church),
+    ])
+    return [
+      ...plan.hidden.filter((k) => !k.startsWith('x-')),
+      ...(church.about.paragraphs.length ? [] : ['about']),
+      ...(events ? [] : ['events', 'calendar', 'coming-up']),
+      ...(ministries ? [] : ['ministries']),
+      ...(sermons ? [] : ['watch', 'sermon', 'sermons', 'message', 'library']),
+      ...(leaders ? [] : ['pastors']),
+      ...(articles ? [] : ['articles', 'journal']),
+    ]
+  } catch {
+    return []
+  }
+})
 
 export async function getHomeData() {
   const payload = await getPayloadClient()
@@ -180,7 +229,7 @@ export async function getHomeData() {
     /** The church's own section order and switched-off sections (Edit this page). Empty = as designed. */
     plan: await sitePlan(church).then(async (p) => ({
       ...p,
-      blocks: await shownBlocks(church),
+      blocks: await shownBlocks(await siteBlocks(church)),
       // A set-up church that left About empty has no About section, rather than an empty one. (Riverbend's
       // invitation band is the sentence under the headline plus the end of About: empty when both are.)
       hidden: [
@@ -191,6 +240,8 @@ export async function getHomeData() {
         ...(church.fromSetup && !ministries.docs.length ? ['ministries'] : []),
       ],
     })),
+    /** Pages the church added that belong in the menu (Growth and Embark). */
+    pages: await menuPages(),
     /** True on the shared demo, false on a real church's site (KIT_PACKAGE set). */
     demo: !pinnedPackage(),
     info,

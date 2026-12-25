@@ -2,23 +2,24 @@ import { cache } from 'react'
 import { pinnedPackage } from './packageView'
 import { currentChurch } from '../churches/current'
 import { NO_PLAN, type SitePlan } from '../looks/Sections'
-import { cleanBlocks, type Block } from './blocks'
+import { cleanBlocks, cleanPages, type Block, type SitePage } from './blocks'
 
 export type OwnWording = Record<string, string>
 
 type Plans = Record<string, { order?: string[]; hidden?: string[] }>
 const isObj = (o: unknown): o is Record<string, unknown> => Boolean(o) && typeof o === 'object' && !Array.isArray(o)
 
-const doc = cache(async (): Promise<{ overrides: OwnWording; sections: Plans; blocks: Block[] }> => {
+const doc = cache(async (): Promise<{ overrides: OwnWording; sections: Plans; blocks: Block[]; pages: SitePage[] }> => {
   try {
     const { getPayload } = await import('payload')
     const config = (await import('@payload-config')).default
     const payload = await getPayload({ config })
     const d = await payload.findGlobal({ slug: 'wording', depth: 0 })
     const blocks = cleanBlocks((d as { blocks?: unknown })?.blocks)
-    return { overrides: isObj(d?.overrides) ? (d.overrides as OwnWording) : {}, sections: isObj(d?.sections) ? (d.sections as Plans) : {}, blocks: Array.isArray(blocks) ? blocks : [] }
+    const pages = cleanPages((d as { pages?: unknown })?.pages)
+    return { overrides: isObj(d?.overrides) ? (d.overrides as OwnWording) : {}, sections: isObj(d?.sections) ? (d.sections as Plans) : {}, blocks: Array.isArray(blocks) ? blocks : [], pages: Array.isArray(pages) ? pages : [] }
   } catch {
-    return { overrides: {}, sections: {}, blocks: [] }
+    return { overrides: {}, sections: {}, blocks: [], pages: [] }
   }
 })
 const saved = async () => (await doc()).overrides
@@ -47,3 +48,6 @@ export const sitePlan = async (church: { fromSetup?: boolean; slug: string }): P
 
 /** The sections this church added to its page. They go with the church, not with one design. */
 export const siteBlocks = async (church: { fromSetup?: boolean }): Promise<Block[]> => (editsApply(church) ? (await doc()).blocks : [])
+
+/** The pages this church added. Whether the plan in view includes pages is checked where they are shown. */
+export const sitePages = async (church: { fromSetup?: boolean }): Promise<SitePage[]> => (editsApply(church) ? (await doc()).pages : [])

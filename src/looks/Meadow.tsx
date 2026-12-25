@@ -155,6 +155,11 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
                 {t(l)}
               </a>
             ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
+              </a>
+            ))}
           </nav>
           <div className="nav__end">
             {on.spanish && (
@@ -178,6 +183,11 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
           {nav.map(([h, l]) => (
             <a key={h} href={h}>
               {t(l)}
+            </a>
+          ))}
+          {data.pages.map((p) => (
+            <a key={p.slug} href={`/${p.slug}`}>
+              {p.title}
             </a>
           ))}
         </nav>

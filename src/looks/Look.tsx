@@ -415,6 +415,11 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
                   {t(l)}
                 </a>
               ))}
+              {data.pages.map((p) => (
+                <a key={p.slug} href={`/${p.slug}`}>
+                  {p.title}
+                </a>
+              ))}
             </nav>
             <div className="nav__cta">
               {on.spanish && (
@@ -438,6 +443,11 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
             {nav.map(([h, l]) => (
               <a key={h} href={h}>
                 {t(l)}
+              </a>
+            ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
               </a>
             ))}
           </nav>

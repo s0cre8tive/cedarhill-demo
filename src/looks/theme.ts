@@ -14,7 +14,7 @@ export const THEMES: Partial<Record<LookSlug, Theme>> = {
   anthem: { ink: '#111111', deep: '#222222', link: '#111111', paper: '#FFFFFF', acc: '#FFE500', fd: '"Bebas Neue","Impact",sans-serif', fb: '"Manrope",system-ui,sans-serif', weight: 400, upper: true, size: 1 },
 }
 
-const HEADINGS = '.fp .brand-mark,.fp .h1,.fp .info h3,.fp .trow span,.fp .sec-h,.fp .done h2,.fp .h1 em,.fp .su-head h2,.fp .sv-day h2,.fp .wt-now h2,.fp .wt h3,.fp .wt-at'
+const HEADINGS = '.fp .kkx h2,.fp .brand-mark,.fp .h1,.fp .info h3,.fp .trow span,.fp .sec-h,.fp .done h2,.fp .h1 em,.fp .su-head h2,.fp .sv-day h2,.fp .wt-now h2,.fp .wt h3,.fp .wt-at'
 
 export function themeCss(t: Theme) {
   return (

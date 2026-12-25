@@ -1,8 +1,10 @@
 import { cookies, headers } from 'next/headers'
 import { fillNames, namesOf, type Church } from '../churches/churches'
 import manifest from '../wording/manifest.json'
-import { editsApply, siteBlocks, sitePlan, wordingFor } from './wordingServer'
-import type { Block } from './blocks'
+import { editsApply, siteBlocks, sitePages, sitePlan, wordingFor } from './wordingServer'
+import type { Block, SitePage } from './blocks'
+import { has, PAGE_LIMIT } from './packageView'
+import { viewPackage } from './viewPackage'
 
 type Group = Array<{ label: string; items: Array<{ text: string; quiet?: boolean }> }>
 const M = manifest as Record<string, Group>
@@ -19,6 +21,10 @@ export type EditorProps = {
   plan: { order: string[]; hidden: string[] }
   /** Sections this church added to its page. */
   blocks: Block[]
+  /** Pages this church added, and what its plan allows: no pages (Care), up to a number (Growth), or no limit (null, Embark). */
+  pages: SitePage[]
+  canPages: boolean
+  pageLimit: number | null
   admin: string
 }
 
@@ -40,13 +46,13 @@ export async function siteEditor(church: Church): Promise<EditorProps | null> {
     if (role !== 'admin' && role !== 'editor') return null
     const admin = payload.config.routes.admin
     const ready = editsApply(church)
-    if (!ready) return { ready, look: church.slug, lines: {}, plan: { order: [], hidden: [] }, blocks: [], admin }
-    const [own, plan, blocks] = await Promise.all([wordingFor(church), sitePlan(church), siteBlocks(church)])
+    if (!ready) return { ready, look: church.slug, lines: {}, plan: { order: [], hidden: [] }, blocks: [], pages: [], canPages: false, pageLimit: 0, admin }
+    const [own, plan, blocks, pages, pkg] = await Promise.all([wordingFor(church), sitePlan(church), siteBlocks(church), sitePages(church), viewPackage()])
     const names = namesOf(church)
     const lines: Record<string, string> = {}
     const groups = [M[OWN.includes(church.slug) ? church.slug : 'shared'], POPUPS.includes(church.slug) ? M.popups : [], M.forms]
     for (const g of groups) for (const s of g ?? []) for (const i of s.items) if (!i.quiet) lines[squash(fillNames(own[i.text] ?? i.text, names))] ??= i.text
-    return { ready, look: church.slug, lines, plan: { order: plan.order, hidden: plan.hidden }, blocks, admin }
+    return { ready, look: church.slug, lines, plan: { order: plan.order, hidden: plan.hidden }, blocks, pages, canPages: has(pkg, 'pages'), pageLimit: PAGE_LIMIT[pkg], admin }
   } catch {
     return null
   }

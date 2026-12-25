@@ -12,6 +12,7 @@ import { SiteEditor } from '@/components/SiteEditor'
 import { currentChurch } from '@/churches/current'
 import { namesOf } from '@/churches/churches'
 import { pinnedPackage } from '@/lib/packageView'
+import { goneAnchors } from '@/lib/site'
 
 /** Page titles end with the church's name: a page that sets "Plan your visit" shows "Plan your visit · Lantern Street". */
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,10 +27,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [lang, church] = await Promise.all([getLang(), currentChurch()])
-  const [own, editor] = await Promise.all([wordingFor(church), siteEditor(church)])
+  const [own, editor, gone] = await Promise.all([wordingFor(church), siteEditor(church), goneAnchors()])
+  // Links to sections this church's site leaves out are left out of the menu and footer too.
+  const safe = gone.filter((k) => /^[A-Za-z0-9_-]+$/.test(k))
+  const goneCss = safe.length ? `${safe.map((k) => `a[href$="#${k}"]`).join(',')},${safe.map((k) => `li:has(>a[href$="#${k}"]:only-child)`).join(',')}{display:none!important}` : ''
   return (
     <html lang={lang}>
       <body>
+        {goneCss && <style dangerouslySetInnerHTML={{ __html: goneCss }} />}
         <LangProvider lang={lang} names={namesOf(church)} own={own}>
           {children}
         </LangProvider>

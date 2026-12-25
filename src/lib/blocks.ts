@@ -112,3 +112,62 @@ export const isEmptyBlock = (b: Block) => {
   if (b.type === 'photoText') return !b.heading && !b.body && !b.photo
   return !b.heading && !b.body
 }
+
+/* ---------- pages a church adds (Growth and Embark) ---------- */
+export type SitePage = {
+  id: string
+  /** Shown as the page's heading, in the browser tab and in the menu. */
+  title: string
+  /** The page's address: /missions */
+  slug: string
+  /** One line under the heading. Optional. */
+  intro?: string
+  /** In the site's menu. */
+  menu: boolean
+  blocks: Block[]
+}
+/** A safety ceiling, not a plan limit: plan limits are in lib/packageView.ts (PAGE_LIMIT). */
+export const MAX_PAGES = 100
+/** Addresses the site already uses. A page cannot take one of these. */
+export const RESERVED = new Set([
+  'admin', 'api', 'cron', 'look', 'links', 'visit', 'connect', 'member', 'prayer', 'recap', 'salvation', 'serve', 'watch', 'events', 'articles',
+  'not-in-package', 'sermons', 'new', 'home', 'give', 'media', 'churches', 'demo', 'logos', 'looks', 'favicon', 'robots', 'sitemap', 'next', 'static',
+])
+export const slugify = (title: string) =>
+  title
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60)
+    .replace(/-+$/, '')
+
+/** Checks a saved list of pages and returns it tidied, or a sentence saying what is wrong. */
+export function cleanPages(v: unknown): SitePage[] | string {
+  if (v == null) return []
+  if (!Array.isArray(v)) return 'Pages must be a list.'
+  if (v.length > MAX_PAGES) return `A site can have up to ${MAX_PAGES} added pages.`
+  const out: SitePage[] = []
+  const ids = new Set<string>()
+  const slugs = new Set<string>()
+  for (const raw of v) {
+    if (!raw || typeof raw !== 'object') return 'A page is not in the right shape.'
+    const p = raw as Record<string, unknown>
+    const id = typeof p.id === 'string' && /^[a-z0-9]{4,24}$/.test(p.id) ? p.id : ''
+    const title = str(p.title, 80)
+    const slug = typeof p.slug === 'string' ? p.slug : ''
+    if (!id || ids.has(id)) return 'A page is not in the right shape.'
+    if (!title) return 'Every page needs a name.'
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 60) return `“${title}” needs an address made of letters, numbers and dashes.`
+    if (RESERVED.has(slug)) return `The address /${slug} is already used by your site. Pick a different one for “${title}”.`
+    if (slugs.has(slug)) return `Two pages share the address /${slug}. Each page needs its own.`
+    const blocks = cleanBlocks(p.blocks)
+    if (typeof blocks === 'string') return blocks
+    ids.add(id)
+    slugs.add(slug)
+    out.push({ id, title, slug, intro: str(p.intro, 240), menu: p.menu !== false, blocks })
+  }
+  return out
+}

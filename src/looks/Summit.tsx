@@ -721,6 +721,11 @@ export function Summit({
                 {t(l)}
               </a>
             ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
+              </a>
+            ))}
           </nav>
           {on.spanish && (
             <a className="langsw" href={lang === 'es' ? '?lang=en' : '?lang=es'} lang={lang === 'es' ? 'en' : 'es'}>
@@ -740,6 +745,11 @@ export function Summit({
           {nav.map(([p, l]) => (
             <a key={p} href={to(p)} aria-current={p === page ? 'page' : undefined}>
               {t(l)}
+            </a>
+          ))}
+          {data.pages.map((p) => (
+            <a key={p.slug} href={`/${p.slug}`}>
+              {p.title}
             </a>
           ))}
           <a href={to('new')}>{t('Plan a visit')}</a>

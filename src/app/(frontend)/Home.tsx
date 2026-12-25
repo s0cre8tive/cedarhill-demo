@@ -168,6 +168,11 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
                 {t(l)}
               </a>
             ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
+              </a>
+            ))}
           </nav>
           <div className="nav__cta">
             {on.spanish && (
@@ -192,6 +197,11 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
             {nav.map(([h, l]) => (
               <a key={h} href={h} onClick={() => setMenuOpen(false)}>
                 {t(l)}
+              </a>
+            ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
               </a>
             ))}
             {info.givingLink && <a href={info.givingLink}>{t('Give')}</a>}

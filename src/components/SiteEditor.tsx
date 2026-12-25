@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { EditorProps } from '../lib/siteEditorServer'
-import { BLOCK_KINDS, MAX_BLOCKS, MAX_GALLERY, MAX_QUESTIONS, blockKey, cleanBlocks, labelOf, safeLink, videoEmbed, type Block, type BlockType } from '../lib/blocks'
+import { BLOCK_KINDS, MAX_BLOCKS, MAX_GALLERY, MAX_QUESTIONS, blockKey, cleanBlocks, cleanPages, labelOf, safeLink, slugify, videoEmbed, RESERVED, type Block, type BlockType, type SitePage } from '../lib/blocks'
 
 /**
  * "Edit this page": signed-in staff edit their real site in place.
@@ -69,8 +69,23 @@ async function shrink(file: File): Promise<File> {
   }
 }
 
-export function SiteEditor({ ready, look, lines, plan, blocks, admin }: EditorProps) {
+export function SiteEditor({ ready, look, lines, plan, blocks: homeBlocks, pages, canPages, pageLimit, admin }: EditorProps) {
   const [on, setOn] = useState(false)
+  /** The added page being looked at, if this is one. On a page, the sections are the page's own and their order is the page's. */
+  const [here, setHere] = useState<SitePage | null>(null)
+  const [managing, setManaging] = useState(false)
+  const blocks = here ? here.blocks : homeBlocks
+  useEffect(() => {
+    const path = window.location.pathname.replace(/\/+$/, '')
+    setHere(pages.find((p) => `/${p.slug}` === path) ?? null)
+    // A page just added opens straight into editing: /missions?edit=1
+    const q = new URLSearchParams(window.location.search)
+    if (ready && q.get('edit') === '1') {
+      q.delete('edit')
+      window.history.replaceState(null, '', window.location.pathname + (q.toString() ? `?${q}` : ''))
+      setOn(true)
+    }
+  }, [pages, ready])
   const [edits, setEdits] = useState<Record<string, string>>({})
   const [order, setOrder] = useState<string[] | null>(null)
   const [hidden, setHidden] = useState<string[]>(plan.hidden)
@@ -391,6 +406,17 @@ export function SiteEditor({ ready, look, lines, plan, blocks, admin }: EditorPr
       const overrides = { ...(now?.overrides && typeof now.overrides === 'object' ? now.overrides : {}), ...edits }
       const all = now?.sections && typeof now.sections === 'object' ? now.sections : {}
       const sectionsNext = { ...all, [look]: { order: next?.order ?? order ?? plan.order, hidden: next?.hidden ?? hidden } }
+      if (here) {
+        // On an added page the sections belong to the page, in the order they sit on it.
+        const ord = next?.order ?? order
+        const list = [...(next?.blocks ?? blocks)]
+        if (ord) list.sort((a, b) => (ord.indexOf(blockKey(a.id)) + 1 || 999) - (ord.indexOf(blockKey(b.id)) + 1 || 999))
+        const pagesNext = cleanPages(pages.map((p) => (p.id === here.id ? { ...p, blocks: list } : p)))
+        if (typeof pagesNext === 'string') throw new Error(pagesNext)
+        const r = await fetch('/api/globals/wording', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ overrides, pages: pagesNext }) })
+        if (!r.ok) throw new Error((await r.json().catch(() => null))?.errors?.[0]?.message || 'That could not be saved. Please try again.')
+        return reload()
+      }
       const res = await fetch('/api/globals/wording', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ overrides, sections: sectionsNext, ...(next?.blocks ? { blocks: next.blocks } : {}) }) })
       if (!res.ok) throw new Error((await res.json().catch(() => null))?.errors?.[0]?.message || 'That could not be saved. Please try again.')
       reload()
@@ -429,6 +455,22 @@ export function SiteEditor({ ready, look, lines, plan, blocks, admin }: EditorPr
   }
   async function removeBlock(key: string) {
     await save({ blocks: blocks.filter((b) => blockKey(b.id) !== key), order: orderNow().filter((k) => k !== key), hidden: hidden.filter((k) => k !== key) })
+  }
+
+  /* ---------- pages ---------- */
+  async function savePages(nextPages: SitePage[], goTo?: string) {
+    setBusy(true)
+    setError('')
+    try {
+      const res = await fetch('/api/globals/wording', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pages: nextPages }) })
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.errors?.[0]?.message || 'That could not be saved. Please try again.')
+      leaving.current = true
+      if (goTo) window.location.href = goTo
+      else window.location.reload()
+    } catch (e) {
+      setError((e as Error).message)
+      setBusy(false)
+    }
   }
 
   const css = useMemo(
@@ -487,6 +529,13 @@ export function SiteEditor({ ready, look, lines, plan, blocks, admin }: EditorPr
 .kk-ed-form .kk-ed-qa{display:grid;gap:8px;padding:12px;border:1.5px solid #e2dcf3;border-radius:12px}
 .kk-ed-form .kk-ed-link{border:0;background:transparent;color:#5b3fd9;font-weight:700;padding:4px 0;justify-self:start;text-decoration:underline}
 .kk-ed-form .kk-ed-link--red{color:#b42318}
+.kk-ed-form .kk-ed-page{display:grid;gap:8px;padding:12px;border:1.5px solid #e2dcf3;border-radius:12px}
+.kk-ed-form .kk-ed-page[data-here=true]{border-color:#7c5cff;background:#f7f5ff}
+.kk-ed-form .kk-ed-page b{font-size:16px}
+.kk-ed-form .kk-ed-page code{font:500 13.5px/1.3 ui-monospace,Menlo,monospace;color:#5d5876}
+.kk-ed-form .kk-ed-mini{padding:7px 12px;border-radius:999px;border:1.5px solid #cfc8e8;background:#fff;color:#1c1633;font-weight:700;font-size:13.5px;text-decoration:none}
+.kk-ed-form .kk-ed-mini:disabled{opacity:.4;cursor:default}
+.kk-ed-form .kk-ed-mini--red{color:#b42318;border-color:#f0c4be}
 .kk-ed-form footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-top:1px solid #e2dcf3}
 .kk-ed-form .kk-ed-save{padding:12px 22px;border-radius:999px;border:0;background:#1c1633;color:#fff;font-weight:700;font-size:15px}
 .kk-ed-form .kk-ed-save:disabled{opacity:.5;cursor:default}
@@ -531,7 +580,7 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
             <div className="kk-ed-frame" style={{ top: r.top }} />
             <div className="kk-ed-tool" style={{ top: r.top + 10 }} role="group" aria-label={`${title(r.key)} section`}>
               {r.first ? (
-                <span style={{ paddingLeft: 10 }}>{title(r.key)} · stays first</span>
+                <span style={{ paddingLeft: 10 }}>{here ? 'Page heading' : title(r.key)} · stays first</span>
               ) : (
                 <>
                   <button
@@ -555,9 +604,11 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
                   <button type="button" aria-label={`Move ${title(r.key)} down`} title="Move down" disabled={i === live.length - 1} onClick={() => move(r.key, 1)}>
                     ↓
                   </button>
-                  <button type="button" aria-label={`Hide the ${title(r.key)} section`} onClick={() => hide(r.key)}>
-                    Hide
-                  </button>
+                  {!here && (
+                    <button type="button" aria-label={`Hide the ${title(r.key)} section`} onClick={() => hide(r.key)}>
+                      Hide
+                    </button>
+                  )}
                   {blockOf(r.key) && (
                     <>
                       <i className="kk-ed-sep" aria-hidden="true" />
@@ -606,6 +657,12 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
           </React.Fragment>
         )
       })}
+      {managing && (
+        <>
+          <div className="kk-ed-shade" onClick={() => !busy && setManaging(false)} />
+          <PagesPanel pages={pages} here={here} canPages={canPages} limit={pageLimit} busy={busy} error={error} onSave={savePages} onClose={() => (setError(''), setManaging(false))} />
+        </>
+      )}
       {form && (
         <>
           <div className="kk-ed-shade" onClick={() => !busy && setForm(null)} />
@@ -646,8 +703,15 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
             ? `${count} unsaved ${count === 1 ? 'change' : 'changes'}.`
             : photoChanged
               ? 'Photo replaced. Press Done to see it everywhere it is used.'
-              : 'Click any line to rewrite it. Drag ⠿ to move a section. Click a photo to replace it.'}
+              : here
+                ? `Editing the page “${here.title}”. Use “Add a section” to build it, and Pages to rename it or change the menu.`
+                : 'Click any line to rewrite it. Drag ⠿ to move a section. Click a photo to replace it.'}
         </span>
+        {(canPages || pages.length > 0) && (
+          <button type="button" className="kk-ed-btn" onClick={() => (count ? setError('Save or discard your changes before managing pages.') : (setError(''), setManaging(true)))}>
+            Pages{pages.length ? ` (${pages.length})` : ''}
+          </button>
+        )}
         <a className="kk-ed-btn" href={`${admin}/wording`}>
           History
         </a>
@@ -942,5 +1006,203 @@ function BlockForm({
         </small>
       </footer>
     </form>
+  )
+}
+
+/* ---------- pages: add, rename, order in the menu, remove ---------- */
+function PagesPanel({
+  pages,
+  here,
+  canPages,
+  limit,
+  busy,
+  error,
+  onSave,
+  onClose,
+}: {
+  pages: SitePage[]
+  here: SitePage | null
+  canPages: boolean
+  limit: number | null
+  busy: boolean
+  error: string
+  onSave: (pages: SitePage[], goTo?: string) => Promise<void>
+  onClose: () => void
+}) {
+  const [name, setName] = useState('')
+  const [edit, setEdit] = useState<{ id: string; title: string; slug: string; intro: string } | null>(null)
+  const [removing, setRemoving] = useState<string | null>(null)
+  const [msg, setMsg] = useState('')
+  const full = limit !== null && pages.length >= limit
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', esc)
+    return () => document.removeEventListener('keydown', esc)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /** An address nobody else has: /missions, then /missions-2. */
+  const freeSlug = (want: string, mine?: string) => {
+    const base = slugify(want) || 'page'
+    const taken = (s: string) => RESERVED.has(s) || pages.some((p) => p.slug === s && p.id !== mine)
+    let slug = base
+    for (let n = 2; taken(slug); n++) slug = `${base.slice(0, 56)}-${n}`
+    return slug
+  }
+  const addressProblem = (slug: string, mine: string) => {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return 'Use lowercase letters, numbers and dashes for the address, like our-story.'
+    if (RESERVED.has(slug)) return `Your site already uses /${slug}. Pick a different address.`
+    if (pages.some((p) => p.slug === slug && p.id !== mine)) return `Another page already uses /${slug}.`
+    return ''
+  }
+  async function add(e: React.FormEvent) {
+    e.preventDefault()
+    const title = name.trim()
+    if (!title) return setMsg('Give the page a name.')
+    const page: SitePage = { id: newId(), title, slug: freeSlug(title), intro: '', menu: true, blocks: [] }
+    await onSave([...pages, page], `/${page.slug}?edit=1`)
+  }
+  async function saveEdit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!edit) return
+    const title = edit.title.trim()
+    const slug = edit.slug.trim().toLowerCase()
+    if (!title) return setMsg('Give the page a name.')
+    const problem = addressProblem(slug, edit.id)
+    if (problem) return setMsg(problem)
+    const next = pages.map((p) => (p.id === edit.id ? { ...p, title, slug, intro: edit.intro.trim() } : p))
+    await onSave(next, here?.id === edit.id && here.slug !== slug ? `/${slug}` : undefined)
+  }
+  const move = (i: number, dir: -1 | 1) => {
+    const next = [...pages]
+    const [p] = next.splice(i, 1)
+    next.splice(i + dir, 0, p)
+    return onSave(next)
+  }
+
+  return (
+    <div className="kk-ed-form" role="dialog" aria-modal="true" aria-label="Pages">
+      <header>
+        <h2>Pages</h2>
+        <button type="button" className="kk-ed-x" aria-label="Close" onClick={onClose}>
+          ×
+        </button>
+      </header>
+      <div className="kk-ed-fields">
+        <small style={{ fontSize: 14.5 }}>
+          {!canPages
+            ? 'Adding pages comes with the Growth and Embark plans.'
+            : limit === null
+              ? `${pages.length} ${pages.length === 1 ? 'page' : 'pages'} added. Your plan has no limit.`
+              : `${pages.length} of ${limit} pages used.`}{' '}
+          Your home page and the pages that came with your design are not counted.
+        </small>
+
+        {pages.map((p, i) =>
+          edit?.id === p.id ? (
+            <form className="kk-ed-page" key={p.id} data-here={here?.id === p.id} onSubmit={saveEdit}>
+              <label>
+                Page name
+                <small>Shown at the top of the page and in the menu.</small>
+                <input type="text" value={edit.title} maxLength={80} autoFocus onChange={(e) => (setMsg(''), setEdit({ ...edit, title: e.target.value }))} />
+              </label>
+              <label>
+                Address
+                <small>What comes after your site’s address. Changing it breaks links people already have.</small>
+                <input type="text" value={edit.slug} maxLength={60} onChange={(e) => (setMsg(''), setEdit({ ...edit, slug: e.target.value }))} />
+              </label>
+              <label>
+                One line under the name
+                <small>Optional.</small>
+                <input type="text" value={edit.intro} maxLength={240} onChange={(e) => setEdit({ ...edit, intro: e.target.value })} />
+              </label>
+              <div className="kk-ed-row">
+                <button type="submit" className="kk-ed-save" disabled={busy}>
+                  {busy ? 'Saving…' : 'Save'}
+                </button>
+                <button type="button" className="kk-ed-cancel" disabled={busy} onClick={() => (setMsg(''), setEdit(null))}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="kk-ed-page" key={p.id} data-here={here?.id === p.id}>
+              <div>
+                <b>{p.title}</b> {here?.id === p.id && <small>(you are here)</small>}
+                <br />
+                <code>/{p.slug}</code> <small>· {p.blocks.length} {p.blocks.length === 1 ? 'section' : 'sections'} · {p.menu ? 'in the menu' : 'not in the menu'}</small>
+              </div>
+              <div className="kk-ed-row">
+                {here?.id !== p.id && (
+                  <a className="kk-ed-mini" href={`/${p.slug}?edit=1`}>
+                    Open
+                  </a>
+                )}
+                <button type="button" className="kk-ed-mini" disabled={busy} onClick={() => (setMsg(''), setRemoving(null), setEdit({ id: p.id, title: p.title, slug: p.slug, intro: p.intro ?? '' }))}>
+                  Rename
+                </button>
+                <button type="button" className="kk-ed-mini" disabled={busy} aria-pressed={p.menu} onClick={() => onSave(pages.map((x) => (x.id === p.id ? { ...x, menu: !x.menu } : x)))}>
+                  {p.menu ? 'Take out of menu' : 'Put in menu'}
+                </button>
+                <button type="button" className="kk-ed-mini" disabled={busy || i === 0} aria-label={`Move ${p.title} earlier in the menu`} onClick={() => move(i, -1)}>
+                  ↑
+                </button>
+                <button type="button" className="kk-ed-mini" disabled={busy || i === pages.length - 1} aria-label={`Move ${p.title} later in the menu`} onClick={() => move(i, 1)}>
+                  ↓
+                </button>
+                {removing === p.id ? (
+                  <>
+                    <button type="button" className="kk-ed-mini kk-ed-mini--red" disabled={busy} onClick={() => onSave(pages.filter((x) => x.id !== p.id), here?.id === p.id ? '/' : undefined)}>
+                      Yes, delete the page
+                    </button>
+                    <button type="button" className="kk-ed-mini" onClick={() => setRemoving(null)}>
+                      Keep
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="kk-ed-mini kk-ed-mini--red" disabled={busy} onClick={() => setRemoving(p.id)}>
+                    Delete
+                  </button>
+                )}
+              </div>
+            </div>
+          ),
+        )}
+
+        {canPages &&
+          (full ? (
+            <small style={{ fontSize: 14.5 }}>You have used all {limit} pages in the Growth plan. Delete one to add another, or move to Embark for as many as you need.</small>
+          ) : (
+            <form className="kk-ed-page" onSubmit={add}>
+              <label>
+                Add a page
+                <small>Name it, then build it with “Add a section”. For example: Missions, Our story, Small groups.</small>
+                <input type="text" value={name} maxLength={80} placeholder="Page name" onChange={(e) => (setMsg(''), setName(e.target.value))} />
+              </label>
+              {name.trim() && (
+                <small>
+                  Its address will be <code>/{freeSlug(name)}</code>
+                </small>
+              )}
+              <button type="submit" className="kk-ed-save" style={{ justifySelf: 'start' }} disabled={busy}>
+                {busy ? 'Adding…' : 'Add page'}
+              </button>
+            </form>
+          ))}
+      </div>
+      <footer>
+        {(msg || error) && (
+          <p className="kk-ed-msg" role="alert">
+            {msg || error}
+          </p>
+        )}
+        <button type="button" className="kk-ed-cancel" onClick={onClose}>
+          Close
+        </button>
+        <small style={{ flex: '1 1 200px', color: '#5d5876' }}>Each change here saves right away. You can undo it from History.</small>
+      </footer>
+    </div>
   )
 }

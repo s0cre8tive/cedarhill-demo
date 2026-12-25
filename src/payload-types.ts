@@ -1804,6 +1804,15 @@ export interface Wording {
     | number
     | boolean
     | null;
+  pages?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   editedBy?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1924,6 +1933,7 @@ export interface WordingSelect<T extends boolean = true> {
   overrides?: T;
   sections?: T;
   blocks?: T;
+  pages?: T;
   editedBy?: T;
   updatedAt?: T;
   createdAt?: T;

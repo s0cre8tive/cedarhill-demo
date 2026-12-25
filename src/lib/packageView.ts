@@ -28,6 +28,9 @@ export const FEATURES = {
   team: 'cathedral', // Team Communication and campuses
   library: 'cathedral', // Watch & catch up sermon library
   spanish: 'cathedral', // English / Español switch on the public site
+  pages: 'sanctuary', // pages a church adds itself (Growth: up to 10, Embark: no limit)
+  headerVideo: 'sanctuary', // a video behind the header, on the designs it suits
+  aiWriter: 'cathedral', // help rewriting text in the page editor
 } as const satisfies Record<string, KitPackage>
 export type Feature = keyof typeof FEATURES
 
@@ -39,7 +42,13 @@ export const FEATURE_NAMES: Record<Feature, string> = {
   team: 'Team Communication',
   library: 'The sermon library',
   spanish: 'Spanish',
+  pages: 'Adding your own pages',
+  headerVideo: 'A video header',
+  aiWriter: 'The writing helper',
 }
+
+/** How many pages a church may add itself. Care sites are one page; Growth has ten; Embark has no limit (Veronica, Dec 25, 2026). */
+export const PAGE_LIMIT: Record<KitPackage, number | null> = { chapel: 0, sanctuary: 10, cathedral: null }
 
 export const has = (pkg: KitPackage, f: Feature) => RANK[pkg] >= RANK[FEATURES[f]]
 export const asPackage = (v: unknown): KitPackage | null => {
