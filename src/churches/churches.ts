@@ -21,6 +21,29 @@ export type ChurchPastor = { name: string; title: string; bio: string; photo?: C
 /** One "what this church is about" row: a short title, a sentence, and a photo. */
 export type ChurchReason = { title: string; text: string; photo?: ChurchPhoto }
 
+/**
+ * A page of its own for one big thing the church is promoting: a special night, a fast, a campaign.
+ * It is promoted in the announcement bar or in the header's featured card, and can carry a sign-up.
+ * Until events in the back office can hold this much (stage 2), a sample church's are saved here.
+ */
+export type ChurchSpotlight = {
+  /** Last part of the page's address: /look/daybreak/night-of-worship */
+  slug: string
+  /** Where it is promoted on the home page. */
+  place: 'bar' | 'featured'
+  /** The short line shown in the bar or the card. */
+  promo: string
+  label: string
+  title: string
+  when: string
+  where?: string
+  intro: string
+  photo?: ChurchPhoto
+  blocks: Array<{ id: string; title: string; intro?: string; items: Array<{ title: string; tag?: string; text: string; link?: { label: string; spot: string } }>; note?: string }>
+  /** Lands in the inbox as a sign-up, tagged with `what`. */
+  signUp?: { title: string; text: string; points?: string[]; what: string; button: string; done: string }
+}
+
 export type ChurchLogo = {
   /** Small square icon, cut out: dashboard corner, and beside the name when there is no full logo. */
   mark: string
@@ -28,6 +51,8 @@ export type ChurchLogo = {
   onLight?: string
   /** The same logo recolored for dark backgrounds: dark footers, dark menu bars, over photos. */
   onDark?: string
+  /** The same logo in plain white, for designs that set it over photos and black. */
+  white?: string
   /** Stacked (tall) logos get more height than wide ones. */
   tall?: boolean
 }
@@ -70,9 +95,11 @@ export type Church = {
   /** Up to three short reasons people choose this church. Designs that have a "why us" section show them. */
   reasons?: ChurchReason[]
   /** The church's own photos for the header and the About section, until staff upload theirs. */
-  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[]; /** Three photos for designs that show a set of three. */ trio?: ChurchPhoto[]; /** Photos for a moving photo row. */ row?: ChurchPhoto[] }
+  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[]; /** Three photos for designs that show a set of three. */ trio?: ChurchPhoto[]; /** Photos for a moving photo row. */ row?: ChurchPhoto[]; /** Stand-in pictures for event cards with no flyer. */ events?: ChurchPhoto[]; /** Short silent video clips for a video header, played in turn. Empty or missing: the header shows the hero photos. */ clips?: string[]; /** A still of the first clip, shown while it loads and to visitors who ask for reduced motion. */ poster?: string }
   /** A short line above the headline, for designs that have one. */
   kicker?: string
+  /** Pages for the things the church is promoting right now (see ChurchSpotlight). */
+  spotlights?: ChurchSpotlight[]
   /** Up to three big numbers for designs with a numbers strip. */
   stats?: Array<{ n: number; label: string }>
   logo: ChurchLogo
@@ -328,16 +355,173 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     phone: '(703) 555-0176',
     email: 'hello@daybreakchurch.example',
     handle: '@daybreakchurch',
-    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:00 & 11:00 AM' }, midweek, { name: 'Eastfield Breakfast Club', day: 'Saturday', time: '9–11 AM' }],
+    services: [
+      { name: 'Sunday Worship', day: 'Sunday', time: '9:00 & 11:00 AM', note: 'Music led by a full band and practical teaching from the Bible.' },
+      { ...midweek, note: 'Midweek groups for every age, and a prayer room open to anyone.' },
+      { name: 'Eastfield Breakfast Club', day: 'Saturday', time: '9–11 AM', note: 'A free hot breakfast for the neighborhood. Come hungry or come to serve.' },
+    ],
+    kicker: 'A church for fresh starts in {town}. Join us this Sunday.',
     headline: ['New mercies.', 'Every morning.'],
     lede: 'Daybreak is a church for fresh starts. Whatever yesterday looked like, Sunday is a new day, and there is a place for you in it.',
     about: { title: 'Start again here.', paragraphs: ['We named the church after the promise that God’s mercies are new every morning. People come here tired and leave a little lighter.', 'Expect warm welcomes, music led by a full band, practical teaching from the Bible and a strong cup of coffee.'] },
     pastors: [
-      { name: 'Pastor Nathan Brooks', title: 'Lead Pastor', bio: 'Nathan has led Daybreak since 2016. He is up at five most mornings and is weirdly cheerful about it.' },
-      { name: 'Pastor Simone Brooks', title: 'Teaching & Care', bio: 'Simone teaches once a month and leads the care team that follows up with every prayer request.' },
-      { name: 'Luis Herrera', title: 'Next Steps Director', bio: 'Luis helps new people find a group, a team and a friend in their first month.' },
+      { name: 'Pastor Nathan Brooks', title: 'Lead Pastor', bio: 'Nathan has led Daybreak since 2016. He is up at five most mornings and is weirdly cheerful about it.', photo: { src: '/churches/daybreak/face-nathan.jpg', alt: 'Pastor Nathan Brooks smiling outdoors at a serve day' } },
+      { name: 'Pastor Simone Brooks', title: 'Teaching & Care', bio: 'Simone teaches once a month and leads the care team that follows up with every prayer request.', photo: { src: '/churches/daybreak/face-simone.jpg', alt: 'Pastor Simone Brooks smiling in the kids’ room' } },
+      { name: 'Lucia Herrera', title: 'Next Steps Director', bio: 'Lucia helps new people find a group, a team and a friend in their first month.', photo: { src: '/churches/daybreak/face-lucia.jpg', alt: 'Lucia Herrera smiling in the church lobby' } },
     ],
-    logo: { mark: '/logos/daybreak-mark.png', onLight: '/logos/daybreak-on-light.png', onDark: '/logos/daybreak-on-dark.png', tall: true },
+    photos: {
+      // The video header plays `clips` in turn. These three photos are used elsewhere on the site (footer tile, page headers).
+      heroes: [
+        { src: '/churches/daybreak/worship.jpg', alt: 'A full room worshipping under stage lights' },
+        { src: '/churches/daybreak/lobby.jpg', alt: 'Friends laughing together in the lobby', at: '50% 30%' },
+        { src: '/churches/daybreak/coffee.jpg', alt: 'Friends laughing over coffee', at: '40% 30%' },
+      ],
+      // Stand-in stock clips from Pexels (free license), eight seconds each with no sound. Swap for the church's own before a real site goes live.
+      clips: ['/churches/daybreak/video/daybreak-1.mp4', '/churches/daybreak/video/daybreak-2.mp4', '/churches/daybreak/video/daybreak-3.mp4'],
+      poster: '/churches/daybreak/video/daybreak-1.jpg',
+      // One photo per weekly gathering, in the order of `services`.
+      trio: [
+        { src: '/churches/daybreak/worship.jpg', alt: 'A full room worshipping together' },
+        { src: '/churches/daybreak/small-group.jpg', alt: 'A small group talking with open Bibles' },
+        { src: '/churches/daybreak/mens-breakfast.jpg', alt: 'Neighbors sharing breakfast around a table' },
+      ],
+      // Door, lobby, congregation, coffee, quiet prayer, choir, pantry, food drive: the photo cards, banners and footer tiles draw from these in order.
+      row: [
+        { src: '/churches/daybreak/door.jpg', alt: 'A greeter welcoming a family at the front doors', at: '60% center' },
+        { src: '/churches/daybreak/lobby.jpg', alt: 'Friends laughing together in the lobby', at: '50% 30%' },
+        { src: '/churches/daybreak/congregation.jpg', alt: 'The congregation listening together', at: '40% 30%' },
+        { src: '/churches/daybreak/coffee.jpg', alt: 'Friends laughing over coffee', at: '35% 40%' },
+        { src: '/churches/daybreak/quiet.jpg', alt: 'Hands folded in prayer over an open journal' },
+        { src: '/churches/daybreak/choir.jpg', alt: 'A gospel choir singing' },
+        { src: '/churches/daybreak/pantry.jpg', alt: 'Volunteers packing food boxes', at: '50% 35%' },
+        { src: '/churches/daybreak/food-drive.jpg', alt: 'Hands packing food into boxes' },
+        { src: '/churches/daybreak/kidstory.jpg', alt: 'A leader reading to a circle of children' },
+        { src: '/churches/daybreak/youth.jpg', alt: 'Teenagers laughing together on a couch' },
+        { src: '/churches/daybreak/small-group.jpg', alt: 'A small group talking with open Bibles' },
+        { src: '/churches/daybreak/prayer.jpg', alt: 'A prayer team praying together' },
+      ],
+      events: [
+        { src: '/churches/daybreak/mens-breakfast.jpg', alt: 'Five men laughing over pancakes and coffee' },
+        { src: '/churches/daybreak/food-drive.jpg', alt: 'Hands packing food into boxes' },
+        { src: '/churches/daybreak/kidstory.jpg', alt: 'A leader reading to a circle of children' },
+        { src: '/churches/daybreak/worship.jpg', alt: 'A full room worshipping under stage lights' },
+        { src: '/churches/daybreak/coffee.jpg', alt: 'Friends laughing over coffee' },
+      ],
+      sermon: { src: '/churches/daybreak/lobby.jpg', alt: 'Friends laughing together in the lobby', at: '50% 30%' },
+      exterior: { src: '/churches/daybreak/exterior.jpg', alt: 'Families walking up to the church on a bright morning', at: '60% center' },
+      library: [
+        { src: '/churches/daybreak/lobby.jpg', alt: '' },
+        { src: '/churches/daybreak/worship.jpg', alt: '' },
+        { src: '/churches/daybreak/mens-breakfast.jpg', alt: '' },
+        { src: '/churches/daybreak/bible.jpg', alt: '' },
+        { src: '/churches/daybreak/quiet.jpg', alt: '' },
+        { src: '/churches/daybreak/congregation.jpg', alt: '' },
+      ],
+    },
+    spotlights: [
+      {
+        slug: 'night-of-worship',
+        place: 'bar',
+        promo: 'Night of Worship is Friday, January 29',
+        label: 'A night of music and prayer',
+        title: 'Night of Worship',
+        when: 'Friday, January 29, 2027 · 7:00 PM',
+        where: 'Daybreak auditorium, 500 Sunrise Parkway',
+        intro: 'An unhurried evening of music and prayer led by the full band. No sermon and no rush. It is also how we end our 21 days of prayer and fasting, together.',
+        photo: { src: '/churches/daybreak/worship.jpg', alt: 'A full room worshipping under stage lights' },
+        blocks: [
+          {
+            id: 'expect',
+            title: 'What to expect',
+            intro: 'Come as you are and stay as long as you can.',
+            items: [
+              { tag: '6:30 PM', title: 'Doors and coffee', text: 'The lobby opens early. Grab a coffee and find a seat anywhere.' },
+              { tag: '7:00 PM', title: 'Worship', text: 'About ninety minutes of music, Scripture and quiet. Sit, stand or kneel.' },
+              { tag: 'All night', title: 'Prayer', text: 'Prayer leaders stand at the front in pairs. Come forward at any point and someone will pray with you.' },
+              { tag: 'Kids', title: 'Sunrise Kids', text: 'Care for birth through 5th grade in the kids’ wing. Students join us in the room.' },
+            ],
+          },
+          {
+            id: 'leaders',
+            title: 'Prayer leaders',
+            intro: 'We need twenty people to pray with others that night. You do not need to have done it before.',
+            items: [
+              { tag: 'Wednesday, January 27 · 7:00 PM', title: 'One-hour briefing', text: 'Pastor Simone and the care team walk through how the night runs and how to pray with someone well.' },
+              { tag: 'Friday, January 29 · 6:00 PM', title: 'Arrive early', text: 'We pray together as a team before the doors open, then serve in pairs at the front.' },
+              { tag: 'After', title: 'Follow-up', text: 'The care team follows up on every request. Your part ends when the night does.' },
+            ],
+          },
+        ],
+        signUp: {
+          title: 'Be a prayer leader',
+          text: 'Tell us you are in and Pastor Simone will call you this week.',
+          points: ['Any member who loves to pray', 'One briefing and one evening', 'You always serve with a partner'],
+          what: 'Night of Worship prayer leader',
+          button: 'Count me in',
+          done: 'You’re on the prayer team for the night. Pastor Simone will call you this week.',
+        },
+      },
+      {
+        slug: 'fast',
+        place: 'featured',
+        promo: 'Three weeks to start the year with God. Here is the plan and everything you need.',
+        label: 'Church-wide fast',
+        title: '21 Days of Prayer and Fasting',
+        when: 'January 4–24, 2027',
+        intro: 'We start every year the same way: by putting God first. For three weeks the whole church prays and fasts together, and you can join in whatever way fits your life.',
+        photo: { src: '/churches/daybreak/quiet.jpg', alt: 'Hands folded in prayer over an open journal' },
+        blocks: [
+          {
+            id: 'weeks',
+            title: 'The three weeks',
+            intro: 'Each week has one focus. Sundays tie it together.',
+            items: [
+              { tag: 'Week 1 · January 4–10', title: 'Return', text: 'Clear the noise and come back to God with honest prayer.' },
+              { tag: 'Week 2 · January 11–17', title: 'Listen', text: 'Slow mornings in Scripture: one psalm and one Gospel chapter a day.' },
+              { tag: 'Week 3 · January 18–24', title: 'Go', text: 'Pray for Eastfield by name: our streets, our schools and our neighbors.' },
+            ],
+          },
+          {
+            id: 'ways',
+            title: 'Ways to fast',
+            intro: 'Pick one and keep it for all 21 days. The point is the time it frees up for prayer.',
+            items: [
+              { title: 'Daniel fast', text: 'Fruits, vegetables, whole grains and water.' },
+              { title: 'One meal', text: 'Skip one meal a day and pray during that time.' },
+              { title: 'Screens', text: 'Set down social media and streaming. A good choice for students, and for anyone who should not change how they eat.' },
+            ],
+            note: 'Talk with your doctor before changing how you eat, especially if you are pregnant, nursing, managing a health condition, or have a history of disordered eating. A fast from screens counts just as much.',
+          },
+          {
+            id: 'together',
+            title: 'Pray together',
+            items: [
+              { tag: 'Weekdays · 6:00–7:00 AM', title: 'Morning prayer', text: 'The auditorium is open before work. Come and go as you need to.' },
+              { tag: 'Wednesdays · 7:00 PM', title: 'Groups and Prayer', text: 'Midweek groups spend these three weeks praying through the week’s focus.' },
+              { tag: 'Friday, January 29 · 7:00 PM', title: 'Night of Worship', text: 'We end the fast together with an evening of music and prayer.', link: { label: 'About the night', spot: 'night-of-worship' } },
+            ],
+          },
+          {
+            id: 'resources',
+            title: 'Resources',
+            intro: 'Sign up below and all three arrive by email before January 4.',
+            items: [
+              { tag: 'Guide', title: 'Fasting guide', text: 'What to eat, what to expect each week and how to pray when it gets hard.' },
+              { tag: 'Plan', title: '21-day reading plan', text: 'One psalm and one Gospel chapter for every day of the fast.' },
+              { tag: 'Families', title: 'Dinner-table prayer cards', text: 'One question and one short prayer for each night, written for kids.' },
+            ],
+          },
+        ],
+        signUp: {
+          title: 'Get the guide and the daily prayer email',
+          text: 'One short email each morning of the fast, plus the guide, the reading plan and the family cards.',
+          what: '21 Days of Prayer and Fasting',
+          button: 'Send me the guide',
+          done: 'You’re in. The guide and the reading plan are on their way before January 4.',
+        },
+      },
+    ],
+    logo: { mark: '/logos/daybreak-mark.png', onLight: '/logos/daybreak-on-light.png', onDark: '/logos/daybreak-on-dark.png', white: '/logos/daybreak-white.png', tall: true },
     colors: { main: '#B03E08', mainDeep: '#8F3206', ink: '#1F1630', accent: '#B03E08' },
   },
   renew: {
