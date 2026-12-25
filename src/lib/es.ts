@@ -699,4 +699,15 @@ export const ES: Record<string, string> = {
   "Play, sing, greet, pour coffee or help our neighbors. There’s a team that needs what you’ve got.": "Toca, canta, recibe, sirve café o ayuda a nuestros vecinos. Hay un equipo que necesita lo que tú tienes.",
   "Giving keeps the doors open and the work going in {town}.": "Tu ofrenda mantiene las puertas abiertas y la obra en marcha en {town}.",
   "Giving keeps the doors open and the work going in {town}. Thank you.": "Tu ofrenda mantiene las puertas abiertas y la obra en marcha en {town}. Gracias.",
+  // ---------- Hearth layout (Dec 2026): not yet reviewed by a Spanish speaker ----------
+  "We’d be glad to pray with you": "Con gusto oramos contigo",
+  "Our prayer team reads every request the day it comes in, and nothing is shared without your say-so.": "Nuestro equipo de oración lee cada petición el mismo día, y nada se comparte sin tu permiso.",
+  "Tell us what’s on your heart.": "Cuéntanos lo que hay en tu corazón.",
+  "Come as you are. The coffee is already on.": "Ven como eres. El café ya está listo.",
+  "Gather with us this week": "Reúnete con nosotros esta semana",
+  "Join us": "Acompáñanos",
+  "A place at the table for everyone": "Un lugar en la mesa para todos",
+  "Every age and stage has somewhere to belong.": "Cada edad y etapa tiene un lugar al cual pertenecer.",
+  "Watch and listen": "Mira y escucha",
+  "Missed a Sunday, or want to hear it again? Every message is posted here.": "¿Te perdiste un domingo o quieres escucharlo otra vez? Cada mensaje se publica aquí.",
 }
