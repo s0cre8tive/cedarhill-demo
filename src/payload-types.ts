@@ -1536,7 +1536,19 @@ export interface ChurchInfo {
    * Pick any of the nine designs and press Save. On this demo each design is its own sample church, so the name, logo and colors change with it.
    */
   look?:
-    ('cedar' | 'lantern' | 'meadow' | 'summit' | 'riverbend' | 'daybreak' | 'overflow' | 'bloom' | 'anthem') | null;
+    | (
+        | 'cedar'
+        | 'lantern'
+        | 'meadow'
+        | 'hearth'
+        | 'summit'
+        | 'riverbend'
+        | 'daybreak'
+        | 'overflow'
+        | 'bloom'
+        | 'anthem'
+      )
+    | null;
   services?:
     | {
         name: string;
