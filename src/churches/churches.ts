@@ -95,7 +95,7 @@ export type Church = {
   /** Up to three short reasons people choose this church. Designs that have a "why us" section show them. */
   reasons?: ChurchReason[]
   /** The church's own photos for the header and the About section, until staff upload theirs. */
-  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[]; /** Three photos for designs that show a set of three. */ trio?: ChurchPhoto[]; /** Photos for a moving photo row. */ row?: ChurchPhoto[]; /** Stand-in pictures for event cards with no flyer. */ events?: ChurchPhoto[]; /** Short silent video clips for a video header, played in turn. Empty or missing: the header shows the hero photos. */ clips?: string[]; /** A still of the first clip, shown while it loads and to visitors who ask for reduced motion. */ poster?: string }
+  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[]; /** Three photos for designs that show a set of three. */ trio?: ChurchPhoto[]; /** Photos for a moving photo row. */ row?: ChurchPhoto[]; /** Stand-in pictures for event cards with no flyer. */ events?: ChurchPhoto[]; /** Short silent video clips for a video header, played in turn. Empty or missing: the header shows the hero photos. */ clips?: string[]; /** A still of the first clip, shown while it loads and to visitors who ask for reduced motion. */ poster?: string; /** Stand-in pictures for the social feed's posts (Bloom). */ social?: ChurchPhoto[]; /** Stand-in covers for the short sermon clips (Bloom). */ covers?: ChurchPhoto[] }
   /** A short line above the headline, for designs that have one. */
   kicker?: string
   /** Pages for the things the church is promoting right now (see ChurchSpotlight). */
@@ -583,17 +583,85 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     phone: '(404) 555-0133',
     email: 'hello@bloomcitychurch.example',
     handle: '@bloomcitychurch',
-    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:30 & 11:30 AM' }, midweek, { name: 'Garden Heights Gives', day: 'Saturday', time: '9–11 AM' }],
+    services: [
+      { name: 'Sunday Worship', day: 'Sunday', time: '9:30 & 11:30 AM', note: 'Bright, joyful worship, a message for real life and the donut wall after.' },
+      { ...midweek, note: 'Midweek groups for every age, and a prayer room that is open to anyone.' },
+      { name: 'Garden Heights Gives', day: 'Saturday', time: '9–11 AM', note: 'Groceries and a hot meal for our neighbors. Come to receive or come to serve.' },
+    ],
+    kicker: 'Joyful, come-as-you-are · {town}',
     headline: ['Planted here.', 'Growing together.'],
     lede: 'Bloom City is a joyful, come-as-you-are church for every generation. There is a seat, a snack and a small group with your name on it.',
     about: { title: 'Where you’re planted, you’ll bloom.', paragraphs: ['We are a church of young families, college students and great-grandmothers who all sit together on purpose.', 'Sundays are bright and a little silly in the best way. Stay for the donut wall.'] },
     pastors: [
-      { name: 'Pastor Bianca Reyes', title: 'Lead Pastor', bio: 'Bianca preaches with a whiteboard marker in one hand. She and Mateo have four kids and one very large dog.' },
-      { name: 'Pastor Mateo Reyes', title: 'Executive Pastor', bio: 'Mateo keeps the lights on, the teams happy and the donut wall stocked.' },
-      { name: 'Hannah Osei', title: 'Next Gen Director', bio: 'Hannah leads Seedlings and Wildflower Youth with 60 volunteers.' },
+      { name: 'Pastor Bianca Reyes', title: 'Lead Pastor', bio: 'Bianca preaches with a whiteboard marker in one hand. She and Mateo have four kids and one very large dog.', photo: { src: '/churches/bloom/face-bianca.jpg', alt: 'Pastor Bianca Reyes smiling in the lobby, holding a marker', at: '50% 20%' } },
+      { name: 'Pastor Mateo Reyes', title: 'Executive Pastor', bio: 'Mateo keeps the lights on, the teams happy and the donut wall stocked.', photo: { src: '/churches/bloom/face-mateo.jpg', alt: 'Pastor Mateo Reyes smiling in the lobby with his arms folded', at: '50% 20%' } },
+      { name: 'Hannah Osei', title: 'Next Gen Director', bio: 'Hannah leads Seedlings and Wildflower Youth with 60 volunteers.', photo: { src: '/churches/bloom/face-hannah.jpg', alt: 'Hannah Osei smiling in the kids’ room', at: '50% 20%' } },
     ],
+    photos: {
+      // The header shows these three in turn. A church's own site plays the photos or clips staff upload to "Homepage header".
+      heroes: [
+        { src: '/churches/bloom/hero-1.jpg', alt: 'A full sanctuary clapping and laughing during worship', at: '50% 40%' },
+        { src: '/churches/bloom/hero-2.jpg', alt: 'A great-grandmother hugging a college student in the lobby', at: '50% 35%' },
+        { src: '/churches/bloom/hero-3.jpg', alt: 'Kids and volunteers running out of the church doors on serve day', at: '50% 45%' },
+      ],
+      about: { src: '/churches/bloom/door.jpg', alt: 'A greeter welcoming a family at the front doors', at: '60% center' },
+      aboutInset: { src: '/churches/bloom/coffee.jpg', alt: 'Friends laughing over coffee after the service', at: '35% center' },
+      sermon: { src: '/churches/bloom/stage-bianca.jpg', alt: 'Pastor Bianca Reyes teaching beside a whiteboard', at: '50% 25%' },
+      exterior: { src: '/churches/bloom/exterior.jpg', alt: 'The church building on a sunny day', at: '60% center' },
+      library: [
+        { src: '/churches/bloom/stage-bianca.jpg', alt: '', at: '50% 25%' },
+        { src: '/churches/bloom/front-row.jpg', alt: '' },
+        { src: '/churches/bloom/stage-mateo.jpg', alt: '', at: '50% 25%' },
+        { src: '/churches/bloom/family.jpg', alt: '', at: '50% 30%' },
+        { src: '/churches/bloom/small-group.jpg', alt: '' },
+        { src: '/churches/bloom/coffee.jpg', alt: '' },
+      ],
+      trio: [
+        { src: '/churches/bloom/front-row.jpg', alt: 'The front row singing and clapping' },
+        { src: '/churches/bloom/small-group.jpg', alt: 'A small group talking with open Bibles' },
+        { src: '/churches/bloom/serve-team.jpg', alt: 'A serve team in bright T-shirts smiling together' },
+      ],
+      // Numbered set used across the pages: 0 door, 1 coffee, 2 front row, 3 quiet prayer, 4 congregation, 5 kids,
+      // 6 youth, 7 small group, 8 choir, 9 prayer team, 10 pantry, 11 serve team, 12 baptism, 13 open Bible.
+      row: [
+        { src: '/churches/bloom/door.jpg', alt: 'A greeter welcoming a family at the front doors', at: '60% center' },
+        { src: '/churches/bloom/coffee.jpg', alt: 'Friends laughing over coffee', at: '35% center' },
+        { src: '/churches/bloom/front-row.jpg', alt: 'The front row singing and clapping' },
+        { src: '/churches/bloom/quiet.jpg', alt: 'Hands folded in prayer over an open journal' },
+        { src: '/churches/bloom/congregation.jpg', alt: 'The congregation worshipping together', at: '40% 30%' },
+        { src: '/churches/bloom/kids.jpg', alt: 'Children dancing in a bright kids’ room' },
+        { src: '/churches/bloom/youth.jpg', alt: 'Teenagers laughing together on a couch' },
+        { src: '/churches/bloom/small-group.jpg', alt: 'A small group talking with open Bibles' },
+        { src: '/churches/bloom/choir.jpg', alt: 'A gospel choir singing' },
+        { src: '/churches/bloom/prayer.jpg', alt: 'A prayer team praying together' },
+        { src: '/churches/bloom/pantry.jpg', alt: 'Volunteers packing food boxes' },
+        { src: '/churches/bloom/serve-team.jpg', alt: 'A serve team in bright T-shirts smiling together' },
+        { src: '/churches/bloom/baptism.jpg', alt: 'A young man smiling as he comes up out of the water' },
+        { src: '/churches/bloom/bible.jpg', alt: 'An open Bible beside a cup of coffee' },
+      ],
+      events: [
+        { src: '/churches/bloom/coffee.jpg', alt: 'Friends laughing over coffee' },
+        { src: '/churches/bloom/serve-team.jpg', alt: 'A serve team in bright T-shirts smiling together' },
+        { src: '/churches/bloom/kids.jpg', alt: 'Children dancing in a bright kids’ room' },
+        { src: '/churches/bloom/family.jpg', alt: 'Three generations of a family laughing in the lobby', at: '50% 30%' },
+        { src: '/churches/bloom/baptism.jpg', alt: 'A young man smiling as he comes up out of the water' },
+      ],
+      social: [
+        { src: '/churches/bloom/baptism.jpg', alt: 'A young man smiling as he comes up out of the water' },
+        { src: '/churches/bloom/kids.jpg', alt: 'Children dancing in a bright kids’ room' },
+        { src: '/churches/bloom/serve-team.jpg', alt: 'A serve team in bright T-shirts smiling together' },
+        { src: '/churches/bloom/bible.jpg', alt: 'An open Bible beside a cup of coffee' },
+      ],
+      covers: [
+        { src: '/churches/bloom/stage-bianca.jpg', alt: '', at: '52% 20%' },
+        { src: '/churches/bloom/worship-night.jpg', alt: '' },
+        { src: '/churches/bloom/stage-mateo.jpg', alt: '', at: '48% 20%' },
+        { src: '/churches/bloom/family.jpg', alt: '', at: '50% 30%' },
+        { src: '/churches/bloom/small-group.jpg', alt: '' },
+      ],
+    },
     logo: { mark: '/logos/bloom-mark.png', onLight: '/logos/bloom-on-light.png', onDark: '/logos/bloom-on-dark.png', tall: true },
-    colors: { main: '#2B3BE0', mainDeep: '#1F2DB8', ink: '#1B1B4B', accent: '#C2255C' },
+    colors: { main: '#3244BE', mainDeep: '#27359B', ink: '#1F2147', accent: '#BC3B69' },
   },
   anthem: {
     slug: 'anthem',
