@@ -723,4 +723,8 @@ export const ES: Record<string, string> = {
   "Other ministries": "Otros ministerios",
   "View campus": "Ver sede",
   "Resources": "Recursos",
+  "Find your piece": "Encuentra tu lugar",
+  "Save the date": "Aparta la fecha",
+  "Next service": "Próximo servicio",
+  "Latest message": "Mensaje más reciente",
 }

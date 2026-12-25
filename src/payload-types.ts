@@ -1548,6 +1548,7 @@ export interface ChurchInfo {
         | 'overflow'
         | 'bloom'
         | 'anthem'
+        | 'mosaic'
       )
     | null;
   services?:
