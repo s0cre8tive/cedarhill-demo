@@ -622,7 +622,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
         { src: '/churches/bloom/serve-team.jpg', alt: 'A serve team in bright T-shirts smiling together' },
       ],
       // Numbered set used across the pages: 0 door, 1 coffee, 2 front row, 3 quiet prayer, 4 congregation, 5 kids,
-      // 6 youth, 7 small group, 8 choir, 9 prayer team, 10 pantry, 11 serve team, 12 baptism, 13 open Bible.
+      // 6 youth, 7 small group, 8 choir, 9 prayer team, 10 pantry, 11 serve team, 12 baptism, 13 open Bible, 14 family.
       row: [
         { src: '/churches/bloom/door.jpg', alt: 'A greeter welcoming a family at the front doors', at: '60% center' },
         { src: '/churches/bloom/coffee.jpg', alt: 'Friends laughing over coffee', at: '35% center' },
@@ -638,6 +638,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
         { src: '/churches/bloom/serve-team.jpg', alt: 'A serve team in bright T-shirts smiling together' },
         { src: '/churches/bloom/baptism.jpg', alt: 'A young man smiling as he comes up out of the water' },
         { src: '/churches/bloom/bible.jpg', alt: 'An open Bible beside a cup of coffee' },
+        { src: '/churches/bloom/family.jpg', alt: 'Three generations of a family laughing in the lobby', at: '50% 30%' },
       ],
       events: [
         { src: '/churches/bloom/coffee.jpg', alt: 'Friends laughing over coffee' },

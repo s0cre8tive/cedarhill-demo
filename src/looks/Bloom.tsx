@@ -136,8 +136,30 @@ export function Bloom({
   const coverPics = pics(saved?.covers ?? [])
   const aboutPic = pic(saved?.about) ?? rowPic(0)
   const insetPic = pic(saved?.aboutInset) ?? rowPic(1)
-  // Until each sample church has its own ministries (stage 2), the sample's saved photos stand in, matched to the demo's ministry order.
-  const ministryPic = (m: (typeof ministries)[number], i: number): Pic | null => (sample ? (savedRow[[5, 6, 8, 7, 9, 10][i] ?? -1] ?? null) : null) ?? pic(m.photo) ?? rowPic(i)
+  // Until each sample church has its own ministries (stage 2), the sample's saved photos stand in. Each
+  // ministry gets the photo that fits its name, and no photo is used twice.
+  const MINISTRY_ROW: Array<[RegExp, number]> = [
+    [/kid|child|nursery|seedling|little/i, 5],
+    [/youth|student|teen|wildflower/i, 6],
+    [/worship|music|choir|arts|band/i, 8],
+    [/prayer/i, 9],
+    [/outreach|pantry|gives|neighbor|mission|meal|food/i, 10],
+    [/senior|55|golden/i, 14],
+    [/women|ladies|sister/i, 1],
+    [/serve|volunteer|team|men\b/i, 11],
+    [/group|study|adult|bible/i, 7],
+  ]
+  const ministryRow = (() => {
+    const used = new Set<number>()
+    const spare = [7, 11, 1, 14, 12, 13, 0, 2, 3]
+    return ministries.map((m) => {
+      const hit = MINISTRY_ROW.find(([re, k]) => re.test(m.name) && !used.has(k))?.[1]
+      const k = hit ?? spare.find((n) => !used.has(n)) ?? -1
+      used.add(k)
+      return k
+    })
+  })()
+  const ministryPic = (m: (typeof ministries)[number], i: number): Pic | null => (sample ? (savedRow[ministryRow[i]] ?? null) : null) ?? pic(m.photo) ?? rowPic(i)
   const headPic: Record<Exclude<BloomPage, 'home'>, Pic | null> = {
     sermons: rowPic(2) ?? heroes[0] ?? null,
     events: rowPic(11) ?? heroes[2] ?? heroes[0] ?? null,
