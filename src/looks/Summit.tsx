@@ -12,6 +12,7 @@ import { SummitBehaviors } from './SummitClient'
 import './summit.css'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
+import { HeroVideo } from './HeroVideo'
 import { OwnStyle } from './OwnStyle'
 
 /**
@@ -389,6 +390,7 @@ export function Summit({
             {heroes.map((p, i) => (
               <img key={p.url} className={i === 0 ? 'on' : undefined} src={p.url} alt="" style={at(p)} />
             ))}
+            {photos.heroVideo && <HeroVideo src={photos.heroVideo} />}
           </div>
           <div className="hero__in">
             <Kick n={aboutN.hero}>
@@ -396,7 +398,10 @@ export function Summit({
             </Kick>
             <h1>
               {lines.map((l) => (
-                <span key={l}>{l}</span>
+                // A long line (a church's name standing in for a headline) is allowed to wrap; short lines stay whole.
+                <span key={l} style={l.length > 16 ? { whiteSpace: 'normal' } : undefined}>
+                  {l}
+                </span>
               ))}
             </h1>
             <p className="lede">{t(church.lede)}</p>

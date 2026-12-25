@@ -1,6 +1,6 @@
 import React from 'react'
 import { notFound } from 'next/navigation'
-import { getHomeData, ownPages, shownBlocks } from '@/lib/site'
+import { getHomeData, ownPages, shownBlocks, staffViewing } from '@/lib/site'
 import { blockKey } from '@/lib/blocks'
 import { has } from '@/lib/packageView'
 import { canSwitchPackage, previewLook, viewPackage } from '@/lib/viewPackage'
@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ page: str
 export default async function OwnPage({ params }: { params: Promise<{ page: string }> }) {
   const page = await find((await params).page)
   if (!page) notFound()
-  const [data, pkg, extras, preview, blocks, lang] = await Promise.all([getHomeData(), viewPackage(), getLookExtras(), previewLook(), shownBlocks(page.blocks), getLang()])
+  const [data, pkg, extras, preview, blocks, lang] = await Promise.all([getHomeData(), viewPackage(), getLookExtras(), previewLook(), shownBlocks(page.blocks, await staffViewing()), getLang()])
   // The design staff picked in the dashboard (or, on the demo, the one this visitor is previewing).
   const slug = preview ?? data.info.look
   const t = makeT(lang, namesOf(data.church), await wordingFor(data.church))

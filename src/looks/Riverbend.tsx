@@ -14,6 +14,7 @@ import { RiverbendNewsletter } from './RiverbendClient'
 import './riverbend.css'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
+import { HeroVideo } from './HeroVideo'
 import { OwnStyle } from './OwnStyle'
 
 /**
@@ -367,6 +368,7 @@ export function Riverbend({
               {heroes.map((p, i) => (
                 <img key={p.url} className={i === 0 ? 'on' : undefined} src={p.url} alt="" style={at(p)} />
               ))}
+              {photos.heroVideo && <HeroVideo src={photos.heroVideo} />}
             </div>
             <div className="hero__tx">
               <h1>

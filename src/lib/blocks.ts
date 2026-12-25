@@ -8,6 +8,7 @@ export const BLOCK_KINDS = [
   { type: 'text', label: 'Text', hint: 'A heading and a few paragraphs.' },
   { type: 'photoText', label: 'Photo with text', hint: 'A photo beside a heading, a paragraph and a button.' },
   { type: 'gallery', label: 'Photo gallery', hint: 'Up to six photos in a row.' },
+  { type: 'people', label: 'People', hint: 'Photos with names and roles: staff, elders, a team.' },
   { type: 'video', label: 'Video', hint: 'A YouTube or Vimeo video that plays on the page.' },
   { type: 'banner', label: 'Button banner', hint: 'One line and a button, to send people somewhere.' },
   { type: 'faq', label: 'Questions and answers', hint: 'Questions people can open to read the answer.' },
@@ -30,10 +31,13 @@ export type Block = {
   label?: string
   link?: string
   items?: Array<{ q: string; a: string }>
+  /** People: a photo, a name and a role each. */
+  people?: Array<{ name: string; role?: string; photo?: string | number | null }>
 }
 export const MAX_BLOCKS = 20
 export const MAX_GALLERY = 6
 export const MAX_QUESTIONS = 12
+export const MAX_PEOPLE = 12
 export const blockKey = (id: string) => `x-${id}`
 export const labelOf = (type: string) => BLOCK_KINDS.find((k) => k.type === type)?.label ?? 'Section'
 
@@ -93,6 +97,11 @@ export function cleanBlocks(v: unknown): Block[] | string {
       block.url = str(b.url, 500)
       if (block.url && !videoEmbed(block.url)) return 'That video link is not a YouTube or Vimeo address.'
     }
+    if (kind.type === 'people')
+      block.people = (Array.isArray(b.people) ? b.people : [])
+        .map((p) => ({ name: str((p as { name?: unknown })?.name, 80), role: str((p as { role?: unknown })?.role, 80), photo: idOk((p as { photo?: unknown })?.photo) ? ((p as { photo: string | number }).photo) : null }))
+        .filter((p) => p.name || p.photo)
+        .slice(0, MAX_PEOPLE)
     if (kind.type === 'faq')
       block.items = (Array.isArray(b.items) ? b.items : [])
         .map((i) => ({ q: str((i as { q?: unknown })?.q, 240), a: str((i as { a?: unknown })?.a, 2000) }))
@@ -108,6 +117,7 @@ export const isEmptyBlock = (b: Block) => {
   if (b.type === 'gallery') return !(b.photos ?? []).length
   if (b.type === 'video') return !videoEmbed(b.url)
   if (b.type === 'faq') return !(b.items ?? []).length
+  if (b.type === 'people') return !(b.people ?? []).length
   if (b.type === 'banner') return !b.heading && !b.body
   if (b.type === 'photoText') return !b.heading && !b.body && !b.photo
   return !b.heading && !b.body
@@ -193,7 +203,9 @@ export const PAGE_LAYOUTS: PageLayout[] = [
     blocks: [
       { type: 'text', tone: 'plain', heading: 'How we began', body: '[Two or three sentences: when and how the church started, and who started it.]\n\n[One or two sentences: what the church is like today.]' },
       { type: 'photoText', tone: 'tint', side: 'left', heading: 'Who leads us', body: '[Introduce your pastor or pastors in two or three sentences. Add a photo with “Choose a photo”.]' },
-      { type: 'text', tone: 'plain', heading: 'What we are here for', body: '[Your mission in a sentence or two, in everyday words.]' },
+      { type: 'people', tone: 'plain', heading: 'Our team', people: [{ name: '[Name]', role: '[Role]' }, { name: '[Name]', role: '[Role]' }, { name: '[Name]', role: '[Role]' }] },
+      { type: 'text', tone: 'tint', heading: 'What we are here for', body: '[Your mission in a sentence or two, in everyday words.]' },
+      { type: 'gallery', tone: 'plain', heading: 'Life together', photos: [] },
       { type: 'banner', tone: 'dark', heading: 'Come and see for yourself', body: 'We would love to meet you this Sunday.', label: 'Plan a visit', link: '/visit' },
     ],
   },
@@ -240,6 +252,7 @@ export const PAGE_LAYOUTS: PageLayout[] = [
           { q: 'Will I be asked to give or stand up?', a: '[Put a first-time guest at ease.]' },
         ],
       },
+      { type: 'gallery', tone: 'plain', heading: 'What it looks like', photos: [] },
       { type: 'banner', tone: 'dark', heading: 'Let us know you are coming', body: 'Someone will meet you at the door and show you around.', label: 'Plan a visit', link: '/visit' },
     ],
   },
@@ -252,6 +265,8 @@ export const PAGE_LAYOUTS: PageLayout[] = [
     blocks: [
       { type: 'photoText', tone: 'plain', side: 'left', heading: 'What we are about', body: '[Two or three sentences about this ministry: who it is for and what happens there.]' },
       { type: 'text', tone: 'tint', heading: 'When and where', body: '[The day, the time and the room or address.]\n\n[Who leads it, and how to reach them.]' },
+      { type: 'people', tone: 'plain', heading: 'Who leads it', people: [{ name: '[Name]', role: '[Role]' }, { name: '[Name]', role: '[Role]' }] },
+      { type: 'gallery', tone: 'tint', heading: 'A look inside', photos: [] },
       { type: 'faq', tone: 'plain', heading: 'Good to know', items: [{ q: '[A question people often ask]', a: '[Your answer.]' }, { q: '[Another question]', a: '[Your answer.]' }] },
       { type: 'banner', tone: 'dark', heading: 'Ready to join in?', body: '', label: 'Get connected', link: '/connect' },
     ],
@@ -310,6 +325,7 @@ export const PAGE_LAYOUTS: PageLayout[] = [
           { q: '[Another team]', a: '[What this team does and how much time it takes.]' },
         ],
       },
+      { type: 'gallery', tone: 'plain', heading: 'Serving together', photos: [] },
       { type: 'banner', tone: 'dark', heading: 'Ready to jump in?', body: 'Tell us what you are interested in and a leader will reach out.', label: 'Sign up to serve', link: '/serve' },
     ],
   },

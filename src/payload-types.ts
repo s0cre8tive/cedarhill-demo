@@ -398,7 +398,7 @@ export interface Media {
    * One short sentence, e.g. "Volunteers packing groceries at the Saturday pantry." This helps people who use screen readers.
    */
   alt: string;
-  spot: 'library' | 'hero' | 'gallery' | 'visit' | 'sermon';
+  spot: 'library' | 'hero' | 'gallery' | 'visit' | 'sermon' | 'heroVideo';
   /**
    * Shown on photo strip photos.
    */

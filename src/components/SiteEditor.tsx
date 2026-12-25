@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { EditorProps } from '../lib/siteEditorServer'
 import { Writer } from './Writer'
-import { BLOCK_KINDS, MAX_BLOCKS, MAX_GALLERY, MAX_QUESTIONS, blockKey, cleanBlocks, cleanPages, labelOf, safeLink, slugify, videoEmbed, PAGE_LAYOUTS, RESERVED, type Block, type BlockType, type SitePage } from '../lib/blocks'
+import { BLOCK_KINDS, MAX_BLOCKS, MAX_GALLERY, MAX_PEOPLE, MAX_QUESTIONS, blockKey, cleanBlocks, cleanPages, labelOf, safeLink, slugify, videoEmbed, PAGE_LAYOUTS, RESERVED, type Block, type BlockType, type SitePage } from '../lib/blocks'
 
 /**
  * "Edit this page": signed-in staff edit their real site in place.
@@ -447,7 +447,7 @@ export function SiteEditor({ ready, look, lines, plan, blocks: homeBlocks, pages
   const orderNow = () => movable().map((s) => s.dataset.kkSec || '').filter(Boolean)
   const startAdd = (type: BlockType, after: string) => {
     setAdding(null)
-    setForm({ isNew: true, after, block: { id: newId(), type, tone: type === 'banner' ? 'tint' : 'plain', side: 'left', photos: [], items: type === 'faq' ? [{ q: '', a: '' }] : [] } })
+    setForm({ isNew: true, after, block: { id: newId(), type, tone: type === 'banner' ? 'tint' : 'plain', side: 'left', photos: [], items: type === 'faq' ? [{ q: '', a: '' }] : [], people: type === 'people' ? [{ name: '', role: '', photo: null }] : [] } })
   }
   async function saveBlock(b: Block) {
     if (!form) return
@@ -830,7 +830,7 @@ function BlockForm({
     }
     document.addEventListener('keydown', esc)
     // Photos already in this section: look up their pictures.
-    const ids = [start.photo, ...(start.photos ?? [])].filter((id) => id != null && id !== '').map(String)
+    const ids = [start.photo, ...(start.photos ?? []), ...(start.people ?? []).map((p) => p.photo)].filter((id) => id != null && id !== '').map(String)
     if (ids.length)
       loadMedia()
         .then((docs) => {
@@ -869,6 +869,29 @@ function BlockForm({
     }
   }
 
+  /** One person's photo. */
+  async function uploadFace(i: number, file: File | undefined) {
+    if (!file) return
+    setUploading(true)
+    setMsg('')
+    try {
+      const body = new FormData()
+      body.append('file', await shrink(file))
+      body.append('_payload', JSON.stringify({ alt: (b.people ?? [])[i]?.name?.trim() || 'Photo', spot: 'library' }))
+      const res = await fetch('/api/media', { method: 'POST', credentials: 'include', body })
+      const j = await res.json().catch(() => null)
+      if (!res.ok || !j?.doc?.id) throw new Error()
+      const d = j.doc as MediaDoc
+      setShots((p) => ({ ...p, [String(d.id)]: { url: d.sizes?.card?.url || d.url || '', alt: d.alt ?? '', was: d.alt ?? '' } }))
+      setB((p) => ({ ...p, people: (p.people ?? []).map((x, n) => (n === i ? { ...x, photo: d.id } : x)) }))
+    } catch {
+      setMsg('That photo could not be uploaded. Try a JPG or PNG.')
+    } finally {
+      setUploading(false)
+    }
+  }
+  const setPerson = (i: number, patch: { name?: string; role?: string; photo?: string | number | null }) => set({ people: (b.people ?? []).map((x, n) => (n === i ? { ...x, ...patch } : x)) })
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     const items = (b.items ?? []).filter((i) => i.q.trim() && i.a.trim())
@@ -880,15 +903,19 @@ function BlockForm({
     if (b.type === 'gallery' && !(b.photos ?? []).length) return setMsg('Add at least one photo.')
     if (b.type === 'video' && !videoEmbed(b.url)) return setMsg('Paste the link to a YouTube or Vimeo video.')
     if (b.type === 'faq' && !items.length) return setMsg('Add at least one question with its answer.')
+    const people = (b.people ?? []).filter((x) => x.name.trim() || x.photo)
+    if (b.type === 'people' && !people.length) return setMsg('Add at least one person: a name, a photo, or both.')
     // Photo descriptions are kept with the photo, so they follow it wherever it is used.
     const used = [b.photo, ...(b.photos ?? [])].filter((id) => id != null && id !== '').map(String)
+    // A person's photo is described by their name.
+    for (const x of people) if (x.photo && x.name.trim()) await fetch(`/api/media/${x.photo}`, { method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ alt: x.name.trim() }) }).catch(() => null)
     for (const id of used) {
       const s = shots[id]
       const alt = s?.alt.trim() || ''
       if (s && alt !== s.was && (alt || s.was === 'Photo'))
         await fetch(`/api/media/${id}`, { method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ alt: alt || b.heading?.trim() || 'Photo' }) }).catch(() => null)
     }
-    await onSave({ ...b, items })
+    await onSave({ ...b, items, people })
   }
 
   const photoRow = (id: string | number, drop: () => void) => {
@@ -965,6 +992,57 @@ function BlockForm({
               </button>
             )}
             <input ref={many} type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onChange={(e) => (upload(e.target.files, false), (e.target.value = ''))} />
+          </fieldset>
+        )}
+
+        {b.type === 'people' && (
+          <fieldset>
+            <legend>
+              People ({(b.people ?? []).length} of {MAX_PEOPLE})
+            </legend>
+            {(b.people ?? []).map((person, i) => {
+              const s = person.photo != null ? shots[String(person.photo)] : undefined
+              return (
+                <div className="kk-ed-qa" key={i}>
+                  <div className="kk-ed-photo" style={{ gridTemplateColumns: '84px 1fr' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {s?.url ? <img src={s.url} alt="" style={{ height: 105 }} /> : <span style={{ width: 84, height: 105, borderRadius: 8, background: '#f3f0fb', display: 'block' }} />}
+                    <div style={{ display: 'grid', gap: 8 }}>
+                      <label>
+                        Name
+                        <input type="text" value={person.name} maxLength={80} onChange={(e) => setPerson(i, { name: e.target.value })} />
+                      </label>
+                      <label>
+                        Role
+                        <input type="text" value={person.role ?? ''} maxLength={80} placeholder="e.g. Youth Pastor" onChange={(e) => setPerson(i, { role: e.target.value })} />
+                      </label>
+                    </div>
+                  </div>
+                  <div className="kk-ed-row">
+                    <label className="kk-ed-mini" style={{ cursor: 'pointer', display: 'inline-block' }}>
+                      {uploading ? 'Uploading…' : person.photo ? 'Change photo' : 'Add a photo'}
+                      <input type="file" accept="image/png,image/jpeg,image/webp" hidden disabled={uploading} onChange={(e) => (uploadFace(i, e.target.files?.[0]), (e.target.value = ''))} />
+                    </label>
+                    {person.photo && (
+                      <button type="button" className="kk-ed-mini" onClick={() => setPerson(i, { photo: null })}>
+                        Take out photo
+                      </button>
+                    )}
+                    {(b.people ?? []).length > 1 && (
+                      <button type="button" className="kk-ed-mini kk-ed-mini--red" onClick={() => set({ people: (b.people ?? []).filter((_, n) => n !== i) })}>
+                        Remove person
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+            {(b.people ?? []).length < MAX_PEOPLE && (
+              <button type="button" className="kk-ed-link" onClick={() => set({ people: [...(b.people ?? []), { name: '', role: '', photo: null }] })}>
+                + Add another person
+              </button>
+            )}
+            <small>Upright photos of faces work best. Without a photo, a person shows their initials.</small>
           </fieldset>
         )}
 

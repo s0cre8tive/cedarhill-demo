@@ -1,8 +1,13 @@
 import React from 'react'
-import { blockKey, safeLink, videoEmbed, type Block } from '../lib/blocks'
+import { blockKey, isEmptyBlock, labelOf, safeLink, videoEmbed, type Block } from '../lib/blocks'
 
 /** An added section with its photos looked up. */
-export type ShownBlock = Block & { shot: { url: string; alt: string } | null; shots: Array<{ url: string; alt: string }> }
+export type ShownBlock = Block & {
+  shot: { url: string; alt: string } | null
+  shots: Array<{ url: string; alt: string }>
+  /** People, with each photo looked up. */
+  faces?: Array<{ name: string; role: string; shot: { url: string; alt: string } | null }>
+}
 
 /** Typed text becomes paragraphs: a blank line starts a new one, a single line break stays a line break. Never HTML. */
 const Paragraphs = ({ text }: { text?: string }) => (
@@ -41,6 +46,18 @@ const Button = ({ b }: { b: Block }) => {
  */
 export function Added({ block: b, ...rest }: { block: ShownBlock } & Record<string, unknown>) {
   const embed = b.type === 'video' ? videoEmbed(b.url) : ''
+  // Only staff are ever handed an empty section (see shownBlocks): a note so they can find it and fill it in.
+  if (isEmptyBlock(b) || (b.type === 'gallery' && !b.shots.length))
+    return (
+      <section {...rest} className="kkx kkx--empty" data-kk-added={blockKey(b.id)}>
+        <div className="kkx-in">
+          <p>
+            <b>{labelOf(b.type)}{b.heading ? `: ${b.heading}` : ''}.</b> Nothing in this section yet, so visitors do not see it. Open “Edit this page” and press Edit on it to {b.type === 'gallery' || b.type === 'people' ? 'add photos' : 'fill it in'}.
+          </p>
+        </div>
+      </section>
+    )
+  const initials = (n: string) => n.replace(/[^\p{L}\s]/gu, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
   return (
     <section {...rest} className={`kkx kkx--${b.type} kkx--${b.tone ?? 'plain'}`} data-kk-added={blockKey(b.id)}>
       <div className="kkx-in">
@@ -74,6 +91,27 @@ export function Added({ block: b, ...rest }: { block: ShownBlock } & Record<stri
                 <img key={i} src={p.url} alt={p.alt} loading="lazy" />
               ))}
             </div>
+          </>
+        )}
+        {b.type === 'people' && (
+          <>
+            {b.heading && <h2>{b.heading}</h2>}
+            <ul className="kkx-people">
+              {(b.faces ?? []).map((p, i) => (
+                <li key={i}>
+                  {p.shot ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.shot.url} alt={p.shot.alt && p.shot.alt !== 'Photo' ? p.shot.alt : p.name} loading="lazy" />
+                  ) : (
+                    <span className="kkx-face" aria-hidden="true">
+                      {initials(p.name)}
+                    </span>
+                  )}
+                  <b>{p.name}</b>
+                  {p.role && <span>{p.role}</span>}
+                </li>
+              ))}
+            </ul>
           </>
         )}
         {b.type === 'video' && embed && (

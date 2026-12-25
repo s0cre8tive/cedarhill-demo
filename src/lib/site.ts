@@ -15,6 +15,7 @@ import { siteBlocks, sitePages, sitePlan } from './wordingServer'
 import { isEmptyBlock, type Block } from './blocks'
 import { has } from './packageView'
 import { viewPackage } from './viewPackage'
+import { VIDEO_LOOKS } from '../looks/videoLooks'
 import type { ShownBlock } from '../looks/Added'
 
 export type Photo = { url: string; alt: string; caption?: string | null }
@@ -120,18 +121,30 @@ const MINISTRY_STOCK: Record<string, StockKey> = {
 }
 
 /** The sections a church added, with each photo looked up in Photos. A section with nothing to show is left out. */
-export async function shownBlocks(list: Block[]): Promise<ShownBlock[]> {
-  const blocks = list.filter((b) => !isEmptyBlock(b))
-  const ids = [...new Set(blocks.flatMap((b) => [b.photo, ...(b.photos ?? [])]).filter((id): id is string | number => id != null && id !== ''))]
-  if (!ids.length) return blocks.map((b) => ({ ...b, shot: null, shots: [] }))
+export async function shownBlocks(list: Block[], keepEmpty = false): Promise<ShownBlock[]> {
+  // Staff see a section that is still empty (as a note saying so), so they can find it and fill it in. Visitors do not.
+  const blocks = list.filter((b) => keepEmpty || !isEmptyBlock(b))
+  const ids = [...new Set(blocks.flatMap((b) => [b.photo, ...(b.photos ?? []), ...(b.people ?? []).map((p) => p.photo)]).filter((id): id is string | number => id != null && id !== ''))]
+  if (!ids.length) return blocks.map((b) => ({ ...b, shot: null, shots: [], faces: (b.people ?? []).map((p) => ({ name: p.name, role: p.role ?? '', shot: null })) }))
   const payload = await getPayloadClient()
   const found = await payload.find({ collection: 'media', where: { id: { in: ids } }, limit: ids.length, depth: 0, pagination: false }).catch(() => ({ docs: [] }))
   const byId = new Map(found.docs.map((m) => [String(m.id), m]))
   const shot = (id: string | number | null | undefined, size: 'card' | 'large') => (id == null ? null : photo(byId.get(String(id)), size))
   return blocks
-    .map((b) => ({ ...b, shot: shot(b.photo, 'large'), shots: (b.photos ?? []).map((id) => shot(id, 'large')).filter((p): p is Photo => Boolean(p)) }))
-    .filter((b) => b.type !== 'gallery' || b.shots.length > 0)
+    .map((b) => ({
+      ...b,
+      shot: shot(b.photo, 'large'),
+      shots: (b.photos ?? []).map((id) => shot(id, 'large')).filter((p): p is Photo => Boolean(p)),
+      faces: (b.people ?? []).map((p) => ({ name: p.name, role: p.role ?? '', shot: shot(p.photo, 'card') })),
+    }))
+    .filter((b) => keepEmpty || b.type !== 'gallery' || b.shots.length > 0)
 }
+
+/** True for signed-in staff looking at their own site (the people who get "Edit this page"). */
+export const staffViewing = cache(async () => {
+  const { siteEditor } = await import('./siteEditorServer')
+  return Boolean((await siteEditor(await currentChurch()))?.ready)
+})
 
 /** The church's own pages, when the plan in view includes pages. */
 export const ownPages = cache(async () => {
@@ -229,7 +242,7 @@ export async function getHomeData() {
     /** The church's own section order and switched-off sections (Edit this page). Empty = as designed. */
     plan: await sitePlan(church).then(async (p) => ({
       ...p,
-      blocks: await shownBlocks(await siteBlocks(church)),
+      blocks: await shownBlocks(await siteBlocks(church), await staffViewing()),
       // A set-up church that left About empty has no About section, rather than an empty one. (Riverbend's
       // invitation band is the sentence under the headline plus the end of About: empty when both are.)
       hidden: [
@@ -314,6 +327,8 @@ export async function getHomeData() {
       ]
         .filter((p): p is Photo => Boolean(p))
         .slice(0, 3),
+      // Growth and Embark: the newest header video, on the designs whose header is one large photo.
+      heroVideo: has(await viewPackage(), 'headerVideo') && VIDEO_LOOKS.includes(church.slug) ? (photos.docs.find((p) => p.spot === 'heroVideo')?.url ?? null) : null,
       visit: spot('visit') ?? stock('welcome', 1400),
       sermon: spot('sermon') ?? stock('bible', 1400),
       gallery: [0, 1, 2].map((i) => gallery[i] ?? galleryFallback[i]),

@@ -8,6 +8,7 @@ import { siteColorCss } from '@/churches/saved'
 import type { Lang, T } from '@/lib/lang'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
+import { HeroVideo } from './HeroVideo'
 import { OwnStyle } from './OwnStyle'
 
 /**
@@ -128,6 +129,7 @@ export function Look({ look, data, on, extras: x, t, lang, custom }: { look: Loo
           <Img p={p} eager={i === 0} />
         </div>
       ))}
+      {photos.heroVideo && <HeroVideo src={photos.heroVideo} />}
       <div className="shade" />
     </>
   )

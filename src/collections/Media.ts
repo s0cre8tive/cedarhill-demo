@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'payload'
 import { storageKey } from './storageKey'
 import { anyone, isLoggedIn, isStaff, hiddenForVolunteers } from '../access'
 import { logCollection } from '../lib/changeLog'
@@ -9,7 +9,11 @@ export const PHOTO_SPOTS = [
   { label: 'Homepage photo strip (newest 3 show)', value: 'gallery' },
   { label: '“Plan your visit” section', value: 'visit' },
   { label: 'Sermon artwork (when there’s no video thumbnail)', value: 'sermon' },
+  { label: 'Homepage header video (Growth and Embark; newest one plays)', value: 'heroVideo' },
 ] as const
+
+/** The largest header video a church can upload: about 30 seconds of ordinary footage. */
+export const HEADER_VIDEO_MAX = 30 * 1024 * 1024
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -30,13 +34,26 @@ export const Media: CollectionConfig = {
     update: isStaff,
     delete: isStaff,
   },
-  hooks: logCollection({
-    area: 'Photos',
-    slug: 'media',
-    title: (d) => String(d.alt || d.filename || 'Photo'),
-  }),
+  hooks: {
+    beforeChange: [
+      ({ data }) => {
+        // A video is only ever the header video, and it has to stay small enough to load quickly.
+        if (String(data?.mimeType ?? '').startsWith('video/')) {
+          if (data.spot !== 'heroVideo') throw new APIError('Videos can only be used as the homepage header video. For other videos, paste a YouTube or Vimeo link.', 400)
+          if (Number(data.filesize ?? 0) > HEADER_VIDEO_MAX) throw new APIError('That video is over 30 MB. Use a shorter clip (about 30 seconds) or export it smaller.', 400)
+        } else if (data?.spot === 'heroVideo' && data?.mimeType) throw new APIError('The header video has to be an MP4 or WebM video.', 400)
+        return data
+      },
+    ],
+    ...logCollection({
+      area: 'Photos',
+      slug: 'media',
+      title: (d) => String(d.alt || d.filename || 'Photo'),
+    }),
+  },
   upload: {
-    mimeTypes: ['image/*'],
+    // Photos, and one kind of video: the short clip behind the homepage header.
+    mimeTypes: ['image/*', 'video/mp4', 'video/webm'],
     imageSizes: [
       { name: 'card', width: 900 },
       { name: 'large', width: 2000 },

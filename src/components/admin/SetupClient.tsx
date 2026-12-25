@@ -64,6 +64,10 @@ export type SetupStart = {
   canInvite: boolean
   /** Embark with the writing helper switched on: offer "Help me write" under the text boxes. */
   canAI: boolean
+  /** Growth and Embark: a header video, on the designs named in videoLooks. */
+  canVideo: boolean
+  videoLooks: string[]
+  video: { id: Id; url: string } | null
   openAt: string
   looks: LookCard[]
 }
@@ -159,6 +163,10 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const [reached, setReached] = useState(() => (start.done || start.openAt ? STEPS.length - 1 : 0))
   const [a, setA] = useState(start)
   const [logoFile, setLogoFile] = useState<File | null>(null)
+  /** The header video picked on the Photos screen (uploaded when the setup is saved). */
+  const [video, setVideo] = useState<{ file: File; url: string } | null>(null)
+  const [dropVideo, setDropVideo] = useState(false)
+  const [videoNote, setVideoNote] = useState('')
   const [darkFile, setDarkFile] = useState<File | null>(null)
   const [ownColors, setOwnColors] = useState(Boolean(start.main || start.accent || start.bg || start.ink || start.dark))
   const [ownDash, setOwnDash] = useState(Boolean(start.dashMain || start.dashAccent || start.dashFontHead || start.dashFontBody))
@@ -342,6 +350,21 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         }
       }
 
+      // The header video (Growth and Embark). Taking the old one out first keeps one video on the site.
+      if (a.canVideo && a.video && (dropVideo || video)) await send(`/api/media/${a.video.id}`, 'DELETE').catch(() => null)
+      if (a.canVideo && video) {
+        setProgress('Uploading your header video…')
+        try {
+          const body = new FormData()
+          body.append('file', video.file)
+          body.append('_payload', JSON.stringify({ alt: `${short}: header video`, spot: 'heroVideo' }))
+          const res = await fetch('/api/media', { method: 'POST', credentials: 'include', body })
+          if (!res.ok) throw new Error()
+        } catch {
+          failed.push('your header video')
+        }
+      }
+
       // Photos last: they are the slowest, and the newest upload for a spot shows first, so the first pick goes in last.
       const chosen = PHOTO_SPOTS.flatMap((s) => [...picks[s.spot]].reverse().map((p) => ({ ...p, spot: s.spot, fallback: `${short}: ${s.alt}` })))
       for (const [i, p] of chosen.entries()) {
@@ -452,6 +475,27 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   // "Harvest Kids" still counts as Kids, so the chip stays ticked after a rename. Whole words only: Men is not Women.
   const matches = (m: MinistryRow, name: string) => new RegExp(`(^|\\s)${name}(\\s|$)`, 'i').test(m.name.trim())
   const has = (name: string) => ministries.some((m) => matches(m, name))
+  const pickVideo = (file: File | undefined) => {
+    setVideoNote('')
+    if (!file) return
+    if (!['video/mp4', 'video/webm'].includes(file.type)) return setVideoNote('Choose an MP4 video. Most phones and cameras save MP4 (on an iPhone, set Camera → Formats to “Most Compatible”).')
+    if (file.size > 30 * 1024 * 1024) return setVideoNote(`That video is ${Math.round(file.size / 1024 / 1024)} MB. Keep it under 30 MB: trim it to about 30 seconds, or export it at 1080p.`)
+    const url = URL.createObjectURL(file)
+    // Check the length before accepting it: a header video loops, so a long one only slows the page.
+    const probe = document.createElement('video')
+    probe.preload = 'metadata'
+    probe.onloadedmetadata = () => {
+      if (probe.duration > 45) {
+        URL.revokeObjectURL(url)
+        setVideoNote(`That video is ${Math.round(probe.duration)} seconds long. Trim it to about 30 seconds.`)
+      } else {
+        setVideo({ file, url })
+        setDropVideo(false)
+      }
+    }
+    probe.onerror = () => setVideoNote('That file could not be read as a video. Try an MP4.')
+    probe.src = url
+  }
   const addPhotos = (spot: Spot, max: number, files: FileList | null) => {
     if (!files) return
     const added = [...files].filter((f) => f.type.startsWith('image/')).map((file) => ({ file, alt: '', url: URL.createObjectURL(file) }))
@@ -840,6 +884,52 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                 </div>
               </div>
             ))}
+            {a.canVideo && (
+              <div className="ch-setup__photos">
+                <h2 className="ch-setup__h2">
+                  Header video <small>optional</small>
+                </h2>
+                {a.videoLooks.includes(a.look) ? (
+                  <>
+                    <p className="ch-setup__fine">
+                      A short, silent clip that plays behind your headline in place of the header photos: worship, people arriving, your city. About 30 seconds, MP4, under 30 MB. It has no sound. On phones, and for visitors who turn motion off, your header photos show instead, so add those too.
+                    </p>
+                    <div className="ch-setup__thumbs">
+                      {video ? (
+                        <figure>
+                          <video src={video.url} muted loop autoPlay playsInline style={{ width: '100%', aspectRatio: '16 / 10', objectFit: 'cover', borderRadius: 12, display: 'block' }} />
+                          <button type="button" aria-label="Remove the header video you picked" onClick={() => setVideo(null)}>
+                            ×
+                          </button>
+                        </figure>
+                      ) : (
+                        <label className="ch-setup__pick">
+                          <em>+ Choose a video</em>
+                          <input type="file" accept="video/mp4,video/webm" aria-label="Header video" onChange={(e) => (pickVideo(e.target.files?.[0]), (e.target.value = ''))} />
+                        </label>
+                      )}
+                    </div>
+                    {videoNote && (
+                      <p className="ch-setup__fine" role="alert" style={{ color: '#b42318', fontWeight: 700 }}>
+                        {videoNote}
+                      </p>
+                    )}
+                    {a.video && !video && (
+                      <p className="ch-setup__fine">
+                        {dropVideo ? 'Your header video will be taken off when you save. ' : 'You already have a header video. Choosing a new one replaces it. '}
+                        <button type="button" className="ch-setup__add" style={{ padding: 0 }} onClick={() => setDropVideo((d) => !d)}>
+                          {dropVideo ? 'Keep it' : 'Take it off'}
+                        </button>
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="ch-setup__fine">
+                    The design you picked ({a.looks.find((l) => l.slug === a.look)?.name ?? a.look}) shows several smaller photos at the top instead of one large one, so it has no header video. Cedar, Daybreak, Overflow, Summit and Riverbend do. A video you already added is kept if you change design later.
+                  </p>
+                )}
+              </div>
+            )}
             <p className="ch-setup__fine">A short description of each photo helps people who use screen readers, and helps search engines. Leave it empty and we write a simple one.</p>
           </>
         )}

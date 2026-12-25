@@ -8,6 +8,7 @@ import { LOOKS } from '../../looks/looks'
 import { has, pinnedPackage } from '../../lib/packageView'
 import { viewPackage } from '../../lib/viewPackage'
 import { aiWriterReady } from '../../lib/aiWriter'
+import { VIDEO_LOOKS } from '../../looks/videoLooks'
 import { canInviteStaff } from '../../lib/setupEndpoints'
 import { SAMPLE, STARTER_INFO } from '../../lib/starter'
 import { SetupClient, type SetupStart } from './SetupClient'
@@ -103,6 +104,10 @@ export async function Setup({ initPageResult, params, searchParams }: AdminViewS
     photoCounts: { hero: count('hero'), gallery: count('gallery'), visit: count('visit') },
     canInvite: role === 'admin' && canInviteStaff(),
     canAI: has(await viewPackage(), 'aiWriter') && aiWriterReady(),
+    // Growth and Embark: a short video behind the homepage header, on the designs it suits.
+    canVideo: has(await viewPackage(), 'headerVideo'),
+    videoLooks: VIDEO_LOOKS,
+    video: ((v) => (v ? { id: v.id, url: v.url ?? '' } : null))(photos.docs.find((p) => p.spot === 'heroVideo')),
     openAt,
     looks: LOOKS.map((l) => ({
       slug: l.slug,

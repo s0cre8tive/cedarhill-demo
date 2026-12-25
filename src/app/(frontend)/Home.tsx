@@ -6,6 +6,7 @@ import { ConnectPopup } from './ConnectPopup'
 import type { HomeData, Photo } from '@/lib/site'
 import { Sections } from '@/looks/Sections'
 import { OwnHead, type OwnPageParts } from '@/looks/Added'
+import { HeroVideo } from '@/looks/HeroVideo'
 import { OwnStyle } from '@/looks/OwnStyle'
 
 const Arrow = () => (
@@ -231,6 +232,7 @@ export default function Home({ data, on = ALL_ON, custom }: { data: HomeData; on
               <Img p={p} eager={i === 0} />
             </div>
           ))}
+          {photos.heroVideo && <HeroVideo src={photos.heroVideo} />}
         </div>
         <div className="hero__shade" aria-hidden="true" />
         <div className="hero__in" style={{ opacity: reduce ? 1 : Math.max(0, 1 - y / 700) }}>
