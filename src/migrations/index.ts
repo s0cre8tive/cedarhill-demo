@@ -9,6 +9,7 @@ import * as migration_20261224_074233_storage_key from './20261224_074233_storag
 import * as migration_20261224_085245_ministry_interest from './20261224_085245_ministry_interest';
 import * as migration_20261225_150000_hearth_look from './20261225_150000_hearth_look';
 import * as migration_20261225_160000_renew_look from './20261225_160000_renew_look';
+import * as migration_20261225_170000_mosaic_look from './20261225_170000_mosaic_look';
 
 export const migrations = [
   {
@@ -65,5 +66,10 @@ export const migrations = [
     up: migration_20261225_160000_renew_look.up,
     down: migration_20261225_160000_renew_look.down,
     name: '20261225_160000_renew_look'
+  },
+  {
+    up: migration_20261225_170000_mosaic_look.up,
+    down: migration_20261225_170000_mosaic_look.down,
+    name: '20261225_170000_mosaic_look'
   },
 ];

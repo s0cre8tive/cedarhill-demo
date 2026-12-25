@@ -1,12 +1,12 @@
 /**
- * The eleven ready-made designs. On a church's own site they are eleven looks for one church. On the demo each
+ * The twelve ready-made designs. On a church's own site they are twelve looks for one church. On the demo each
  * design is shown as its own sample church (src/churches/churches.ts).
  * "cedar" is the original Cedar Hill design (src/app/(frontend)/Home.tsx). "lantern" and "meadow" have their own
  * layouts (src/looks/Lantern.tsx, Meadow.tsx). The other six still share one layout (src/looks/Look.tsx) and take their colors,
  * type and hero from the template's own stylesheet.
  * No server-only imports here, so the request proxy can read it.
  */
-export type LookSlug = 'cedar' | 'lantern' | 'meadow' | 'hearth' | 'summit' | 'riverbend' | 'daybreak' | 'renew' | 'overflow' | 'bloom' | 'anthem'
+export type LookSlug = 'cedar' | 'lantern' | 'meadow' | 'hearth' | 'summit' | 'riverbend' | 'daybreak' | 'renew' | 'overflow' | 'bloom' | 'anthem' | 'mosaic'
 export type Tier = 'Care' | 'Growth' | 'Social'
 
 export type Look = {
@@ -33,6 +33,7 @@ export const LOOKS: Look[] = [
   { slug: 'overflow', name: 'Overflow', tier: 'Social', blurb: 'Dark and loud, with a full-screen header', hero: 'video', events: 'cards', ministries: 'grid' },
   { slug: 'bloom', name: 'Bloom', tier: 'Social', blurb: 'Joyful, with snapshot photos and stickers', hero: 'polaroid', events: 'cards', ministries: 'circles' },
   { slug: 'anthem', name: 'Anthem', tier: 'Social', blurb: 'Poster type and a scrolling ticker', hero: 'poster', events: 'rows', ministries: 'rows', ministriesDark: true },
+  { slug: 'mosaic', name: 'Mosaic', tier: 'Social', blurb: 'Cream, berry and saffron tiles, with a page for every ministry', hero: 'photo', events: 'cards', ministries: 'grid' },
 ]
 
 export const LOOK_COOKIE = 'kk_look'
