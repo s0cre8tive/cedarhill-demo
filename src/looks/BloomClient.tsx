@@ -117,6 +117,20 @@ export function BloomBehaviors({ root: rootSel = '.bl' }: { root?: string }) {
       run()
     }
 
+    // Anthem's verse of the week: copies a ready-made caption and says so.
+    root.querySelectorAll<HTMLElement>('.js-copy').forEach((btn) =>
+      on(btn, 'click', () => {
+        const note = btn.parentElement?.querySelector<HTMLElement>('.js-copied')
+        const done = () => {
+          if (note) {
+            note.textContent = btn.dataset.done ?? ''
+            note.hidden = false
+          }
+        }
+        navigator.clipboard?.writeText(btn.dataset.cap ?? '').then(done, done) ?? done()
+      }),
+    )
+
     return () => {
       off.forEach((f) => f())
       clearTimeout(hold)
