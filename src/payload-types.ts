@@ -399,6 +399,7 @@ export interface Media {
    * e.g. "Photo: Jane Doe / Unsplash"
    */
   credit?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -711,6 +712,7 @@ export interface TeamAnnouncement {
 export interface TeamFile {
   id: number;
   uploadedBy?: (number | null) | User;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1084,6 +1086,7 @@ export interface MediaSelect<T extends boolean = true> {
   spot?: T;
   caption?: T;
   credit?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1408,6 +1411,7 @@ export interface ReadReceiptsSelect<T extends boolean = true> {
  */
 export interface TeamFilesSelect<T extends boolean = true> {
   uploadedBy?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

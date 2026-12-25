@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { storageKey } from './storageKey'
 import { anyone, isLoggedIn, isStaff, hiddenForVolunteers } from '../access'
 import { logCollection } from '../lib/changeLog'
 
@@ -77,5 +78,6 @@ export const Media: CollectionConfig = {
       type: 'text',
       admin: { description: 'e.g. "Photo: Jane Doe / Unsplash"', position: 'sidebar' },
     },
+    storageKey,
   ],
 }
