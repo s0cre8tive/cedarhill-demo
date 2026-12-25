@@ -8,6 +8,7 @@ import * as migration_20261207_100052_growth_social from './20261207_100052_grow
 import * as migration_20261224_074233_storage_key from './20261224_074233_storage_key';
 import * as migration_20261224_085245_ministry_interest from './20261224_085245_ministry_interest';
 import * as migration_20261225_150000_hearth_look from './20261225_150000_hearth_look';
+import * as migration_20261225_160000_renew_look from './20261225_160000_renew_look';
 
 export const migrations = [
   {
@@ -59,5 +60,10 @@ export const migrations = [
     up: migration_20261225_150000_hearth_look.up,
     down: migration_20261225_150000_hearth_look.down,
     name: '20261225_150000_hearth_look'
+  },
+  {
+    up: migration_20261225_160000_renew_look.up,
+    down: migration_20261225_160000_renew_look.down,
+    name: '20261225_160000_renew_look'
   },
 ];

@@ -18,6 +18,8 @@ export type ChurchService = { name: string; day?: string; time: string; note?: s
 /** A photo that ships with the site (in /public). `at` is the CSS object-position that keeps faces in frame. */
 export type ChurchPhoto = { src: string; alt: string; at?: string }
 export type ChurchPastor = { name: string; title: string; bio: string; photo?: ChurchPhoto }
+/** One location of a church that meets in several. `pastor` is the position of its pastor in the church's pastors list. */
+export type ChurchCampus = { slug: string; name: string; region: string; street: string; times: string; blurb: string; pastor?: number; photo?: ChurchPhoto }
 /** One "what this church is about" row: a short title, a sentence, and a photo. */
 export type ChurchReason = { title: string; text: string; photo?: ChurchPhoto }
 
@@ -100,6 +102,14 @@ export type Church = {
   kicker?: string
   /** Pages for the things the church is promoting right now (see ChurchSpotlight). */
   spotlights?: ChurchSpotlight[]
+  /** More than one location (Renew). Each gets a page of its own. Until the back office has campuses (stage 2), a sample church's are saved here. */
+  campuses?: ChurchCampus[]
+  /** When the church meets online, as one line: "Sundays online at 9:00 & 11:30 AM ET". */
+  online?: string
+  /** Two things the church is promoting right now, shown as large tiles (Renew). */
+  promos?: Array<{ small?: string; top: string; big: string; foot: string }>
+  /** Outreach or program tiles (Renew): a short title, one line, and a photo or a flat color. */
+  tiles?: Array<{ title: string; sub: string; photo?: ChurchPhoto; tone?: 'gray' | 'warm' | 'teal' | 'blue' }>
   /** Up to three big numbers for designs with a numbers strip. */
   stats?: Array<{ n: number; label: string }>
   logo: ChurchLogo
@@ -567,12 +577,59 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:00 & 11:30 AM' }, midweek],
     headline: ['Renewed people.', 'Renewed city.'],
     lede: 'When Jesus changes a person, that person changes their block. One church, three locations and online.',
-    about: { title: 'Vision and outreach', paragraphs: ['Renew City started in a hotel ballroom in 2011 with forty people and one conviction: when Jesus changes a person, that person changes their block. Today we meet in three locations and online.'] },
+    about: { title: 'Vision and outreach', paragraphs: ['Renew City started in a hotel ballroom in 2011 with forty people and one conviction: when Jesus changes a person, that person changes their block. Today we meet in three locations and online.', 'Fifteen years later the conviction has not changed. We measure a good year by changed lives and changed streets.'] },
     pastors: [
-      { name: 'Dr. Marcus Whitfield', title: 'Lead Pastor', bio: 'Dr. Whitfield founded Renew City with his wife, Camille. He teaches at all three campuses and writes the weekly study guide.' },
-      { name: 'Pastor Camille Whitfield', title: 'Co-Pastor', bio: 'Camille leads HER Circle and the care ministry, and preaches several weekends a year.' },
-      { name: 'Pastor Elena Ruiz', title: 'Campus Pastor, Linden Park', bio: 'Elena launched the Linden Park campus in 2022 and leads Renew the Block outreach across the church.' },
+      { name: 'Dr. Marcus Whitfield', title: 'Lead Pastor', bio: 'Dr. Whitfield founded Renew City with his mother, Camille. He teaches at all three campuses and writes the weekly study guide.', photo: { src: '/churches/renew/face-marcus.jpg', alt: 'Dr. Marcus Whitfield smiling in the lobby', at: '50% 25%' } },
+      { name: 'Pastor Camille Whitfield', title: 'Co-Pastor', bio: 'Camille is Dr. Whitfield’s mother. She leads HER Circle and the care ministry, and preaches several weekends a year.', photo: { src: '/churches/renew/face-camille.jpg', alt: 'Pastor Camille Whitfield smiling in the sanctuary', at: '50% 25%' } },
+      { name: 'Pastor Elena Ruiz', title: 'Campus Pastor, Linden Park', bio: 'Elena launched the Linden Park campus in 2022 and leads Renew the Block outreach across the church.', photo: { src: '/churches/renew/face-elena.jpg', alt: 'Pastor Elena Ruiz smiling in the lobby', at: '50% 25%' } },
     ],
+    reasons: [
+      { title: 'Jesus at the center', text: 'We believe Jesus is who he said he is, and that he still changes people.' },
+      { title: 'The Bible, opened', text: 'Every Sunday we open Scripture and work through it together, slowly.' },
+      { title: 'The church, sent', text: 'Faith that stays in the building is not finished. We are sent to our city.' },
+    ],
+    campuses: [
+      { slug: 'brightwater', name: 'Brightwater', region: 'Maryland', street: '1200 Meridian Parkway, Brightwater', times: '9:00 & 11:30 AM', pastor: 0, blurb: 'Our first home and our largest campus. Both services have kids’ ministry, and students meet during the 11:30.', photo: { src: '/churches/renew/exterior.jpg', alt: 'Families walking into the Brightwater campus' } },
+      { slug: 'eastfield', name: 'Eastfield', region: 'Maryland', street: '48 Carver Street, Eastfield', times: '10:00 AM', pastor: 1, blurb: 'A neighborhood campus in the old Carver Street school. One service, one room, and lunch together on first Sundays.', photo: { src: '/churches/renew/congregation.jpg', alt: 'The congregation standing and singing', at: '35% 30%' } },
+      { slug: 'linden-park', name: 'Linden Park', region: 'Virginia', street: '310 Linden Park Drive, Linden Park', times: '10:30 AM', pastor: 2, blurb: 'Our newest campus, launched in 2022. Young families, a growing student group, and Renew the Block teams most Saturdays.', photo: { src: '/churches/renew/front-door.jpg', alt: 'A greeter welcoming a family at the doors', at: '50% 30%' } },
+    ],
+    online: 'Sundays online at 9:00 & 11:30 AM ET',
+    promos: [
+      { small: 'Renew City Church', top: '21 Days of', big: 'Prayer.', foot: 'Begins January 11' },
+      { top: 'Christmas', big: 'at Renew', foot: 'December 24 · 5:00 & 7:00 PM' },
+    ],
+    tiles: [
+      { title: 'Renew the Block', sub: 'Neighborhood outreach', photo: { src: '/churches/renew/exterior.jpg', alt: '' }, tone: 'gray' },
+      { title: 'Second Chance', sub: 'Jail and re-entry ministry', photo: { src: '/churches/renew/prayer.jpg', alt: '' }, tone: 'gray' },
+      { title: 'No one hungry', sub: 'Serving families with love and care', tone: 'teal' },
+      { title: 'Roots', sub: 'Your spiritual growth pathway', photo: { src: '/churches/renew/open-bible.jpg', alt: '' }, tone: 'warm' },
+    ],
+    photos: {
+      heroes: [{ src: '/churches/renew/coffee.jpg', alt: 'Friends laughing together after a Sunday service', at: '50% 30%' }],
+      about: { src: '/churches/renew/exterior.jpg', alt: 'Families walking into the Brightwater campus' },
+      aboutInset: { src: '/churches/renew/prayer.jpg', alt: 'Two people praying with a young woman' },
+      sermon: { src: '/churches/renew/preaching.jpg', alt: 'Dr. Marcus Whitfield teaching with an open Bible', at: '50% 20%' },
+      exterior: { src: '/churches/renew/exterior.jpg', alt: 'Families walking into the Brightwater campus' },
+      library: [{ src: '/churches/renew/preaching.jpg', alt: '' }, { src: '/churches/renew/open-bible.jpg', alt: '' }, { src: '/churches/renew/choir.jpg', alt: '' }, { src: '/churches/renew/congregation.jpg', alt: '' }, { src: '/churches/renew/quiet-prayer.jpg', alt: '' }, { src: '/churches/renew/small-group.jpg', alt: '' }],
+      row: [
+        { src: '/churches/renew/front-door.jpg', alt: 'A greeter welcoming a family at the doors', at: '50% 30%' },
+        { src: '/churches/renew/coffee.jpg', alt: 'Friends laughing together after a Sunday service', at: '40% center' },
+        { src: '/churches/renew/congregation.jpg', alt: 'The congregation standing and singing', at: '35% 30%' },
+        { src: '/churches/renew/quiet-prayer.jpg', alt: 'Hands folded in prayer over an open journal' },
+        { src: '/churches/renew/choir.jpg', alt: 'The choir singing in blue robes' },
+        { src: '/churches/renew/kids-story.jpg', alt: 'A leader reading to a circle of children' },
+        { src: '/churches/renew/youth.jpg', alt: 'Teenagers laughing around a guitar' },
+        { src: '/churches/renew/small-group.jpg', alt: 'A small group talking with open Bibles' },
+        { src: '/churches/renew/choir.jpg', alt: 'The choir singing in blue robes' },
+        { src: '/churches/renew/prayer.jpg', alt: 'Two people praying with a young woman' },
+        { src: '/churches/renew/food-drive.jpg', alt: 'Volunteers packing boxes of groceries' },
+        { src: '/churches/renew/mens-breakfast.jpg', alt: 'Men talking over breakfast and an open Bible' },
+        { src: '/churches/renew/congregation.jpg', alt: 'The congregation standing and singing' },
+        { src: '/churches/renew/open-bible.jpg', alt: 'An open Bible beside a cup of coffee' },
+        { src: '/churches/renew/kids-christmas.jpg', alt: 'Children making Christmas crafts with a volunteer' },
+      ],
+      events: [{ src: '/churches/renew/mens-breakfast.jpg', alt: '' }, { src: '/churches/renew/food-drive.jpg', alt: '' }, { src: '/churches/renew/kids-christmas.jpg', alt: '' }, { src: '/churches/renew/youth.jpg', alt: '' }, { src: '/churches/renew/choir.jpg', alt: '' }, { src: '/churches/renew/prayer.jpg', alt: '' }],
+    },
     logo: { mark: '/logos/renew-mark.png', onLight: '/logos/renew-on-light.png', onDark: '/logos/renew-on-dark.png' },
     colors: { main: '#1447E6', mainDeep: '#0F38BA', ink: '#000000', accent: '#1447E6' },
   },

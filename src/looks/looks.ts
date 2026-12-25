@@ -1,12 +1,12 @@
 /**
- * The ten ready-made designs. On a church's own site they are ten looks for one church. On the demo each
+ * The eleven ready-made designs. On a church's own site they are eleven looks for one church. On the demo each
  * design is shown as its own sample church (src/churches/churches.ts).
  * "cedar" is the original Cedar Hill design (src/app/(frontend)/Home.tsx). "lantern" and "meadow" have their own
  * layouts (src/looks/Lantern.tsx, Meadow.tsx). The other six still share one layout (src/looks/Look.tsx) and take their colors,
  * type and hero from the template's own stylesheet.
  * No server-only imports here, so the request proxy can read it.
  */
-export type LookSlug = 'cedar' | 'lantern' | 'meadow' | 'hearth' | 'summit' | 'riverbend' | 'daybreak' | 'overflow' | 'bloom' | 'anthem'
+export type LookSlug = 'cedar' | 'lantern' | 'meadow' | 'hearth' | 'summit' | 'riverbend' | 'daybreak' | 'renew' | 'overflow' | 'bloom' | 'anthem'
 export type Tier = 'Care' | 'Growth' | 'Social'
 
 export type Look = {
@@ -29,6 +29,7 @@ export const LOOKS: Look[] = [
   { slug: 'summit', name: 'Summit', tier: 'Growth', blurb: 'Big and confident, with numbers up top', hero: 'stats', events: 'rows', ministries: 'grid', ministriesDark: true, eventsAlt: true },
   { slug: 'riverbend', name: 'Riverbend', tier: 'Growth', blurb: 'Reads like a journal, for teaching churches', hero: 'journal', events: 'cards', ministries: 'rows', eventsAlt: true },
   { slug: 'daybreak', name: 'Daybreak', tier: 'Growth', blurb: 'Full-screen photo slideshow, centered', hero: 'photo', events: 'cards', ministries: 'grid', eventsAlt: true },
+  { slug: 'renew', name: 'Renew', tier: 'Growth', blurb: 'White, black and royal blue, with a page for every campus and ministry', hero: 'photo', events: 'cards', ministries: 'grid' },
   { slug: 'overflow', name: 'Overflow', tier: 'Social', blurb: 'Dark and loud, with a full-screen header', hero: 'video', events: 'cards', ministries: 'grid' },
   { slug: 'bloom', name: 'Bloom', tier: 'Social', blurb: 'Joyful, with snapshot photos and stickers', hero: 'polaroid', events: 'cards', ministries: 'circles' },
   { slug: 'anthem', name: 'Anthem', tier: 'Social', blurb: 'Poster type and a scrolling ticker', hero: 'poster', events: 'rows', ministries: 'rows', ministriesDark: true },

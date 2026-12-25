@@ -11,6 +11,7 @@ import { Hearth } from '@/looks/Hearth'
 import { Summit } from '@/looks/Summit'
 import { Riverbend } from '@/looks/Riverbend'
 import { Daybreak } from '@/looks/Daybreak'
+import { Renew } from '@/looks/Renew'
 import { Bloom } from '@/looks/Bloom'
 import { Overflow } from '@/looks/Overflow'
 import { Anthem } from '@/looks/Anthem'
@@ -34,7 +35,7 @@ export default async function LookPage({ params }: { params: Promise<{ slug: str
   return (
     <>
       {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} />}
-      {/* Lantern, Meadow, Hearth, Summit, Riverbend, Daybreak, Bloom, Overflow and Anthem have their own layouts. */}
+      {/* Lantern, Meadow, Hearth, Summit, Riverbend, Daybreak, Renew, Bloom, Overflow and Anthem have their own layouts. */}
       {slug === 'lantern' ? (
         <Lantern look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       ) : slug === 'meadow' ? (
@@ -47,6 +48,8 @@ export default async function LookPage({ params }: { params: Promise<{ slug: str
         <Riverbend look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       ) : slug === 'daybreak' ? (
         <Daybreak look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
+      ) : slug === 'renew' ? (
+        <Renew look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       ) : slug === 'bloom' ? (
         <Bloom look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       ) : slug === 'overflow' ? (
