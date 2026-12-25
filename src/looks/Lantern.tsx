@@ -9,6 +9,7 @@ import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import './lantern.css'
 import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
 import { OwnStyle } from './OwnStyle'
 
 /**
@@ -53,7 +54,7 @@ const Lamp = () => (
   </svg>
 )
 
-export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
+export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; custom?: OwnPageParts }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
   const sample = demo && church.slug !== 'cedar' && !church.fromSetup
@@ -170,6 +171,18 @@ export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data:
           ))}
         </nav>
       </header>
+
+      {custom ? (
+
+        <>
+
+          <OwnHead title={custom.title} intro={custom.intro} />
+
+          {custom.body}
+
+        </>
+
+      ) : (
 
       <Sections plan={data.plan}>
       <section className="hero" id="top" aria-label={t('Welcome')}>
@@ -443,6 +456,8 @@ export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data:
       </section>
 
       </Sections>
+
+      )}
       <footer>
         <div className="wrap">
           <a className="flogo" href="/">

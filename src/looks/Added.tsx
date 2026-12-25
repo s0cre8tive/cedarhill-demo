@@ -115,3 +115,18 @@ export function Added({ block: b, ...rest }: { block: ShownBlock } & Record<stri
     </section>
   )
 }
+
+/** A page the church added, handed to a design's layout: the design draws its own menu and footer around it. */
+export type OwnPageParts = { title: string; intro?: string; body: React.ReactNode }
+
+/** The heading band at the top of an added page, in the design's dark color so a menu drawn over photos still reads. */
+export function OwnHead({ title, intro }: { title: string; intro?: string }) {
+  return (
+    <header className="kkx kkx-head" data-kk-sec="top" data-kk-first="">
+      <div className="kkx-in">
+        <h1>{title}</h1>
+        {intro && <p>{intro}</p>}
+      </div>
+    </header>
+  )
+}

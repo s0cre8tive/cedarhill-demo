@@ -9,6 +9,7 @@ import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import './meadow.css'
 import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
 import { OwnStyle } from './OwnStyle'
 
 /**
@@ -79,7 +80,7 @@ const ICONS = [
   <path key="c" d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 15c0-3 2.500-5 7-5 0 3.500-2.500 5-7 5z" />,
 ]
 
-export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
+export function Meadow({ data, on, extras: x, t, lang, custom }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; custom?: OwnPageParts }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
   const sample = demo && church.slug !== 'cedar' && !church.fromSetup
@@ -192,6 +193,18 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
           ))}
         </nav>
       </header>
+
+      {custom ? (
+
+        <>
+
+          <OwnHead title={custom.title} intro={custom.intro} />
+
+          {custom.body}
+
+        </>
+
+      ) : (
 
       <Sections plan={data.plan}>
       <section className="hero" id="top" aria-label={t('Welcome')} data-pool={JSON.stringify(pool.map((p) => [p.url, p.at ?? '', p.alt]))}>
@@ -509,6 +522,8 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
       </section>
 
       </Sections>
+
+      )}
       <footer>
         <Hill fill="#1F3324" />
         <div className="wrap">

@@ -74,13 +74,13 @@
 }
 @media (prefers-reduced-motion:reduce){.kkx-btn{transition:none}}
 
-/* Pages a church adds itself (/missions). They use the shared inner-page shell, dressed by the design in use. */
-.fp .kkx{--x-acc:var(--deep2);--x-btn:var(--ink);--x-on-btn:var(--paper);--x-tint:color-mix(in srgb,var(--ink) 6%,var(--paper));--x-dark:var(--deep);--x-on-dark:var(--paper);--x-r:20px;--x-max:1180px}
-.fp .kkx h2{font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(30px,4vw,52px);line-height:1.06}
-.fp--page .head{padding-bottom:clamp(48px,7vw,84px)}
-.fp--page .intro{padding-top:clamp(36px,6vw,70px)}
-.fp--page .pg-body{min-height:30vh}
-.fp--page .pg-links{display:flex;flex-wrap:wrap;gap:4px 22px;margin-left:auto;font-weight:700;font-size:15px}
-.fp--page .pg-links a{text-decoration:none;padding:10px 0;border-bottom:2px solid transparent}
-.fp--page .pg-links a:hover,.fp--page .pg-links a[aria-current=page]{border-bottom-color:var(--acc)}
-@media (max-width:760px){.fp--page .nav{height:auto;flex-wrap:wrap;padding-top:14px;padding-bottom:6px}.fp--page .pg-links{order:3;flex-basis:100%;margin-left:0}}
+/* The heading band at the top of a page the church added (/missions). It is dark so a menu drawn over photos still reads. */
+.kkx.kkx-head{background:var(--x-dark);color:var(--x-on-dark);padding:clamp(120px,15vw,180px) 0 clamp(40px,6vw,72px)}
+.kkx.kkx-head h1{margin:0;color:inherit;font-family:var(--fd,inherit);font-size:clamp(38px,6.4vw,84px);line-height:1.02;text-wrap:balance}
+.kkx.kkx-head p{margin:18px 0 0;color:inherit;opacity:.86;font-size:clamp(17px,1.6vw,20px);max-width:60ch}
+/* Designs whose menu sits above the page (not over it) need no room for it. */
+.ln .kkx.kkx-head,.mw .kkx.kkx-head,.sm .kkx.kkx-head,.rb .kkx.kkx-head,.lk .kkx.kkx-head{padding-top:clamp(56px,8vw,104px)}
+.lk:has(.nav--over) .kkx.kkx-head{padding-top:clamp(120px,15vw,180px)}
+.ch .kkx-head h1,.sm .kkx-head h1{text-transform:uppercase}
+.ch .kkx-head h1{font-weight:400}
+.ln .kkx.kkx-head h1{font:900 clamp(32px,5vw,64px)/1.06 var(--wide);font-stretch:125%;text-transform:uppercase;letter-spacing:.02em}

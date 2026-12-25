@@ -7,6 +7,7 @@ import type { LookExtras } from './extras'
 import { siteColorCss } from '@/churches/saved'
 import type { Lang, T } from '@/lib/lang'
 import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
 import { OwnStyle } from './OwnStyle'
 
 /**
@@ -63,7 +64,7 @@ const EXTRA_CSS = `
 const POSTER_CSS = '.lk .hero h1{font-size:clamp(68px,16vw,250px)}'
 const POSTER_ES_CSS = '.lk .hero h1{font-size:clamp(54px,13.4vw,210px)}'
 
-export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
+export function Look({ look, data, on, extras: x, t, lang, custom }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; custom?: OwnPageParts }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // A church that chose its own colors at setup: they replace the design's button and highlight colors.
   const ownColors = siteColorCss(church.site, LOOK_CSS[look.slug].match(/--bg:(#[0-9A-Fa-f]{6})/)?.[1])
@@ -452,8 +453,20 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
             ))}
           </nav>
         </header>
-        {hero}
+        {custom ? null : hero}
       </div>
+
+      {custom ? (
+
+        <>
+
+          <OwnHead title={custom.title} intro={custom.intro} />
+
+          {custom.body}
+
+        </>
+
+      ) : (
 
       <Sections plan={data.plan} pinFirst={false}>
       {social && sunday && (
@@ -1014,6 +1027,8 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
       )}
 
       </Sections>
+
+      )}
 
       <footer style={{ '--line-d': 'rgba(255,255,255,.2)' } as React.CSSProperties}>
         <div className="wrap">

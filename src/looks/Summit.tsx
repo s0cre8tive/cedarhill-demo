@@ -11,6 +11,7 @@ import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import { SummitBehaviors } from './SummitClient'
 import './summit.css'
 import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
 import { OwnStyle } from './OwnStyle'
 
 /**
@@ -70,6 +71,7 @@ export function Summit({
   lang,
   page = 'home',
   more = {},
+  custom,
 }: {
   look: LookDef
   data: HomeData
@@ -79,6 +81,8 @@ export function Summit({
   lang: Lang
   page?: SummitPage
   more?: SummitMore
+  /** A page the church added: drawn with this design's menu and footer. */
+  custom?: OwnPageParts
 }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   const base = `/look/${look.slug}`
@@ -169,7 +173,14 @@ export function Summit({
   )
 
   let body: React.ReactNode
-  if (page === 'sermons') {
+  if (custom) {
+    body = (
+      <main>
+        <OwnHead title={custom.title} intro={custom.intro} />
+        {custom.body}
+      </main>
+    )
+  } else if (page === 'sermons') {
     const playing = library.find((s) => s.id === more.pick) ?? latest
     const src = playing?.video ? embed(playing.video) : ''
     const series = Array.from(new Set(library.map((s) => s.series).filter(Boolean)))
@@ -717,7 +728,7 @@ export function Summit({
           </a>
           <nav aria-label={t('Primary')}>
             {nav.map(([p, l]) => (
-              <a key={p} href={to(p)} aria-current={p === page ? 'page' : undefined}>
+              <a key={p} href={to(p)} aria-current={!custom && p === page ? 'page' : undefined}>
                 {t(l)}
               </a>
             ))}
@@ -743,7 +754,7 @@ export function Summit({
         </div>
         <nav className="mobile" aria-label={t('Mobile')}>
           {nav.map(([p, l]) => (
-            <a key={p} href={to(p)} aria-current={p === page ? 'page' : undefined}>
+            <a key={p} href={to(p)} aria-current={!custom && p === page ? 'page' : undefined}>
               {t(l)}
             </a>
           ))}

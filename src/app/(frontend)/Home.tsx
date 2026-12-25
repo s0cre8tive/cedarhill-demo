@@ -5,6 +5,7 @@ import { useLang, useT } from '@/lib/LangClient'
 import { ConnectPopup } from './ConnectPopup'
 import type { HomeData, Photo } from '@/lib/site'
 import { Sections } from '@/looks/Sections'
+import { OwnHead, type OwnPageParts } from '@/looks/Added'
 import { OwnStyle } from '@/looks/OwnStyle'
 
 const Arrow = () => (
@@ -81,7 +82,7 @@ function useScrollY(off: boolean) {
 type On = { guestCare: boolean; sundays: boolean; emailList: boolean; library: boolean; spanish?: boolean }
 const ALL_ON: On = { guestCare: true, sundays: true, emailList: true, library: true }
 
-export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On }) {
+export default function Home({ data, on = ALL_ON, custom }: { data: HomeData; on?: On; custom?: OwnPageParts }) {
   const t = useT()
   const lang = useLang()
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
@@ -208,6 +209,18 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
           </nav>
         )}
       </header>
+
+      {custom ? (
+
+        <>
+
+          <OwnHead title={custom.title} intro={custom.intro} />
+
+          {custom.body}
+
+        </>
+
+      ) : (
 
       <Sections plan={data.plan}>
       {/* HERO — full-bleed photo slideshow */}
@@ -531,6 +544,8 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
       </section>
 
       </Sections>
+
+      )}
 
       <footer className="foot">
         <div className="wrap">
