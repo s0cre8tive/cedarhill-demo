@@ -8,6 +8,7 @@ import { Summit, SUMMIT_PAGES, type SummitPage } from '@/looks/Summit'
 import { Riverbend } from '@/looks/Riverbend'
 import { Daybreak, DAYBREAK_PAGES, type DaybreakPage } from '@/looks/Daybreak'
 import { Bloom, BLOOM_PAGES, type BloomPage } from '@/looks/Bloom'
+import { Overflow } from '@/looks/Overflow'
 import { getSermonLibrary, getUpcomingEvents } from '@/looks/summitData'
 import { getLang } from '@/lib/langServer'
 import { makeT } from '@/lib/lang'
@@ -19,8 +20,8 @@ import { CHURCHES, namesOf } from '@/churches/churches'
 export const dynamic = 'force-dynamic'
 
 const TITLES: Record<string, string> = { sermons: 'Sermons', events: 'Events', new: 'New here', give: 'Give', ministries: 'Ministries', steps: 'Next steps', prayer: 'Prayer request' }
-/** Designs whose layout has pages of its own, and which pages. Summit and Riverbend share one set; Daybreak adds Give; Bloom adds Ministries, Next steps and Prayer request too. */
-const PAGES: Record<string, readonly string[]> = { summit: SUMMIT_PAGES, riverbend: SUMMIT_PAGES, daybreak: DAYBREAK_PAGES, bloom: BLOOM_PAGES }
+/** Designs whose layout has pages of its own, and which pages. Summit and Riverbend share one set; Daybreak adds Give; Bloom and Overflow add Ministries, Next steps and Prayer request too. */
+const PAGES: Record<string, readonly string[]> = { summit: SUMMIT_PAGES, riverbend: SUMMIT_PAGES, daybreak: DAYBREAK_PAGES, bloom: BLOOM_PAGES, overflow: BLOOM_PAGES }
 const pageOf = (slug: string | null, page: string): DaybreakPage | BloomPage | null => (slug !== null && PAGES[slug]?.includes(page) ? (page as DaybreakPage | BloomPage) : null)
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; page: string }> }) {
@@ -55,7 +56,7 @@ export default async function LookSubPage({ params, searchParams }: { params: Pr
   return (
     <>
       {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} />}
-      {slug === 'bloom' ? <Bloom {...shared} page={page as BloomPage} /> : slug === 'daybreak' ? <Daybreak {...shared} page={page as DaybreakPage} spot={spot} /> : slug === 'riverbend' ? <Riverbend {...shared} page={page as SummitPage} /> : <Summit {...shared} page={page as SummitPage} />}
+      {slug === 'overflow' ? <Overflow {...shared} page={page as BloomPage} /> : slug === 'bloom' ? <Bloom {...shared} page={page as BloomPage} /> : slug === 'daybreak' ? <Daybreak {...shared} page={page as DaybreakPage} spot={spot} /> : slug === 'riverbend' ? <Riverbend {...shared} page={page as SummitPage} /> : <Summit {...shared} page={page as SummitPage} />}
     </>
   )
 }

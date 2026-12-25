@@ -5,14 +5,14 @@ import { submitForm } from '@/app/(frontend)/actions'
 import { useT } from '@/lib/LangClient'
 
 /**
- * The parts of Bloom's pages that need the browser and are Bloom's alone: the header's reel of photos
+ * The parts of Bloom's pages (and Overflow's, which shares them) that need the browser: the header's reel of photos
  * and video clips, the countdown to the next service, and the Give page's section bar that locks under
  * the menu bar. Pop-up forms and the phone menu come from LanternClient.tsx; the sermon library's
  * series buttons and search come from SummitClient.tsx.
  */
-export function BloomBehaviors() {
+export function BloomBehaviors({ root: rootSel = '.bl' }: { root?: string }) {
   useEffect(() => {
-    const root = document.querySelector<HTMLElement>('.bl')
+    const root = document.querySelector<HTMLElement>(rootSel)
     const nav = root?.querySelector<HTMLElement>('.nav')
     if (!root || !nav) return
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -93,12 +93,37 @@ export function BloomBehaviors() {
       }
     }
 
+    // Overflow's header highlights: slides take turns, and the dots pick one.
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('.js-slider .slide'))
+    const dots = Array.from(root.querySelectorAll<HTMLElement>('.js-slider .dots button'))
+    let turn: ReturnType<typeof setInterval> | undefined
+    if (slides.length > 1) {
+      let now = 0
+      const pick = (k: number) => {
+        now = k
+        slides.forEach((el, i) => el.classList.toggle('on', i === k))
+        dots.forEach((el, i) => el.setAttribute('aria-selected', String(i === k)))
+      }
+      const run = () => {
+        clearInterval(turn)
+        if (!calm) turn = setInterval(() => pick((now + 1) % slides.length), 6500)
+      }
+      dots.forEach((el, i) =>
+        on(el, 'click', () => {
+          pick(i)
+          run()
+        }),
+      )
+      run()
+    }
+
     return () => {
       off.forEach((f) => f())
       clearTimeout(hold)
       clearInterval(timer)
+      clearInterval(turn)
     }
-  }, [])
+  }, [rootSel])
   return null
 }
 

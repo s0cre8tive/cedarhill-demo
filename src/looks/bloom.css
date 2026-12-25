@@ -448,3 +448,12 @@
 .bl div.post{cursor:default}
 .bl .ghelp .faq{margin-top:26px}
 .bl [hidden]{display:none!important}
+
+/* Video pop-up for sermon clips */
+.bl .vid{border:0;padding:0;width:min(900px,calc(100% - 32px));background:var(--ink);color:#fff;box-shadow:0 30px 80px #000a;overflow:hidden;border-radius:var(--r)}
+.bl .vid::backdrop{background:#1F2147CC}
+.bl .vid__player{position:relative;aspect-ratio:16/9;background:#000}
+.bl .vid__player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bl .vid__tx{padding:20px 26px 24px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.bl .vid__tx h2{font-size:22px}
+.bl .vid__x{flex:none;background:#ffffff1f;color:#fff;border:0;border-radius:999px;font:700 14px/1 var(--f);padding:13px 20px;cursor:pointer}
