@@ -340,9 +340,9 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     lede: 'Daybreak is a church for fresh starts. Whatever yesterday looked like, Sunday is a new day, and there is a place for you in it.',
     about: { title: 'Start again here.', paragraphs: ['We named the church after the promise that God’s mercies are new every morning. People come here tired and leave a little lighter.', 'Expect warm welcomes, music led by a full band, practical teaching from the Bible and a strong cup of coffee.'] },
     pastors: [
-      { name: 'Pastor Nathan Brooks', title: 'Lead Pastor', bio: 'Nathan has led Daybreak since 2016. He is up at five most mornings and is weirdly cheerful about it.', photo: { src: '/churches/daybreak/face-nathan.jpg', alt: 'Pastor Nathan Brooks laughing over coffee' } },
-      { name: 'Pastor Simone Brooks', title: 'Teaching & Care', bio: 'Simone teaches once a month and leads the care team that follows up with every prayer request.', photo: { src: '/churches/daybreak/face-simone.jpg', alt: 'Pastor Simone Brooks smiling in the lobby' } },
-      { name: 'Luis Herrera', title: 'Next Steps Director', bio: 'Luis helps new people find a group, a team and a friend in their first month.', photo: { src: '/churches/daybreak/face-luis.jpg', alt: 'Luis Herrera smiling at a breakfast table' } },
+      { name: 'Pastor Nathan Brooks', title: 'Lead Pastor', bio: 'Nathan has led Daybreak since 2016. He is up at five most mornings and is weirdly cheerful about it.', photo: { src: '/churches/daybreak/face-nathan.jpg', alt: 'Pastor Nathan Brooks smiling outdoors at a serve day' } },
+      { name: 'Pastor Simone Brooks', title: 'Teaching & Care', bio: 'Simone teaches once a month and leads the care team that follows up with every prayer request.', photo: { src: '/churches/daybreak/face-simone.jpg', alt: 'Pastor Simone Brooks smiling in the kids’ room' } },
+      { name: 'Lucia Herrera', title: 'Next Steps Director', bio: 'Lucia helps new people find a group, a team and a friend in their first month.', photo: { src: '/churches/daybreak/face-lucia.jpg', alt: 'Lucia Herrera smiling in the church lobby' } },
     ],
     photos: {
       // The video header plays `clips` in turn. These three photos are used elsewhere on the site (footer tile, page headers).
