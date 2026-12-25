@@ -49,10 +49,14 @@ const dirname = path.dirname(filename)
 const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || ''
 const dbUrl = process.env.DATABASE_URL || ''
 // Online: Postgres (e.g. Neon). On your computer: a simple SQLite file.
-const blobToken = process.env.BLOB_READ_WRITE_TOKEN || ''
-const blobReady = /^vercel_blob_rw_[a-z\d]+_[a-z\d]+$/i.test(blobToken)
-if (blobToken && !blobReady) console.warn('BLOB_READ_WRITE_TOKEN is not in the vercel_blob_rw_<store>_<key> format. Photo storage is off for this deployment.')
 const usePostgres = /^postgres(ql)?:\/\//.test(dbUrl)
+
+// The photo-storage key from Vercel. It is picked out of whatever was pasted, so a key saved with quotes,
+// spaces or the whole "BLOB_READ_WRITE_TOKEN=..." line still works. If no key is found, uploads stay off
+// instead of stopping the whole site from starting.
+const pastedToken = process.env.BLOB_READ_WRITE_TOKEN ?? ''
+const blobToken = pastedToken.match(/vercel_blob_rw_[a-z\d]+_[a-z\d]+/i)?.[0]
+if (pastedToken && !blobToken) console.warn('BLOB_READ_WRITE_TOKEN does not contain a storage key, so photo uploads are off.')
 
 export default buildConfig({
   serverURL,
@@ -146,9 +150,9 @@ export default buildConfig({
     // A token that is missing or not in Vercel's format turns storage off instead of taking the whole site down
     // (seen on a preview deployment, Dec 2026).
     vercelBlobStorage({
-      enabled: blobReady,
+      enabled: Boolean(blobToken),
       collections: { media: true, 'team-files': true },
-      token: blobReady ? blobToken : undefined,
+      token: blobToken,
       clientUploads: true, // lets staff upload big phone photos
     }),
   ],

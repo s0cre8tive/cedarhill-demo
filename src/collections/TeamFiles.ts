@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { storageKey } from './storageKey'
 import { isAdmin, isSignedIn, userOf } from '../access'
 import { cathedral } from '../lib/team'
 
@@ -31,5 +32,5 @@ export const TeamFiles: CollectionConfig = {
   upload: {
     mimeTypes: ['image/*', 'application/pdf'],
   },
-  fields: [{ name: 'uploadedBy', type: 'relationship', relationTo: 'users', admin: { readOnly: true } }],
+  fields: [{ name: 'uploadedBy', type: 'relationship', relationTo: 'users', admin: { readOnly: true } }, storageKey],
 }
