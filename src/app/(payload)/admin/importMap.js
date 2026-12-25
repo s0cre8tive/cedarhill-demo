@@ -15,6 +15,7 @@ import { ConnectCardQR as ConnectCardQR_947ccf367c35d0bbeacd9b622fab7173 } from 
 import { Teams as Teams_cb22d943b02fdbcf6a97d7f55ea0182a } from '@/components/admin/Teams'
 import { Notifications as Notifications_640cb6dd9bc64740b3022a5c9edd45bb } from '@/components/admin/Notifications'
 import { Setup as Setup_994f01b8d3741757b6f44b535cd9675c } from '@/components/admin/Setup'
+import { WordingView as WordingView_976abe1b674c89500c60298f066cf733 } from '@/components/admin/Wording'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
@@ -37,6 +38,7 @@ export const importMap = {
   "@/components/admin/Teams#Teams": Teams_cb22d943b02fdbcf6a97d7f55ea0182a,
   "@/components/admin/Notifications#Notifications": Notifications_640cb6dd9bc64740b3022a5c9edd45bb,
   "@/components/admin/Setup#Setup": Setup_994f01b8d3741757b6f44b535cd9675c,
+  "@/components/admin/Wording#WordingView": WordingView_976abe1b674c89500c60298f066cf733,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

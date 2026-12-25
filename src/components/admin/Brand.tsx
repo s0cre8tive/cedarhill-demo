@@ -58,6 +58,11 @@ export const PipelineLink = ({ user }: { user?: { role?: string } | null }) => {
           </a>
         </>
       )}
+      {(user?.role === 'admin' || user?.role === 'editor') && (
+        <a className="ch-navpipe ch-navpipe--alt" href="/admin/wording">
+          <span aria-hidden="true">✎</span> Website wording
+        </a>
+      )}
       {!volunteer && (
         <>
           <a className="ch-navpipe ch-navpipe--alt" href="/admin/check-in">

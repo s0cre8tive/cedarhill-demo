@@ -1,6 +1,7 @@
 import React from 'react'
 import { getLang } from '@/lib/langServer'
 import { makeT } from '@/lib/lang'
+import { wordingFor } from '@/lib/wordingServer'
 import { getHomeData } from '@/lib/site'
 import { getLookExtras } from '@/looks/extras'
 import { LookTheme } from '@/looks/LookTheme'
@@ -17,7 +18,7 @@ export default async function LinksPage() {
   const lang = await getLang()
   const [data, x, pkg] = await Promise.all([getHomeData(), getLookExtras(), viewPackage()])
   const { church, info, events, sermons } = data
-  const t = makeT(lang, namesOf(church))
+  const t = makeT(lang, namesOf(church), await wordingFor(church))
   // Sample churches carry their own handle; a church's own handle comes from the dashboard.
   const handle = church.slug === 'cedar' ? x.handle : church.handle
   const next = events[0]

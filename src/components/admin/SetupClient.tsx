@@ -177,6 +177,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const link = (v: string) => !v.trim() || /^https?:\/\/\S+\.\S+/.test(v.trim())
   const problemAt = (k: StepKey): string => {
     if (k === 'church' && !a.name.trim()) return 'Add your church’s name to continue.'
+    if (k === 'church' && !a.town.trim()) return 'Add your town or city. It appears in your page titles and helps people nearby find you.'
     if (k === 'colors' && ownColors && ((a.main && !isHex(a.main)) || (a.accent && !isHex(a.accent)))) return 'Colors need a six-digit code, like #5B3FD9.'
     if (k === 'where' && a.services.some((s) => s.name.trim() && !s.time.trim())) return 'Add a time for each service, or remove the empty one.'
     if (k === 'where' && !link(a.givingLink)) return 'The giving link should start with https://'

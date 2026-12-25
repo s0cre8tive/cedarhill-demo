@@ -23,6 +23,8 @@ const followDesign: GlobalAfterChangeHook = async ({ doc, previousDoc }) => {
 
 export const ChurchInfo: GlobalConfig = {
   slug: 'church-info',
+  // Every save is kept, so staff can compare with an earlier one and bring it back (the Versions tab).
+  versions: { max: 30 },
   label: 'Service Times & Contact',
   admin: {
     hideAPIURL: true,

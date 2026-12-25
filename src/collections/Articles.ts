@@ -4,6 +4,8 @@ import { logCollection } from '../lib/changeLog'
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
+  // Earlier saves of each item are kept, so a change can be undone (the Versions tab).
+  versions: { maxPerDoc: 15 },
   labels: { singular: 'Article', plural: 'Articles' },
   admin: {
     hideAPIURL: true,

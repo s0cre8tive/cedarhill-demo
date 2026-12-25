@@ -9,6 +9,7 @@ import * as migration_20261224_053508_brand_setup from './20261224_053508_brand_
 import * as migration_20261224_074233_storage_key from './20261224_074233_storage_key';
 import * as migration_20261224_085245_ministry_interest from './20261224_085245_ministry_interest';
 import * as migration_20261224_140812_setup_notify from './20261224_140812_setup_notify';
+import * as migration_20261225_002721_wording_versions from './20261225_002721_wording_versions';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261224_140812_setup_notify.up,
     down: migration_20261224_140812_setup_notify.down,
-    name: '20261224_140812_setup_notify'
+    name: '20261224_140812_setup_notify',
+  },
+  {
+    up: migration_20261225_002721_wording_versions.up,
+    down: migration_20261225_002721_wording_versions.down,
+    name: '20261225_002721_wording_versions'
   },
 ];

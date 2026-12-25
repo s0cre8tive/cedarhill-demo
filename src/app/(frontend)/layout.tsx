@@ -5,6 +5,7 @@ import '@fontsource-variable/figtree/wght.css'
 import './styles.css'
 import { getLang } from '@/lib/langServer'
 import { LangProvider } from '@/lib/LangClient'
+import { wordingFor } from '@/lib/wordingServer'
 import { currentChurch } from '@/churches/current'
 import { namesOf } from '@/churches/churches'
 import { pinnedPackage } from '@/lib/packageView'
@@ -22,10 +23,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [lang, church] = await Promise.all([getLang(), currentChurch()])
+  const own = await wordingFor(church)
   return (
     <html lang={lang}>
       <body>
-        <LangProvider lang={lang} names={namesOf(church)}>
+        <LangProvider lang={lang} names={namesOf(church)} own={own}>
           {children}
         </LangProvider>
       </body>

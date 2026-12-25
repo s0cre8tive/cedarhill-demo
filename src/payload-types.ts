@@ -154,12 +154,14 @@ export interface Config {
     announcement: Announcement;
     'church-info': ChurchInfo;
     'site-extras': SiteExtra;
+    wording: Wording;
   };
   globalsSelect: {
     brand: BrandSelect<false> | BrandSelect<true>;
     announcement: AnnouncementSelect<false> | AnnouncementSelect<true>;
     'church-info': ChurchInfoSelect<false> | ChurchInfoSelect<true>;
     'site-extras': SiteExtrasSelect<false> | SiteExtrasSelect<true>;
+    wording: WordingSelect<false> | WordingSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1663,6 +1665,28 @@ export interface SiteExtra {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wording".
+ */
+export interface Wording {
+  id: number;
+  /**
+   * The original line, and what this church says there.
+   */
+  overrides?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  editedBy?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "brand_select".
  */
 export interface BrandSelect<T extends boolean = true> {
@@ -1754,6 +1778,17 @@ export interface SiteExtrasSelect<T extends boolean = true> {
         name?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wording_select".
+ */
+export interface WordingSelect<T extends boolean = true> {
+  overrides?: T;
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -82,7 +82,7 @@ export function Summit({
   const base = `/look/${look.slug}`
   const to = (p: SummitPage) => (p === 'home' ? base : `${base}/${p}`)
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
-  const sample = demo && church.slug !== 'cedar'
+  const sample = demo && church.slug !== 'cedar' && !church.fromSetup
   const saved = sample ? church.photos : undefined
   const heroes = (saved?.heroes.length ? saved.heroes : photos.heroes).map(pic).filter((p): p is Pic => Boolean(p)).slice(0, 4)
   const aboutPic = pic(saved?.about) ?? pic(photos.gallery[0])

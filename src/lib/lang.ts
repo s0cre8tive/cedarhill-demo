@@ -13,7 +13,12 @@ export const LANG_COOKIE = 'kk_lang'
 export const asLang = (v: unknown): Lang | null => (v === 'es' || v === 'en' ? v : null)
 export type T = (s: string) => string
 export const DEFAULT_NAMES: ChurchNames = namesOf(CHURCHES.cedar)
+/**
+ * `own` is the church's own wording (Website Wording in the dashboard), keyed by the original English line.
+ * A rewritten line replaces the English. In Spanish the built-in translation still wins where there is one,
+ * because the church's line was written in English.
+ */
 export const makeT =
-  (lang: Lang, names: ChurchNames = DEFAULT_NAMES): T =>
+  (lang: Lang, names: ChurchNames = DEFAULT_NAMES, own?: Record<string, string> | null): T =>
   (s) =>
-    fillNames(lang === 'es' ? (ES[s] ?? s) : s, names)
+    fillNames(lang === 'es' ? (ES[s] ?? own?.[s] ?? s) : (own?.[s] ?? s), names)

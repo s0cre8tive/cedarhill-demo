@@ -4,15 +4,16 @@ import React, { createContext, useContext, useMemo } from 'react'
 import { DEFAULT_NAMES, makeT, type Lang, type T } from './lang'
 import type { ChurchNames } from '../churches/churches'
 
-const Ctx = createContext<{ lang: Lang; names: ChurchNames }>({ lang: 'en', names: DEFAULT_NAMES })
-export function LangProvider({ lang, names, children }: { lang: Lang; names: ChurchNames; children: React.ReactNode }) {
-  const value = useMemo(() => ({ lang, names }), [lang, names])
+type Own = Record<string, string> | null | undefined
+const Ctx = createContext<{ lang: Lang; names: ChurchNames; own?: Own }>({ lang: 'en', names: DEFAULT_NAMES })
+export function LangProvider({ lang, names, own, children }: { lang: Lang; names: ChurchNames; own?: Own; children: React.ReactNode }) {
+  const value = useMemo(() => ({ lang, names, own }), [lang, names, own])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 /** For client components: const t = useT() */
 export function useT(): T {
-  const { lang, names } = useContext(Ctx)
-  return useMemo(() => makeT(lang, names), [lang, names])
+  const { lang, names, own } = useContext(Ctx)
+  return useMemo(() => makeT(lang, names, own), [lang, names, own])
 }
 export const useLang = () => useContext(Ctx).lang
 /** The current church's names, for wording that isn't passed through t(). */

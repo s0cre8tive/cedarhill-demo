@@ -8,6 +8,7 @@ import { Summit, SUMMIT_PAGES, type SummitPage } from '@/looks/Summit'
 import { getSermonLibrary, getUpcomingEvents } from '@/looks/summitData'
 import { getLang } from '@/lib/langServer'
 import { makeT } from '@/lib/lang'
+import { wordingFor } from '@/lib/wordingServer'
 import { getLookExtras } from '@/looks/extras'
 import { PackageBar } from '../../../PackageBar'
 import { namesOf } from '@/churches/churches'
@@ -36,7 +37,7 @@ export default async function LookSubPage({ params, searchParams }: { params: Pr
   if (!slug || !page) notFound()
   const [data, pkg, extras, sp] = await Promise.all([getHomeData(), viewPackage(), getLookExtras(), searchParams])
   const lang = await getLang()
-  const t = makeT(lang, namesOf(data.church))
+  const t = makeT(lang, namesOf(data.church), await wordingFor(data.church))
   const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library'), spanish: has(pkg, 'spanish') }
   const more = {
     sermons: page === 'sermons' && on.library ? await getSermonLibrary() : undefined,

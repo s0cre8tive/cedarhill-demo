@@ -16,6 +16,7 @@ import { Stories } from './collections/Stories'
 import { Articles } from './collections/Articles'
 import { Clips } from './collections/Clips'
 import { SiteExtras } from './globals/SiteExtras'
+import { Wording } from './globals/Wording'
 import { Leaders } from './collections/Leaders'
 import { Inbox } from './collections/Inbox'
 import { Ministries } from './collections/Ministries'
@@ -96,6 +97,8 @@ export default buildConfig({
         notifications: { Component: '@/components/admin/Notifications#Notifications', path: '/notifications' },
         // The setup questionnaire: design, logo, colors, church details, service times.
         setup: { Component: '@/components/admin/Setup#Setup', path: '/setup' },
+        // Every line of built-in wording on the site, by section, with history.
+        wording: { Component: '@/components/admin/Wording#WordingView', path: '/wording' },
       },
       afterLogin: ['@/components/admin/Brand#LoginHelp'],
     },
@@ -104,7 +107,7 @@ export default buildConfig({
     },
   },
   // Nav order = the order staff see in the side menu.
-  globals: [Brand, Announcement, ChurchInfo, SiteExtras],
+  globals: [Brand, Announcement, ChurchInfo, SiteExtras, Wording],
   collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, Users],
   // Reminders, confirmations and the Sunday Recap. Turns on when RESEND_API_KEY and EMAIL_FROM are set.
   email:

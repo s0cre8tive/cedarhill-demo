@@ -4,6 +4,8 @@ import { logGlobal } from '../lib/changeLog'
 
 export const Announcement: GlobalConfig = {
   slug: 'announcement',
+  // Every save is kept, so staff can compare with an earlier one and bring it back (the Versions tab).
+  versions: { max: 30 },
   label: 'Announcement Banner',
   admin: {
     hideAPIURL: true,

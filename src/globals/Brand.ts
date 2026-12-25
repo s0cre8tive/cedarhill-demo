@@ -31,6 +31,8 @@ const showMine: GlobalAfterChangeHook = async ({ doc }) => {
  */
 export const Brand: GlobalConfig = {
   slug: 'brand',
+  // Every save is kept, so staff can compare with an earlier one and bring it back (the Versions tab).
+  versions: { max: 30 },
   label: 'Brand & Church Details',
   admin: {
     hideAPIURL: true,

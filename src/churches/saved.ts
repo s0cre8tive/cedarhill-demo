@@ -56,6 +56,10 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
   const dash = main ? readable(main, '#FFFFFF') : base.colors.main
   // Sample wording left in place must not name the sample church: swap in this church's own names.
   const own = (text: string) => (b.name ? text.split(base.name).join(name).split(base.short).join(short).split(base.town).join(b.town?.trim() || base.town) : text)
+  // A church that has given its name never inherits the sample church's story: wording it left empty
+  // falls back to plain lines that are true of any church, until it writes its own.
+  const named = Boolean(b.name?.trim())
+  const town = b.town?.trim() || 'your community'
   const headline = [b.headline1, b.headline2].map((l) => l?.trim()).filter((l): l is string => Boolean(l))
   const paragraphs = (b.about ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
   return {
@@ -63,11 +67,21 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
     name,
     short,
     initials: initials(short),
-    town: b.town?.trim() || base.town,
+    town: b.town?.trim() || (named ? '' : base.town),
     handle: b.handle?.trim() || (b.name ? '' : base.handle),
-    headline: headline.length ? headline : base.headline.map(own),
-    lede: b.lede?.trim() || own(base.lede),
-    about: { title: b.aboutTitle?.trim() || own(base.about.title), paragraphs: paragraphs.length ? paragraphs : base.about.paragraphs.map(own) },
+    headline: headline.length ? headline : named ? ['Come as you are.', 'You’re welcome here.'] : base.headline.map(own),
+    lede: b.lede?.trim() || (named ? `${name} is a church family in ${town}. Join us this week. We’d love to meet you.` : own(base.lede)),
+    about: {
+      // 'About {short}' is a line on the Website Wording page, so the church can reword it there too.
+      title: b.aboutTitle?.trim() || (named ? 'About {short}' : own(base.about.title)),
+      paragraphs: paragraphs.length
+        ? paragraphs
+        : named
+          ? [`${name} is a church in ${town} where people of every age and background worship, grow and serve together.`, 'Whether you’ve been in church all your life or this is your first time, there’s a place for you here.']
+          : base.about.paragraphs.map(own),
+    },
+    // The sample church's selling points, founding line and numbers are facts about the sample, not about this church.
+    ...(named ? { reasons: undefined, kicker: undefined, stats: undefined } : {}),
     logo: logo
       ? { mark: mark?.url || logo.url!, onLight: logo.url!, onDark: dark?.url || undefined, tall: Boolean(logo.width && logo.height && logo.height / logo.width > 0.55) }
       : b.name

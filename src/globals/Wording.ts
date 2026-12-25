@@ -1,0 +1,43 @@
+import type { GlobalConfig } from 'payload'
+import { anyone, isStaff } from '../access'
+import { logGlobal } from '../lib/changeLog'
+
+/**
+ * The church's own version of the wording that comes with its design: section headings, intro lines,
+ * button labels, form wording, thank-you messages and the footer. Only what the church changed is kept;
+ * everything else stays as the design wrote it. Edited on the Website Wording page (/admin/wording),
+ * which lists every line in page order. Every save is kept, so an earlier version can be brought back.
+ */
+export const Wording: GlobalConfig = {
+  slug: 'wording',
+  label: 'Website Wording',
+  // Staff use the Website Wording page, not this raw record.
+  admin: { hidden: true, hideAPIURL: true, group: 'Website' },
+  access: { read: anyone, update: isStaff, readVersions: isStaff },
+  versions: { max: 60 },
+  hooks: {
+    beforeChange: [
+      ({ data, req }) => {
+        const u = req.user as { name?: string; email?: string } | null
+        // Stamped on each save so the history can say who made the change.
+        return { ...data, editedBy: u?.name || u?.email || 'Kingdom Kit' }
+      },
+    ],
+    afterChange: logGlobal('Website wording', 'wording'),
+  },
+  fields: [
+    {
+      name: 'overrides',
+      type: 'json',
+      admin: { description: 'The original line, and what this church says there.' },
+      validate: (v: unknown) => {
+        if (v == null) return true
+        if (typeof v !== 'object' || Array.isArray(v)) return 'Wording must be a list of lines.'
+        const entries = Object.entries(v as Record<string, unknown>)
+        if (entries.length > 2000) return 'Too many lines.'
+        return entries.every(([k, val]) => typeof val === 'string' && val.length <= 1200 && k.length <= 1200) || 'Each line must be text, up to 1,200 characters.'
+      },
+    },
+    { name: 'editedBy', type: 'text', admin: { readOnly: true } },
+  ],
+}
