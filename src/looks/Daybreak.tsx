@@ -4,13 +4,13 @@ import type { Look as LookDef } from './looks'
 import type { LookExtras } from './extras'
 import type { LookOn } from './Look'
 import type { Lang, T } from '@/lib/lang'
-import type { ChurchPhoto } from '@/churches/churches'
+import type { ChurchPhoto, ChurchSpotlight } from '@/churches/churches'
 import type { LibrarySermon } from './summitData'
 import { SUMMIT_PAGES, type SummitMore, type SummitPage } from './Summit'
 import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import { SummitBehaviors } from './SummitClient'
-import { DaybreakBehaviors, DaybreakNewsletter } from './DaybreakClient'
+import { DaybreakBehaviors, DaybreakNewsletter, DaybreakSignUp } from './DaybreakClient'
 import './daybreak.css'
 
 /**
@@ -25,7 +25,8 @@ import './daybreak.css'
  * SummitClient.tsx. Content comes from the church's identity (src/churches) and the back office.
  */
 export const DAYBREAK_PAGES = [...SUMMIT_PAGES, 'give'] as const
-export type DaybreakPage = SummitPage | 'give'
+/** 'spot' is a spotlight page: one big thing the church is promoting, at its own address. */
+export type DaybreakPage = SummitPage | 'give' | 'spot'
 
 type Pic = { url: string; alt: string; at?: string }
 const pic = (p: ChurchPhoto | Photo | null | undefined): Pic | null =>
@@ -94,6 +95,7 @@ export function Daybreak({
   lang,
   page = 'home',
   more = {},
+  spot,
 }: {
   look: LookDef
   data: HomeData
@@ -103,10 +105,12 @@ export function Daybreak({
   lang: Lang
   page?: DaybreakPage
   more?: SummitMore
+  /** The spotlight to show when page is 'spot'. */
+  spot?: ChurchSpotlight
 }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   const base = `/look/${look.slug}`
-  const to = (p: DaybreakPage) => (p === 'home' ? base : `${base}/${p}`)
+  const to = (p: Exclude<DaybreakPage, 'spot'>) => (p === 'home' ? base : `${base}/${p}`)
   /** A section of the home page, from any page. */
   const home = (id: string) => (page === 'home' ? `#${id}` : `${base}#${id}`)
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
@@ -136,7 +140,14 @@ export function Daybreak({
     events: eventPics[0] ?? heroes[2] ?? heroes[0] ?? null,
     new: heroes[1] ?? heroes[0] ?? null,
     give: rowPic(6),
+    spot: pic(spot?.photo) ?? heroes[0] ?? null,
   }
+  // What the church is promoting: one in the announcement bar, one in the header's featured card.
+  // A sample church's are saved with it; a church's own site uses its announcement and next event.
+  const spots = sample ? (church.spotlights ?? []) : []
+  const barSpot = spots.find((s) => s.place === 'bar')
+  const featSpot = spots.find((s) => s.place === 'featured')
+  const spotLink = (s: { slug: string } | string) => `${base}/${typeof s === 'string' ? s : s.slug}`
 
   const sunday = info.services[0]
   const city = info.cityLine.split(',')[0]
@@ -156,7 +167,7 @@ export function Daybreak({
   const eventPic = (e: { image?: Photo | null }, i: number): Pic | null =>
     eventPics.length ? eventPics[i % eventPics.length] : (pic(e.image) ?? (everything.length ? everything[i % everything.length] : null))
 
-  const nav: Array<[DaybreakPage, string]> = [
+  const nav: Array<[Exclude<DaybreakPage, 'spot'>, string]> = [
     ['new', 'New here'],
     ['sermons', 'Watch'],
     ['events', 'Events'],
@@ -449,6 +460,84 @@ export function Daybreak({
         {newsletter}
       </main>
     )
+  } else if (page === 'spot' && spot) {
+    body = (
+      <main>
+        <PageHead p="spot" label={t(spot.label)} title={t(spot.title)}>
+          {[t(spot.when), spot.where ? t(spot.where) : ''].filter(Boolean).join(' · ')}
+        </PageHead>
+        <nav className="gnav" aria-label={t('On this page')}>
+          <div className="wrap">
+            <b>{t(spot.title)}</b>
+            {spot.blocks.map((b) => (
+              <a key={b.id} href={`#${b.id}`}>
+                {t(b.title)}
+              </a>
+            ))}
+            {spot.signUp && <a href="#sign-up">{t('Sign up')}</a>}
+          </div>
+        </nav>
+        <section className="spot__intro">
+          <div className="wrap">
+            <p>{t(spot.intro)}</p>
+            {spot.signUp && (
+              <a className="btn" href="#sign-up">
+                {t(spot.signUp.button)}
+              </a>
+            )}
+          </div>
+        </section>
+        {spot.blocks.map((b, k) => (
+          <section className={k % 2 ? undefined : 'gray'} id={b.id} key={b.id}>
+            <div className="wrap">
+              <div className="head">
+                <div>
+                  <p className="eyebrow">{String(k + 1).padStart(2, '0')}</p>
+                  <h2>{t(b.title)}</h2>
+                </div>
+                {b.intro && <p className="sub">{t(b.intro)}</p>}
+              </div>
+              <div className="ways" data-n={b.items.length}>
+                {b.items.map((it) => (
+                  <div className="way" key={it.title}>
+                    {it.tag && <span className="n">{t(it.tag)}</span>}
+                    <h3>{t(it.title)}</h3>
+                    <p>{t(it.text)}</p>
+                    {it.link && (
+                      <a className="link" href={spotLink(it.link.spot)}>
+                        {t(it.link.label)}
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+              {b.note && <p className="caution">{t(b.note)}</p>}
+            </div>
+          </section>
+        ))}
+        {spot.signUp && (
+          <section className="cream" id="sign-up">
+            <div className="wrap new__g">
+              <div className="spot__why">
+                <p className="eyebrow">{t('Sign up')}</p>
+                <h2>{t(spot.signUp.title)}</h2>
+                <p className="sub">{t(spot.signUp.text)}</p>
+                {spot.signUp.points && (
+                  <ul>
+                    {spot.signUp.points.map((p) => (
+                      <li key={p}>{t(p)}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div className="formbox">
+                <DaybreakSignUp what={spot.signUp.what} button={spot.signUp.button} done={spot.signUp.done} />
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+    )
   } else if (page === 'new') {
     body = (
       <main>
@@ -499,7 +588,12 @@ export function Daybreak({
       </main>
     )
   } else {
-    const featured = events[0]
+    const next = events[0]
+    const featured = featSpot
+      ? { when: t(featSpot.when), title: t(featSpot.title), text: t(featSpot.promo), href: spotLink(featSpot), link: t('Full details') }
+      : next
+        ? { when: fmt(lang, next.date).full, title: next.title, text: next.details, href: `/events/${next.id}`, link: t('Event details') }
+        : null
     const first = ministries[0]
     const pair = ministries.slice(1, 3)
     const rest = ministries.slice(3)
@@ -578,11 +672,11 @@ export function Daybreak({
               <button className="x js-feat-x" type="button" aria-label={t('Hide featured event')}>
                 ×
               </button>
-              <small>{fmt(lang, featured.date).full}</small>
+              <small>{featured.when}</small>
               <h3>{featured.title}</h3>
-              <p>{featured.details}</p>
-              <a className="up" href={to('events')}>
-                {t('Event details')}
+              <p>{featured.text}</p>
+              <a className="up" href={featured.href}>
+                {featured.link}
               </a>
             </aside>
           )}
@@ -1050,7 +1144,12 @@ export function Daybreak({
                   <li>
                     <a href={to('events')}>{t('Calendar')}</a>
                   </li>
-                  {events.slice(0, 3).map((e) => (
+                  {spots.map((s) => (
+                    <li key={s.slug}>
+                      <a href={spotLink(s)}>{t(s.title)}</a>
+                    </li>
+                  ))}
+                  {events.slice(0, spots.length ? 2 : 3).map((e) => (
                     <li key={e.id}>
                       <a href={`/events/${e.id}`} data-pop={e.signUp ? 'event' : undefined} data-what={e.signUp ? e.title : undefined} data-id={e.signUp ? e.id : undefined}>
                         {e.title}
@@ -1150,9 +1249,16 @@ export function Daybreak({
         </div>
       </footer>
 
-      {announcement && (
+      {/* The bar does not promote a page to someone already on it. */}
+      {(barSpot ? spot?.slug !== barSpot.slug : Boolean(announcement)) && (
         <div className="annc js-annc" role="region" aria-label={t('Announcement')}>
-          {announcement.linkUrl ? <a href={announcement.linkUrl}>{announcement.message} →</a> : <span>{announcement.message}</span>}
+          {barSpot ? (
+            <a href={spotLink(barSpot)}>{t(barSpot.promo)} →</a>
+          ) : announcement?.linkUrl ? (
+            <a href={announcement.linkUrl}>{announcement.message} →</a>
+          ) : (
+            <span>{announcement?.message}</span>
+          )}
           <button type="button" className="js-annc-x" aria-label={t('Dismiss announcement')}>
             ×
           </button>

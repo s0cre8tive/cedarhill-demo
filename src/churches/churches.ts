@@ -21,6 +21,29 @@ export type ChurchPastor = { name: string; title: string; bio: string; photo?: C
 /** One "what this church is about" row: a short title, a sentence, and a photo. */
 export type ChurchReason = { title: string; text: string; photo?: ChurchPhoto }
 
+/**
+ * A page of its own for one big thing the church is promoting: a special night, a fast, a campaign.
+ * It is promoted in the announcement bar or in the header's featured card, and can carry a sign-up.
+ * Until events in the back office can hold this much (stage 2), a sample church's are saved here.
+ */
+export type ChurchSpotlight = {
+  /** Last part of the page's address: /look/daybreak/night-of-worship */
+  slug: string
+  /** Where it is promoted on the home page. */
+  place: 'bar' | 'featured'
+  /** The short line shown in the bar or the card. */
+  promo: string
+  label: string
+  title: string
+  when: string
+  where?: string
+  intro: string
+  photo?: ChurchPhoto
+  blocks: Array<{ id: string; title: string; intro?: string; items: Array<{ title: string; tag?: string; text: string; link?: { label: string; spot: string } }>; note?: string }>
+  /** Lands in the inbox as a sign-up, tagged with `what`. */
+  signUp?: { title: string; text: string; points?: string[]; what: string; button: string; done: string }
+}
+
 export type ChurchLogo = {
   /** Small square icon, cut out: dashboard corner, and beside the name when there is no full logo. */
   mark: string
@@ -75,6 +98,8 @@ export type Church = {
   photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[]; /** Three photos for designs that show a set of three. */ trio?: ChurchPhoto[]; /** Photos for a moving photo row. */ row?: ChurchPhoto[]; /** Stand-in pictures for event cards with no flyer. */ events?: ChurchPhoto[]; /** Short silent video clips for a video header, played in turn. Empty or missing: the header shows the hero photos. */ clips?: string[]; /** A still of the first clip, shown while it loads and to visitors who ask for reduced motion. */ poster?: string }
   /** A short line above the headline, for designs that have one. */
   kicker?: string
+  /** Pages for the things the church is promoting right now (see ChurchSpotlight). */
+  spotlights?: ChurchSpotlight[]
   /** Up to three big numbers for designs with a numbers strip. */
   stats?: Array<{ n: number; label: string }>
   logo: ChurchLogo
@@ -393,6 +418,109 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
         { src: '/churches/daybreak/congregation.jpg', alt: '' },
       ],
     },
+    spotlights: [
+      {
+        slug: 'night-of-worship',
+        place: 'bar',
+        promo: 'Night of Worship is Friday, January 29',
+        label: 'A night of music and prayer',
+        title: 'Night of Worship',
+        when: 'Friday, January 29, 2027 · 7:00 PM',
+        where: 'Daybreak auditorium, 500 Sunrise Parkway',
+        intro: 'An unhurried evening of music and prayer led by the full band. No sermon and no rush. It is also how we end our 21 days of prayer and fasting, together.',
+        photo: { src: '/churches/daybreak/worship.jpg', alt: 'A full room worshipping under stage lights' },
+        blocks: [
+          {
+            id: 'expect',
+            title: 'What to expect',
+            intro: 'Come as you are and stay as long as you can.',
+            items: [
+              { tag: '6:30 PM', title: 'Doors and coffee', text: 'The lobby opens early. Grab a coffee and find a seat anywhere.' },
+              { tag: '7:00 PM', title: 'Worship', text: 'About ninety minutes of music, Scripture and quiet. Sit, stand or kneel.' },
+              { tag: 'All night', title: 'Prayer', text: 'Prayer leaders stand at the front in pairs. Come forward at any point and someone will pray with you.' },
+              { tag: 'Kids', title: 'Sunrise Kids', text: 'Care for birth through 5th grade in the kids’ wing. Students join us in the room.' },
+            ],
+          },
+          {
+            id: 'leaders',
+            title: 'Prayer leaders',
+            intro: 'We need twenty people to pray with others that night. You do not need to have done it before.',
+            items: [
+              { tag: 'Wednesday, January 27 · 7:00 PM', title: 'One-hour briefing', text: 'Pastor Simone and the care team walk through how the night runs and how to pray with someone well.' },
+              { tag: 'Friday, January 29 · 6:00 PM', title: 'Arrive early', text: 'We pray together as a team before the doors open, then serve in pairs at the front.' },
+              { tag: 'After', title: 'Follow-up', text: 'The care team follows up on every request. Your part ends when the night does.' },
+            ],
+          },
+        ],
+        signUp: {
+          title: 'Be a prayer leader',
+          text: 'Tell us you are in and Pastor Simone will call you this week.',
+          points: ['Any member who loves to pray', 'One briefing and one evening', 'You always serve with a partner'],
+          what: 'Night of Worship prayer leader',
+          button: 'Count me in',
+          done: 'You’re on the prayer team for the night. Pastor Simone will call you this week.',
+        },
+      },
+      {
+        slug: 'fast',
+        place: 'featured',
+        promo: 'Three weeks to start the year with God. Here is the plan and everything you need.',
+        label: 'Church-wide fast',
+        title: '21 Days of Prayer and Fasting',
+        when: 'January 4–24, 2027',
+        intro: 'We start every year the same way: by putting God first. For three weeks the whole church prays and fasts together, and you can join in whatever way fits your life.',
+        photo: { src: '/churches/daybreak/quiet.jpg', alt: 'Hands folded in prayer over an open journal' },
+        blocks: [
+          {
+            id: 'weeks',
+            title: 'The three weeks',
+            intro: 'Each week has one focus. Sundays tie it together.',
+            items: [
+              { tag: 'Week 1 · January 4–10', title: 'Return', text: 'Clear the noise and come back to God with honest prayer.' },
+              { tag: 'Week 2 · January 11–17', title: 'Listen', text: 'Slow mornings in Scripture: one psalm and one Gospel chapter a day.' },
+              { tag: 'Week 3 · January 18–24', title: 'Go', text: 'Pray for Eastfield by name: our streets, our schools and our neighbors.' },
+            ],
+          },
+          {
+            id: 'ways',
+            title: 'Ways to fast',
+            intro: 'Pick one and keep it for all 21 days. The point is the time it frees up for prayer.',
+            items: [
+              { title: 'Daniel fast', text: 'Fruits, vegetables, whole grains and water.' },
+              { title: 'One meal', text: 'Skip one meal a day and pray during that time.' },
+              { title: 'Screens', text: 'Set down social media and streaming. A good choice for students, and for anyone who should not change how they eat.' },
+            ],
+            note: 'Talk with your doctor before changing how you eat, especially if you are pregnant, nursing, managing a health condition, or have a history of disordered eating. A fast from screens counts just as much.',
+          },
+          {
+            id: 'together',
+            title: 'Pray together',
+            items: [
+              { tag: 'Weekdays · 6:00–7:00 AM', title: 'Morning prayer', text: 'The auditorium is open before work. Come and go as you need to.' },
+              { tag: 'Wednesdays · 7:00 PM', title: 'Groups and Prayer', text: 'Midweek groups spend these three weeks praying through the week’s focus.' },
+              { tag: 'Friday, January 29 · 7:00 PM', title: 'Night of Worship', text: 'We end the fast together with an evening of music and prayer.', link: { label: 'About the night', spot: 'night-of-worship' } },
+            ],
+          },
+          {
+            id: 'resources',
+            title: 'Resources',
+            intro: 'Sign up below and all three arrive by email before January 4.',
+            items: [
+              { tag: 'Guide', title: 'Fasting guide', text: 'What to eat, what to expect each week and how to pray when it gets hard.' },
+              { tag: 'Plan', title: '21-day reading plan', text: 'One psalm and one Gospel chapter for every day of the fast.' },
+              { tag: 'Families', title: 'Dinner-table prayer cards', text: 'One question and one short prayer for each night, written for kids.' },
+            ],
+          },
+        ],
+        signUp: {
+          title: 'Get the guide and the daily prayer email',
+          text: 'One short email each morning of the fast, plus the guide, the reading plan and the family cards.',
+          what: '21 Days of Prayer and Fasting',
+          button: 'Send me the guide',
+          done: 'You’re in. The guide and the reading plan are on their way before January 4.',
+        },
+      },
+    ],
     logo: { mark: '/logos/daybreak-mark.png', onLight: '/logos/daybreak-on-light.png', onDark: '/logos/daybreak-on-dark.png', white: '/logos/daybreak-white.png', tall: true },
     colors: { main: '#B03E08', mainDeep: '#8F3206', ink: '#1F1630', accent: '#B03E08' },
   },

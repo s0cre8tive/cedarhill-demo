@@ -12,7 +12,7 @@ import { getLang } from '@/lib/langServer'
 import { makeT } from '@/lib/lang'
 import { getLookExtras } from '@/looks/extras'
 import { PackageBar } from '../../../PackageBar'
-import { namesOf } from '@/churches/churches'
+import { CHURCHES, namesOf } from '@/churches/churches'
 
 // Always show what staff saved most recently.
 export const dynamic = 'force-dynamic'
@@ -25,6 +25,9 @@ const pageOf = (slug: string | null, page: string): DaybreakPage | null => (slug
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; page: string }> }) {
   const { slug, page } = await params
   const look = asLook(slug)
+  // A spotlight page (a special night, a fast) is titled with its own name.
+  const spot = look === 'daybreak' ? CHURCHES.daybreak.spotlights?.find((s) => s.slug === page) : undefined
+  if (spot) return { title: spot.title }
   if (!look || !pageOf(look, page)) return {}
   // The site's title template adds the church's name.
   return { title: TITLES[page] }
@@ -34,9 +37,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function LookSubPage({ params, searchParams }: { params: Promise<{ slug: string; page: string }>; searchParams: Promise<{ s?: string }> }) {
   const p = await params
   const slug = asLook(p.slug)
-  const page = pageOf(slug, p.page)
-  if (!slug || !page) notFound()
   const [data, pkg, extras, sp] = await Promise.all([getHomeData(), viewPackage(), getLookExtras(), searchParams])
+  // Daybreak: a sample church's spotlight pages, saved with the church (see ChurchSpotlight).
+  const spot = slug === 'daybreak' && data.demo && data.church.slug === 'daybreak' ? data.church.spotlights?.find((s) => s.slug === p.page) : undefined
+  const page = spot ? 'spot' : pageOf(slug, p.page)
+  if (!slug || !page) notFound()
   const lang = await getLang()
   const t = makeT(lang, namesOf(data.church))
   const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library'), spanish: has(pkg, 'spanish') }
@@ -49,7 +54,7 @@ export default async function LookSubPage({ params, searchParams }: { params: Pr
   return (
     <>
       {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} />}
-      {slug === 'daybreak' ? <Daybreak {...shared} page={page} /> : slug === 'riverbend' ? <Riverbend {...shared} page={page as SummitPage} /> : <Summit {...shared} page={page as SummitPage} />}
+      {slug === 'daybreak' ? <Daybreak {...shared} page={page} spot={spot} /> : slug === 'riverbend' ? <Riverbend {...shared} page={page as SummitPage} /> : <Summit {...shared} page={page as SummitPage} />}
     </>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState, useTransition } from 'react'
-import { submitForm } from '@/app/(frontend)/actions'
+import { submitForm, submitInterest } from '@/app/(frontend)/actions'
 import { useT } from '@/lib/LangClient'
 
 /**
@@ -192,6 +192,79 @@ export function DaybreakNewsletter() {
           {error}
         </p>
       )}
+    </form>
+  )
+}
+
+/**
+ * The sign-up on a spotlight page (prayer leaders for a night, the guide for a fast). It lands in the
+ * inbox as a sign-up tagged with what the person signed up for, the same as a ministry pop-up.
+ */
+export function DaybreakSignUp({ what, button, done }: { what: string; button: string; done: string }) {
+  const t = useT()
+  const [first, setFirst] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const [started, setStarted] = useState(0)
+  const [pending, start] = useTransition()
+  useEffect(() => setStarted(Date.now()), [])
+
+  if (first !== null)
+    return (
+      <div className="form">
+        <p className="ok" role="status">
+          {first ? `${t('Thank you')}, ${first}. ` : ''}
+          {t(done)}
+        </p>
+      </div>
+    )
+  return (
+    <form
+      className="form"
+      aria-label={t(what)}
+      onSubmit={(e) => {
+        e.preventDefault()
+        setError('')
+        const fd = new FormData(e.currentTarget)
+        start(async () => {
+          const res = await submitInterest(fd)
+          if (res.ok) setFirst(res.first)
+          else setError(t(res.error))
+        })
+      }}
+    >
+      <input className="hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      <input type="hidden" name="_started" value={started || ''} />
+      <input type="hidden" name="what" value={what} />
+      <div className="two">
+        <label>
+          {t('First name')}
+          <input name="first_name" autoComplete="given-name" required maxLength={80} />
+        </label>
+        <label>
+          {t('Last name')}
+          <input name="last_name" autoComplete="family-name" maxLength={80} />
+        </label>
+      </div>
+      <label>
+        {t('Email')}
+        <input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} />
+      </label>
+      <label>
+        {t('Phone')}
+        <input name="phone" type="tel" autoComplete="tel" inputMode="tel" maxLength={40} />
+      </label>
+      <label>
+        {t('Anything we should know?')}
+        <textarea name="notes" rows={3} maxLength={1000} />
+      </label>
+      {error && (
+        <p className="err" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="btn" type="submit" disabled={pending}>
+        {pending ? t('Sending…') : t(button)}
+      </button>
     </form>
   )
 }

@@ -559,4 +559,6 @@ export const ES: Record<string, string> = {
   "in": "en",
   "on": "en",
   "{short} newsletter": "Boletín de {short}",
+  "Full details": "Todos los detalles",
+  "On this page": "En esta página",
 }
