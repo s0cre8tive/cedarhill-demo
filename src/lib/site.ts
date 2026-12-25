@@ -21,6 +21,8 @@ import { THEMES } from '../looks/theme'
 import type { ShownBlock } from '../looks/Added'
 
 export type Photo = { url: string; alt: string; caption?: string | null }
+/** One item in a header that can play video: a photo or a short clip. */
+export type HeaderMedia = { kind: 'image' | 'video'; url: string; alt: string }
 export type Service = { name: string; day?: string | null; time: string; note?: string | null }
 
 export type SiteInfo = {
@@ -80,10 +82,10 @@ export async function getSiteInfo(): Promise<{ info: SiteInfo; announcement: Ann
   // An online-only church has no street address: where an address would be, the site says it meets online and
   // names its web address, and "Get directions" (reworded in wordingServer) goes there.
   const liveLink = ci.liveLink || ''
-  const online = Boolean(church.online && liveLink)
+  const online = Boolean(church.onlineOnly && liveLink)
   const host = online ? liveLink.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '') : ''
-  const street = online ? 'We meet online' : (!saved && ci.street) || (church.online ? '' : church.street)
-  const cityLine = online ? host : (!saved && ci.cityLine) || (church.online ? '' : church.cityLine)
+  const street = online ? 'We meet online' : (!saved && ci.street) || (church.onlineOnly ? '' : church.street)
+  const cityLine = online ? host : (!saved && ci.cityLine) || (church.onlineOnly ? '' : church.cityLine)
   // A church's own site never borrows the sample phone number: left blank, it is left out.
   const phone = (!saved && ci.phone) || (church.fromSetup ? '' : church.phone)
   const digits = phone.replace(/\D/g, '')
@@ -237,7 +239,10 @@ export async function getHomeData() {
   // A church's own site never borrows a stock photo for something of its own: with no photo it gets a tile of
   // words in the church's colors. The sample churches keep their stock photos.
   const tiles = church.fromSetup ? tileColors(church.site, ownDesignColors(church.slug)) : null
-  const spot = (s: string) => photo(photos.docs.find((p) => p.spot === s))
+  const isClip = (p: { mimeType?: string | null }) => (p.mimeType ?? '').startsWith('video/')
+  const canVideo = has(await viewPackage(), 'headerVideo')
+  // A video clip can only be used by a header that plays video, so every photo spot skips clips.
+  const spot = (s: string) => photo(photos.docs.find((p) => p.spot === s && !isClip(p)))
   const gallery = photos.docs
     .filter((p) => p.spot === 'gallery')
     .slice(0, 3)
@@ -329,7 +334,7 @@ export async function getHomeData() {
       // Header slideshow: newest 3 "hero" photos, topped up with stock photos.
       heroes: [
         ...photos.docs
-          .filter((p) => p.spot === 'hero')
+          .filter((p) => p.spot === 'hero' && !isClip(p))
           .slice(0, 3)
           .map((p) => photo(p, 'large')),
         stock('hero'),
@@ -339,7 +344,18 @@ export async function getHomeData() {
         .filter((p): p is Photo => Boolean(p))
         .slice(0, 3),
       // Growth and Embark: the newest header video, on the designs whose header is one large photo.
-      heroVideo: has(await viewPackage(), 'headerVideo') && VIDEO_LOOKS.includes(church.slug) ? (photos.docs.find((p) => p.spot === 'heroVideo')?.url ?? null) : null,
+      heroVideo: canVideo && VIDEO_LOOKS.includes(church.slug) ? (photos.docs.find((p) => p.spot === 'heroVideo')?.url ?? null) : null,
+      // For designs whose header plays several pictures or clips in turn (Daybreak, Bloom, Overflow): the header
+      // video from the setup first, then the newest header uploads, photos and clips alike. Clips need Growth or Embark.
+      heroMedia: photos.docs
+        .filter((p) => (p.spot === 'hero' || p.spot === 'heroVideo') && (canVideo || !isClip(p)))
+        .sort((a, b) => Number(b.spot === 'heroVideo') - Number(a.spot === 'heroVideo'))
+        .slice(0, 5)
+        .map((p): HeaderMedia | null => {
+          const url = isClip(p) ? p.url : p.sizes?.large?.url || p.url
+          return url ? { kind: isClip(p) ? 'video' : 'image', url, alt: p.alt || '' } : null
+        })
+        .filter((m): m is HeaderMedia => Boolean(m)),
       visit: spot('visit') ?? stock('welcome', 1400),
       sermon: spot('sermon') ?? stock('bible', 1400),
       gallery: [0, 1, 2].map((i) => gallery[i] ?? galleryFallback[i]),

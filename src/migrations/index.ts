@@ -19,6 +19,9 @@ import * as migration_20261225_104624_ai_usage from './20261225_104624_ai_usage'
 import * as migration_20261225_120836_header_video from './20261225_120836_header_video';
 import * as migration_20261225_123518_own_defaults from './20261225_123518_own_defaults';
 import * as migration_20261225_132342_moving_band from './20261225_132342_moving_band';
+import * as migration_20261225_150000_hearth_look from './20261225_150000_hearth_look';
+import * as migration_20261225_160000_renew_look from './20261225_160000_renew_look';
+import * as migration_20261225_170000_mosaic_look from './20261225_170000_mosaic_look';
 
 export const migrations = [
   {
@@ -124,6 +127,21 @@ export const migrations = [
   {
     up: migration_20261225_132342_moving_band.up,
     down: migration_20261225_132342_moving_band.down,
-    name: '20261225_132342_moving_band'
+    name: '20261225_132342_moving_band',
+  },
+  {
+    up: migration_20261225_150000_hearth_look.up,
+    down: migration_20261225_150000_hearth_look.down,
+    name: '20261225_150000_hearth_look',
+  },
+  {
+    up: migration_20261225_160000_renew_look.up,
+    down: migration_20261225_160000_renew_look.down,
+    name: '20261225_160000_renew_look',
+  },
+  {
+    up: migration_20261225_170000_mosaic_look.up,
+    down: migration_20261225_170000_mosaic_look.down,
+    name: '20261225_170000_mosaic_look',
   },
 ];

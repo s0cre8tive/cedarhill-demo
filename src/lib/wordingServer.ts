@@ -30,9 +30,9 @@ const saved = async () => (await doc()).overrides
  */
 /** Built-in lines that read differently for a church with no building. The church can still reword them. */
 const ONLINE: OwnWording = { 'Get directions': 'Join us online', 'Find us': 'Join us', 'Where we meet': 'Where we meet online' }
-export const wordingFor = async (church: { fromSetup?: boolean; online?: boolean }): Promise<OwnWording> => {
+export const wordingFor = async (church: { fromSetup?: boolean; onlineOnly?: boolean }): Promise<OwnWording> => {
   if (!(pinnedPackage() || church.fromSetup)) return {}
-  return church.online ? { ...ONLINE, ...(await saved()) } : saved()
+  return church.onlineOnly ? { ...ONLINE, ...(await saved()) } : saved()
 }
 export const ownWording = cache(async (): Promise<OwnWording> => wordingFor(await currentChurch()))
 

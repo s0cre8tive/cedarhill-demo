@@ -7,8 +7,15 @@ import { asLook, lookBySlug } from '@/looks/looks'
 import { Look } from '@/looks/Look'
 import { Lantern } from '@/looks/Lantern'
 import { Meadow } from '@/looks/Meadow'
+import { Hearth } from '@/looks/Hearth'
 import { Summit } from '@/looks/Summit'
 import { Riverbend } from '@/looks/Riverbend'
+import { Daybreak } from '@/looks/Daybreak'
+import { Renew } from '@/looks/Renew'
+import { Bloom } from '@/looks/Bloom'
+import { Overflow } from '@/looks/Overflow'
+import { Anthem } from '@/looks/Anthem'
+import { Mosaic } from '@/looks/Mosaic'
 import { getLang } from '@/lib/langServer'
 import { makeT } from '@/lib/lang'
 import { wordingFor } from '@/lib/wordingServer'
@@ -30,15 +37,29 @@ export default async function LookPage({ params }: { params: Promise<{ slug: str
   return (
     <>
       {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} mine={data.church.fromSetup ? data.church.name : undefined} />}
-      {/* Lantern, Meadow, Summit and Riverbend have their own layouts. The other designs still share one (each gets its own in turn). */}
+      {/* Lantern, Meadow, Hearth, Summit, Riverbend, Daybreak, Renew, Bloom, Overflow, Anthem and Mosaic have their own layouts. */}
       {slug === 'lantern' ? (
         <Lantern look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       ) : slug === 'meadow' ? (
         <Meadow look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
+      ) : slug === 'hearth' ? (
+        <Hearth look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       ) : slug === 'summit' ? (
         <Summit look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       ) : slug === 'riverbend' ? (
         <Riverbend look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
+      ) : slug === 'daybreak' ? (
+        <Daybreak look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
+      ) : slug === 'renew' ? (
+        <Renew look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
+      ) : slug === 'bloom' ? (
+        <Bloom look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
+      ) : slug === 'overflow' ? (
+        <Overflow look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
+      ) : slug === 'mosaic' ? (
+        <Mosaic look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
+      ) : slug === 'anthem' ? (
+        <Anthem look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       ) : (
         <Look look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       )}

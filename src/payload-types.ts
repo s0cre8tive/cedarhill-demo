@@ -387,7 +387,7 @@ export interface Ministry {
   createdAt: string;
 }
 /**
- * Upload a photo and choose where it should show. The newest photo for each spot is the one people see.
+ * Upload a photo and choose where it should show. The newest photo for each spot is the one people see. A design with a video header (Daybreak) also plays short video clips: upload an MP4 or WebM and choose “Homepage header”.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
@@ -1730,10 +1730,24 @@ export interface Announcement {
 export interface ChurchInfo {
   id: number;
   /**
-   * Pick any of the nine designs and press Save. On this demo each design is its own sample church, so the name, logo and colors change with it.
+   * Pick any of the designs and press Save. On this demo each design is its own sample church, so the name, logo and colors change with it.
    */
   look?:
-    ('cedar' | 'lantern' | 'meadow' | 'summit' | 'riverbend' | 'daybreak' | 'overflow' | 'bloom' | 'anthem') | null;
+    | (
+        | 'cedar'
+        | 'lantern'
+        | 'meadow'
+        | 'hearth'
+        | 'summit'
+        | 'riverbend'
+        | 'daybreak'
+        | 'renew'
+        | 'overflow'
+        | 'bloom'
+        | 'anthem'
+        | 'mosaic'
+      )
+    | null;
   services?:
     | {
         name: string;

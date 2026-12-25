@@ -44,8 +44,8 @@ export const ChurchInfo: GlobalConfig = {
       admin: {
         isClearable: false,
         description: pinnedPackage()
-          ? 'Pick any of the nine designs. Your words, photos, events and sermons stay the same. Press Save to switch.'
-          : 'Pick any of the nine designs and press Save. On this demo each design is its own sample church, so the name, logo and colors change with it.',
+          ? 'Pick any of the designs. Your words, photos, events and sermons stay the same. Press Save to switch.'
+          : 'Pick any of the designs and press Save. On this demo each design is its own sample church, so the name, logo and colors change with it.',
       },
     },
     {

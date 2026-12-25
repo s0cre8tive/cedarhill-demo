@@ -16,7 +16,7 @@ import { BODY_FONTS, FONTS, HEADING_FONTS } from '../../churches/fonts'
 import { designBackground } from '../../churches/color-css'
 
 /** Designs with a screenshot in public/looks. Retake one after its layout changes (see claude/SETUP-RULES-DEC-25.md). */
-const SHOTS = ['cedar', 'lantern', 'meadow', 'summit', 'riverbend', 'daybreak', 'overflow', 'bloom', 'anthem']
+const SHOTS = ['cedar', 'lantern', 'meadow', 'hearth', 'summit', 'riverbend', 'daybreak', 'renew', 'overflow', 'bloom', 'anthem', 'mosaic']
 
 /**
  * /admin/setup: the questionnaire a church answers at first sign-in. Ten short screens: church name,

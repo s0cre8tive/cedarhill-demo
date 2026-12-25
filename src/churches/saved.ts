@@ -109,7 +109,7 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
       return m || a ? { main: shade, mainDeep: darken(shade, 0.18), ink: base.colors.ink, accent: a ? readable(a, '#FFFFFF') : base.colors.accent } : base.colors
     })(),
     dash: { name: b.dashName?.trim() || null, head: font(b.dashFontHead) ?? head, body: font(b.dashFontBody) ?? body },
-    online: Boolean(b.onlineOnly),
+    onlineOnly: Boolean(b.onlineOnly),
     band: b.movingBand !== false,
     fromSetup: true,
     site: main || accent || bg || ink || deep || head || body ? { main, accent, bg, ink, dark: deep, head, body } : undefined,
