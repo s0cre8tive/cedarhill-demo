@@ -5,7 +5,9 @@ import React from 'react'
 import { CHURCHES } from '../../churches/churches'
 import { LOOK_CSS } from '../../looks/css'
 import { LOOKS } from '../../looks/looks'
-import { pinnedPackage } from '../../lib/packageView'
+import { has, pinnedPackage } from '../../lib/packageView'
+import { viewPackage } from '../../lib/viewPackage'
+import { aiWriterReady } from '../../lib/aiWriter'
 import { canInviteStaff } from '../../lib/setupEndpoints'
 import { SAMPLE, STARTER_INFO } from '../../lib/starter'
 import { SetupClient, type SetupStart } from './SetupClient'
@@ -100,6 +102,7 @@ export async function Setup({ initPageResult, params, searchParams }: AdminViewS
     replaceMinistries: sampleMinistries ? ministries.docs.map((m) => m.id) : [],
     photoCounts: { hero: count('hero'), gallery: count('gallery'), visit: count('visit') },
     canInvite: role === 'admin' && canInviteStaff(),
+    canAI: has(await viewPackage(), 'aiWriter') && aiWriterReady(),
     openAt,
     looks: LOOKS.map((l) => ({
       slug: l.slug,

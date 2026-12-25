@@ -241,7 +241,7 @@ export function Meadow({ data, on, extras: x, t, lang, custom }: { look: LookDef
           </div>
         </div>
         <div>
-          <Hill fill="#2F6B3F" />
+          <Hill fill="var(--green)" />
           <div className="times">
             <ul>
               {info.services.slice(0, 3).map((s) => (
@@ -264,16 +264,16 @@ export function Meadow({ data, on, extras: x, t, lang, custom }: { look: LookDef
               <div className="peb big">{aboutPic && <img src={aboutPic.url} alt={aboutPic.alt} loading="lazy" style={at(aboutPic)} />}</div>
               <div className="peb small">{insetPic && <img src={insetPic.url} alt={insetPic.alt} loading="lazy" style={at(insetPic)} />}</div>
               <svg className="stamp" viewBox="0 0 132 132" aria-hidden="true">
-                <circle cx="66" cy="66" r="66" fill="#F9D65C" />
+                <circle cx="66" cy="66" r="66" fill="var(--sun)" />
                 <defs>
                   <path id="mw-ring" d="M66 66m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" />
                 </defs>
-                <text fontFamily="Nunito Sans,sans-serif" fontWeight="800" fontSize="10.5" fill="#1F3324">
+                <text fontFamily="var(--fb)" fontWeight="800" fontSize="10.5" fill="var(--ink)">
                   <textPath href="#mw-ring" textLength="282" lengthAdjust="spacing">
                     {stamp}
                   </textPath>
                 </text>
-                <path d="M66 44c-9 8-11 20 0 30 11-10 9-22 0-30zM66 74v16" fill="none" stroke="#2F6B3F" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M66 44c-9 8-11 20 0 30 11-10 9-22 0-30zM66 74v16" fill="none" stroke="var(--green)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <div className="about__tx">
@@ -299,7 +299,7 @@ export function Meadow({ data, on, extras: x, t, lang, custom }: { look: LookDef
               {church.reasons.slice(0, 3).map((r, i) => (
                 <li key={r.title}>
                   <i aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F3324" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       {ICONS[i % ICONS.length]}
                     </svg>
                   </i>
@@ -313,7 +313,7 @@ export function Meadow({ data, on, extras: x, t, lang, custom }: { look: LookDef
       </section>
 
       <section className="min" id="ministries">
-        <Hill fill="#E9F2DD" d={2} />
+        <Hill fill="var(--bg2)" d={2} />
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">{t('Ministries')}</p>
@@ -438,7 +438,7 @@ export function Meadow({ data, on, extras: x, t, lang, custom }: { look: LookDef
       )}
 
       <section className="steps" id="steps">
-        <Hill fill="#E9F2DD" flip />
+        <Hill fill="var(--bg2)" flip />
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">{t('Next steps')}</p>
@@ -525,7 +525,7 @@ export function Meadow({ data, on, extras: x, t, lang, custom }: { look: LookDef
 
       )}
       <footer>
-        <Hill fill="#1F3324" />
+        <Hill fill="var(--ink)" />
         <div className="wrap">
           <div className="foot">
             <div>

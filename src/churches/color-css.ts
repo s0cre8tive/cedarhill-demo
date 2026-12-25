@@ -121,6 +121,8 @@ export function roleColorCss(slug: string, site: Church['site']) {
   let ink = site.ink ? readable(site.ink, page, 4.5) : bg ? readable(d.ink, page, 4.5) : null
   if (ink && d.panel && light) ink = readable(ink, '#FFFFFF', 7)
   if (bg) out.push(...d.bgVars.map((v) => `${v}:${bg}`), `${d.bg2}:${mix(bg, ink ?? d.ink, 0.07)}`)
+  // A dark design's cards sit a step lighter than its background (Overflow).
+  if (bg && !light && d.root === '.lk') out.push(`--card:${mix(bg, '#FFFFFF', 0.09)}`)
   if (ink) out.push(...d.inkVars.map((v) => `${v}:${ink}`), `${d.muted}:${readable(mix(ink, page, 0.25), page, 4.5)}`, `${d.line}:${ink}26`)
   if (site.dark && light) {
     const deep = readable(site.dark, '#FFFFFF', 7)

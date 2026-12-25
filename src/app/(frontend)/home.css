@@ -416,7 +416,7 @@
   font-size: 26px;
 }
 .times__lead span {
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
   font-size: 14.5px;
 }
 .times ul {
@@ -449,7 +449,7 @@
 .times li small {
   font-size: 15px;
   font-weight: 600;
-  color: #e6e0ff;
+  color: color-mix(in srgb, #fff 88%, var(--violet));
 }
 
 /* About */
@@ -552,7 +552,7 @@
 .ev-card__ph {
   position: relative;
   aspect-ratio: 16 / 9;
-  background: #ddd5f6;
+  background: color-mix(in srgb, var(--violet) 20%, #fff);
 }
 .ev-card__ph img {
   width: 100%;
@@ -711,18 +711,18 @@
 .watch__by {
   margin-top: 14px !important;
   font-weight: 700;
-  color: #d9d3f2;
+  color: color-mix(in srgb, #fff 82%, var(--violet));
 }
 .watch__sum {
   margin-top: 12px !important;
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
   max-width: 48ch;
 }
 .watch__btns {
   margin-top: 28px;
 }
 .watch__soon {
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
 }
 .watch__older {
   list-style: none;
@@ -745,7 +745,7 @@
   color: #c9bcff;
 }
 .watch__older time {
-  color: #a9a2c6;
+  color: color-mix(in srgb, #fff 62%, var(--ink-2));
   font-weight: 500;
   white-space: nowrap;
 }
@@ -755,7 +755,7 @@
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   overflow: hidden;
-  background: #2e2845;
+  background: color-mix(in srgb, var(--ink-2) 86%, #fff);
 }
 .watch__art img {
   width: 100%;
@@ -946,7 +946,7 @@
 /* Footer */
 .foot {
   background: var(--ink-2);
-  color: #d9d3f2;
+  color: color-mix(in srgb, #fff 82%, var(--violet));
   padding: 72px 0 36px;
 }
 .foot__grid {
@@ -964,7 +964,7 @@
   color: #fff;
 }
 .foot__brand p {
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
   font-size: 15px;
 }
 .foot nav {
@@ -989,7 +989,7 @@
 }
 .foot__demo {
   padding-top: 24px !important;
-  color: #a9a2c6;
+  color: color-mix(in srgb, #fff 62%, var(--ink-2));
   font-size: 14px;
 }
 .foot__demo b {

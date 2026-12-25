@@ -416,7 +416,7 @@
   font-size: 26px;
 }
 .ch .times__lead span {
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
   font-size: 14.5px;
 }
 .ch .times ul {
@@ -449,7 +449,7 @@
 .ch .times li small {
   font-size: 15px;
   font-weight: 600;
-  color: #e6e0ff;
+  color: color-mix(in srgb, #fff 88%, var(--violet));
 }
 
 
@@ -552,7 +552,7 @@
 .ch .ev-card__ph {
   position: relative;
   aspect-ratio: 16 / 9;
-  background: #ddd5f6;
+  background: color-mix(in srgb, var(--violet) 20%, #fff);
 }
 .ch .ev-card__ph img {
   width: 100%;
@@ -711,18 +711,18 @@
 .ch .watch__by {
   margin-top: 14px !important;
   font-weight: 700;
-  color: #d9d3f2;
+  color: color-mix(in srgb, #fff 82%, var(--violet));
 }
 .ch .watch__sum {
   margin-top: 12px !important;
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
   max-width: 48ch;
 }
 .ch .watch__btns {
   margin-top: 28px;
 }
 .ch .watch__soon {
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
 }
 .ch .watch__older {
   list-style: none;
@@ -745,7 +745,7 @@
   color: #c9bcff;
 }
 .ch .watch__older time {
-  color: #a9a2c6;
+  color: color-mix(in srgb, #fff 62%, var(--ink-2));
   font-weight: 500;
   white-space: nowrap;
 }
@@ -755,7 +755,7 @@
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   overflow: hidden;
-  background: #2e2845;
+  background: color-mix(in srgb, var(--ink-2) 86%, #fff);
 }
 .ch .watch__art img {
   width: 100%;
@@ -946,7 +946,7 @@
 
 .ch .foot {
   background: var(--ink-2);
-  color: #d9d3f2;
+  color: color-mix(in srgb, #fff 82%, var(--violet));
   padding: 72px 0 36px;
 }
 .ch .foot__grid {
@@ -964,7 +964,7 @@
   color: #fff;
 }
 .ch .foot__brand p {
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
   font-size: 15px;
 }
 .ch .foot nav {
@@ -989,7 +989,7 @@
 }
 .ch .foot__demo {
   padding-top: 24px !important;
-  color: #a9a2c6;
+  color: color-mix(in srgb, #fff 62%, var(--ink-2));
   font-size: 14px;
 }
 .ch .foot__demo b {

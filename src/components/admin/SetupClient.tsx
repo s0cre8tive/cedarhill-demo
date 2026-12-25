@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
+import { Writer } from '../Writer'
 import { contrast, isHex, luminance, readable, textOn } from '../../churches/color'
 import { fontsFor } from '../../churches/fonts'
 import type { ChecklistItem } from '../../lib/setupChecklist'
@@ -61,6 +62,8 @@ export type SetupStart = {
   replaceMinistries: Id[]
   photoCounts: Record<Spot, number>
   canInvite: boolean
+  /** Embark with the writing helper switched on: offer "Help me write" under the text boxes. */
+  canAI: boolean
   openAt: string
   looks: LookCard[]
 }
@@ -421,6 +424,8 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
     )
   }
 
+  /** Who the helper is writing for, from what has been typed so far (the answers are not saved until the end). */
+  const church = [a.name.trim(), a.town.trim()].filter(Boolean).join(', ')
   const field = (label: string, k: keyof SetupStart, props: React.InputHTMLAttributes<HTMLInputElement> = {}, hint?: string) => (
     <label className="ch-setup__field">
       <span>{label}</span>
@@ -686,14 +691,28 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               {field('Headline, first line', 'headline1', { placeholder: 'Deep roots.' })}
               {field('Headline, second line', 'headline2', { placeholder: 'Open doors.' })}
             </div>
+            {a.canAI && (
+              <Writer
+                kind="headline"
+                about={church}
+                getText={() => [a.headline1, a.headline2].map((l) => l.trim()).filter(Boolean).join('\n')}
+                onUse={(t) => {
+                  const [one = '', ...rest] = t.split('\n').map((l) => l.trim()).filter(Boolean)
+                  set('headline1', one.slice(0, 60) as never)
+                  set('headline2', rest.join(' ').slice(0, 60) as never)
+                }}
+              />
+            )}
             <label className="ch-setup__field">
               <span>One or two sentences under the headline</span>
               <textarea rows={2} value={a.lede} onChange={(e) => set('lede', e.target.value)} placeholder="A church family in Annapolis for people who are curious, tired, hopeful or all three." />
             </label>
+            {a.canAI && <Writer kind="lede" about={church} getText={() => a.lede} onUse={(t) => set('lede', t as never)} />}
             <label className="ch-setup__field">
               <span>About your church</span>
               <textarea rows={5} value={a.about} onChange={(e) => set('about', e.target.value)} placeholder="One or two short paragraphs. Leave a blank line between them." />
             </label>
+            {a.canAI && <Writer kind="about" about={church} getText={() => a.about} onUse={(t) => set('about', t as never)} />}
           </>
         )}
 
@@ -727,6 +746,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                       <span>Short bio (two or three sentences)</span>
                       <textarea rows={3} value={l.bio} onChange={(e) => setLeader(i, { bio: e.target.value })} />
                     </label>
+                    {a.canAI && <Writer kind="bio" about={[l.name.trim(), l.title.trim(), church].filter(Boolean).join(', ')} getText={() => l.bio} onUse={(t) => setLeader(i, { bio: t })} />}
                     {leaders.length > 1 && (
                       <button type="button" className="ch-setup__add ch-setup__add--quiet" onClick={() => setLeaders((p) => p.filter((_, j) => j !== i))}>
                         Remove {l.name.trim() || 'this person'}

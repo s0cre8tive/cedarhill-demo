@@ -171,3 +171,146 @@ export function cleanPages(v: unknown): SitePage[] | string {
   }
   return out
 }
+
+/* ---------- ready-made page layouts ---------- */
+/**
+ * Seven starting points for a new page, plus a blank one (heading, menu and footer only). A layout is only a list
+ * of the same sections a church can add by hand, filled with wording to replace: lines in [square brackets]
+ * say what to write there. Every section can be edited, moved, copied or removed afterward.
+ * A page made from a layout starts out of the menu, so the bracketed wording is not in front of visitors
+ * until the church has replaced it.
+ */
+type Draft = Omit<Block, 'id'>
+export type PageLayout = { key: string; label: string; hint: string; title: string; intro: string; blocks: Draft[] }
+export const PAGE_LAYOUTS: PageLayout[] = [
+  { key: 'blank', label: 'Blank page', hint: 'Just your menu, the page name and your footer. Add sections yourself.', title: '', intro: '', blocks: [] },
+  {
+    key: 'story',
+    label: 'Our story',
+    hint: 'How the church began, who leads it, and an invitation to visit.',
+    title: 'Our story',
+    intro: 'Where we came from and where we are headed.',
+    blocks: [
+      { type: 'text', tone: 'plain', heading: 'How we began', body: '[Two or three sentences: when and how the church started, and who started it.]\n\n[One or two sentences: what the church is like today.]' },
+      { type: 'photoText', tone: 'tint', side: 'left', heading: 'Who leads us', body: '[Introduce your pastor or pastors in two or three sentences. Add a photo with “Choose a photo”.]' },
+      { type: 'text', tone: 'plain', heading: 'What we are here for', body: '[Your mission in a sentence or two, in everyday words.]' },
+      { type: 'banner', tone: 'dark', heading: 'Come and see for yourself', body: 'We would love to meet you this Sunday.', label: 'Plan a visit', link: '/visit' },
+    ],
+  },
+  {
+    key: 'beliefs',
+    label: 'What we believe',
+    hint: 'A short welcome and your beliefs as a list people can open one at a time.',
+    title: 'What we believe',
+    intro: 'The heart of our faith, in plain words.',
+    blocks: [
+      { type: 'text', tone: 'plain', heading: '', body: '[One or two sentences introducing what your church believes and why it matters to you.]' },
+      {
+        type: 'faq',
+        tone: 'plain',
+        heading: 'Our beliefs',
+        items: [
+          { q: 'God', a: '[What your church believes about God.]' },
+          { q: 'Jesus', a: '[What your church believes about Jesus.]' },
+          { q: 'The Holy Spirit', a: '[What your church believes about the Holy Spirit.]' },
+          { q: 'The Bible', a: '[What your church believes about the Bible.]' },
+          { q: 'Salvation', a: '[What your church believes about salvation.]' },
+          { q: 'The Church', a: '[What your church believes about the Church.]' },
+        ],
+      },
+      { type: 'banner', tone: 'tint', heading: 'Have a question about any of this?', body: 'We are glad to talk it through.', label: 'Ask for prayer or a conversation', link: '/prayer' },
+    ],
+  },
+  {
+    key: 'expect',
+    label: 'What to expect',
+    hint: 'For first-time guests: what a Sunday is like, with common questions answered.',
+    title: 'What to expect',
+    intro: 'Your first Sunday, start to finish.',
+    blocks: [
+      { type: 'photoText', tone: 'plain', side: 'right', heading: 'A Sunday with us', body: '[Describe a Sunday in three or four sentences: how long it lasts, what the music and message are like, and how people dress.]' },
+      {
+        type: 'faq',
+        tone: 'tint',
+        heading: 'Questions guests ask',
+        items: [
+          { q: 'Where do I park?', a: '[Where to park, and which door to use.]' },
+          { q: 'What about my kids?', a: '[What you offer for children, and how check-in works.]' },
+          { q: 'What should I wear?', a: '[What people usually wear.]' },
+          { q: 'Will I be asked to give or stand up?', a: '[Put a first-time guest at ease.]' },
+        ],
+      },
+      { type: 'banner', tone: 'dark', heading: 'Let us know you are coming', body: 'Someone will meet you at the door and show you around.', label: 'Plan a visit', link: '/visit' },
+    ],
+  },
+  {
+    key: 'ministry',
+    label: 'A ministry',
+    hint: 'One ministry in depth: who it is for, when it meets, and how to join.',
+    title: 'Kids ministry',
+    intro: '[Who this ministry is for, in a few words.]',
+    blocks: [
+      { type: 'photoText', tone: 'plain', side: 'left', heading: 'What we are about', body: '[Two or three sentences about this ministry: who it is for and what happens there.]' },
+      { type: 'text', tone: 'tint', heading: 'When and where', body: '[The day, the time and the room or address.]\n\n[Who leads it, and how to reach them.]' },
+      { type: 'faq', tone: 'plain', heading: 'Good to know', items: [{ q: '[A question people often ask]', a: '[Your answer.]' }, { q: '[Another question]', a: '[Your answer.]' }] },
+      { type: 'banner', tone: 'dark', heading: 'Ready to join in?', body: '', label: 'Get connected', link: '/connect' },
+    ],
+  },
+  {
+    key: 'missions',
+    label: 'Missions and outreach',
+    hint: 'Where you serve, in words and photos, and how people can take part.',
+    title: 'Missions and outreach',
+    intro: 'How we serve our neighbors, near and far.',
+    blocks: [
+      { type: 'text', tone: 'plain', heading: 'Why we go', body: '[Two or three sentences about why your church serves beyond its walls.]' },
+      { type: 'photoText', tone: 'tint', side: 'right', heading: 'Close to home', body: '[What you do in your own town: a food pantry, a school partnership, a shelter.]' },
+      { type: 'photoText', tone: 'plain', side: 'left', heading: 'Around the world', body: '[Where you send or support missionaries, and what they do there.]' },
+      { type: 'gallery', tone: 'plain', heading: 'From the field', photos: [] },
+      { type: 'banner', tone: 'dark', heading: 'There is a place for you in this', body: '', label: 'Serve with us', link: '/serve' },
+    ],
+  },
+  {
+    key: 'give',
+    label: 'Giving',
+    hint: 'Why you give, the ways to give, and questions people ask about it.',
+    title: 'Giving',
+    intro: 'Thank you for your generosity.',
+    blocks: [
+      { type: 'text', tone: 'plain', heading: 'Why we give', body: '[Two or three sentences about what giving makes possible at your church.]' },
+      {
+        type: 'faq',
+        tone: 'tint',
+        heading: 'Ways to give',
+        items: [
+          { q: 'Online', a: '[How to give online. Then add a “Button banner” section below with your giving link.]' },
+          { q: 'In person', a: '[Where and when to give during a service.]' },
+          { q: 'By mail', a: '[The name and address to send a check to.]' },
+        ],
+      },
+      { type: 'faq', tone: 'plain', heading: 'Questions about giving', items: [{ q: 'Is my gift tax-deductible?', a: '[Your answer, and how people get a giving statement.]' }, { q: 'Where does the money go?', a: '[Your answer.]' }] },
+    ],
+  },
+  {
+    key: 'serve',
+    label: 'Serve',
+    hint: 'The teams people can join, what each one does, and a sign-up button.',
+    title: 'Serve with us',
+    intro: 'Find your place on a team.',
+    blocks: [
+      { type: 'text', tone: 'plain', heading: 'Everyone has something to give', body: '[Two or three sentences inviting people to serve, and what it has meant to others.]' },
+      {
+        type: 'faq',
+        tone: 'tint',
+        heading: 'Teams you can join',
+        items: [
+          { q: 'Welcome team', a: '[What this team does and how much time it takes.]' },
+          { q: 'Kids', a: '[What this team does and how much time it takes.]' },
+          { q: 'Worship and tech', a: '[What this team does and how much time it takes.]' },
+          { q: '[Another team]', a: '[What this team does and how much time it takes.]' },
+        ],
+      },
+      { type: 'banner', tone: 'dark', heading: 'Ready to jump in?', body: 'Tell us what you are interested in and a leader will reach out.', label: 'Sign up to serve', link: '/serve' },
+    ],
+  },
+]

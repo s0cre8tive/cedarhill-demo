@@ -77,7 +77,7 @@
 .sm .hero .kick{color:var(--sky)}
 .sm .hero h1 span{display:block}
 .sm .hero h1 span+span{color:transparent;-webkit-text-stroke:clamp(1.5px,.16vw,2.5px) #fff;paint-order:stroke fill}
-.sm .hero p.lede{font-size:clamp(16px,2.4vh,20px);max-width:46ch;color:#DDE3EE;margin:clamp(12px,2.6vh,28px) 0 clamp(14px,3vh,32px)}
+.sm .hero p.lede{font-size:clamp(16px,2.4vh,20px);max-width:46ch;color:color-mix(in srgb,#fff 86%,var(--ink));margin:clamp(12px,2.6vh,28px) 0 clamp(14px,3vh,32px)}
 .sm .stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr) 1.5fr;background:var(--blue);clip-path:polygon(0 var(--cut),100% 0,100% 100%,0 100%);margin-top:calc(-1*var(--cut));padding-top:var(--cut)}
 .sm .stats div{padding:clamp(12px,2.6vh,24px) 28px;border-left:1px solid #ffffff40}
 .sm .stats div:first-child{border:0;padding-left:max(28px,calc((100vw - 1240px)/2 + 28px))}

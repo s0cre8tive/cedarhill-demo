@@ -17,10 +17,13 @@ export function OwnStyle({ church, colors = true }: { church: Church; colors?: b
   const href = fontHref(church.site)
   // Main and accent first, then background, text and dark sections, which win where a design shares a color.
   const css = (colors ? (COLORS[church.slug]?.(church.site) ?? '') : '') + roleColorCss(church.slug, church.site) + fontCss(church.site, root)
+  // The designs that share one layout set their text color and font on the page itself, above the wrapper where
+  // a church's choices land. Saying them again on the wrapper makes everything inside follow the church's choices.
+  const again = root === '.lk' && css ? '.lk{color:var(--ink);font-family:var(--fb);background:var(--bg)}' : ''
   return (
     <>
       {href && <link rel="stylesheet" href={href} precedence="default" />}
-      {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
+      {css && <style dangerouslySetInnerHTML={{ __html: css + again }} />}
     </>
   )
 }
