@@ -2,11 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import { contrast, isHex, luminance, readable, textOn } from '../../churches/color'
+import { fontsFor } from '../../churches/fonts'
 import type { ChecklistItem } from '../../lib/setupChecklist'
 
 type Id = string | number
 type Service = { name: string; day: string; time: string }
-type LookCard = { slug: string; name: string; tier: string; blurb: string; bg: string; main: string; accent: string; sample: string }
+type LookCard = { slug: string; name: string; tier: string; blurb: string; bg: string; main: string; accent: string; sample: string; shot: string }
 type LeaderRow = { id?: Id; name: string; title: string; bio: string; photo: string; file?: File | null }
 type MinistryRow = { id?: Id; name: string; meets: string; leaderName: string; tagline: string }
 type Spot = 'hero' | 'gallery' | 'visit'
@@ -181,12 +182,17 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const main = ownColors && isHex(a.main) ? a.main : look.main
   const accent = ownColors && isHex(a.accent) ? a.accent : look.accent
   const linkColor = readable(main, look.bg)
-  const headFont = a.fonts.head.find((f) => f.key === a.fontHead)
+  // Each design offers the fonts that suit it, and the text fonts on offer depend on the heading picked.
+  const offered = fontsFor(a.look, a.fontHead)
+  const headList = a.fonts.head.filter((f) => offered.head.includes(f.key))
+  const bodyList = a.fonts.body.filter((f) => offered.body.includes(f.key))
+  const headFont = headList.find((f) => f.key === a.fontHead)
+  const bodyFont = bodyList.find((f) => f.key === a.fontBody)
+  const setAside = [...new Set([a.fontHead && !headFont && a.fonts.head.find((f) => f.key === a.fontHead)?.label, a.fontBody && !bodyFont && a.fonts.body.find((f) => f.key === a.fontBody)?.label].filter(Boolean))]
   const lookIsDark = luminance(look.bg) < 0.4
   const bgWrongSide = isHex(a.bg) && luminance(a.bg) < 0.4 !== lookIsDark
   const pageBg = ownColors && isHex(a.bg) && !bgWrongSide ? a.bg : look.bg
   const textColor = ownColors && isHex(a.ink) ? readable(a.ink, pageBg, 4.5) : undefined
-  const bodyFont = a.fonts.body.find((f) => f.key === a.fontBody)
   const adjusted = ownColors && isHex(a.main) && linkColor.toUpperCase() !== a.main.toUpperCase()
 
   useEffect(() => {
@@ -267,8 +273,8 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         about: a.about.trim(),
         handle: a.handle.trim(),
         notifyEmail: a.notifyEmail.trim() || null,
-        fontHead: a.fontHead || null,
-        fontBody: a.fontBody || null,
+        fontHead: (fontsFor(a.look).head.includes(a.fontHead) && a.fontHead) || null,
+        fontBody: (fontsFor(a.look, a.fontHead).body.includes(a.fontBody) && a.fontBody) || null,
         bg: ownColors && isHex(a.bg) ? a.bg.toUpperCase() : null,
         ink: ownColors && isHex(a.ink) ? a.ink.toUpperCase() : null,
         dark: ownColors && isHex(a.dark) ? a.dark.toUpperCase() : null,
@@ -476,20 +482,26 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
 
         {key === 'design' && (
           <>
-            <p className="ch-setup__lead">Every design shows the same content, so you can switch later without losing anything.</p>
+            <p className="ch-setup__lead">Each picture is the design’s sample site. Every design shows the same content, so you can switch later without losing anything.</p>
             <div className="ch-setup__looks" role="radiogroup" aria-label="Design">
               {a.looks.map((l) => (
                 <div key={l.slug} className={l.slug === a.look ? 'is-on' : ''}>
                   <button type="button" role="radio" aria-checked={l.slug === a.look} onClick={() => set('look', l.slug)}>
-                    <span className="ch-setup__swatch" style={{ background: l.bg }}>
-                      <i style={{ background: l.main }} />
-                      <i style={{ background: l.accent }} />
-                    </span>
+                    {l.shot ? (
+                      <span className="ch-setup__shot">
+                        <img src={l.shot} alt={`The ${l.name} design: ${l.sample}`} loading="lazy" width={766} height={392} />
+                      </span>
+                    ) : (
+                      <span className="ch-setup__swatch" style={{ background: l.bg }}>
+                        <i style={{ background: l.main }} />
+                        <i style={{ background: l.accent }} />
+                      </span>
+                    )}
                     <b>{l.name}</b>
                     <small>{l.blurb}</small>
                   </button>
                   <a href={`/look/${l.slug}`} target="_blank" rel="noopener">
-                    See the sample
+                    Open the full sample
                   </a>
                 </div>
               ))}
@@ -564,9 +576,9 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               {(['fontHead', 'fontBody'] as const).map((k) => (
                 <label key={k} className="ch-setup__field">
                   <span>{k === 'fontHead' ? 'Heading font' : 'Text font (paragraphs, menus, buttons)'}</span>
-                  <select value={a[k]} onChange={(e) => set(k, e.target.value)}>
+                  <select value={(k === 'fontHead' ? headFont : bodyFont) ? a[k] : ''} onChange={(e) => set(k, e.target.value)}>
                     <option value="">Keep the {look.name} font</option>
-                    {a.fonts[k === 'fontHead' ? 'head' : 'body'].map((f) => (
+                    {(k === 'fontHead' ? headList : bodyList).map((f) => (
                       <option key={f.key} value={f.key}>
                         {f.label}
                       </option>
@@ -575,6 +587,10 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                 </label>
               ))}
             </div>
+            <p className="ch-setup__fine">
+              {setAside.length > 0 && `${setAside.join(' and ')} ${setAside.length === 1 ? 'is' : 'are'} not offered with this design and heading, so ${setAside.length === 1 ? 'it is' : 'they are'} set aside. `}
+              The list changes with your design and with the heading you pick, so every choice here looks right together.
+            </p>
             {(headFont || bodyFont) && (
               <>
                 <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${[headFont, bodyFont].filter((f): f is FontPick => Boolean(f)).map((f) => `family=${f.google}`).join('&')}&display=swap`} />

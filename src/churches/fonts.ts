@@ -54,3 +54,39 @@ export function fontCss(site: Picked, root: string) {
   if (body) out.push(`--fb:${body}`)
   return out.length ? `${root}{${out.join(';')}}` : ''
 }
+
+/**
+ * Guard rails: which fonts each design offers. A font is held back where it would fight the design.
+ *  - Designs that set headings in capitals (Cedar, Lantern, Summit, Overflow, Anthem) leave out the two reading
+ *    serifs, Lora and Merriweather, for headings: their shapes are drawn for sentences and go weak in all capitals.
+ *  - The bold, modern designs (Summit, Overflow, Bloom, Anthem) keep paragraphs in a sans-serif.
+ *  - Meadow's rounded, friendly headings leave out the narrow Oswald.
+ * And one pairing rule for every design: with a serif heading, paragraphs are a sans-serif or that same serif,
+ * because two different serifs side by side look like a mistake.
+ * To loosen or tighten a design, change its line in HELD_BACK.
+ */
+const HELD_BACK: Record<string, { head?: string[]; body?: string[] }> = {
+  cedar: { head: ['lora', 'merriweather'] },
+  lantern: { head: ['lora', 'merriweather'] },
+  meadow: { head: ['oswald'] },
+  summit: { head: ['lora', 'merriweather'], body: ['lora', 'merriweather'] },
+  overflow: { head: ['lora', 'merriweather'], body: ['lora', 'merriweather'] },
+  bloom: { body: ['lora', 'merriweather'] },
+  anthem: { head: ['lora', 'merriweather'], body: ['lora', 'merriweather'] },
+}
+
+/** The fonts offered for a design, given the heading font picked so far (for the pairing rule). */
+export function fontsFor(slug: string, head?: string | null) {
+  const held = HELD_BACK[slug] ?? {}
+  const heads = HEADING_FONTS.filter((k) => !held.head?.includes(k))
+  const picked = head && heads.includes(head) ? head : null
+  const bodies = BODY_FONTS.filter((k) => !held.body?.includes(k) && !(picked && FONTS[picked].kind === 'serif' && FONTS[k].kind === 'serif' && k !== picked))
+  return { head: heads, body: bodies }
+}
+
+/** A saved choice that the design does not offer is ignored, so switching designs can never leave a clashing font behind. */
+export function fittingFonts(slug: string, head?: string | null, body?: string | null) {
+  const h = head && fontsFor(slug).head.includes(head) ? head : null
+  const b = body && fontsFor(slug, h).body.includes(body) ? body : null
+  return { head: h, body: b }
+}

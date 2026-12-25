@@ -85,7 +85,7 @@ export const Brand: GlobalConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'fontHead', label: 'Heading font', type: 'select', options: fontOptions(HEADING_FONTS), admin: { width: '50%', description: 'Leave empty to keep the font your design came with.' } },
+            { name: 'fontHead', label: 'Heading font', type: 'select', options: fontOptions(HEADING_FONTS), admin: { width: '50%', description: 'Leave empty to keep the font your design came with. A font your design does not offer is set aside; the setup shows the list for your design.' } },
             { name: 'fontBody', label: 'Text font', type: 'select', options: fontOptions(BODY_FONTS), admin: { width: '50%', description: 'Paragraphs, menus and buttons.' } },
           ],
         },

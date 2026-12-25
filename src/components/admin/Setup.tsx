@@ -12,6 +12,9 @@ import { SetupClient, type SetupStart } from './SetupClient'
 import { BODY_FONTS, FONTS, HEADING_FONTS } from '../../churches/fonts'
 import { designBackground } from '../../churches/color-css'
 
+/** Designs with a screenshot in public/looks. Retake one after its layout changes (see claude/SETUP-RULES-DEC-25.md). */
+const SHOTS = ['cedar', 'lantern', 'meadow', 'summit', 'riverbend', 'daybreak', 'overflow', 'bloom', 'anthem']
+
 /**
  * /admin/setup: the questionnaire a church answers at first sign-in. Ten short screens: church name,
  * design, logo, colors, where and when, homepage words, pastors, ministries, photos, and links
@@ -108,6 +111,8 @@ export async function Setup({ initPageResult, params, searchParams }: AdminViewS
       main: token(l.slug, 'acc') ?? CHURCHES[l.slug].colors.main,
       accent: token(l.slug, 'hi') ?? CHURCHES[l.slug].colors.accent,
       sample: CHURCHES[l.slug].name,
+      // A screenshot of the design's sample site (public/looks/<slug>.jpg). Designs without one yet show their colors.
+      shot: SHOTS.includes(l.slug) ? `/looks/${l.slug}.jpg` : '',
     })),
   }
 

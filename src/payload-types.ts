@@ -1560,7 +1560,7 @@ export interface Brand {
    */
   dark?: string | null;
   /**
-   * Leave empty to keep the font your design came with.
+   * Leave empty to keep the font your design came with. A font your design does not offer is set aside; the setup shows the list for your design.
    */
   fontHead?:
     | (

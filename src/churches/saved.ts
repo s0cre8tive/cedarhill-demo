@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import { darken, isHex, readable } from './color'
 import type { Church } from './churches'
-import { FONTS } from './fonts'
+import { FONTS, fittingFonts } from './fonts'
 
 /** The Brand & Church Details answers, as stored in the back office. */
 export type SavedBrand = {
@@ -67,8 +67,8 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
   const hexOf = (v?: string | null) => (isHex(v) ? v!.trim().toUpperCase() : null)
   const [bg, ink, deep, dashMain, dashAccent] = [b.bg, b.ink, b.dark, b.dashMain, b.dashAccent].map(hexOf)
   const font = (k?: string | null) => (k && FONTS[k] ? k : null)
-  const head = b.fontHead && FONTS[b.fontHead] ? b.fontHead : null
-  const body = b.fontBody && FONTS[b.fontBody] ? b.fontBody : null
+  // Only fonts this design offers (see fontsFor): a choice made for another design is set aside, not shown.
+  const { head, body } = fittingFonts(base.slug, b.fontHead, b.fontBody)
   // The dashboard puts white text on the main color and uses it for links on white, so it has to be dark enough.
   // Sample wording left in place must not name the sample church: swap in this church's own names.
   const own = (text: string) => (b.name ? text.split(base.name).join(name).split(base.short).join(short).split(base.town).join(b.town?.trim() || base.town) : text)

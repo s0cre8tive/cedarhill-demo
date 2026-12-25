@@ -56,6 +56,8 @@ export function riverbendColorCss(site: Church['site']) {
     const teal = readable(site.main, '#F2F6F5')
     out.push(`--teal:${teal}`, `--teal2:${darken(teal, 0.2)}`, `--deep:${deep}`)
   }
+  // The tinted shade laid over the header photos follows the main color.
+  if (site.main) out.push(`--shade:${darken(deep, 0.55)}`)
   if (site.accent) out.push(`--rust:${readable(site.accent, '#F2F6F5')}`, `--peach:${readable(site.accent, deep, 7)}`)
   return out.length ? `.rb{${out.join(';')}}` : ''
 }
@@ -117,6 +119,8 @@ export function roleColorCss(slug: string, site: Church['site']) {
     // Where one color is both text and panels, the text choice wins; the dark choice still sets any second dark shade.
     out.push(...d.darkVars.filter((v) => !(ink && d.inkVars.includes(v))).map((v, i) => `${v}:${i ? mix(deep, '#FFFFFF', 0.08) : deep}`))
     if (slug === 'lantern') out.push(`--navy2:${mix(deep, '#FFFFFF', 0.1)}`)
+    // The tinted shade over header photos follows the dark choice (Riverbend, Summit).
+    if (slug === 'riverbend' || slug === 'summit') out.push(`--shade:${darken(deep, 0.5)}`)
     if (d.root === '.lk') out.push(`--on-dark:#FFFFFF`)
   }
   return out.length ? `${d.root}{${out.join(';')}}` : ''
