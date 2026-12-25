@@ -7,6 +7,9 @@ import type { Lang, T } from '@/lib/lang'
 import type { ChurchPhoto } from '@/churches/churches'
 import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
+import { OwnStyle } from './OwnStyle'
+import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
 import './hearth.css'
 
 /**
@@ -84,10 +87,10 @@ const Em = ({ text, word }: { text: string; word: string }) => {
 }
 const lastWord = (s: string) => s.replace(/[.!?…]+$/, '').split(/\s+/).pop() ?? ''
 
-export function Hearth({ data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
+export function Hearth({ data, on, extras: x, t, lang, custom }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; /** A page the church added: drawn with this design's menu and footer. */ custom?: OwnPageParts }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
-  const sample = demo && church.slug !== 'cedar'
+  const sample = demo && church.slug !== 'cedar' && !church.fromSetup
   const saved = sample ? church.photos : undefined
   const heroes = pics(saved?.heroes.length ? saved.heroes : photos.heroes)
   const everything = pics([...photos.heroes, ...photos.gallery, ...ministries.map((m) => m.photo)])
@@ -174,21 +177,7 @@ export function Hearth({ data, on, extras: x, t, lang }: { look: LookDef; data: 
     return <Em text={text} word={lang === 'es' ? lastWord(text) : (word ?? lastWord(text))} />
   }
 
-  return (
-    <div className="he">
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-      <link rel="stylesheet" href={LOOK_FONTS.hearth} precedence="default" />
-
-      {announcement && (
-        <div className="ann" role="region" aria-label={t('Announcement')}>
-          {announcement.message}
-          {announcement.linkUrl && <a href={announcement.linkUrl}>{t(announcement.linkText || 'Details')}</a>}
-        </div>
-      )}
-
-      <section className="hero" id="top" aria-label={t('Welcome')}>
-        {heroes[0] && <img src={heroes[0].url} alt="" style={at(heroes[0])} />}
+  const menu = (
         <header className="nav">
           <a className="logo" href="/" aria-label={`${church.name} ${t('home')}`}>
             {logo ? <img src={logo} alt={church.name} /> : <b className="wordmark">{church.name}</b>}
@@ -197,6 +186,11 @@ export function Hearth({ data, on, extras: x, t, lang }: { look: LookDef; data: 
             {nav.map(([href, label]) => (
               <a key={href} href={href}>
                 {t(label)}
+              </a>
+            ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
               </a>
             ))}
             {info.givingLink && (
@@ -219,6 +213,36 @@ export function Hearth({ data, on, extras: x, t, lang }: { look: LookDef; data: 
             </svg>
           </button>
         </header>
+  )
+
+  return (
+    <div className="he">
+      <OwnStyle church={church} />
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+      <link rel="stylesheet" href={LOOK_FONTS.hearth} precedence="default" />
+
+      {announcement && (
+        <div className="ann" role="region" aria-label={t('Announcement')}>
+          {announcement.message}
+          {announcement.linkUrl && <a href={announcement.linkUrl}>{t(announcement.linkText || 'Details')}</a>}
+        </div>
+      )}
+
+      {custom ? (
+        <>
+          {/* A page the church added: the menu on the design's dark panel, then the page. */}
+          <div className="he-own">{menu}</div>
+          <main>
+            <OwnHead title={custom.title} intro={custom.intro} />
+            {custom.body}
+          </main>
+        </>
+      ) : (
+      <Sections plan={data.plan}>
+      <section className="hero" id="top" aria-label={t('Welcome')}>
+        {heroes[0] && <img src={heroes[0].url} alt="" style={at(heroes[0])} />}
+        {menu}
         <div className="hero__in">
           <h1>
             {lines.map((l, i) => (
@@ -462,6 +486,8 @@ export function Hearth({ data, on, extras: x, t, lang }: { look: LookDef; data: 
           <LanternVisitForm services={serviceOptions} />
         </div>
       </section>
+      </Sections>
+      )}
 
       <footer>
         <div className="wrap">

@@ -1,10 +1,10 @@
 import React from 'react'
 import type { Church } from '../churches/churches'
-import { cedarColorCss, lanternColorCss, meadowColorCss, riverbendColorCss, roleColorCss, summitColorCss } from '../churches/color-css'
+import { anthemColorCss, bloomColorCss, cedarColorCss, daybreakColorCss, hearthColorCss, lanternColorCss, meadowColorCss, mosaicColorCss, overflowColorCss, renewColorCss, riverbendColorCss, roleColorCss, summitColorCss } from '../churches/color-css'
 import { fontCss, fontHref } from '../churches/fonts'
 
-const ROOT: Record<string, string> = { cedar: '.ch', lantern: '.ln', meadow: '.mw', summit: '.sm', riverbend: '.rb' }
-const COLORS: Record<string, (site: Church['site']) => string> = { cedar: cedarColorCss, lantern: lanternColorCss, meadow: meadowColorCss, summit: summitColorCss, riverbend: riverbendColorCss }
+const ROOT: Record<string, string> = { cedar: '.ch', lantern: '.ln', meadow: '.mw', summit: '.sm', riverbend: '.rb', hearth: '.he', daybreak: '.db', renew: '.rn', overflow: '.ov', bloom: '.bl', anthem: '.an', mosaic: '.mo' }
+const COLORS: Record<string, (site: Church['site']) => string> = { cedar: cedarColorCss, lantern: lanternColorCss, meadow: meadowColorCss, summit: summitColorCss, riverbend: riverbendColorCss, hearth: hearthColorCss, daybreak: daybreakColorCss, renew: renewColorCss, overflow: overflowColorCss, bloom: bloomColorCss, anthem: anthemColorCss, mosaic: mosaicColorCss }
 
 /**
  * A church's own colors and fonts, laid over its design (Brand & Church Details). Goes first inside a

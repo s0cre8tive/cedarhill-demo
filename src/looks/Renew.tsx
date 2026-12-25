@@ -11,6 +11,9 @@ import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import { SummitBehaviors } from './SummitClient'
 import { DaybreakNewsletter } from './DaybreakClient'
 import { RenewBehaviors } from './RenewClient'
+import { OwnStyle } from './OwnStyle'
+import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
 import './renew.css'
 
 /**
@@ -84,7 +87,10 @@ export function Renew({
   page = 'home',
   item,
   more = {},
+  custom,
 }: {
+  /** A page the church added: drawn with this design's menu and footer. */
+  custom?: OwnPageParts
   look: LookDef
   data: HomeData
   on: LookOn
@@ -100,7 +106,7 @@ export function Renew({
   const base = `/look/${look.slug}`
   const to = (p: string) => (p === 'home' ? base : `${base}/${p}`)
   // On the demo, a sample church shows what is saved with it. A church's own site shows what staff entered.
-  const sample = demo && church.slug !== 'cedar'
+  const sample = demo && church.slug !== 'cedar' && !church.fromSetup
   const saved = sample ? church.photos : undefined
   const campuses = sample ? (church.campuses ?? []) : []
   const tiles = sample ? (church.tiles ?? []) : []
@@ -549,9 +555,16 @@ export function Renew({
   const mapOf = (street: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(street)}`
 
   let body: React.ReactNode
-  if (page === 'home') {
+  if (custom) {
     body = (
       <>
+        <OwnHead title={custom.title} intro={custom.intro} />
+        {custom.body}
+      </>
+    )
+  } else if (page === 'home') {
+    body = (
+      <Sections plan={data.plan}>
         <Promos />
         <section className="hero" aria-label={t('Welcome')}>
           {heroes[0] && <img src={heroes[0].url} alt={heroes[0].alt} style={at(heroes[0])} />}
@@ -666,7 +679,7 @@ export function Renew({
             </a>
           </div>
         </section>
-      </>
+      </Sections>
     )
   } else if (page === 'about') {
     body = (
@@ -1353,6 +1366,12 @@ export function Renew({
           {t(label)}
         </a>
       ))}
+      {/* Pages the church added and chose to list in the menu. */}
+      {data.pages.map((p) => (
+        <a key={p.slug} href={`/${p.slug}`}>
+          {p.title}
+        </a>
+      ))}
       {on.spanish && (
         <a className="lang" href={lang === 'es' ? '?lang=en' : '?lang=es'} lang={lang === 'es' ? 'en' : 'es'}>
           {lang === 'es' ? 'English' : 'Español'}
@@ -1362,6 +1381,7 @@ export function Renew({
   )
   return (
     <div className="rn">
+      <OwnStyle church={church} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.renew} precedence="default" />

@@ -11,6 +11,13 @@ import { Lantern } from '@/looks/Lantern'
 import { Meadow } from '@/looks/Meadow'
 import { Summit } from '@/looks/Summit'
 import { Riverbend } from '@/looks/Riverbend'
+import { Hearth } from '@/looks/Hearth'
+import { Daybreak } from '@/looks/Daybreak'
+import { Renew } from '@/looks/Renew'
+import { Overflow } from '@/looks/Overflow'
+import { Bloom } from '@/looks/Bloom'
+import { Anthem } from '@/looks/Anthem'
+import { Mosaic } from '@/looks/Mosaic'
 import { getLookExtras } from '@/looks/extras'
 import { getLang } from '@/lib/langServer'
 import { makeT } from '@/lib/lang'
@@ -65,6 +72,20 @@ export default async function OwnPage({ params }: { params: Promise<{ page: stri
         <Summit {...shared} />
       ) : slug === 'riverbend' ? (
         <Riverbend {...shared} />
+      ) : slug === 'hearth' ? (
+        <Hearth {...shared} />
+      ) : slug === 'daybreak' ? (
+        <Daybreak {...shared} />
+      ) : slug === 'renew' ? (
+        <Renew {...shared} />
+      ) : slug === 'overflow' ? (
+        <Overflow {...shared} />
+      ) : slug === 'bloom' ? (
+        <Bloom {...shared} />
+      ) : slug === 'anthem' ? (
+        <Anthem {...shared} />
+      ) : slug === 'mosaic' ? (
+        <Mosaic {...shared} />
       ) : (
         <Look {...shared} />
       )}

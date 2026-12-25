@@ -9,6 +9,12 @@
 .mw .kkx{--x-acc:var(--green);--x-btn:var(--btn,var(--green));--x-on-btn:var(--on-btn,#fff);--x-tint:var(--bg2);--x-dark:var(--ink);--x-r:32px}
 .sm .kkx{--x-acc:var(--blue);--x-btn:var(--btn,var(--blue));--x-on-btn:var(--on-btn,#fff);--x-tint:var(--bg2);--x-dark:var(--ink);--x-r:0px;--x-rb:0px;--x-max:1240px}
 .rb .kkx{--x-acc:var(--teal);--x-btn:var(--btn,var(--teal));--x-on-btn:var(--on-btn,#fff);--x-tint:var(--bg2);--x-dark:var(--deep);--x-r:10px}
+.he .kkx{--x-acc:var(--clay);--x-btn:var(--clay);--x-tint:var(--cream);--x-dark:var(--ink);--x-r:14px;--fb:var(--f)}
+.db .kkx{--x-acc:var(--acc);--x-btn:var(--black);--x-tint:var(--gray);--x-dark:var(--black);--x-r:var(--r);--x-rb:0px;--x-max:1240px}
+.ov .kkx{--x-acc:var(--pinkd);--x-btn:var(--pinkd);--x-tint:color-mix(in srgb,var(--paper) 86%,var(--ink));--x-dark:var(--ink3);--x-on-dark:var(--fg);--x-r:var(--r);--x-rb:0px;--fb:var(--f)}
+.bl .kkx{--x-acc:var(--plum);--x-btn:var(--orange);--x-tint:var(--bg2);--x-dark:var(--deep);--x-r:var(--r);--fb:var(--f)}
+.an .kkx{--x-acc:var(--k);--x-btn:var(--k);--x-tint:var(--paper);--x-dark:var(--k);--x-r:0px;--x-rb:0px;--fb:var(--f)}
+.rn .kkx,.mo .kkx{--x-acc:var(--acc2,var(--acc));--x-btn:var(--acc);--x-on-btn:var(--on-acc,#fff);--x-tint:var(--bg2);--x-dark:var(--dark);--x-on-dark:var(--on-dark,#fff);--x-r:var(--r,12px);--x-rb:var(--rb,999px)}
 .lk .kkx{--x-acc:var(--acc2,var(--acc));--x-btn:var(--acc);--x-on-btn:var(--on-acc,#fff);--x-tint:var(--bg2);--x-dark:var(--dark);--x-on-dark:var(--on-dark,#fff);--x-r:var(--r,12px);--x-rb:var(--rb,999px)}
 
 .kkx.kkx{padding:clamp(56px,8vw,96px) 0;margin:0;position:relative;clip-path:none;transform:none}
@@ -79,7 +85,7 @@
 .kkx.kkx-head h1{margin:0;color:inherit;font-family:var(--fd,inherit);font-size:clamp(38px,6.4vw,84px);line-height:1.02;text-wrap:balance}
 .kkx.kkx-head p{margin:18px 0 0;color:inherit;opacity:.86;font-size:clamp(17px,1.6vw,20px);max-width:60ch}
 /* Designs whose menu sits above the page (not over it) need no room for it. */
-.ln .kkx.kkx-head,.mw .kkx.kkx-head,.sm .kkx.kkx-head,.rb .kkx.kkx-head,.lk .kkx.kkx-head{padding-top:clamp(56px,8vw,104px)}
+.ln .kkx.kkx-head,.mw .kkx.kkx-head,.sm .kkx.kkx-head,.rb .kkx.kkx-head,.rn .kkx.kkx-head,.mo .kkx.kkx-head,.bl .kkx.kkx-head,.an .kkx.kkx-head,.lk .kkx.kkx-head{padding-top:clamp(56px,8vw,104px)}
 .lk:has(.nav--over) .kkx.kkx-head{padding-top:clamp(120px,15vw,180px)}
 .ch .kkx-head h1,.sm .kkx-head h1{text-transform:uppercase}
 .ch .kkx-head h1{font-weight:400}

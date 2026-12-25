@@ -50,17 +50,18 @@ export function fontCss(site: Picked, root: string) {
   const head = site?.head && FONTS[site.head]?.css
   const body = site?.body && FONTS[site.body]?.css
   const out: string[] = []
-  if (head) out.push(`--fd:${head}`, ...(root === '.ln' ? [`--wide:${head}`, `--caps:${head}`] : []))
-  if (body) out.push(`--fb:${body}`)
+  // Bloom names its heading font --fh; Hearth, Overflow, Bloom and Anthem name their text font --f.
+  if (head) out.push(`--fd:${head}`, ...(root === '.ln' ? [`--wide:${head}`, `--caps:${head}`] : []), ...(root === '.bl' ? [`--fh:${head}`] : []))
+  if (body) out.push(`--fb:${body}`, ...(['.he', '.ov', '.bl', '.an'].includes(root) ? [`--f:${body}`] : []))
   return out.length ? `${root}{${out.join(';')}}` : ''
 }
 
 /**
  * Guard rails: which fonts each design offers. A font is held back where it would fight the design.
- *  - Designs that set headings in capitals (Cedar, Lantern, Summit, Overflow, Anthem) leave out the two reading
+ *  - Designs that set headings in capitals (Cedar, Lantern, Summit, Daybreak, Renew, Overflow, Anthem) leave out the two reading
  *    serifs, Lora and Merriweather, for headings: their shapes are drawn for sentences and go weak in all capitals.
- *  - The bold, modern designs (Summit, Overflow, Bloom, Anthem) keep paragraphs in a sans-serif.
- *  - Meadow's rounded, friendly headings leave out the narrow Oswald.
+ *  - The bold, modern designs (Summit, Renew, Overflow, Bloom, Anthem, Mosaic) keep paragraphs in a sans-serif.
+ *  - Meadow's and Mosaic's rounded, friendly headings leave out the narrow Oswald.
  * And one pairing rule for every design: with a serif heading, paragraphs are a sans-serif or that same serif,
  * because two different serifs side by side look like a mistake.
  * To loosen or tighten a design, change its line in HELD_BACK.
@@ -73,6 +74,9 @@ const HELD_BACK: Record<string, { head?: string[]; body?: string[] }> = {
   overflow: { head: ['lora', 'merriweather'], body: ['lora', 'merriweather'] },
   bloom: { body: ['lora', 'merriweather'] },
   anthem: { head: ['lora', 'merriweather'], body: ['lora', 'merriweather'] },
+  daybreak: { head: ['lora', 'merriweather'] },
+  renew: { head: ['lora', 'merriweather'], body: ['lora', 'merriweather'] },
+  mosaic: { head: ['oswald'], body: ['lora', 'merriweather'] },
 }
 
 /** The fonts offered for a design, given the heading font picked so far (for the pairing rule). */

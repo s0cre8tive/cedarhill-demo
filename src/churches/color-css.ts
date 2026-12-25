@@ -82,6 +82,51 @@ export function summitColorCss(site: Church['site']) {
   return out.length ? `.sm{${out.join(';')}}` : ''
 }
 
+/** Hearth: the main color takes the clay of the buttons and links; the accent takes the warm tan that glows on the dark panels. */
+export function hearthColorCss(site: Church['site']) {
+  if (!site) return ''
+  const out: string[] = []
+  if (site.main) out.push(`--clay:${readable(site.main, '#FFFCF8')}`)
+  if (site.accent) out.push(`--tan:${readable(site.accent, '#2B1D16', 5)}`)
+  return out.length ? `.he{${out.join(';')}}` : ''
+}
+/** Daybreak is black, cream and white: the main color takes its small labels and links, the accent its warm highlight on black. */
+export function daybreakColorCss(site: Church['site']) {
+  if (!site) return ''
+  const out: string[] = []
+  if (site.main) out.push(`--acc:${readable(site.main, '#FFFFFF')}`)
+  const warm = site.accent ?? site.main
+  if (warm) out.push(`--amber:${readable(warm, '#111111', 6)}`)
+  return out.length ? `.db{${out.join(';')}}` : ''
+}
+/** Overflow is dark: the main color takes the pink (brightened until it reads on the dark panels, deepened for the light frame); the accent takes the orange. */
+export function overflowColorCss(site: Church['site']) {
+  if (!site) return ''
+  const out: string[] = []
+  if (site.main) out.push(`--pink:${readable(site.main, '#0D0B14')}`, `--pinkd:${readable(site.main, '#E9E6F0')}`)
+  if (site.accent) out.push(`--orange:${readable(site.accent, '#0D0B14', 6)}`)
+  return out.length ? `.ov{${out.join(';')}}` : ''
+}
+/** Bloom: the main color takes the cobalt bars and panels; the accent takes the pink buttons, and a pale tint of it takes the yellow highlight. */
+export function bloomColorCss(site: Church['site']) {
+  if (!site) return ''
+  const out: string[] = []
+  const plum = site.main ? readable(site.main, '#FFFFFF', 5) : '#3244BE'
+  if (site.main) out.push(`--plum:${plum}`, `--plum2:${darken(plum, 0.2)}`, `--deep:${plum}`)
+  if (site.accent) out.push(`--orange:${readable(site.accent, '#FFFFFF')}`, `--amber:${readable(mix(site.accent, '#FFFFFF', 0.55), plum)}`)
+  return out.length ? `.bl{${out.join(';')}}` : ''
+}
+/** Anthem is black, white and one bright color: the main color (or the accent, with no main) is that color, brightened until black words read on it. */
+export function anthemColorCss(site: Church['site']) {
+  if (!site) return ''
+  const bright = site.main ?? site.accent
+  return bright ? `.an{--y:${readable(bright, '#111111', 7)}}` : ''
+}
+/** Renew and Mosaic name their colors the way the shared layout does. */
+const namedColorCss = (root: string, bg: string) => (site: Church['site']) => siteColorCss(site, bg).replace('.lk{', `${root}{`)
+export const renewColorCss = namedColorCss('.rn', '#FFFFFF')
+export const mosaicColorCss = namedColorCss('.mo', '#FFFBF2')
+
 /**
  * Background, text and dark-section colors. Each design names these differently, and in some the text color
  * is also the color of the dark panels (`panel`), so one choice has to work as both.
@@ -93,7 +138,17 @@ const ROLES: Record<string, Roles> = {
   meadow: { root: '.mw', bg: '#FAFCF5', ink: '#1F3324', bgVars: ['--bg'], bg2: '--bg2', inkVars: ['--ink'], muted: '--muted', line: '--line', darkVars: ['--ink'], panel: true },
   summit: { root: '.sm', bg: '#FFFFFF', ink: '#0B0D12', bgVars: ['--bg'], bg2: '--bg2', inkVars: ['--ink'], muted: '--muted', line: '--line', darkVars: ['--ink', '--deep'], panel: true },
   riverbend: { root: '.rb', bg: '#F2F6F5', ink: '#10302E', bgVars: ['--bg'], bg2: '--bg2', inkVars: ['--ink'], muted: '--muted', line: '--line', darkVars: ['--deep'] },
+  hearth: { root: '.he', bg: '#FFFCF8', ink: '#2B1D16', bgVars: ['--white'], bg2: '--cream', inkVars: ['--ink'], muted: '--mu', line: '--line', darkVars: ['--ink', '--ink2'], panel: true },
+  daybreak: { root: '.db', bg: '#FFFFFF', ink: '#111111', bgVars: ['--white'], bg2: '--gray', inkVars: ['--ink'], muted: '--muted', line: '--line', darkVars: ['--black', '--nav'] },
+  renew: { root: '.rn', bg: '#FFFFFF', ink: '#000000', bgVars: ['--bg', '--navbg'], bg2: '--bg2', inkVars: ['--ink', '--navfg'], muted: '--muted', line: '--line', darkVars: ['--dark'] },
+  mosaic: { root: '.mo', bg: '#FFFBF2', ink: '#1E1530', bgVars: ['--bg', '--navbg'], bg2: '--bg2', inkVars: ['--ink', '--navfg'], muted: '--muted', line: '--line', darkVars: ['--dark'] },
+  // Overflow is drawn dark: its "background" is the dark panel color and its text is the pale one.
+  overflow: { root: '.ov', bg: '#0D0B14', ink: '#F4F1FF', bgVars: ['--ink'], bg2: '--ink2', inkVars: ['--fg'], muted: '--muted', line: '--line', darkVars: [] },
+  bloom: { root: '.bl', bg: '#FBF7F1', ink: '#1F2147', bgVars: ['--bg'], bg2: '--bg2', inkVars: ['--ink'], muted: '--muted', line: '--line', darkVars: ['--deep'] },
+  anthem: { root: '.an', bg: '#FFFFFF', ink: '#111111', bgVars: ['--w'], bg2: '--paper', inkVars: ['--k'], muted: '--muted', line: '--line', darkVars: ['--k', '--k2'], panel: true },
 }
+/** Designs whose color names match the shared layout's (cards and text on dark panels are named the same way). */
+const NAMED = ['.lk', '.rn', '.mo']
 const sharedRoles = (slug: string): Roles => {
   const css = LOOK_CSS[slug] ?? ''
   const v = (name: string, fallback: string) => css.match(new RegExp(`--${name}:(#[0-9A-Fa-f]{6})`))?.[1] ?? fallback
@@ -122,7 +177,7 @@ export function roleColorCss(slug: string, site: Church['site']) {
   if (ink && d.panel && light) ink = readable(ink, '#FFFFFF', 7)
   if (bg) out.push(...d.bgVars.map((v) => `${v}:${bg}`), `${d.bg2}:${mix(bg, ink ?? d.ink, 0.07)}`)
   // A dark design's cards sit a step lighter than its background (Overflow).
-  if (bg && !light && d.root === '.lk') out.push(`--card:${mix(bg, '#FFFFFF', 0.09)}`)
+  if (bg && !light && NAMED.includes(d.root)) out.push(`--card:${mix(bg, '#FFFFFF', 0.09)}`)
   if (ink) out.push(...d.inkVars.map((v) => `${v}:${ink}`), `${d.muted}:${readable(mix(ink, page, 0.25), page, 4.5)}`, `${d.line}:${ink}26`)
   if (site.dark && light) {
     const deep = readable(site.dark, '#FFFFFF', 7)
@@ -131,7 +186,7 @@ export function roleColorCss(slug: string, site: Church['site']) {
     if (slug === 'lantern') out.push(`--navy2:${mix(deep, '#FFFFFF', 0.1)}`)
     // The tinted shade over header photos follows the dark choice (Riverbend, Summit).
     if (slug === 'riverbend' || slug === 'summit') out.push(`--shade:${darken(deep, 0.5)}`)
-    if (d.root === '.lk') out.push(`--on-dark:#FFFFFF`)
+    if (NAMED.includes(d.root)) out.push(`--on-dark:#FFFFFF`)
   }
   return out.length ? `${d.root}{${out.join(';')}}` : ''
 }

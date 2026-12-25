@@ -9,7 +9,7 @@ export const NO_PLAN: SitePlan = { order: [], hidden: [] }
 type El = React.ReactElement<{ id?: string; className?: string; children?: React.ReactNode }>
 
 /** Class names that say how a section is painted, not what it is. */
-const PAINT = new Set(['dark', 'tint', 'alt', 'panel', 'white', 'ink', 'pad', 'open', 'center', 'wrap', 'bio'])
+const PAINT = new Set(['dark', 'tint', 'alt', 'panel', 'white', 'ink', 'pad', 'open', 'center', 'wrap', 'bio', 'light', 'slant', 'cream', 'gray', 'tight'])
 /** A section is known by its id, or, without one, by the first class name that says what it is. */
 const keyOf = (el: El) => {
   if (el.props.id) return el.props.id
@@ -17,10 +17,30 @@ const keyOf = (el: El) => {
   return classes.find((c) => !PAINT.has(c)) ?? classes[0] ?? ''
 }
 
+/**
+ * Some layouts write a section as a small function of its own (<Times />, <Steps alt />). The marker the
+ * editor looks for has to land on the section's own element, so such a function is run here and its
+ * result is used. Anything that cannot be run this way (a part that runs in the browser, or one that
+ * loads data) is left exactly as it was.
+ */
+const unwrap = (el: El, depth = 0): El | null => {
+  if (typeof el.type !== 'function' || depth > 3) return el
+  try {
+    const out = (el.type as (props: unknown) => unknown)(el.props)
+    if (out === null || out === undefined || out === false) return null
+    return React.isValidElement(out) ? unwrap(out as El, depth + 1) : el
+  } catch {
+    return el
+  }
+}
+
 const flat = (children: React.ReactNode): El[] =>
   React.Children.toArray(children).flatMap((c) => {
     if (!React.isValidElement(c)) return []
-    return c.type === React.Fragment ? flat((c as El).props.children) : [c as El]
+    if (c.type === React.Fragment) return flat((c as El).props.children)
+    const el = unwrap(c as El)
+    if (!el) return []
+    return el.type === React.Fragment ? flat(el.props.children) : [el]
   })
 
 /**

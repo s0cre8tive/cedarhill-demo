@@ -211,3 +211,7 @@
 .he .vid__tx h2{font-size:30px}
 .he .vid__tx small,.he .vid__tx p{color:#D9C7B8;font-size:15px}
 .he .vid__x{flex:none;background:none;color:#fff;border:2px solid var(--tan);border-radius:999px;font:500 13px/1 var(--f);text-transform:uppercase;letter-spacing:.09em;padding:14px 22px;cursor:pointer}
+
+/* A page the church added: the menu sits on the dark panel, with the page's heading right under it. */
+.he .he-own{position:relative;z-index:4;background:var(--ink);color:#fff;padding-bottom:22px}
+.he .he-own+main .kkx.kkx-head{padding-top:clamp(28px,5vw,64px)}
