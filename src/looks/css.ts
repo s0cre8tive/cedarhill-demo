@@ -16,7 +16,7 @@ export const LOOK_FONTS: Record<string, string> = {
   "lantern": "https://fonts.googleapis.com/css2?family=Yellowtail&family=Archivo:wdth,wght@62..125,400..900&family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap",
   "meadow": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=Nunito+Sans:wght@400..800&display=swap",
   "summit": "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400..800&display=swap",
-  "riverbend": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Public+Sans:wght@400..800&display=swap",
+  "riverbend": "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Public+Sans:wght@400..800&display=swap",
   "daybreak": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap",
   "overflow": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500..900&family=Sora:wght@400..800&display=swap",
   "bloom": "https://fonts.googleapis.com/css2?family=Syne:wght@600..800&family=Outfit:wght@400..800&display=swap",

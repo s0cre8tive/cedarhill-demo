@@ -8,6 +8,7 @@ import { Look } from '@/looks/Look'
 import { Lantern } from '@/looks/Lantern'
 import { Meadow } from '@/looks/Meadow'
 import { Summit } from '@/looks/Summit'
+import { Riverbend } from '@/looks/Riverbend'
 import { getLang } from '@/lib/langServer'
 import { makeT } from '@/lib/lang'
 import { getLookExtras } from '@/looks/extras'
@@ -28,13 +29,15 @@ export default async function LookPage({ params }: { params: Promise<{ slug: str
   return (
     <>
       {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} />}
-      {/* Lantern, Meadow and Summit have their own layouts. The other designs still share one (each gets its own in turn). */}
+      {/* Lantern, Meadow, Summit and Riverbend have their own layouts. The other designs still share one (each gets its own in turn). */}
       {slug === 'lantern' ? (
         <Lantern look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       ) : slug === 'meadow' ? (
         <Meadow look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       ) : slug === 'summit' ? (
         <Summit look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
+      ) : slug === 'riverbend' ? (
+        <Riverbend look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       ) : (
         <Look look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />
       )}

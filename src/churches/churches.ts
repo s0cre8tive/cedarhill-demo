@@ -70,7 +70,7 @@ export type Church = {
   /** Up to three short reasons people choose this church. Designs that have a "why us" section show them. */
   reasons?: ChurchReason[]
   /** The church's own photos for the header and the About section, until staff upload theirs. */
-  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[] }
+  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[]; /** Three photos for designs that show a set of three. */ trio?: ChurchPhoto[]; /** Photos for a moving photo row. */ row?: ChurchPhoto[] }
   /** A short line above the headline, for designs that have one. */
   kicker?: string
   /** Up to three big numbers for designs with a numbers strip. */
@@ -277,10 +277,43 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     lede: 'Riverbend is a teaching church. We read whole books of the Bible together, write about what we learn, and practice it in small groups by the river.',
     about: { title: 'A people shaped by the Word.', paragraphs: ['Every sermon here comes with study notes, a group guide and a short article, so Sunday keeps working on you through the week.', 'We are unhurried on purpose. Stay after the service; there is always soup on the first Sunday of the month.'] },
     pastors: [
-      { name: 'Dr. Miriam Castellanos', title: 'Teaching Pastor', bio: 'Miriam taught New Testament for a decade before coming to Riverbend. She preaches three Sundays a month.' },
-      { name: 'Pastor Eli Brandt', title: 'Pastor of Formation', bio: 'Eli writes the weekly group guides and leads the fall retreat.' },
-      { name: 'Joy Achebe', title: 'Community Life', bio: 'Joy runs Mill Race Meals and the first-Sunday soup lunch.' },
+      { name: 'Dr. Miriam Castellanos', title: 'Teaching Pastor', bio: 'Miriam taught New Testament for a decade before coming to Riverbend. She preaches three Sundays a month.', photo: { src: '/churches/riverbend/face-miriam.jpg', alt: 'Dr. Miriam Castellanos', at: '50% 25%' } },
+      { name: 'Pastor Eli Brandt', title: 'Pastor of Formation', bio: 'Eli writes the weekly group guides and leads the fall retreat.', photo: { src: '/churches/riverbend/face-eli.jpg', alt: 'Pastor Eli Brandt', at: '50% 25%' } },
+      { name: 'Joy Achebe', title: 'Community Life', bio: 'Joy runs Mill Race Meals and the first-Sunday soup lunch.', photo: { src: '/churches/riverbend/face-joy.jpg', alt: 'Joy Achebe', at: '50% 25%' } },
     ],
+    photos: {
+      heroes: [
+        { src: '/churches/riverbend/rb-after.jpg', alt: 'Friends laughing over coffee outside after the service', at: '55% 25%' },
+        { src: '/churches/riverbend/rb-sanctuary.jpg', alt: 'The congregation following along in their Bibles', at: '50% 40%' },
+        { src: '/churches/riverbend/rb-riverside.jpg', alt: 'A small group with open Bibles on a deck by the river', at: '50% 35%' },
+      ],
+      // The latest sermon keeps the open Bible until there is a teaching photo that matches Dr. Castellanos.
+      sermon: { src: '/churches/riverbend/bible.jpg', alt: 'An open Bible beside a cup of coffee' },
+      exterior: { src: '/churches/riverbend/rb-exterior.jpg', alt: 'Families walking up the path to the church beside the river', at: '70% center' },
+      trio: [
+        { src: '/churches/riverbend/door.jpg', alt: 'A greeter welcoming a family at the front doors', at: '55% 40%' },
+        { src: '/churches/riverbend/coffee.jpg', alt: 'Friends laughing over coffee after the service', at: '30% 50%' },
+        { src: '/churches/riverbend/kidstory.jpg', alt: 'A leader reading to a circle of children' },
+      ],
+      row: [
+        { src: '/churches/riverbend/door.jpg', alt: 'A greeter welcoming a family at the front doors', at: '60% 50%' },
+        { src: '/churches/riverbend/rb-after.jpg', alt: 'Friends laughing over coffee outside after the service', at: '48% 50%' },
+        { src: '/churches/riverbend/kidstory.jpg', alt: 'A leader reading to a circle of children' },
+        { src: '/churches/riverbend/rb-riverside.jpg', alt: 'A small group with open Bibles on a deck by the river', at: '48% 50%' },
+        { src: '/churches/riverbend/rb-sanctuary.jpg', alt: 'The congregation following along in their Bibles', at: '42% 60%' },
+        { src: '/churches/riverbend/youth.jpg', alt: 'Teenagers laughing together', at: '45% 50%' },
+        { src: '/churches/riverbend/prayer.jpg', alt: 'A prayer team praying together', at: '50% 40%' },
+        { src: '/churches/riverbend/pantry.jpg', alt: 'Volunteers packing food boxes', at: '55% 50%' },
+      ],
+      library: [
+        { src: '/churches/riverbend/bible.jpg', alt: '' },
+        { src: '/churches/riverbend/table.jpg', alt: '' },
+        { src: '/churches/riverbend/rb-riverside.jpg', alt: '' },
+        { src: '/churches/riverbend/rb-sanctuary.jpg', alt: '' },
+        { src: '/churches/riverbend/rb-teaching.jpg', alt: '', at: '50% 20%' },
+        { src: '/churches/riverbend/quiet.jpg', alt: '' },
+      ],
+    },
     logo: { mark: '/logos/riverbend-mark.png', onLight: '/logos/riverbend-on-light.png', onDark: '/logos/riverbend-on-dark.png' },
     colors: { main: '#0F5F5A', mainDeep: '#0A4A46', ink: '#10302E', accent: '#A03F27' },
   },

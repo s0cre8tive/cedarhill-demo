@@ -6,10 +6,11 @@ import { useEffect } from 'react'
  * The parts of Summit's pages that need the browser and are Summit's alone: numbers that count up, the
  * ministries photo that follows the row in view, and the sermon library's series buttons and search.
  * Pop-up forms, the phone menu and the changing header photo come from LanternClient.tsx.
+ * Riverbend uses the sermon library part too, so the design's root class is passed in.
  */
-export function SummitBehaviors() {
+export function SummitBehaviors({ root: rootSel = '.sm' }: { root?: string }) {
   useEffect(() => {
-    const root = document.querySelector<HTMLElement>('.sm')
+    const root = document.querySelector<HTMLElement>(rootSel)
     if (!root) return
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const off: Array<() => void> = []
@@ -72,6 +73,6 @@ export function SummitBehaviors() {
       cancelAnimationFrame(frame)
       off.forEach((f) => f())
     }
-  }, [])
+  }, [rootSel])
   return null
 }
