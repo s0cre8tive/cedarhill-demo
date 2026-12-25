@@ -68,7 +68,8 @@ export async function getSiteInfo(): Promise<{ info: SiteInfo; announcement: Ann
   const services = saved || !typed.length ? church.services : typed
   const street = (!saved && ci.street) || church.street
   const cityLine = (!saved && ci.cityLine) || church.cityLine
-  const phone = (!saved && ci.phone) || church.phone
+  // A church's own site never borrows the sample phone number: left blank, it is left out.
+  const phone = (!saved && ci.phone) || (church.fromSetup ? '' : church.phone)
   const digits = phone.replace(/\D/g, '')
 
   const info: SiteInfo = {
@@ -150,7 +151,12 @@ export async function getHomeData() {
   return {
     church,
     /** The church's own section order and switched-off sections (Edit this page). Empty = as designed. */
-    plan: await sitePlan(church),
+    plan: await sitePlan(church).then((p) => ({
+      ...p,
+      // A set-up church that left About empty has no About section, rather than an empty one. (Riverbend's
+      // invitation band is the sentence under the headline plus the end of About: empty when both are.)
+      hidden: [...p.hidden, ...(church.fromSetup && !church.about.paragraphs.length ? ['about', ...(church.lede ? [] : ['invite'])] : [])],
+    })),
     /** True on the shared demo, false on a real church's site (KIT_PACKAGE set). */
     demo: !pinnedPackage(),
     info,

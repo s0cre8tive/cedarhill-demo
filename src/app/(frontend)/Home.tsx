@@ -1,11 +1,11 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
-import { cedarColorCss } from '@/churches/color-css'
 import { useLang, useT } from '@/lib/LangClient'
 import { ConnectPopup } from './ConnectPopup'
 import type { HomeData, Photo } from '@/lib/site'
 import { Sections } from '@/looks/Sections'
+import { OwnStyle } from '@/looks/OwnStyle'
 
 const Arrow = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -142,7 +142,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
 
   return (
     <div className="ch">
-      {church.site && <style dangerouslySetInnerHTML={{ __html: cedarColorCss(church.site) }} />}
+      <OwnStyle church={church} />
       {announcement && (
         <div className="ann" role="region" aria-label={t('Announcement')}>
           <p>{announcement.message}</p>

@@ -7,6 +7,7 @@ import type { LookExtras } from './extras'
 import { siteColorCss } from '@/churches/saved'
 import type { Lang, T } from '@/lib/lang'
 import { Sections } from './Sections'
+import { OwnStyle } from './OwnStyle'
 
 /**
  * The church in one of the eight ready-made designs. Its name, logo, headline and intro come from the church's
@@ -387,6 +388,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS[look.slug]} precedence="default" />
       <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS + ownColors + (look.hero === 'poster' && longHeadline ? POSTER_CSS + (lang === 'es' ? POSTER_ES_CSS : '') : '') }} />
+      <OwnStyle church={church} colors={false} />
 
       {announcement && (
         <div className="ann" id="top" role="region" aria-label={t('Announcement')}>

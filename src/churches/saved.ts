@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { darken, isHex, readable } from './color'
 import type { Church } from './churches'
+import { FONTS } from './fonts'
 
 /** The Brand & Church Details answers, as stored in the back office. */
 export type SavedBrand = {
@@ -11,6 +12,8 @@ export type SavedBrand = {
   handle?: string | null
   main?: string | null
   accent?: string | null
+  fontHead?: string | null
+  fontBody?: string | null
   headline1?: string | null
   headline2?: string | null
   lede?: string | null
@@ -52,6 +55,8 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
   const mark = pic(b.mark)
   const main = isHex(b.main) ? b.main.trim().toUpperCase() : null
   const accent = isHex(b.accent) ? b.accent.trim().toUpperCase() : null
+  const head = b.fontHead && FONTS[b.fontHead] ? b.fontHead : null
+  const body = b.fontBody && FONTS[b.fontBody] ? b.fontBody : null
   // The dashboard puts white text on the main color and uses it for links on white, so it has to be dark enough.
   const dash = main ? readable(main, '#FFFFFF') : base.colors.main
   // Sample wording left in place must not name the sample church: swap in this church's own names.
@@ -59,7 +64,6 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
   // A church that has given its name never inherits the sample church's story: wording it left empty
   // falls back to plain lines that are true of any church, until it writes its own.
   const named = Boolean(b.name?.trim())
-  const town = b.town?.trim() || 'your community'
   const headline = [b.headline1, b.headline2].map((l) => l?.trim()).filter((l): l is string => Boolean(l))
   const paragraphs = (b.about ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
   return {
@@ -69,19 +73,17 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
     initials: initials(short),
     town: b.town?.trim() || (named ? '' : base.town),
     handle: b.handle?.trim() || (b.name ? '' : base.handle),
-    headline: headline.length ? headline : named ? ['Come as you are.', 'You’re welcome here.'] : base.headline.map(own),
-    lede: b.lede?.trim() || (named ? `${name} is a church family in ${town}. Join us this week. We’d love to meet you.` : own(base.lede)),
+    // Left blank means left out: no borrowed wording and no filler. The headline is the one exception, because a
+    // header with no words reads as broken, so it shows the church's own name until they write one.
+    headline: headline.length ? headline : named ? [name] : base.headline.map(own),
+    lede: b.lede?.trim() || (named ? '' : own(base.lede)),
     about: {
       // 'About {short}' is a line on the Website Wording page, so the church can reword it there too.
       title: b.aboutTitle?.trim() || (named ? 'About {short}' : own(base.about.title)),
-      paragraphs: paragraphs.length
-        ? paragraphs
-        : named
-          ? [`${name} is a church in ${town} where people of every age and background worship, grow and serve together.`, 'Whether you’ve been in church all your life or this is your first time, there’s a place for you here.']
-          : base.about.paragraphs.map(own),
+      paragraphs: paragraphs.length ? paragraphs : named ? [] : base.about.paragraphs.map(own),
     },
-    // The sample church's selling points, founding line and numbers are facts about the sample, not about this church.
-    ...(named ? { reasons: undefined, kicker: undefined, stats: undefined } : {}),
+    // The sample church's selling points, founding line, numbers and phone are facts about the sample, not this church.
+    ...(named ? { reasons: undefined, kicker: undefined, stats: undefined, phone: '', email: '' } : {}),
     logo: logo
       ? { mark: mark?.url || logo.url!, onLight: logo.url!, onDark: dark?.url || undefined, tall: Boolean(logo.width && logo.height && logo.height / logo.width > 0.55) }
       : b.name
@@ -89,7 +91,7 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
         : base.logo,
     colors: main ? { main: dash, mainDeep: darken(dash, 0.18), ink: base.colors.ink, accent: accent ? readable(accent, '#FFFFFF') : base.colors.accent } : base.colors,
     fromSetup: true,
-    site: main || accent ? { main, accent } : undefined,
+    site: main || accent || head || body ? { main, accent, head, body } : undefined,
   }
 }
 

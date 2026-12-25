@@ -13,6 +13,7 @@ import { SummitBehaviors } from './SummitClient'
 import { RiverbendNewsletter } from './RiverbendClient'
 import './riverbend.css'
 import { Sections } from './Sections'
+import { OwnStyle } from './OwnStyle'
 
 /**
  * The Riverbend design, with its own layout: rounded panels on a soft page. A photo header with the
@@ -656,6 +657,7 @@ export function Riverbend({
 
   return (
     <div className="rb">
+      <OwnStyle church={church} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.riverbend} precedence="default" />

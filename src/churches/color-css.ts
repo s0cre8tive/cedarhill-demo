@@ -45,3 +45,28 @@ export function meadowColorCss(site: Church['site']) {
   if (site.accent) out.push(`--clay:${readable(site.accent, '#FAFCF5')}`, `--sun:${readable(site.accent, '#1F3324', 6)}`)
   return out.length ? `.mw{${out.join(';')}}` : ''
 }
+
+/** Riverbend: the main color takes the teals and the deep panels; the accent takes the rust links and the peach highlight. */
+export function riverbendColorCss(site: Church['site']) {
+  if (!site) return ''
+  const out: string[] = []
+  const deep = site.main ? readable(site.main, '#FFFFFF', 9) : '#17423F'
+  if (site.main) {
+    const teal = readable(site.main, '#F2F6F5')
+    out.push(`--teal:${teal}`, `--teal2:${darken(teal, 0.2)}`, `--deep:${deep}`)
+  }
+  if (site.accent) out.push(`--rust:${readable(site.accent, '#F2F6F5')}`, `--peach:${readable(site.accent, deep, 7)}`)
+  return out.length ? `.rb{${out.join(';')}}` : ''
+}
+/** Summit is black, white and one color: the main color is that color; the accent is its light tint on the dark panels. */
+export function summitColorCss(site: Church['site']) {
+  if (!site) return ''
+  const out: string[] = []
+  if (site.main) {
+    const blue = readable(site.main, '#FFFFFF')
+    out.push(`--blue:${blue}`, `--blue2:${darken(blue, 0.2)}`)
+  }
+  const tint = site.accent ?? site.main
+  if (tint) out.push(`--sky:${readable(tint, '#0B0D12', 7)}`)
+  return out.length ? `.sm{${out.join(';')}}` : ''
+}

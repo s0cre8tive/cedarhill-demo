@@ -9,6 +9,7 @@ import { pinnedPackage } from '../../lib/packageView'
 import { canInviteStaff } from '../../lib/setupEndpoints'
 import { SAMPLE, STARTER_INFO } from '../../lib/starter'
 import { SetupClient, type SetupStart } from './SetupClient'
+import { BODY_FONTS, FONTS, HEADING_FONTS } from '../../churches/fonts'
 
 /**
  * /admin/setup: the questionnaire a church answers at first sign-in. Ten short screens: church name,
@@ -71,6 +72,9 @@ export async function Setup({ initPageResult, params, searchParams }: AdminViewS
     lede: fresh ? '' : brand.lede || '',
     about: fresh ? '' : brand.about || '',
     liveLink: fresh ? '' : info.liveLink || '',
+    fontHead: brand.fontHead || '',
+    fontBody: brand.fontBody || '',
+    fonts: { head: HEADING_FONTS.map((k) => ({ key: k, label: FONTS[k].label, css: FONTS[k].css, google: FONTS[k].google })), body: BODY_FONTS.map((k) => ({ key: k, label: FONTS[k].label, css: FONTS[k].css, google: FONTS[k].google })) },
     handle: fresh ? '' : extras.handle || brand.handle || '',
     instagram: fresh ? '' : extras.instagram || '',
     facebook: fresh ? '' : extras.facebook || '',

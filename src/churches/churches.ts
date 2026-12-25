@@ -80,7 +80,7 @@ export type Church = {
   /** True when this church was built from the setup answers in the back office (Brand & Church Details). */
   fromSetup?: boolean
   /** The church's own colors for the website, when it chose any at setup. Empty = the design's own colors. */
-  site?: { main: string | null; accent: string | null }
+  site?: { main: string | null; accent: string | null; /** Font keys from churches/fonts.ts; empty = the design's own. */ head?: string | null; body?: string | null }
 }
 
 const midweek = { name: 'Groups and Prayer', day: 'Wednesday', time: '7:00 PM' }

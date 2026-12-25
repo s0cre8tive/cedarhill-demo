@@ -1547,6 +1547,41 @@ export interface Brand {
    * Highlights and small labels.
    */
   accent?: string | null;
+  /**
+   * Leave empty to keep the font your design came with.
+   */
+  fontHead?:
+    | (
+        | 'playfair'
+        | 'fraunces'
+        | 'lora'
+        | 'merriweather'
+        | 'montserrat'
+        | 'poppins'
+        | 'oswald'
+        | 'raleway'
+        | 'archivo'
+        | 'bricolage'
+        | 'inter'
+      )
+    | null;
+  /**
+   * Paragraphs, menus and buttons.
+   */
+  fontBody?:
+    | (
+        | 'inter'
+        | 'dmsans'
+        | 'nunito'
+        | 'opensans'
+        | 'sourcesans'
+        | 'worksans'
+        | 'figtree'
+        | 'publicsans'
+        | 'lora'
+        | 'merriweather'
+      )
+    | null;
   headline1?: string | null;
   headline2?: string | null;
   lede?: string | null;
@@ -1708,6 +1743,8 @@ export interface BrandSelect<T extends boolean = true> {
   mark?: T;
   main?: T;
   accent?: T;
+  fontHead?: T;
+  fontBody?: T;
   headline1?: T;
   headline2?: T;
   lede?: T;

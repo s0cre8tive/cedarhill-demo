@@ -11,6 +11,7 @@ import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import { SummitBehaviors } from './SummitClient'
 import './summit.css'
 import { Sections } from './Sections'
+import { OwnStyle } from './OwnStyle'
 
 /**
  * The Summit design, with its own layout: a climb. Slanted edges between sections, numbered sections, a
@@ -357,7 +358,7 @@ export function Summit({
             <div className="seat" id="visit">
               <h2>{t('We’ll save you a seat.')}</h2>
               <p>
-                {info.street}, {city} · {info.phone}
+                {[`${info.street}, ${city}`, info.phone].filter(Boolean).join(' · ')}
               </p>
               <LanternVisitForm services={serviceOptions} />
             </div>
@@ -698,6 +699,7 @@ export function Summit({
 
   return (
     <div className="sm">
+      <OwnStyle church={church} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.summit} precedence="default" />

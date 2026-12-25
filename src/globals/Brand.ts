@@ -3,6 +3,7 @@ import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { isHex } from '../churches/color'
 import { logGlobal } from '../lib/changeLog'
 import { pinnedPackage } from '../lib/packageView'
+import { BODY_FONTS, HEADING_FONTS, fontOptions } from '../churches/fonts'
 
 export const MINE_COOKIE = 'kk_mine'
 
@@ -63,7 +64,7 @@ export const Brand: GlobalConfig = {
     },
     {
       type: 'collapsible',
-      label: 'Colors',
+      label: 'Colors and fonts',
       admin: { description: 'Leave both empty to keep the colors that come with your design. Colors that would be hard to read are adjusted automatically so text stays legible.' },
       fields: [
         {
@@ -71,6 +72,13 @@ export const Brand: GlobalConfig = {
           fields: [
             { name: 'main', label: 'Main color', type: 'text', validate: hex, admin: { width: '50%', placeholder: '#5B3FD9', description: 'Buttons and links.' } },
             { name: 'accent', label: 'Accent color', type: 'text', validate: hex, admin: { width: '50%', placeholder: '#FFB347', description: 'Highlights and small labels.' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'fontHead', label: 'Heading font', type: 'select', options: fontOptions(HEADING_FONTS), admin: { width: '50%', description: 'Leave empty to keep the font your design came with.' } },
+            { name: 'fontBody', label: 'Text font', type: 'select', options: fontOptions(BODY_FONTS), admin: { width: '50%', description: 'Paragraphs, menus and buttons.' } },
           ],
         },
       ],

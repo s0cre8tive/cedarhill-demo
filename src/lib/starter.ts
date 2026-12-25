@@ -173,7 +173,7 @@ async function loadPhotos(payload: Payload, plan: PhotoPlan[], download: boolean
 }
 
 /** Service times and contact details a new site starts with: the church's own setup answers. */
-const EMPTY_BRAND = { setupDone: false, name: null, short: null, town: null, handle: null, logo: null, logoDark: null, mark: null, main: null, accent: null, headline1: null, headline2: null, lede: null, aboutTitle: null, about: null, notifyEmail: null }
+const EMPTY_BRAND = { setupDone: false, name: null, short: null, town: null, handle: null, logo: null, logoDark: null, mark: null, main: null, accent: null, headline1: null, headline2: null, lede: null, aboutTitle: null, about: null, notifyEmail: null, fontHead: null, fontBody: null }
 
 const START = siteChurch()
 export const STARTER_INFO = {

@@ -11,6 +11,7 @@ type LeaderRow = { id?: Id; name: string; title: string; bio: string; photo: str
 type MinistryRow = { id?: Id; name: string; meets: string; leaderName: string; tagline: string }
 type Spot = 'hero' | 'gallery' | 'visit'
 type Pick = { file: File; alt: string; url: string }
+type FontPick = { key: string; label: string; css: string; google: string }
 
 export type SetupStart = {
   demo: boolean
@@ -34,6 +35,9 @@ export type SetupStart = {
   lede: string
   about: string
   liveLink: string
+  fontHead: string
+  fontBody: string
+  fonts: { head: FontPick[]; body: FontPick[] }
   handle: string
   instagram: string
   facebook: string
@@ -55,7 +59,7 @@ const ALL_STEPS = [
   { key: 'church', tab: 'Your church', title: 'Tell us about your church' },
   { key: 'design', tab: 'Design', title: 'Pick your design' },
   { key: 'logo', tab: 'Logo', title: 'Add your logo' },
-  { key: 'colors', tab: 'Colors', title: 'Choose your colors' },
+  { key: 'colors', tab: 'Colors and fonts', title: 'Choose your colors and fonts' },
   { key: 'where', tab: 'Where and when', title: 'Where and when you meet' },
   { key: 'words', tab: 'Homepage words', title: 'Words for your homepage' },
   { key: 'pastors', tab: 'Pastors', title: 'Who leads your church' },
@@ -167,6 +171,8 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const main = ownColors && isHex(a.main) ? a.main : look.main
   const accent = ownColors && isHex(a.accent) ? a.accent : look.accent
   const linkColor = readable(main, look.bg)
+  const headFont = a.fonts.head.find((f) => f.key === a.fontHead)
+  const bodyFont = a.fonts.body.find((f) => f.key === a.fontBody)
   const adjusted = ownColors && isHex(a.main) && linkColor.toUpperCase() !== a.main.toUpperCase()
 
   useEffect(() => {
@@ -181,7 +187,6 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
     if (k === 'colors' && ownColors && ((a.main && !isHex(a.main)) || (a.accent && !isHex(a.accent)))) return 'Colors need a six-digit code, like #5B3FD9.'
     // Without these the site would show the sample church's address and phone number.
     if (k === 'where' && (!a.street.trim() || !a.cityLine.trim())) return 'Add your street address and your city, state and ZIP. Visitors look for these first.'
-    if (k === 'where' && !a.phone.trim()) return 'Add a phone number people can call.'
     if (k === 'where' && !a.services.some((s) => s.name.trim() && s.time.trim())) return 'Add at least one service time.'
     if (k === 'where' && a.services.some((s) => s.name.trim() && !s.time.trim())) return 'Add a time for each service, or remove the empty one.'
     if (k === 'where' && !link(a.givingLink)) return 'The giving link should start with https://'
@@ -245,6 +250,8 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         about: a.about.trim(),
         handle: a.handle.trim(),
         notifyEmail: a.notifyEmail.trim() || null,
+        fontHead: a.fontHead || null,
+        fontBody: a.fontBody || null,
       }
       // A file that won't upload shouldn't lose the rest of the answers: finish without it and say so.
       setProgress('Saving your logo…')
@@ -509,6 +516,32 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               <span style={{ background: accent, color: textOn(accent) }}>This Sunday</span>
               <u style={{ color: linkColor }}>Meet our pastors</u>
             </div>
+            <h2 className="ch-setup__h2">Fonts</h2>
+            <div className="ch-setup__grid ch-setup__grid--2">
+              {(['fontHead', 'fontBody'] as const).map((k) => (
+                <label key={k} className="ch-setup__field">
+                  <span>{k === 'fontHead' ? 'Heading font' : 'Text font (paragraphs, menus, buttons)'}</span>
+                  <select value={a[k]} onChange={(e) => set(k, e.target.value)}>
+                    <option value="">Keep the {look.name} font</option>
+                    {a.fonts[k === 'fontHead' ? 'head' : 'body'].map((f) => (
+                      <option key={f.key} value={f.key}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+            {(headFont || bodyFont) && (
+              <>
+                <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${[headFont, bodyFont].filter((f): f is FontPick => Boolean(f)).map((f) => `family=${f.google}`).join('&')}&display=swap`} />
+                <div className="ch-setup__fontpre" style={{ background: look.bg }}>
+                  <b style={{ fontFamily: headFont?.css }}>{a.headline1.trim() || 'Come as you are.'}</b>
+                  <span style={{ fontFamily: bodyFont?.css }}>Join us this Sunday. There’s a seat saved for you, coffee in the lobby, and a place for your kids.</span>
+                  {(!headFont || !bodyFont) && <small>The {headFont ? 'text' : 'heading'} here is not shown in your design’s own font; see it on the sample site.</small>}
+                </div>
+              </>
+            )}
             <p className="ch-setup__fine">
               {adjusted
                 ? `Your main color is hard to read as text on this design’s background (contrast ${contrast(a.main, look.bg).toFixed(1)}, and 4.5 is the minimum), so links use a deeper shade of it. Buttons keep your exact color.`

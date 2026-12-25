@@ -1,5 +1,4 @@
 import React from 'react'
-import { meadowColorCss } from '@/churches/color-css'
 import type { HomeData, Photo } from '@/lib/site'
 import type { Look as LookDef } from './looks'
 import type { LookExtras } from './extras'
@@ -10,6 +9,7 @@ import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import './meadow.css'
 import { Sections } from './Sections'
+import { OwnStyle } from './OwnStyle'
 
 /**
  * The Meadow design, with its own layout: a floating menu pill, a header that fills the window with round
@@ -133,7 +133,7 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
 
   return (
     <div className="mw">
-      {church.site && <style dangerouslySetInnerHTML={{ __html: meadowColorCss(church.site) }} />}
+      <OwnStyle church={church} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.meadow} precedence="default" />

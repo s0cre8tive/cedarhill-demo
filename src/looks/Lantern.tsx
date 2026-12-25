@@ -1,5 +1,4 @@
 import React from 'react'
-import { lanternColorCss } from '@/churches/color-css'
 import type { HomeData, Photo } from '@/lib/site'
 import type { Look as LookDef } from './looks'
 import type { LookExtras } from './extras'
@@ -10,6 +9,7 @@ import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import './lantern.css'
 import { Sections } from './Sections'
+import { OwnStyle } from './OwnStyle'
 
 /**
  * The Lantern design, with its own layout: a header that fills the window with a rotating arched photo, a navy
@@ -111,7 +111,7 @@ export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data:
 
   return (
     <div className="ln">
-      {church.site && <style dangerouslySetInnerHTML={{ __html: lanternColorCss(church.site) }} />}
+      <OwnStyle church={church} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.lantern} precedence="default" />
@@ -470,7 +470,7 @@ export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data:
             </div>
           </div>
           <small>
-            {info.street} · {info.cityLine} · {info.phone}
+            {[info.street, info.cityLine, info.phone].filter(Boolean).join(' · ')}
             {demo && (
               <>
                 <br />
