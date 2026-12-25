@@ -66,8 +66,13 @@ export async function getSiteInfo(): Promise<{ info: SiteInfo; announcement: Ann
     .filter((s) => s?.name && s?.time)
     .map((s) => ({ name: s.name, day: s.day, time: s.time, note: s.note }))
   const services = saved || !typed.length ? church.services : typed
-  const street = (!saved && ci.street) || church.street
-  const cityLine = (!saved && ci.cityLine) || church.cityLine
+  // An online-only church has no street address: where an address would be, the site says it meets online and
+  // names its web address, and "Get directions" (reworded in wordingServer) goes there.
+  const liveLink = ci.liveLink || ''
+  const online = Boolean(church.online && liveLink)
+  const host = online ? liveLink.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '') : ''
+  const street = online ? 'We meet online' : (!saved && ci.street) || (church.online ? '' : church.street)
+  const cityLine = online ? host : (!saved && ci.cityLine) || (church.online ? '' : church.cityLine)
   // A church's own site never borrows the sample phone number: left blank, it is left out.
   const phone = (!saved && ci.phone) || (church.fromSetup ? '' : church.phone)
   const digits = phone.replace(/\D/g, '')
@@ -80,8 +85,8 @@ export async function getSiteInfo(): Promise<{ info: SiteInfo; announcement: Ann
     phoneHref: `tel:+${digits.length === 10 ? '1' + digits : digits}`,
     email: saved ? church.email : (ci as { email?: string | null }).email || '',
     givingLink: ci.givingLink || '',
-    liveLink: ci.liveLink || '',
-    mapLink: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street} ${cityLine}`)}`,
+    liveLink,
+    mapLink: online ? liveLink : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street} ${cityLine}`)}`,
     look: asLook((ci as { look?: string | null }).look) ?? 'cedar',
   }
 

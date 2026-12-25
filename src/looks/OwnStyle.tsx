@@ -1,6 +1,6 @@
 import React from 'react'
 import type { Church } from '../churches/churches'
-import { cedarColorCss, lanternColorCss, meadowColorCss, riverbendColorCss, summitColorCss } from '../churches/color-css'
+import { cedarColorCss, lanternColorCss, meadowColorCss, riverbendColorCss, roleColorCss, summitColorCss } from '../churches/color-css'
 import { fontCss, fontHref } from '../churches/fonts'
 
 const ROOT: Record<string, string> = { cedar: '.ch', lantern: '.ln', meadow: '.mw', summit: '.sm', riverbend: '.rb' }
@@ -15,7 +15,8 @@ export function OwnStyle({ church, colors = true }: { church: Church; colors?: b
   if (!church.site) return null
   const root = ROOT[church.slug] ?? '.lk'
   const href = fontHref(church.site)
-  const css = (colors ? (COLORS[church.slug]?.(church.site) ?? '') : '') + fontCss(church.site, root)
+  // Main and accent first, then background, text and dark sections, which win where a design shares a color.
+  const css = (colors ? (COLORS[church.slug]?.(church.site) ?? '') : '') + roleColorCss(church.slug, church.site) + fontCss(church.site, root)
   return (
     <>
       {href && <link rel="stylesheet" href={href} precedence="default" />}

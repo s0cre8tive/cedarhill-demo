@@ -25,7 +25,12 @@ const saved = async () => (await doc()).overrides
  * The lines this church has rewritten. On the demo they only apply to the visitor's own set-up church,
  * so the sample churches always read as designed.
  */
-export const wordingFor = async (church: { fromSetup?: boolean }): Promise<OwnWording> => (pinnedPackage() || church.fromSetup ? saved() : {})
+/** Built-in lines that read differently for a church with no building. The church can still reword them. */
+const ONLINE: OwnWording = { 'Get directions': 'Join us online', 'Find us': 'Join us', 'Where we meet': 'Where we meet online' }
+export const wordingFor = async (church: { fromSetup?: boolean; online?: boolean }): Promise<OwnWording> => {
+  if (!(pinnedPackage() || church.fromSetup)) return {}
+  return church.online ? { ...ONLINE, ...(await saved()) } : saved()
+}
 export const ownWording = cache(async (): Promise<OwnWording> => wordingFor(await currentChurch()))
 
 /** True where this church's own edits show: always on its own site; on the demo, only for the visitor's set-up church. */

@@ -14,6 +14,15 @@ export type SavedBrand = {
   accent?: string | null
   fontHead?: string | null
   fontBody?: string | null
+  bg?: string | null
+  ink?: string | null
+  dark?: string | null
+  dashName?: string | null
+  dashMain?: string | null
+  dashAccent?: string | null
+  dashFontHead?: string | null
+  dashFontBody?: string | null
+  onlineOnly?: boolean | null
   headline1?: string | null
   headline2?: string | null
   lede?: string | null
@@ -55,10 +64,12 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
   const mark = pic(b.mark)
   const main = isHex(b.main) ? b.main.trim().toUpperCase() : null
   const accent = isHex(b.accent) ? b.accent.trim().toUpperCase() : null
+  const hexOf = (v?: string | null) => (isHex(v) ? v!.trim().toUpperCase() : null)
+  const [bg, ink, deep, dashMain, dashAccent] = [b.bg, b.ink, b.dark, b.dashMain, b.dashAccent].map(hexOf)
+  const font = (k?: string | null) => (k && FONTS[k] ? k : null)
   const head = b.fontHead && FONTS[b.fontHead] ? b.fontHead : null
   const body = b.fontBody && FONTS[b.fontBody] ? b.fontBody : null
   // The dashboard puts white text on the main color and uses it for links on white, so it has to be dark enough.
-  const dash = main ? readable(main, '#FFFFFF') : base.colors.main
   // Sample wording left in place must not name the sample church: swap in this church's own names.
   const own = (text: string) => (b.name ? text.split(base.name).join(name).split(base.short).join(short).split(base.town).join(b.town?.trim() || base.town) : text)
   // A church that has given its name never inherits the sample church's story: wording it left empty
@@ -89,9 +100,17 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
       : b.name
         ? { mark: mark?.url || '/setup-mark.svg' }
         : base.logo,
-    colors: main ? { main: dash, mainDeep: darken(dash, 0.18), ink: base.colors.ink, accent: accent ? readable(accent, '#FFFFFF') : base.colors.accent } : base.colors,
+    // Dashboard colors: its own where set, otherwise the website's, otherwise the design's.
+    colors: (() => {
+      const m = dashMain ?? main
+      const a = dashAccent ?? accent
+      const shade = m ? readable(m, '#FFFFFF') : base.colors.main
+      return m || a ? { main: shade, mainDeep: darken(shade, 0.18), ink: base.colors.ink, accent: a ? readable(a, '#FFFFFF') : base.colors.accent } : base.colors
+    })(),
+    dash: { name: b.dashName?.trim() || null, head: font(b.dashFontHead) ?? head, body: font(b.dashFontBody) ?? body },
+    online: Boolean(b.onlineOnly),
     fromSetup: true,
-    site: main || accent || head || body ? { main, accent, head, body } : undefined,
+    site: main || accent || bg || ink || deep || head || body ? { main, accent, bg, ink, dark: deep, head, body } : undefined,
   }
 }
 

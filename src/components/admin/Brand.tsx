@@ -2,6 +2,7 @@ import React from 'react'
 import { teamCommOn } from '../../lib/package'
 import { currentChurch } from '../../churches/current'
 import type { Church } from '../../churches/churches'
+import { FONTS, fontHref } from '../../churches/fonts'
 
 /**
  * The church's own colors for the dashboard: buttons, links, headings and small labels.
@@ -9,7 +10,18 @@ import type { Church } from '../../churches/churches'
  */
 const BrandColors = ({ church }: { church: Church }) => {
   const c = church.colors
-  return <style style={{ display: 'none' }} dangerouslySetInnerHTML={{ __html: `:root{--ch-violet:${c.main};--ch-violet-2:${c.mainDeep};--ch-ink:${c.ink};--ch-coral:${c.accent}}` }} />
+  // Fonts: the dashboard's own choice, or the website's (already folded together in church.dash).
+  const fonts = { head: church.dash?.head, body: church.dash?.body }
+  const href = fontHref(fonts)
+  const head = fonts.head && FONTS[fonts.head]?.css
+  const body = fonts.body && FONTS[fonts.body]?.css
+  const css = `:root{--ch-violet:${c.main};--ch-violet-2:${c.mainDeep};--ch-ink:${c.ink};--ch-coral:${c.accent}${head ? `;--ch-display:${head}` : ''}${body ? `;--font-body:${body}` : ''}}`
+  return (
+    <>
+      {href && <link rel="stylesheet" href={href} />}
+      <style style={{ display: 'none' }} dangerouslySetInnerHTML={{ __html: css }} />
+    </>
+  )
 }
 
 /** Login-screen logo */
@@ -21,7 +33,7 @@ export const Logo = async () => {
       {church.logo.onLight ? <img className="ch-logo__full" src={church.logo.onLight} alt={church.name} /> : <img src={church.logo.mark} alt="" width={72} height={72} />}
       <div>
         {!church.logo.onLight && <strong>{church.short}</strong>}
-        <span>Website Dashboard</span>
+        <span>{church.dash?.name || 'Website Dashboard'}</span>
       </div>
     </div>
   )

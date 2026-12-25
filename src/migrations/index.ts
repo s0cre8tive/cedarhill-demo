@@ -12,6 +12,7 @@ import * as migration_20261224_140812_setup_notify from './20261224_140812_setup
 import * as migration_20261225_002721_wording_versions from './20261225_002721_wording_versions';
 import * as migration_20261225_071920_page_sections from './20261225_071920_page_sections';
 import * as migration_20261225_080150_brand_fonts from './20261225_080150_brand_fonts';
+import * as migration_20261225_082614_brand_more from './20261225_082614_brand_more';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261225_080150_brand_fonts.up,
     down: migration_20261225_080150_brand_fonts.down,
-    name: '20261225_080150_brand_fonts'
+    name: '20261225_080150_brand_fonts',
+  },
+  {
+    up: migration_20261225_082614_brand_more.up,
+    down: migration_20261225_082614_brand_more.down,
+    name: '20261225_082614_brand_more'
   },
 ];

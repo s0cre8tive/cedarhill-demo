@@ -336,7 +336,7 @@ export const Welcome = async ({ payload, user }: Props) => {
     <section className="ch-welcome">
       <div className="ch-welcome__head">
         <div>
-          <p className="ch-kicker">{isLeader ? `${myMinistry?.name ?? 'Ministry'} · Leader view` : `${church.name} · Website dashboard`}</p>
+          <p className="ch-kicker">{isLeader ? `${myMinistry?.name ?? 'Ministry'} · Leader view` : `${church.name} · ${church.dash?.name || 'Website dashboard'}`}</p>
           <h1>
             {greeting()}
             {first ? `, ${first}` : ''}.
@@ -355,7 +355,7 @@ export const Welcome = async ({ payload, user }: Props) => {
             <span>
               {pinnedPackage()
                 ? 'Add your name, logo, colors and service times. Every page, form and this dashboard fill in from your answers.'
-                : 'Answer six short screens (name, design, logo, colors, service times) and watch a sample site become yours.'}
+                : 'Answer ten short screens (name, design, logo, colors and fonts, service times, pastors, photos) and watch a sample site become yours.'}
             </span>
           </div>
           <i aria-hidden="true">{setupDone ? 'Open →' : 'Start →'}</i>

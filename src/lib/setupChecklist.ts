@@ -50,9 +50,9 @@ export async function setupChecklist(payload: Payload, admin = '/admin'): Promis
     {
       key: 'where',
       group: 'basics',
-      label: 'Address and service times',
-      done: Boolean(info.street && services),
-      note: info.street && services ? `${services} service ${services === 1 ? 'time' : 'times'} listed.` : 'Visitors look for this first.',
+      label: 'Where and when you meet',
+      done: Boolean((info.street || (brand.onlineOnly && info.liveLink)) && services),
+      note: (info.street || (brand.onlineOnly && info.liveLink)) && services ? `${services} service ${services === 1 ? 'time' : 'times'} listed${brand.onlineOnly ? ', meeting online' : ''}.` : 'Visitors look for this first.',
       href: `${setup}?step=where`,
       action: 'Add them',
     },
@@ -64,7 +64,7 @@ export async function setupChecklist(payload: Payload, admin = '/admin'): Promis
       note:
         brand.headline1 && brand.lede && brand.about
           ? 'In your own words.'
-          : `Still sample wording: ${[!brand.headline1 && 'the headline', !brand.lede && 'the sentence under it', !brand.about && 'About'].filter(Boolean).join(', ')}. Sample wording can say things that are not true of your church.`,
+          : `Left empty, so nothing shows there: ${[!brand.headline1 && 'the headline (your name shows in its place)', !brand.lede && 'the sentence under it', !brand.about && 'About'].filter(Boolean).join(', ')}.`,
       href: `${setup}?step=words`,
       action: 'Write them',
     },

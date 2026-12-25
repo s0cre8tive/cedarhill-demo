@@ -1548,6 +1548,18 @@ export interface Brand {
    */
   accent?: string | null;
   /**
+   * The page behind everything. Keep it on the same side as your design: light for a light design, dark for a dark one.
+   */
+  bg?: string | null;
+  /**
+   * Headings and paragraphs. Deepened automatically if it would be hard to read.
+   */
+  ink?: string | null;
+  /**
+   * The deep panels and the footer. Kept dark enough for white text.
+   */
+  dark?: string | null;
+  /**
    * Leave empty to keep the font your design came with.
    */
   fontHead?:
@@ -1591,6 +1603,48 @@ export interface Brand {
    */
   about?: string | null;
   handle?: string | null;
+  /**
+   * Shown on the sign-in screen and at the top of the home page. Empty = “Website Dashboard”.
+   */
+  dashName?: string | null;
+  /**
+   * Buttons, links and headings in the dashboard.
+   */
+  dashMain?: string | null;
+  dashAccent?: string | null;
+  dashFontHead?:
+    | (
+        | 'playfair'
+        | 'fraunces'
+        | 'lora'
+        | 'merriweather'
+        | 'montserrat'
+        | 'poppins'
+        | 'oswald'
+        | 'raleway'
+        | 'archivo'
+        | 'bricolage'
+        | 'inter'
+      )
+    | null;
+  dashFontBody?:
+    | (
+        | 'inter'
+        | 'dmsans'
+        | 'nunito'
+        | 'opensans'
+        | 'sourcesans'
+        | 'worksans'
+        | 'figtree'
+        | 'publicsans'
+        | 'lora'
+        | 'merriweather'
+      )
+    | null;
+  /**
+   * No street address is shown or asked for. Instead, add the web address where you meet under Service Times & Contact (Livestream link); “Get directions” becomes “Join us online”.
+   */
+  onlineOnly?: boolean | null;
   /**
    * Every new visit card, prayer request and sign-up is also emailed here. They are always kept in the Inbox, with or without this.
    */
@@ -1743,6 +1797,9 @@ export interface BrandSelect<T extends boolean = true> {
   mark?: T;
   main?: T;
   accent?: T;
+  bg?: T;
+  ink?: T;
+  dark?: T;
   fontHead?: T;
   fontBody?: T;
   headline1?: T;
@@ -1751,6 +1808,12 @@ export interface BrandSelect<T extends boolean = true> {
   aboutTitle?: T;
   about?: T;
   handle?: T;
+  dashName?: T;
+  dashMain?: T;
+  dashAccent?: T;
+  dashFontHead?: T;
+  dashFontBody?: T;
+  onlineOnly?: T;
   notifyEmail?: T;
   updatedAt?: T;
   createdAt?: T;

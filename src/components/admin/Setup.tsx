@@ -10,6 +10,7 @@ import { canInviteStaff } from '../../lib/setupEndpoints'
 import { SAMPLE, STARTER_INFO } from '../../lib/starter'
 import { SetupClient, type SetupStart } from './SetupClient'
 import { BODY_FONTS, FONTS, HEADING_FONTS } from '../../churches/fonts'
+import { designBackground } from '../../churches/color-css'
 
 /**
  * /admin/setup: the questionnaire a church answers at first sign-in. Ten short screens: church name,
@@ -73,6 +74,15 @@ export async function Setup({ initPageResult, params, searchParams }: AdminViewS
     about: fresh ? '' : brand.about || '',
     liveLink: fresh ? '' : info.liveLink || '',
     fontHead: brand.fontHead || '',
+    bg: brand.bg || '',
+    ink: brand.ink || '',
+    dark: brand.dark || '',
+    dashName: brand.dashName || '',
+    dashMain: brand.dashMain || '',
+    dashAccent: brand.dashAccent || '',
+    dashFontHead: brand.dashFontHead || '',
+    dashFontBody: brand.dashFontBody || '',
+    onlineOnly: Boolean(brand.onlineOnly),
     fontBody: brand.fontBody || '',
     fonts: { head: HEADING_FONTS.map((k) => ({ key: k, label: FONTS[k].label, css: FONTS[k].css, google: FONTS[k].google })), body: BODY_FONTS.map((k) => ({ key: k, label: FONTS[k].label, css: FONTS[k].css, google: FONTS[k].google })) },
     handle: fresh ? '' : extras.handle || brand.handle || '',
@@ -93,7 +103,8 @@ export async function Setup({ initPageResult, params, searchParams }: AdminViewS
       name: l.name,
       tier: l.tier,
       blurb: l.blurb,
-      bg: token(l.slug, 'bg') ?? '#1C1633',
+      // The page background the design is drawn on (Cedar, Lantern and the newer layouts keep theirs in their own stylesheets).
+      bg: designBackground(l.slug),
       main: token(l.slug, 'acc') ?? CHURCHES[l.slug].colors.main,
       accent: token(l.slug, 'hi') ?? CHURCHES[l.slug].colors.accent,
       sample: CHURCHES[l.slug].name,

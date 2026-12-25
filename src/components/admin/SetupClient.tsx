@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
-import { contrast, isHex, readable, textOn } from '../../churches/color'
+import { contrast, isHex, luminance, readable, textOn } from '../../churches/color'
 import type { ChecklistItem } from '../../lib/setupChecklist'
 
 type Id = string | number
@@ -37,6 +37,15 @@ export type SetupStart = {
   liveLink: string
   fontHead: string
   fontBody: string
+  bg: string
+  ink: string
+  dark: string
+  dashName: string
+  dashMain: string
+  dashAccent: string
+  dashFontHead: string
+  dashFontBody: string
+  onlineOnly: boolean
   fonts: { head: FontPick[]; body: FontPick[] }
   handle: string
   instagram: string
@@ -147,7 +156,8 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const [a, setA] = useState(start)
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [darkFile, setDarkFile] = useState<File | null>(null)
-  const [ownColors, setOwnColors] = useState(Boolean(start.main || start.accent))
+  const [ownColors, setOwnColors] = useState(Boolean(start.main || start.accent || start.bg || start.ink || start.dark))
+  const [ownDash, setOwnDash] = useState(Boolean(start.dashMain || start.dashAccent || start.dashFontHead || start.dashFontBody))
   const [leaders, setLeaders] = useState<LeaderRow[]>(start.leaders.length ? start.leaders : [blankLeader()])
   const [ministries, setMinistries] = useState<MinistryRow[]>(start.ministries)
   const [picks, setPicks] = useState<Record<Spot, Pick[]>>({ hero: [], gallery: [], visit: [] })
@@ -172,6 +182,10 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const accent = ownColors && isHex(a.accent) ? a.accent : look.accent
   const linkColor = readable(main, look.bg)
   const headFont = a.fonts.head.find((f) => f.key === a.fontHead)
+  const lookIsDark = luminance(look.bg) < 0.4
+  const bgWrongSide = isHex(a.bg) && luminance(a.bg) < 0.4 !== lookIsDark
+  const pageBg = ownColors && isHex(a.bg) && !bgWrongSide ? a.bg : look.bg
+  const textColor = ownColors && isHex(a.ink) ? readable(a.ink, pageBg, 4.5) : undefined
   const bodyFont = a.fonts.body.find((f) => f.key === a.fontBody)
   const adjusted = ownColors && isHex(a.main) && linkColor.toUpperCase() !== a.main.toUpperCase()
 
@@ -184,9 +198,12 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const problemAt = (k: StepKey): string => {
     if (k === 'church' && !a.name.trim()) return 'Add your church’s name to continue.'
     if (k === 'church' && !a.town.trim()) return 'Add your town or city. It appears in your page titles and helps people nearby find you.'
-    if (k === 'colors' && ownColors && ((a.main && !isHex(a.main)) || (a.accent && !isHex(a.accent)))) return 'Colors need a six-digit code, like #5B3FD9.'
+    if (k === 'colors' && ownColors && [a.main, a.accent, a.bg, a.ink, a.dark].some((c) => c && !isHex(c))) return 'Colors need a six-digit code, like #5B3FD9.'
+    if (k === 'colors' && ownColors && isHex(a.bg) && bgWrongSide) return `The ${look.name} design is drawn on a ${lookIsDark ? 'dark' : 'light'} background, so its photos and panels need a ${lookIsDark ? 'dark' : 'light'} one. Pick a ${lookIsDark ? 'darker' : 'lighter'} background, or clear it.`
+    if (k === 'colors' && ownDash && [a.dashMain, a.dashAccent].some((c) => c && !isHex(c))) return 'Dashboard colors need a six-digit code, like #5B3FD9.'
     // Without these the site would show the sample church's address and phone number.
-    if (k === 'where' && (!a.street.trim() || !a.cityLine.trim())) return 'Add your street address and your city, state and ZIP. Visitors look for these first.'
+    if (k === 'where' && !a.onlineOnly && (!a.street.trim() || !a.cityLine.trim())) return 'Add your street address and your city, state and ZIP. Visitors look for these first. Online only? Switch that on above.'
+    if (k === 'where' && a.onlineOnly && !/^https?:\/\/\S+\.\S+/.test(a.liveLink.trim())) return 'Add the web address where you meet online, starting with https://'
     if (k === 'where' && !a.services.some((s) => s.name.trim() && s.time.trim())) return 'Add at least one service time.'
     if (k === 'where' && a.services.some((s) => s.name.trim() && !s.time.trim())) return 'Add a time for each service, or remove the empty one.'
     if (k === 'where' && !link(a.givingLink)) return 'The giving link should start with https://'
@@ -252,6 +269,15 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         notifyEmail: a.notifyEmail.trim() || null,
         fontHead: a.fontHead || null,
         fontBody: a.fontBody || null,
+        bg: ownColors && isHex(a.bg) ? a.bg.toUpperCase() : null,
+        ink: ownColors && isHex(a.ink) ? a.ink.toUpperCase() : null,
+        dark: ownColors && isHex(a.dark) ? a.dark.toUpperCase() : null,
+        dashName: a.dashName.trim(),
+        dashMain: ownDash && isHex(a.dashMain) ? a.dashMain.toUpperCase() : null,
+        dashAccent: ownDash && isHex(a.dashAccent) ? a.dashAccent.toUpperCase() : null,
+        dashFontHead: (ownDash && a.dashFontHead) || null,
+        dashFontBody: (ownDash && a.dashFontBody) || null,
+        onlineOnly: a.onlineOnly,
       }
       // A file that won't upload shouldn't lose the rest of the answers: finish without it and say so.
       setProgress('Saving your logo…')
@@ -268,8 +294,8 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
       await saveGlobal('church-info', {
         look: a.look,
         services: a.services.filter((s) => s.name.trim() && s.time.trim()).map((s) => ({ name: s.name.trim(), day: s.day.trim(), time: s.time.trim() })),
-        street: a.street.trim(),
-        cityLine: a.cityLine.trim(),
+        street: a.onlineOnly ? '' : a.street.trim(),
+        cityLine: a.onlineOnly ? '' : a.cityLine.trim(),
         phone: a.phone.trim(),
         email: a.email.trim(),
         givingLink: a.givingLink.trim(),
@@ -396,6 +422,20 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
       {hint && <small>{hint}</small>}
     </label>
   )
+  const colorBox = (k: 'main' | 'accent' | 'bg' | 'ink' | 'dark' | 'dashMain' | 'dashAccent', label: string, fallback: string) => (
+    <label key={k} className="ch-setup__field ch-setup__color">
+      <span>{label}</span>
+      <div>
+        <input type="color" value={isHex(a[k]) ? a[k] : isHex(fallback) ? fallback : '#888888'} onChange={(e) => set(k, e.target.value.toUpperCase())} aria-label={`${label} picker`} />
+        <input type="text" value={a[k]} placeholder={fallback} onChange={(e) => set(k, e.target.value.trim())} aria-label={`${label} code`} />
+        {a[k] && (
+          <button type="button" className="ch-setup__clear" onClick={() => set(k, '')} aria-label={`Clear ${label}`}>
+            ×
+          </button>
+        )}
+      </div>
+    </label>
+  )
   const setLeader = (i: number, patch: Partial<LeaderRow>) => setLeaders((p) => p.map((l, j) => (j === i ? { ...l, ...patch } : l)))
   const setMinistry = (i: number, patch: Partial<MinistryRow>) => setMinistries((p) => p.map((m, j) => (j === i ? { ...m, ...patch } : m)))
   // "Harvest Kids" still counts as Kids, so the chip stays ticked after a rename. Whole words only: Men is not Women.
@@ -495,26 +535,29 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               </button>
               <button type="button" role="radio" aria-checked={ownColors} className={ownColors ? 'is-on' : ''} onClick={() => setOwnColors(true)}>
                 <b>Use our church’s colors</b>
-                <small>Pick a main color and an accent.</small>
+                <small>Main, accent, background, text and dark sections.</small>
               </button>
             </div>
             {ownColors && (
-              <div className="ch-setup__grid ch-setup__grid--2">
-                {(['main', 'accent'] as const).map((k) => (
-                  <label key={k} className="ch-setup__field ch-setup__color">
-                    <span>{k === 'main' ? 'Main color (buttons and links)' : 'Accent color (highlights)'}</span>
-                    <div>
-                      <input type="color" value={isHex(a[k]) ? a[k] : k === 'main' ? look.main : look.accent} onChange={(e) => set(k, e.target.value.toUpperCase())} aria-label={`${k} color picker`} />
-                      <input type="text" value={a[k]} placeholder={k === 'main' ? look.main : look.accent} onChange={(e) => set(k, e.target.value.trim())} />
-                    </div>
-                  </label>
-                ))}
-              </div>
+              <>
+                <div className="ch-setup__grid ch-setup__grid--2">
+                  {colorBox('main', 'Main color (buttons and links)', look.main)}
+                  {colorBox('accent', 'Accent color (highlights)', look.accent)}
+                </div>
+                <div className="ch-setup__grid ch-setup__grid--3">
+                  {colorBox('bg', 'Background', look.bg)}
+                  {colorBox('ink', 'Text', '#1C1633')}
+                  {colorBox('dark', 'Dark sections and footer', '#14213D')}
+                </div>
+                <p className="ch-setup__fine">Leave any box empty to keep that color from the {look.name} design.</p>
+              </>
             )}
-            <div className="ch-setup__preview" style={{ background: look.bg }}>
+            <div className="ch-setup__preview" style={{ background: pageBg, color: textColor }}>
               <span style={{ background: main, color: textOn(main) }}>Plan your visit</span>
               <span style={{ background: accent, color: textOn(accent) }}>This Sunday</span>
               <u style={{ color: linkColor }}>Meet our pastors</u>
+              {ownColors && (isHex(a.bg) || isHex(a.ink)) && <em style={{ fontStyle: 'normal', flexBasis: '100%' }}>Paragraphs look like this on your background.</em>}
+              {ownColors && isHex(a.dark) && <span style={{ background: readable(a.dark, '#FFFFFF', 7), color: '#fff' }}>Dark section</span>}
             </div>
             <h2 className="ch-setup__h2">Fonts</h2>
             <div className="ch-setup__grid ch-setup__grid--2">
@@ -547,14 +590,51 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                 ? `Your main color is hard to read as text on this design’s background (contrast ${contrast(a.main, look.bg).toFixed(1)}, and 4.5 is the minimum), so links use a deeper shade of it. Buttons keep your exact color.`
                 : 'Button text switches between dark and white by itself so it always reads.'}
             </p>
+            <h2 className="ch-setup__h2">Your dashboard</h2>
+            <p className="ch-setup__fine" style={{ marginTop: -6 }}>This is the back office you are in now. It follows your website’s colors and fonts unless you choose otherwise.</p>
+            {field('Name your dashboard (optional)', 'dashName', { placeholder: 'Grace HQ', maxLength: 40 }, 'Shown on the sign-in screen and the dashboard home. Empty keeps “Website Dashboard”.')}
+            <label className="ch-setup__tick">
+              <input type="checkbox" checked={ownDash} onChange={(e) => setOwnDash(e.target.checked)} /> Give the dashboard its own colors and fonts
+            </label>
+            {ownDash && (
+              <>
+                <div className="ch-setup__grid ch-setup__grid--2">
+                  {colorBox('dashMain', 'Dashboard main color', main)}
+                  {colorBox('dashAccent', 'Dashboard accent color', accent)}
+                </div>
+                <div className="ch-setup__grid ch-setup__grid--2">
+                  {(['dashFontHead', 'dashFontBody'] as const).map((k) => (
+                    <label key={k} className="ch-setup__field">
+                      <span>{k === 'dashFontHead' ? 'Dashboard heading font' : 'Dashboard text font'}</span>
+                      <select value={a[k]} onChange={(e) => set(k, e.target.value)}>
+                        <option value="">Same as the website</option>
+                        {a.fonts[k === 'dashFontHead' ? 'head' : 'body'].map((f) => (
+                          <option key={f.key} value={f.key}>
+                            {f.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+              </>
+            )}
           </>
         )}
 
         {key === 'where' && (
           <>
+            <label className="ch-setup__tick ch-setup__tick--box">
+              <input type="checkbox" checked={a.onlineOnly} onChange={(e) => set('onlineOnly', e.target.checked)} />
+              <span>
+                <b>We’re an online-only church</b>
+                <small>No building to visit. We’ll ask for the web address where you meet in place of a street address.</small>
+              </span>
+            </label>
+            {a.onlineOnly && field('Web address where you meet', 'liveLink', { placeholder: 'https://', inputMode: 'url' }, 'Your livestream or online campus. Everywhere a street address would show, your site says “We meet online” and links here.')}
             <div className="ch-setup__grid ch-setup__grid--2">
-              {field('Street address', 'street', { placeholder: '120 Main Street' })}
-              {field('City, State ZIP', 'cityLine', { placeholder: 'Annapolis, MD 21401' })}
+              {!a.onlineOnly && field('Street address', 'street', { placeholder: '120 Main Street' })}
+              {!a.onlineOnly && field('City, State ZIP', 'cityLine', { placeholder: 'Annapolis, MD 21401' })}
               {field('Phone', 'phone', { placeholder: '(410) 555-0100', inputMode: 'tel' })}
               {field('Office email', 'email', { placeholder: 'office@yourchurch.org', inputMode: 'email' }, 'Shown on your site so people can reach you.')}
             </div>
@@ -585,7 +665,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
 
         {key === 'words' && (
           <>
-            <p className="ch-setup__lead">Worth two minutes. Anything left empty keeps the design’s sample wording, which was written for a made-up church and may say things that aren’t true of yours.</p>
+            <p className="ch-setup__lead">Worth two minutes. Anything you leave empty is simply left off your site. With no headline, your church’s name shows in its place.</p>
             <div className="ch-setup__grid ch-setup__grid--2">
               {field('Headline, first line', 'headline1', { placeholder: 'Deep roots.' })}
               {field('Headline, second line', 'headline2', { placeholder: 'Open doors.' })}
@@ -737,7 +817,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               {field('YouTube', 'youtube', { placeholder: 'https://youtube.com/@yourchurch', inputMode: 'url' })}
               {field('TikTok', 'tiktok', { placeholder: 'https://tiktok.com/@yourchurch', inputMode: 'url' })}
               {field('Social handle', 'handle', { placeholder: '@yourchurch' }, 'Shown beside your posts and on your link page.')}
-              {field('Livestream link', 'liveLink', { placeholder: 'https://', inputMode: 'url' }, 'Where people watch live on Sunday. It becomes the Watch Live button.')}
+              {!a.onlineOnly && field('Livestream link', 'liveLink', { placeholder: 'https://', inputMode: 'url' }, 'Where people watch live on Sunday. It becomes the Watch Live button.')}
             </div>
             <h2 className="ch-setup__h2">When someone fills in a form</h2>
             {field('Email us at', 'notifyEmail', { placeholder: 'office@yourchurch.org', inputMode: 'email' }, 'Visit cards, prayer requests and sign-ups always land in your dashboard Inbox. Add an email here to also be told the moment one arrives.')}

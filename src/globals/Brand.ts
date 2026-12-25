@@ -65,13 +65,21 @@ export const Brand: GlobalConfig = {
     {
       type: 'collapsible',
       label: 'Colors and fonts',
-      admin: { description: 'Leave both empty to keep the colors that come with your design. Colors that would be hard to read are adjusted automatically so text stays legible.' },
+      admin: { description: 'Leave any of these empty to keep what comes with your design. Colors that would be hard to read are adjusted automatically so text stays legible.' },
       fields: [
         {
           type: 'row',
           fields: [
             { name: 'main', label: 'Main color', type: 'text', validate: hex, admin: { width: '50%', placeholder: '#5B3FD9', description: 'Buttons and links.' } },
             { name: 'accent', label: 'Accent color', type: 'text', validate: hex, admin: { width: '50%', placeholder: '#FFB347', description: 'Highlights and small labels.' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'bg', label: 'Background color', type: 'text', validate: hex, admin: { width: '33%', placeholder: '#FFFFFF', description: 'The page behind everything. Keep it on the same side as your design: light for a light design, dark for a dark one.' } },
+            { name: 'ink', label: 'Text color', type: 'text', validate: hex, admin: { width: '33%', placeholder: '#1C1633', description: 'Headings and paragraphs. Deepened automatically if it would be hard to read.' } },
+            { name: 'dark', label: 'Dark sections color', type: 'text', validate: hex, admin: { width: '33%', placeholder: '#14213D', description: 'The deep panels and the footer. Kept dark enough for white text.' } },
           ],
         },
         {
@@ -100,6 +108,35 @@ export const Brand: GlobalConfig = {
       ],
     },
     { name: 'handle', label: 'Social handle (optional)', type: 'text', admin: { placeholder: '@gracecommunity' } },
+    {
+      type: 'collapsible',
+      label: 'Your dashboard',
+      admin: { description: 'This dashboard follows your website’s colors and fonts. Give it a name of its own, or different colors and fonts, here.' },
+      fields: [
+        { name: 'dashName', label: 'Dashboard name', type: 'text', maxLength: 40, admin: { placeholder: 'Grace HQ', description: 'Shown on the sign-in screen and at the top of the home page. Empty = “Website Dashboard”.' } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'dashMain', label: 'Dashboard main color', type: 'text', validate: hex, admin: { width: '50%', description: 'Buttons, links and headings in the dashboard.' } },
+            { name: 'dashAccent', label: 'Dashboard accent color', type: 'text', validate: hex, admin: { width: '50%' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'dashFontHead', label: 'Dashboard heading font', type: 'select', options: fontOptions(HEADING_FONTS), admin: { width: '50%' } },
+            { name: 'dashFontBody', label: 'Dashboard text font', type: 'select', options: fontOptions(BODY_FONTS), admin: { width: '50%' } },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'onlineOnly',
+      label: 'We are an online-only church',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { description: 'No street address is shown or asked for. Instead, add the web address where you meet under Service Times & Contact (Livestream link); “Get directions” becomes “Join us online”.' },
+    },
     {
       name: 'notifyEmail',
       label: 'Where website messages go',

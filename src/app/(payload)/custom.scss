@@ -78,7 +78,7 @@
     }
   }
   .nav-group__toggle {
-    font-family: 'Figtree Variable', sans-serif;
+    font-family: var(--font-body);
     font-size: 11px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -106,7 +106,7 @@
   .doc-header__title,
   .list-header__title,
   h1 {
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     letter-spacing: 0.01em;
     text-transform: uppercase;
@@ -137,7 +137,7 @@
   gap: 16px;
   strong {
     display: block;
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     font-size: 40px;
     line-height: 1;
@@ -267,7 +267,7 @@
   border: 1px solid rgba(28, 22, 51, 0.08);
   color: var(--ch-ink);
   h1 {
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     font-size: clamp(36px, 4.4vw, 58px);
     line-height: 1;
@@ -330,7 +330,7 @@
   text-decoration: none;
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
   strong {
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     font-size: 22px;
     line-height: 1.1;
@@ -414,7 +414,7 @@
   border-bottom: 1px solid #e6e2f3;
   h2 {
     margin: 0;
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     font-size: 24px;
     text-transform: uppercase;
@@ -529,7 +529,7 @@
 }
 .ch-tour__title {
   margin: 0 0 10px;
-  font-family: 'Anton', sans-serif;
+  font-family: var(--ch-display, 'Anton', sans-serif);
   font-size: 20px;
   letter-spacing: 0.01em;
 }
@@ -552,7 +552,7 @@
   background: #fff;
   h2 {
     margin: 0 0 6px;
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     font-size: 22px;
   }
@@ -654,7 +654,7 @@
   padding: 8px var(--gutter-h, 40px) 48px;
   h1 {
     margin: 4px 0 0;
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     font-size: clamp(34px, 4vw, 52px);
     text-transform: uppercase;
@@ -757,7 +757,7 @@
     align-items: center;
     justify-content: space-between;
     margin: 2px 4px 12px;
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     font-size: 19px;
     text-transform: uppercase;
@@ -1042,7 +1042,7 @@
 .ch-care__top {
   h2 {
     margin: 0;
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     text-transform: uppercase;
     font-size: 24px;
@@ -1119,7 +1119,7 @@
   margin: 0;
   font-size: 16px;
   b {
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     font-size: 28px;
     color: var(--ch-green);
@@ -1203,7 +1203,7 @@
     text-decoration: none;
     color: #5d5876;
     b {
-      font-family: 'Anton', sans-serif;
+      font-family: var(--ch-display, 'Anton', sans-serif);
       font-weight: 400;
       font-size: 24px;
       color: var(--ch-violet);
@@ -1233,7 +1233,7 @@
   flex: 1 1 320px;
   h2 {
     margin: 6px 0 12px;
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     text-transform: uppercase;
     font-size: 64px;
@@ -1305,7 +1305,7 @@
 }
 .ch-tiles__h {
   margin: 34px 0 0;
-  font-family: 'Anton', sans-serif;
+  font-family: var(--ch-display, 'Anton', sans-serif);
   font-weight: 400;
   text-transform: uppercase;
   font-size: 22px;
@@ -1383,7 +1383,7 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    font-family: 'Anton', sans-serif;
+    font-family: var(--ch-display, 'Anton', sans-serif);
     font-weight: 400;
     font-size: 22px;
     text-transform: uppercase;
@@ -2280,7 +2280,7 @@ button.ch-btn:disabled { opacity: 0.55; cursor: default; }
 .ch-words__find { flex: 1 1 280px; input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #dcd6ee; font: inherit; font-size: 16px; color: var(--ch-ink); background: #fff; } }
 .ch-words__tick { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; color: var(--ch-ink); cursor: pointer; input { width: 18px; height: 18px; accent-color: var(--ch-violet); } }
 .ch-words__area { display: grid; gap: 10px; margin-top: 26px; }
-.ch-words__areah { margin: 0 0 2px; font-family: var(--ch-display); font-size: 22px; letter-spacing: 0; color: var(--ch-ink); }
+.ch-words__areah { margin: 0 0 2px; font-family: var(--ch-display, 'Anton', sans-serif); font-size: 22px; letter-spacing: 0; color: var(--ch-ink); }
 .ch-words__sec {
   border-radius: 16px; background: #fff; box-shadow: 0 1px 0 #e7e2f5, 0 6px 22px rgba(28, 22, 51, 0.05);
   summary { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 16px 20px; cursor: pointer; list-style: none; border-radius: 16px; }
@@ -2328,3 +2328,13 @@ button.ch-btn:disabled { opacity: 0.55; cursor: default; }
   span { font-size: 17px; line-height: 1.55; }
   small { font-size: 12.5px; color: #5d5876; }
 }
+
+.ch-setup__grid--3 { grid-template-columns: repeat(3, 1fr); @media (max-width: 760px) { grid-template-columns: 1fr; } }
+.ch-setup__clear { width: 44px; border-radius: 12px; border: 1.5px solid #dcd6ee; background: #fff; font-size: 20px; cursor: pointer; color: var(--ch-ink); }
+.ch-setup__tick {
+  display: flex; align-items: flex-start; gap: 10px; font-size: 15.5px; font-weight: 700; color: var(--ch-ink); cursor: pointer;
+  input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--ch-violet); flex: none; }
+  span { display: grid; gap: 2px; }
+  small { font-weight: 400; font-size: 13.5px; color: #5d5876; }
+}
+.ch-setup__tick--box { padding: 16px 18px; border-radius: 14px; border: 1.5px solid #dcd6ee; background: #fff; }

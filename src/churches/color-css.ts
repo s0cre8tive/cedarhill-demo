@@ -1,4 +1,5 @@
-import { darken, mix, readable, textOn } from './color'
+import { darken, luminance, mix, readable, textOn } from './color'
+import { LOOK_CSS } from '../looks/css'
 import type { Church } from './churches'
 
 /**
@@ -69,4 +70,54 @@ export function summitColorCss(site: Church['site']) {
   const tint = site.accent ?? site.main
   if (tint) out.push(`--sky:${readable(tint, '#0B0D12', 7)}`)
   return out.length ? `.sm{${out.join(';')}}` : ''
+}
+
+/**
+ * Background, text and dark-section colors. Each design names these differently, and in some the text color
+ * is also the color of the dark panels (`panel`), so one choice has to work as both.
+ */
+type Roles = { root: string; bg: string; ink: string; bgVars: string[]; bg2: string; inkVars: string[]; muted: string; line: string; darkVars: string[]; panel?: boolean }
+const ROLES: Record<string, Roles> = {
+  cedar: { root: '.ch', bg: '#FBFAFE', ink: '#1C1633', bgVars: ['--bg'], bg2: '--bg-2', inkVars: ['--ink'], muted: '--muted', line: '--line', darkVars: ['--ink-2'] },
+  lantern: { root: '.ln', bg: '#F8F5EE', ink: '#14213D', bgVars: ['--paper'], bg2: '--paper2', inkVars: ['--ink'], muted: '--muted', line: '--line', darkVars: ['--ink'], panel: true },
+  meadow: { root: '.mw', bg: '#FAFCF5', ink: '#1F3324', bgVars: ['--bg'], bg2: '--bg2', inkVars: ['--ink'], muted: '--muted', line: '--line', darkVars: ['--ink'], panel: true },
+  summit: { root: '.sm', bg: '#FFFFFF', ink: '#0B0D12', bgVars: ['--bg'], bg2: '--bg2', inkVars: ['--ink'], muted: '--muted', line: '--line', darkVars: ['--ink', '--deep'], panel: true },
+  riverbend: { root: '.rb', bg: '#F2F6F5', ink: '#10302E', bgVars: ['--bg'], bg2: '--bg2', inkVars: ['--ink'], muted: '--muted', line: '--line', darkVars: ['--deep'] },
+}
+const sharedRoles = (slug: string): Roles => {
+  const css = LOOK_CSS[slug] ?? ''
+  const v = (name: string, fallback: string) => css.match(new RegExp(`--${name}:(#[0-9A-Fa-f]{6})`))?.[1] ?? fallback
+  return { root: '.lk', bg: v('bg', '#FFFFFF'), ink: v('ink', '#111111'), bgVars: ['--bg', '--navbg'], bg2: '--bg2', inkVars: ['--ink', '--navfg'], muted: '--muted', line: '--line', darkVars: ['--dark'] }
+}
+const isDark = (hex: string) => luminance(hex) < 0.4
+
+/**
+ * A background on the wrong side for the design (a dark one under a design drawn light, or the reverse) is not
+ * applied, because the design's photos, cards and panels are built for its own side. The setup says so.
+ */
+/** The page background a design is drawn on. */
+export const designBackground = (slug: string) => (ROLES[slug] ?? sharedRoles(slug)).bg
+export const backgroundFits = (slug: string, bg: string) => isDark(bg) === isDark((ROLES[slug] ?? sharedRoles(slug)).bg)
+
+export function roleColorCss(slug: string, site: Church['site']) {
+  if (!site || !(site.bg || site.ink || site.dark)) return ''
+  const d = ROLES[slug] ?? sharedRoles(slug)
+  const light = !isDark(d.bg)
+  const out: string[] = []
+  const bg = site.bg && backgroundFits(slug, site.bg) ? site.bg : null
+  const page = bg ?? d.bg
+  // Text has to read on the page (4.5 to 1, the accessibility minimum), and where it doubles as the dark panels
+  // it has to carry white text comfortably too.
+  let ink = site.ink ? readable(site.ink, page, 4.5) : bg ? readable(d.ink, page, 4.5) : null
+  if (ink && d.panel && light) ink = readable(ink, '#FFFFFF', 7)
+  if (bg) out.push(...d.bgVars.map((v) => `${v}:${bg}`), `${d.bg2}:${mix(bg, ink ?? d.ink, 0.07)}`)
+  if (ink) out.push(...d.inkVars.map((v) => `${v}:${ink}`), `${d.muted}:${readable(mix(ink, page, 0.25), page, 4.5)}`, `${d.line}:${ink}26`)
+  if (site.dark && light) {
+    const deep = readable(site.dark, '#FFFFFF', 7)
+    // Where one color is both text and panels, the text choice wins; the dark choice still sets any second dark shade.
+    out.push(...d.darkVars.filter((v) => !(ink && d.inkVars.includes(v))).map((v, i) => `${v}:${i ? mix(deep, '#FFFFFF', 0.08) : deep}`))
+    if (slug === 'lantern') out.push(`--navy2:${mix(deep, '#FFFFFF', 0.1)}`)
+    if (d.root === '.lk') out.push(`--on-dark:#FFFFFF`)
+  }
+  return out.length ? `${d.root}{${out.join(';')}}` : ''
 }
