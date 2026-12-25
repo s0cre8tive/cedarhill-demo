@@ -43,6 +43,8 @@ import { Announcement } from './globals/Announcement'
 import { firstRun } from './lib/firstRun'
 import { resetDemo } from './lib/demo'
 import { setupEndpoints } from './lib/setupEndpoints'
+import { aiWriterEndpoints } from './lib/aiWriter'
+import { AiUsage } from './collections/AiUsage'
 import { migrations } from './migrations'
 import { mailName } from './churches/pinned'
 
@@ -108,7 +110,7 @@ export default buildConfig({
   },
   // Nav order = the order staff see in the side menu.
   globals: [Brand, Announcement, ChurchInfo, SiteExtras, Wording],
-  collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, Users],
+  collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, AiUsage, Users],
   // Reminders, confirmations and the Sunday Recap. Turns on when RESEND_API_KEY and EMAIL_FROM are set.
   email:
     process.env.RESEND_API_KEY && process.env.EMAIL_FROM
@@ -135,6 +137,7 @@ export default buildConfig({
   onInit: firstRun,
   endpoints: [
     ...setupEndpoints,
+    ...aiWriterEndpoints,
     {
       // POST /api/reset-demo — Pastor / Admin only. Turn off with DEMO_RESET=off.
       path: '/reset-demo',

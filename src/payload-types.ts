@@ -93,6 +93,7 @@ export interface Config {
     'read-receipts': ReadReceipt;
     'team-files': TeamFile;
     changes: Change;
+    'ai-usage': AiUsage;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -139,6 +140,7 @@ export interface Config {
     'read-receipts': ReadReceiptsSelect<false> | ReadReceiptsSelect<true>;
     'team-files': TeamFilesSelect<false> | TeamFilesSelect<true>;
     changes: ChangesSelect<false> | ChangesSelect<true>;
+    'ai-usage': AiUsageSelect<false> | AiUsageSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -859,6 +861,20 @@ export interface Change {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage".
+ */
+export interface AiUsage {
+  id: number;
+  /**
+   * Year and month, like 2026-12.
+   */
+  month: string;
+  count: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -984,6 +1000,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'changes';
         value: number | Change;
+      } | null)
+    | ({
+        relationTo: 'ai-usage';
+        value: number | AiUsage;
       } | null)
     | ({
         relationTo: 'users';
@@ -1455,6 +1475,16 @@ export interface ChangesSelect<T extends boolean = true> {
   status?: T;
   by?: T;
   href?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage_select".
+ */
+export interface AiUsageSelect<T extends boolean = true> {
+  month?: T;
+  count?: T;
   updatedAt?: T;
   createdAt?: T;
 }
