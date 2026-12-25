@@ -28,6 +28,8 @@ export type ChurchLogo = {
   onLight?: string
   /** The same logo recolored for dark backgrounds: dark footers, dark menu bars, over photos. */
   onDark?: string
+  /** The same logo in plain white, for designs that set it over photos and black. */
+  white?: string
   /** Stacked (tall) logos get more height than wide ones. */
   tall?: boolean
 }
@@ -70,7 +72,7 @@ export type Church = {
   /** Up to three short reasons people choose this church. Designs that have a "why us" section show them. */
   reasons?: ChurchReason[]
   /** The church's own photos for the header and the About section, until staff upload theirs. */
-  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[]; /** Three photos for designs that show a set of three. */ trio?: ChurchPhoto[]; /** Photos for a moving photo row. */ row?: ChurchPhoto[] }
+  photos?: { heroes: ChurchPhoto[]; about?: ChurchPhoto; aboutInset?: ChurchPhoto; sermon?: ChurchPhoto; /** The building, for "Find us". */ exterior?: ChurchPhoto; /** Stand-in pictures for sermons with no video thumbnail. */ library?: ChurchPhoto[]; /** Three photos for designs that show a set of three. */ trio?: ChurchPhoto[]; /** Photos for a moving photo row. */ row?: ChurchPhoto[]; /** Stand-in pictures for event cards with no flyer. */ events?: ChurchPhoto[]; /** Short silent video clips for a video header, played in turn. Empty or missing: the header shows the hero photos. */ clips?: string[] }
   /** A short line above the headline, for designs that have one. */
   kicker?: string
   /** Up to three big numbers for designs with a numbers strip. */
@@ -328,7 +330,12 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     phone: '(703) 555-0176',
     email: 'hello@daybreakchurch.example',
     handle: '@daybreakchurch',
-    services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:00 & 11:00 AM' }, midweek, { name: 'Eastfield Breakfast Club', day: 'Saturday', time: '9–11 AM' }],
+    services: [
+      { name: 'Sunday Worship', day: 'Sunday', time: '9:00 & 11:00 AM', note: 'Music led by a full band and practical teaching from the Bible.' },
+      { ...midweek, note: 'Midweek groups for every age, and a prayer room open to anyone.' },
+      { name: 'Eastfield Breakfast Club', day: 'Saturday', time: '9–11 AM', note: 'A free hot breakfast for the neighborhood. Come hungry or come to serve.' },
+    ],
+    kicker: 'A church for fresh starts in {town}. Join us this Sunday.',
     headline: ['New mercies.', 'Every morning.'],
     lede: 'Daybreak is a church for fresh starts. Whatever yesterday looked like, Sunday is a new day, and there is a place for you in it.',
     about: { title: 'Start again here.', paragraphs: ['We named the church after the promise that God’s mercies are new every morning. People come here tired and leave a little lighter.', 'Expect warm welcomes, music led by a full band, practical teaching from the Bible and a strong cup of coffee.'] },
@@ -337,7 +344,55 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
       { name: 'Pastor Simone Brooks', title: 'Teaching & Care', bio: 'Simone teaches once a month and leads the care team that follows up with every prayer request.' },
       { name: 'Luis Herrera', title: 'Next Steps Director', bio: 'Luis helps new people find a group, a team and a friend in their first month.' },
     ],
-    logo: { mark: '/logos/daybreak-mark.png', onLight: '/logos/daybreak-on-light.png', onDark: '/logos/daybreak-on-dark.png', tall: true },
+    photos: {
+      // The video header plays `clips` in turn. Until clips are added it shows these three photos.
+      heroes: [
+        { src: '/churches/daybreak/worship.jpg', alt: 'A full room worshipping under stage lights' },
+        { src: '/churches/daybreak/lobby.jpg', alt: 'Friends laughing together in the lobby', at: '50% 30%' },
+        { src: '/churches/daybreak/coffee.jpg', alt: 'Friends laughing over coffee', at: '40% 30%' },
+      ],
+      // Stand-in stock clips from Pexels (free license), eight seconds each with no sound. Swap for the church's own before a real site goes live.
+      clips: ['/churches/daybreak/video/daybreak-1.mp4', '/churches/daybreak/video/daybreak-2.mp4', '/churches/daybreak/video/daybreak-3.mp4'],
+      // One photo per weekly gathering, in the order of `services`.
+      trio: [
+        { src: '/churches/daybreak/worship.jpg', alt: 'A full room worshipping together' },
+        { src: '/churches/daybreak/small-group.jpg', alt: 'A small group talking with open Bibles' },
+        { src: '/churches/daybreak/mens-breakfast.jpg', alt: 'Neighbors sharing breakfast around a table' },
+      ],
+      // Door, lobby, congregation, coffee, quiet prayer, choir, pantry, food drive: the photo cards, banners and footer tiles draw from these in order.
+      row: [
+        { src: '/churches/daybreak/door.jpg', alt: 'A greeter welcoming a family at the front doors', at: '60% center' },
+        { src: '/churches/daybreak/lobby.jpg', alt: 'Friends laughing together in the lobby', at: '50% 30%' },
+        { src: '/churches/daybreak/congregation.jpg', alt: 'The congregation listening together', at: '40% 30%' },
+        { src: '/churches/daybreak/coffee.jpg', alt: 'Friends laughing over coffee', at: '35% 40%' },
+        { src: '/churches/daybreak/quiet.jpg', alt: 'Hands folded in prayer over an open journal' },
+        { src: '/churches/daybreak/choir.jpg', alt: 'A gospel choir singing' },
+        { src: '/churches/daybreak/pantry.jpg', alt: 'Volunteers packing food boxes', at: '50% 35%' },
+        { src: '/churches/daybreak/food-drive.jpg', alt: 'Hands packing food into boxes' },
+        { src: '/churches/daybreak/kidstory.jpg', alt: 'A leader reading to a circle of children' },
+        { src: '/churches/daybreak/youth.jpg', alt: 'Teenagers laughing together on a couch' },
+        { src: '/churches/daybreak/small-group.jpg', alt: 'A small group talking with open Bibles' },
+        { src: '/churches/daybreak/prayer.jpg', alt: 'A prayer team praying together' },
+      ],
+      events: [
+        { src: '/churches/daybreak/mens-breakfast.jpg', alt: 'Five men laughing over pancakes and coffee' },
+        { src: '/churches/daybreak/food-drive.jpg', alt: 'Hands packing food into boxes' },
+        { src: '/churches/daybreak/kidstory.jpg', alt: 'A leader reading to a circle of children' },
+        { src: '/churches/daybreak/worship.jpg', alt: 'A full room worshipping under stage lights' },
+        { src: '/churches/daybreak/coffee.jpg', alt: 'Friends laughing over coffee' },
+      ],
+      sermon: { src: '/churches/daybreak/lobby.jpg', alt: 'Friends laughing together in the lobby', at: '50% 30%' },
+      exterior: { src: '/churches/daybreak/exterior.jpg', alt: 'Families walking up to the church on a bright morning', at: '60% center' },
+      library: [
+        { src: '/churches/daybreak/lobby.jpg', alt: '' },
+        { src: '/churches/daybreak/worship.jpg', alt: '' },
+        { src: '/churches/daybreak/mens-breakfast.jpg', alt: '' },
+        { src: '/churches/daybreak/bible.jpg', alt: '' },
+        { src: '/churches/daybreak/quiet.jpg', alt: '' },
+        { src: '/churches/daybreak/congregation.jpg', alt: '' },
+      ],
+    },
+    logo: { mark: '/logos/daybreak-mark.png', onLight: '/logos/daybreak-on-light.png', onDark: '/logos/daybreak-on-dark.png', white: '/logos/daybreak-white.png', tall: true },
     colors: { main: '#B03E08', mainDeep: '#8F3206', ink: '#1F1630', accent: '#B03E08' },
   },
   renew: {

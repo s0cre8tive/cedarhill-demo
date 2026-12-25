@@ -6,6 +6,7 @@ import { canSwitchPackage, viewPackage } from '@/lib/viewPackage'
 import { asLook, lookBySlug } from '@/looks/looks'
 import { Summit, SUMMIT_PAGES, type SummitPage } from '@/looks/Summit'
 import { Riverbend } from '@/looks/Riverbend'
+import { Daybreak, DAYBREAK_PAGES, type DaybreakPage } from '@/looks/Daybreak'
 import { getSermonLibrary, getUpcomingEvents } from '@/looks/summitData'
 import { getLang } from '@/lib/langServer'
 import { makeT } from '@/lib/lang'
@@ -16,11 +17,10 @@ import { namesOf } from '@/churches/churches'
 // Always show what staff saved most recently.
 export const dynamic = 'force-dynamic'
 
-const TITLES: Record<string, string> = { sermons: 'Sermons', events: 'Events', new: 'New here' }
-/** Designs whose layout has pages of its own, and which pages. Summit and Riverbend share one set. */
-const PAGED = { summit: Summit, riverbend: Riverbend } as const
-const pageOf = (slug: string | null, page: string): SummitPage | null =>
-  slug !== null && slug in PAGED && (SUMMIT_PAGES as readonly string[]).includes(page) ? (page as SummitPage) : null
+const TITLES: Record<string, string> = { sermons: 'Sermons', events: 'Events', new: 'New here', give: 'Give' }
+/** Designs whose layout has pages of its own, and which pages. Summit and Riverbend share one set; Daybreak adds Give. */
+const PAGES: Record<string, readonly string[]> = { summit: SUMMIT_PAGES, riverbend: SUMMIT_PAGES, daybreak: DAYBREAK_PAGES }
+const pageOf = (slug: string | null, page: string): DaybreakPage | null => (slug !== null && PAGES[slug]?.includes(page) ? (page as DaybreakPage) : null)
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; page: string }> }) {
   const { slug, page } = await params
@@ -45,11 +45,11 @@ export default async function LookSubPage({ params, searchParams }: { params: Pr
     events: page === 'events' ? await getUpcomingEvents() : undefined,
     pick: typeof sp.s === 'string' ? sp.s : undefined,
   }
-  const Design = PAGED[slug as keyof typeof PAGED]
+  const shared = { look: lookBySlug(slug), data, on, extras, t, lang, more }
   return (
     <>
       {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} />}
-      <Design look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} page={page} more={more} />
+      {slug === 'daybreak' ? <Daybreak {...shared} page={page} /> : slug === 'riverbend' ? <Riverbend {...shared} page={page as SummitPage} /> : <Summit {...shared} page={page as SummitPage} />}
     </>
   )
 }

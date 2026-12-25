@@ -17,7 +17,7 @@ export const LOOK_FONTS: Record<string, string> = {
   "meadow": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=Nunito+Sans:wght@400..800&display=swap",
   "summit": "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400..800&display=swap",
   "riverbend": "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Public+Sans:wght@400..800&display=swap",
-  "daybreak": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap",
+  "daybreak": "https://fonts.googleapis.com/css2?family=Cormorant:wght@300..600&family=Inter:wght@400..600&display=swap",
   "overflow": "https://fonts.googleapis.com/css2?family=Unbounded:wght@500..900&family=Sora:wght@400..800&display=swap",
   "bloom": "https://fonts.googleapis.com/css2?family=Syne:wght@600..800&family=Outfit:wght@400..800&display=swap",
   "anthem": "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400..800&display=swap"
