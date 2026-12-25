@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { aiHelp } from './aiHelp'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { logCollection } from '../lib/changeLog'
 import { markSample, sampleField } from './sample'
@@ -29,7 +30,11 @@ export const Sermons: CollectionConfig = {
           name: 'preacher',
           label: 'Who preached',
           type: 'text',
-          defaultValue: 'Pastor Renee Walker',
+          // The sample pastor's name is only a starting value on the demo's sample church.
+          defaultValue: async ({ req }: { req?: { payload?: { findGlobal: (a: { slug: 'brand'; depth: number }) => Promise<{ setupDone?: boolean | null }> } } }) => {
+            const brand = await req?.payload?.findGlobal({ slug: 'brand', depth: 0 }).catch(() => null)
+            return brand?.setupDone ? '' : 'Pastor Renee Walker'
+          },
           admin: { width: '50%' },
         },
         {
@@ -50,7 +55,7 @@ export const Sermons: CollectionConfig = {
     },
     { name: 'scripture', label: 'Scripture (optional)', type: 'text', admin: { placeholder: 'e.g. Isaiah 43:18–19' } },
     { name: 'series', label: 'Series (optional)', type: 'text', admin: { placeholder: 'e.g. Rooted', description: 'Sermons in the same series are grouped on the Watch page.' } },
-    { name: 'summary', label: 'Short summary (optional)', type: 'textarea' },
+    { name: 'summary', label: 'Short summary (optional)', type: 'textarea', admin: { components: aiHelp('text', 'summary') } },
     {
       name: 'clips',
       label: 'Clips: the best moments',

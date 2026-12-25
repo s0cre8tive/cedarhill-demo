@@ -10,7 +10,7 @@ type Id = string | number
 type Service = { name: string; day: string; time: string }
 type LookCard = { slug: string; name: string; tier: string; blurb: string; bg: string; main: string; accent: string; sample: string; shot: string }
 type LeaderRow = { id?: Id; name: string; title: string; bio: string; photo: string; file?: File | null }
-type MinistryRow = { id?: Id; name: string; meets: string; leaderName: string; tagline: string }
+type MinistryRow = { id?: Id; name: string; meets: string; leaderName: string; tagline: string; photo?: string; file?: File | null }
 type Spot = 'hero' | 'gallery' | 'visit'
 type Pick = { file: File; alt: string; url: string }
 type FontPick = { key: string; label: string; css: string; google: string }
@@ -345,7 +345,14 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         const keep = new Set(groups.map((m) => m.id).filter(Boolean))
         for (const id of [...a.replaceMinistries, ...start.ministries.map((m) => m.id!).filter((id) => !keep.has(id))]) await send(`/api/ministries/${id}`, 'DELETE').catch(() => null)
         for (const [i, m] of groups.entries()) {
-          const data = { name: m.name.trim(), tagline: m.tagline.trim(), meets: m.meets.trim(), leaderName: m.leaderName.trim(), order: i + 1 }
+          const data: Record<string, unknown> = { name: m.name.trim(), tagline: m.tagline.trim(), meets: m.meets.trim(), leaderName: m.leaderName.trim(), order: i + 1 }
+          if (m.file) {
+            try {
+              data.photo = await upload(m.file, `${m.name.trim()} at ${short}`, 'library', 'photo')
+            } catch {
+              failed.push(`the photo for ${m.name.trim()}`)
+            }
+          }
           await send(m.id ? `/api/ministries/${m.id}` : '/api/ministries', m.id ? 'PATCH' : 'POST', data)
         }
       }
@@ -838,12 +845,23 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                 <button type="button" aria-label={`Remove ${m.name || `ministry ${i + 1}`}`} onClick={() => setMinistries((p) => p.filter((_, j) => j !== i))}>
                   ×
                 </button>
+                <label className="ch-setup__minpic">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {(m.file || m.photo) && <img src={m.file ? URL.createObjectURL(m.file) : m.photo} alt="" />}
+                  <span>{m.file || m.photo ? 'Change photo' : '+ Add a photo'}</span>
+                  <input type="file" accept="image/png,image/jpeg,image/webp" aria-label={`Photo for ${m.name || `ministry ${i + 1}`}`} onChange={(e) => (setMinistry(i, { file: e.target.files?.[0] ?? null }), (e.target.value = ''))} />
+                </label>
+                {a.canAI && (
+                  <div className="ch-setup__minai">
+                    <Writer kind="tagline" about={[m.name.trim(), church].filter(Boolean).join(', ')} getText={() => m.tagline} onUse={(t) => setMinistry(i, { tagline: t.replace(/\s+/g, ' ').slice(0, 120) })} />
+                  </div>
+                )}
               </div>
             ))}
             <button type="button" className="ch-setup__add" onClick={() => setMinistries((p) => [...p, { name: '', tagline: '', meets: '', leaderName: '' }])}>
               + Add one that isn’t listed
             </button>
-            <p className="ch-setup__fine">Photos and a longer description for each ministry can be added later under Website → Ministries.</p>
+            <p className="ch-setup__fine">A photo is optional. A ministry without one shows its name in your colors, so nothing looks missing. A longer description can be added later under Website → Ministries.</p>
           </>
         )}
 

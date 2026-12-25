@@ -1,4 +1,5 @@
 import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
+import { aiHelp } from '../collections/aiHelp'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { isHex } from '../churches/color'
 import { logGlobal } from '../lib/changeLog'
@@ -102,9 +103,9 @@ export const Brand: GlobalConfig = {
             { name: 'headline2', label: 'Headline, second line', type: 'text', admin: { width: '50%', placeholder: 'Open doors.' } },
           ],
         },
-        { name: 'lede', label: 'One or two sentences under the headline', type: 'textarea' },
+        { name: 'lede', label: 'One or two sentences under the headline', type: 'textarea', admin: { components: aiHelp('lede', 'lede') } },
         { name: 'aboutTitle', label: 'About section title', type: 'text', admin: { placeholder: 'A church you can grow up in.' } },
-        { name: 'about', label: 'About your church', type: 'textarea', admin: { description: 'One or two short paragraphs. Leave a blank line between them.', rows: 6 } },
+        { name: 'about', label: 'About your church', type: 'textarea', admin: { components: aiHelp('about', 'about'), description: 'One or two short paragraphs. Leave a blank line between them.', rows: 6 } },
       ],
     },
     { name: 'handle', label: 'Social handle (optional)', type: 'text', admin: { placeholder: '@gracecommunity' } },

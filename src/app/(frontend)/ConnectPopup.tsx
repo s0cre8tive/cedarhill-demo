@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState, useTransition } from 'react'
 import { submitForm } from './actions'
 import { useChurchNames } from '@/lib/LangClient'
 
-type Props = { photo?: { url: string; alt: string } | null; caption?: string }
+type Props = { photo?: { url: string; alt: string } | null; caption?: string; where?: string }
 
 const KEY = 'ch-connect'
 const SNOOZE_DAYS = 30
@@ -28,7 +28,7 @@ function write(v: { until?: number; joined?: boolean }) {
  * then stays away for 30 days after it's closed (or for good after someone signs up).
  * Sign-ups land in the Inbox and in People with the "Email list" tag.
  */
-export function ConnectPopup({ photo, caption }: Props) {
+export function ConnectPopup({ photo, caption, where = 'in Maple Grove' }: Props) {
   const [open, setOpen] = useState(false)
   const [done, setDone] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -144,7 +144,7 @@ export function ConnectPopup({ photo, caption }: Props) {
             <>
               <p className="cp__kicker">Stay connected</p>
               <h2 id="cp-title">Don’t miss what’s next</h2>
-              <p className="cp__lede">Get a short note each week: events, new sermons and ways to serve in Maple Grove.</p>
+              <p className="cp__lede">Get a short note each week: events, new sermons and ways to serve {where}.</p>
               <form
                 className="cp__form"
                 onSubmit={(e) => {

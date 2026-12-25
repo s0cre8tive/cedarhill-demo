@@ -200,6 +200,8 @@ export function SiteEditor({ ready, look, lines, plan, blocks: homeBlocks, pages
         return
       }
       const img = target.closest('img') ?? (target.childElementCount === 1 && target.firstElementChild?.tagName === 'IMG' ? (target.firstElementChild as HTMLImageElement) : null)
+        // Some designs lay a shade or the title over the picture, so also look for a picture under the pointer.
+        ?? (target.closest('a, button, input, textarea, select, label, summary, video, iframe') ? null : ((document.elementsFromPoint(e.clientX, e.clientY).find((x) => x.tagName === 'IMG' && !x.closest('.kk-ed')) as HTMLImageElement | undefined) ?? null))
       if (img && !img.closest('header a, .kk-ed')) {
         e.preventDefault()
         e.stopPropagation()
@@ -695,7 +697,7 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
       {managing && (
         <>
           <div className="kk-ed-shade" onClick={() => !busy && setManaging(false)} />
-          <PagesPanel pages={pages} here={here} canPages={canPages} limit={pageLimit} busy={busy} error={error} onSave={savePages} onClose={() => (setError(''), setManaging(false))} />
+          <PagesPanel pages={pages} here={here} ai={canAI} canPages={canPages} limit={pageLimit} busy={busy} error={error} onSave={savePages} onClose={() => (setError(''), setManaging(false))} />
         </>
       )}
       {form && (
@@ -719,7 +721,12 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
               </button>
             </>
           )}
-          {pic.state === 'sample' && (
+          {pic.state === 'sample' && pic.el.src.startsWith('data:image/svg') && (
+            <span>
+              There is no photo here yet, so the name shows in your colors instead. To add one, open this item in your dashboard (<a href={`${admin}/collections/events`}>Events</a>, <a href={`${admin}/collections/ministries`}>Ministries</a> or <a href={`${admin}/collections/articles`}>Articles</a>) and upload a photo there.
+            </span>
+          )}
+          {pic.state === 'sample' && !pic.el.src.startsWith('data:image/svg') && (
             <span>
               This is a sample photo that came with the design. Add your own in <a href={`${admin}/collections/media`}>Photos</a>, and it takes this spot.
             </span>
@@ -1134,6 +1141,7 @@ function BlockForm({
 function PagesPanel({
   pages,
   here,
+  ai,
   canPages,
   limit,
   busy,
@@ -1143,6 +1151,8 @@ function PagesPanel({
 }: {
   pages: SitePage[]
   here: SitePage | null
+  /** Embark: offer "Help me write". */
+  ai: boolean
   canPages: boolean
   limit: number | null
   busy: boolean
@@ -1243,6 +1253,7 @@ function PagesPanel({
                 <small>Optional.</small>
                 <input type="text" value={edit.intro} maxLength={240} onChange={(e) => setEdit({ ...edit, intro: e.target.value })} />
               </label>
+              {ai && <Writer kind="lede" about={`a page called “${edit.title}” on a church website`} getText={() => edit.intro} onUse={(t) => setEdit({ ...edit, intro: t.replace(/\s+/g, ' ').slice(0, 240) })} />}
               <div className="kk-ed-row">
                 <button type="submit" className="kk-ed-save" disabled={busy}>
                   {busy ? 'Saving…' : 'Save'}

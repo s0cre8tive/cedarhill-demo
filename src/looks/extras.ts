@@ -1,4 +1,5 @@
-import { getPayloadClient, photo, type Photo } from '@/lib/site'
+import { getPayloadClient, ownDesignColors, photo, type Photo } from '@/lib/site'
+import { textTile, tileColors } from '@/lib/textTile'
 import { SAMPLE, STOCK, stockUrl, type StockKey } from '@/lib/starter'
 import { SAMPLE_EXTRAS, STARTER_EXTRAS } from '@/lib/starterExtras'
 import { ownOnly } from '@/collections/sample'
@@ -41,6 +42,9 @@ export async function getLookExtras() {
         verse: x0.verse === S.verse ? '' : x0.verse,
         areas: same((x0.areas ?? []).map((a) => a.name), S.areas.map((a) => a.name)) ? [] : x0.areas,
       }
+  // A church's own site: no stock photo stands in for its own article or clip (see lib/textTile.ts).
+  const church = await currentChurch()
+  const tiles = mine ? tileColors(church.site, ownDesignColors(church.slug)) : null
   const minutes = (body?: string | null) => Math.max(2, Math.round((body ?? '').split(/\s+/).length / 200))
   return {
     faqs: faqs.docs.map((f) => ({ id: String(f.id), question: f.question, answer: f.answer })),
@@ -51,7 +55,7 @@ export async function getLookExtras() {
       summary: a.summary,
       author: a.author ?? '',
       minutes: minutes(a.body),
-      image: photo(a.image, 'card') ?? pick(['bible', 'prayer', 'kids'], i),
+      image: photo(a.image, 'card') ?? (tiles ? textTile(a.title, tiles, i) : pick(['bible', 'prayer', 'kids'], i)),
     })),
     clips: clips.docs.map((c, i) => ({
       id: String(c.id),
@@ -60,7 +64,7 @@ export async function getLookExtras() {
       length: c.length ?? '',
       video: c.video,
       date: c.date,
-      image: photo(c.image, 'card') ?? ytThumb(c.video) ?? pick(['band', 'hero', 'congregation', 'prayer', 'youth'], i),
+      image: photo(c.image, 'card') ?? ytThumb(c.video) ?? (tiles ? textTile(c.title, tiles, i) : pick(['band', 'hero', 'congregation', 'prayer', 'youth'], i)),
     })),
     library: sermons.docs.map((s) => ({
       id: String(s.id),
@@ -83,7 +87,7 @@ export async function getLookExtras() {
       label: p.label,
       caption: p.caption ?? '',
       link: p.link ?? '',
-      image: photo(p.image, 'card') ?? pick(['hero', 'kids', 'outreach', 'bible'], i),
+      image: photo(p.image, 'card') ?? (tiles ? textTile(p.label, tiles, i) : pick(['hero', 'kids', 'outreach', 'bible'], i)),
     })),
     verse: x.verse ? { text: x.verse, ref: x.verseRef ?? '', version: x.verseVersion ?? '', hashtag: x.hashtag ?? '' } : null,
     areas: (x.areas ?? []).map((a) => a.name),

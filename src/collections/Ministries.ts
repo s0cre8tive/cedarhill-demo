@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { aiHelp } from './aiHelp'
 import { anyone, isStaff, isStaffField, staffOrOwnMinistry, hiddenForVolunteers } from '../access'
 import { logCollection } from '../lib/changeLog'
 import { markSample, sampleField } from './sample'
@@ -27,9 +28,9 @@ export const Ministries: CollectionConfig = {
   hooks: { beforeChange: [markSample], ...logCollection({ area: 'Ministries', slug: 'ministries', title: (d) => String(d.name ?? '') }) },
   fields: [
     { name: 'name', label: 'Ministry name', type: 'text', required: true, access: { update: isStaffField } },
-    { name: 'tagline', label: 'One-line description', type: 'text', admin: { placeholder: 'e.g. Ages 11–18 · real talk, real faith' } },
+    { name: 'tagline', label: 'One-line description', type: 'text', admin: { components: aiHelp('tagline', 'tagline'), placeholder: 'e.g. Ages 11–18 · real talk, real faith' } },
     { name: 'meets', label: 'When it meets', type: 'text', admin: { placeholder: 'e.g. Wednesdays · 7:00 PM' } },
-    { name: 'about', label: 'A few sentences about it', type: 'textarea' },
+    { name: 'about', label: 'A few sentences about it', type: 'textarea', admin: { components: aiHelp('text', 'about') } },
     { name: 'photo', label: 'Photo', type: 'upload', relationTo: 'media' },
     { name: 'leaderName', label: 'Who leads it', type: 'text' },
     {

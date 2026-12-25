@@ -16,6 +16,8 @@ import { isEmptyBlock, type Block } from './blocks'
 import { has } from './packageView'
 import { viewPackage } from './viewPackage'
 import { VIDEO_LOOKS } from '../looks/videoLooks'
+import { textTile, tileColors } from './textTile'
+import { THEMES } from '../looks/theme'
 import type { ShownBlock } from '../looks/Added'
 
 export type Photo = { url: string; alt: string; caption?: string | null }
@@ -190,6 +192,12 @@ export const goneAnchors = cache(async (): Promise<string[]> => {
   }
 })
 
+/** The design's own dark, main and highlight colors, for a church that has not chosen its own. */
+export const ownDesignColors = (slug: string) => {
+  const t = THEMES[slug as keyof typeof THEMES]
+  return t ? { ink: t.ink, link: t.link, acc: t.acc } : { ink: '#1C1633', link: '#5B3FD9', acc: '#FFB08A' }
+}
+
 export async function getHomeData() {
   const payload = await getPayloadClient()
   const today = new Date()
@@ -226,6 +234,9 @@ export async function getHomeData() {
     }),
   ])
 
+  // A church's own site never borrows a stock photo for something of its own: with no photo it gets a tile of
+  // words in the church's colors. The sample churches keep their stock photos.
+  const tiles = church.fromSetup ? tileColors(church.site, ownDesignColors(church.slug)) : null
   const spot = (s: string) => photo(photos.docs.find((p) => p.spot === s))
   const gallery = photos.docs
     .filter((p) => p.spot === 'gallery')
@@ -274,7 +285,7 @@ export async function getHomeData() {
       image:
         photo(e.flyer, 'card') ??
         (typeof e.ministry === 'object' && e.ministry ? photo(e.ministry.photo, 'card') : null) ??
-        stock(['congregation', 'laughing', 'outreach', 'door'][i % 4] as StockKey, 900),
+        (tiles ? textTile(e.title, tiles, i) : stock(['congregation', 'laughing', 'outreach', 'door'][i % 4] as StockKey, 900)),
     })),
     sermons: sermons.docs.map((s) => ({
       id: String(s.id),
@@ -302,7 +313,7 @@ export async function getHomeData() {
           ((p) => (p ? { url: `/demo/${p.file}`, alt: p.alt } : null))(portraitFor(l.name)),
       }
     }),
-    ministries: ministries.docs.map((m) => ({
+    ministries: ministries.docs.map((m, i) => ({
       id: String(m.id),
       name: m.name,
       tagline: m.tagline || '',
@@ -311,7 +322,7 @@ export async function getHomeData() {
       leaderName: m.leaderName || '',
       photo:
         photo(m.photo, 'card') ??
-        (MINISTRY_STOCK[m.name] ? stock(MINISTRY_STOCK[m.name], 900) : null),
+        (tiles ? textTile(m.name, tiles, i) : MINISTRY_STOCK[m.name] ? stock(MINISTRY_STOCK[m.name], 900) : null),
     })),
     photos: {
       hero: spot('hero') ?? stock('hero'),

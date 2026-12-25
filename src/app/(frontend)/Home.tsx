@@ -614,10 +614,15 @@ export default function Home({ data, on = ALL_ON, custom }: { data: HomeData; on
         </div>
       </footer>
       {on.emailList && (
-        <ConnectPopup
-          photo={{ url: '/demo/jacob-renee-walker.jpg', alt: '' }}
-          caption={t('Pastors Jacob & Renee Walker')}
-        />
+        church.fromSetup ? (
+          // A church's own site: its own pastor's photo if it has one, and its own name. Never the sample pastors or town.
+          (() => {
+            const lead = leaders.find((l) => l.photo && !l.photo.url.startsWith('data:'))
+            return <ConnectPopup photo={lead?.photo ?? null} caption={lead?.name} where={`at ${church.short || church.name}`} />
+          })()
+        ) : (
+          <ConnectPopup photo={{ url: '/demo/jacob-renee-walker.jpg', alt: '' }} caption={t('Pastors Jacob & Renee Walker')} />
+        )
       )}
     </div>
   )

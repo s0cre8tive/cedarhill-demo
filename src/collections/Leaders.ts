@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { aiHelp } from './aiHelp'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { logCollection } from '../lib/changeLog'
 import { markSample, sampleField } from './sample'
@@ -23,7 +24,7 @@ export const Leaders: CollectionConfig = {
     { name: 'name', label: 'Name', type: 'text', required: true },
     { name: 'title', label: 'Title', type: 'text', admin: { placeholder: 'e.g. Lead Pastor' } },
     { name: 'photo', label: 'Portrait', type: 'upload', relationTo: 'media' },
-    { name: 'bio', label: 'Short bio', type: 'textarea', admin: { description: 'Two or three sentences.' } },
+    { name: 'bio', label: 'Short bio', type: 'textarea', admin: { components: aiHelp('bio', 'bio'), description: 'Two or three sentences.' } },
     {
       name: 'order',
       label: 'Order on the page',

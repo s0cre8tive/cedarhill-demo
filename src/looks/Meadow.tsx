@@ -37,6 +37,9 @@ const embed = (url: string) => {
   if (vm) return `https://player.vimeo.com/video/${vm[1]}?autoplay=1`
   return ''
 }
+const initials = (name: string) =>
+  name.split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w) && !/^(and|of|the|for|y|de|la|el)$/i.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
+
 const ministryAction = (name: string): { kind: 'kids' | 'ministry'; label: string } => {
   if (/kid|child|youth|student|nursery|little|teen/i.test(name)) return { kind: 'kids', label: 'Sign up' }
   if (/team/i.test(name)) return { kind: 'ministry', label: 'Join the team' }
@@ -327,7 +330,12 @@ export function Meadow({ data, on, extras: x, t, lang, custom }: { look: LookDef
               const a = ministryAction(m.name)
               return (
                 <article key={m.id}>
-                  <div className="peb">{m.photo && <img src={m.photo.url} alt={m.photo.alt} loading="lazy" />}</div>
+                  {/* A round picture this small cannot hold a name, so a ministry with no photo shows its initials. */}
+                  {m.photo && m.photo.url.startsWith('data:image/svg') ? (
+                    <div className="peb peb--i" aria-hidden="true">{initials(m.name)}</div>
+                  ) : (
+                    <div className="peb">{m.photo && <img src={m.photo.url} alt={m.photo.alt} loading="lazy" />}</div>
+                  )}
                   <h3>{m.name}</h3>
                   <small>{m.meets}</small>
                   <p>{m.tagline}</p>
