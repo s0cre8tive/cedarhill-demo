@@ -575,6 +575,9 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
         { src: '/churches/overflow/worship.jpg', alt: 'People worshipping under warm stage lights', at: '70% center' },
         { src: '/churches/overflow/worship-night.jpg', alt: 'A crowd with hands raised at a night of worship' },
       ],
+      // The header plays these clips in turn, in place of the photos above. Stand-in stock clips, eight seconds each with no sound. Swap for the church's own before a real site goes live.
+      clips: ['/churches/overflow/video/overflow-1.mp4', '/churches/overflow/video/overflow-2.mp4', '/churches/overflow/video/overflow-3.mp4'],
+      poster: '/churches/overflow/video/overflow-1.jpg',
       sermon: { src: '/churches/overflow/worship.jpg', alt: '', at: '70% center' },
       library: [
         { src: '/churches/overflow/worship.jpg', alt: '', at: '70% center' },
