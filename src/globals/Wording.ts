@@ -38,6 +38,17 @@ export const Wording: GlobalConfig = {
         return entries.every(([k, val]) => typeof val === 'string' && val.length <= 1200 && k.length <= 1200) || 'Each line must be text, up to 1,200 characters.'
       },
     },
+    {
+      // Per design: the order the church put its sections in, and the ones it switched off (Edit this page).
+      name: 'sections',
+      type: 'json',
+      validate: (v: unknown) => {
+        if (v == null) return true
+        if (typeof v !== 'object' || Array.isArray(v)) return 'Sections must be a list per design.'
+        const ok = (a: unknown) => Array.isArray(a) && a.length <= 60 && a.every((x) => typeof x === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(x))
+        return Object.values(v as Record<string, { order?: unknown; hidden?: unknown }>).every((p) => p && typeof p === 'object' && ok(p.order ?? []) && ok(p.hidden ?? [])) || 'A section list is not in the right shape.'
+      },
+    },
     { name: 'editedBy', type: 'text', admin: { readOnly: true } },
   ],
 }

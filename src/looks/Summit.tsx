@@ -10,6 +10,7 @@ import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import { SummitBehaviors } from './SummitClient'
 import './summit.css'
+import { Sections } from './Sections'
 
 /**
  * The Summit design, with its own layout: a climb. Slanted edges between sections, numbered sections, a
@@ -128,12 +129,19 @@ export function Summit({
   const band = [t('Find a seat'), t('Find your people'), t('Take your next step')]
   const bandText = `${Array.from({ length: 4 }, () => band.join(' ▲ ')).join(' ▲ ')} ▲ `
 
-  // Sections number themselves in the order they appear, so a hidden section never leaves a gap.
-  let count = 0
-  const num = () => String(++count).padStart(2, '0')
+  // Sections number themselves in the order they appear on the page, so a hidden section never leaves a gap
+  // and a church that rearranges its sections (Edit this page) still counts 01, 02, 03 from the top.
+  // The number is handed out when a section is drawn, not when it is written here; `n` is only the section's name.
+  const given = new Map<string, string>()
+  const numFor = (id: string) => given.get(id) ?? given.set(id, String(given.size + 1).padStart(2, '0')).get(id)!
+  const Num = ({ id }: { id: string }) => <>{numFor(id)}</>
   const Kick = ({ n, children }: { n?: string; children: React.ReactNode }) => (
     <p className="kick">
-      {n && <b>{n}</b>}
+      {n && (
+        <b>
+          <Num id={n} />
+        </b>
+      )}
       {children}
     </p>
   )
@@ -358,11 +366,12 @@ export function Summit({
       </main>
     )
   } else {
-    const aboutN = { hero: num(), about: num() }
+    const aboutN = { hero: 'hero', about: 'about' }
     const shown = events.slice(0, 3)
     const older = library.slice(1, 3)
     body = (
       <main>
+        <Sections plan={data.plan}>
         <section className="hero" id="top" aria-label={t('Welcome')}>
           <div className="hero__bg js-slides" aria-hidden="true">
             {heroes.map((p, i) => (
@@ -426,7 +435,9 @@ export function Summit({
             <div className="about__ph">
               <div className="ph a">{aboutPic && <img src={aboutPic.url} alt={aboutPic.alt} loading="lazy" style={at(aboutPic)} />}</div>
               <div className="ph b">{insetPic && <img src={insetPic.url} alt={insetPic.alt} loading="lazy" style={at(insetPic)} />}</div>
-              <i aria-hidden="true">{aboutN.about}</i>
+              <i aria-hidden="true">
+                <Num id={aboutN.about} />
+              </i>
             </div>
           </div>
         </section>
@@ -446,7 +457,7 @@ export function Summit({
                 </span>
               </a>
               <div>
-                <Kick n={num()}>
+                <Kick n="s1">
                   {t('Latest sermon')} · {fmt(lang, latest.date).long}
                 </Kick>
                 <h2>{latest.title}</h2>
@@ -479,7 +490,7 @@ export function Summit({
             <div className="wrap">
               <div className="head">
                 <div>
-                  <Kick n={num()}>{t('Ministries')}</Kick>
+                  <Kick n="s2">{t('Ministries')}</Kick>
                   <h2>{t('Find your people')}</h2>
                 </div>
                 <p>{t('Every age and stage has a place to plug in. Pick one and a leader will reach out this week.')}</p>
@@ -516,7 +527,7 @@ export function Summit({
           <div className="wrap">
             <div className="head">
               <div>
-                <Kick n={num()}>{t('Coming up')}</Kick>
+                <Kick n="s3">{t('Coming up')}</Kick>
                 <h2>{t('On the calendar')}</h2>
               </div>
               <a className="btn btn--ink" href={to('events')}>
@@ -551,7 +562,7 @@ export function Summit({
           <div className="wrap">
             <div className="head">
               <div>
-                <Kick n={num()}>{t('Next steps')}</Kick>
+                <Kick n="s4">{t('Next steps')}</Kick>
                 <h2>{t('Take a next step')}</h2>
               </div>
               <p>{t('Each takes about two minutes, and a real person reads every one.')}</p>
@@ -576,7 +587,7 @@ export function Summit({
             <div className="wrap">
               <div className="head">
                 <div>
-                  <Kick n={num()}>{t('Stories')}</Kick>
+                  <Kick n="s5">{t('Stories')}</Kick>
                   <h2>{t('Stories from the family')}</h2>
                 </div>
               </div>
@@ -596,7 +607,7 @@ export function Summit({
             <div className="wrap">
               <div className="head">
                 <div>
-                  <Kick n={num()}>{t('Our pastors')}</Kick>
+                  <Kick n="s6">{t('Our pastors')}</Kick>
                   <h2>{t('Say hi after service')}</h2>
                 </div>
                 <p>{t('They’ll probably remember your name by week two.')}</p>
@@ -623,7 +634,7 @@ export function Summit({
             <div className="wrap">
               <div className="head">
                 <div>
-                  <Kick n={num()}>{t('Journal')}</Kick>
+                  <Kick n="s7">{t('Journal')}</Kick>
                   <h2>{t('From the journal')}</h2>
                 </div>
                 <p>{t('Short reads from our pastors on the questions people ask most.')}</p>
@@ -650,7 +661,7 @@ export function Summit({
         <section className="dark find" id="find">
           <div className="find__g">
             <div className="find__tx">
-              <Kick n={num()}>{t('Find us')}</Kick>
+              <Kick n="s8">{t('Find us')}</Kick>
               <h2>
                 {t('A church near you in')} {city}
               </h2>
@@ -680,6 +691,7 @@ export function Summit({
             <div className="ph">{findPic && <img src={findPic.url} alt={findPic.alt} loading="lazy" style={at(findPic)} />}</div>
           </div>
         </section>
+        </Sections>
       </main>
     )
   }

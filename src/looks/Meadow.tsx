@@ -9,6 +9,7 @@ import type { ChurchPhoto } from '@/churches/churches'
 import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import './meadow.css'
+import { Sections } from './Sections'
 
 /**
  * The Meadow design, with its own layout: a floating menu pill, a header that fills the window with round
@@ -182,6 +183,7 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
         </nav>
       </header>
 
+      <Sections plan={data.plan}>
       <section className="hero" id="top" aria-label={t('Welcome')} data-pool={JSON.stringify(pool.map((p) => [p.url, p.at ?? '', p.alt]))}>
         <div className="hero__g">
           <div className="hero__ph hero__ph--l" aria-hidden="true">
@@ -496,6 +498,7 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
         </div>
       </section>
 
+      </Sections>
       <footer>
         <Hill fill="#1F3324" />
         <div className="wrap">

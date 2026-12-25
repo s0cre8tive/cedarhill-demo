@@ -5,6 +5,7 @@ import { cedarColorCss } from '@/churches/color-css'
 import { useLang, useT } from '@/lib/LangClient'
 import { ConnectPopup } from './ConnectPopup'
 import type { HomeData, Photo } from '@/lib/site'
+import { Sections } from '@/looks/Sections'
 
 const Arrow = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -198,6 +199,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
         )}
       </header>
 
+      <Sections plan={data.plan}>
       {/* HERO — full-bleed photo slideshow */}
       <section className="hero" aria-label={t('Welcome')}>
         <div className="hero__media" style={{ transform: `translate3d(0, ${Math.round(y * 0.35)}px, 0)` }}>
@@ -517,6 +519,8 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
           </div>
         </div>
       </section>
+
+      </Sections>
 
       <footer className="foot">
         <div className="wrap">

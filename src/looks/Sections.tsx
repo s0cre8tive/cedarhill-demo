@@ -1,0 +1,69 @@
+import React from 'react'
+
+/** The order a church put its sections in, and the ones it switched off (Edit this page on the site). */
+export type SitePlan = { order: string[]; hidden: string[] }
+export const NO_PLAN: SitePlan = { order: [], hidden: [] }
+
+type El = React.ReactElement<{ id?: string; className?: string; children?: React.ReactNode }>
+
+/** Class names that say how a section is painted, not what it is. */
+const PAINT = new Set(['dark', 'tint', 'alt', 'panel', 'white', 'ink', 'pad', 'open', 'center', 'wrap', 'bio'])
+/** A section is known by its id, or, without one, by the first class name that says what it is. */
+const keyOf = (el: El) => {
+  if (el.props.id) return el.props.id
+  const classes = String(el.props.className ?? '').split(' ').filter(Boolean)
+  return classes.find((c) => !PAINT.has(c)) ?? classes[0] ?? ''
+}
+
+const flat = (children: React.ReactNode): El[] =>
+  React.Children.toArray(children).flatMap((c) => {
+    if (!React.isValidElement(c)) return []
+    return c.type === React.Fragment ? flat((c as El).props.children) : [c as El]
+  })
+
+/**
+ * Wraps the sections of a page (everything between the menu and the footer). With no plan it changes nothing.
+ * With one, it puts the sections in the church's order in the page itself, so screen readers and the Tab key
+ * follow the same order the eye does, and leaves out the ones switched off. A section the design added after
+ * the church last arranged its page keeps its place after the section it follows in the design.
+ * The first section (the header photo) always stays first, unless the layout keeps its header photo outside
+ * this wrapper (pinFirst={false}).
+ */
+export function Sections({ plan, children, pinFirst = true }: { plan?: SitePlan | null; children: React.ReactNode; pinFirst?: boolean }) {
+  const kids = flat(children)
+  // Two sections of the same kind on one page get a number, so each can be moved on its own.
+  const seen = new Map<string, number>()
+  const tagged = kids.map((el) => {
+    const base = keyOf(el) || 'section'
+    const n = (seen.get(base) ?? 0) + 1
+    seen.set(base, n)
+    return { el, key: n === 1 ? base : `${base}-${n}` }
+  })
+  const order = plan?.order ?? []
+  const hidden = new Set(plan?.hidden ?? [])
+  let out = tagged
+  if (order.length) {
+    const first = pinFirst ? tagged[0] : undefined
+    const rest = pinFirst ? tagged.slice(1) : tagged
+    const known = order.map((k) => rest.find((s) => s.key === k)).filter((s): s is (typeof rest)[number] => Boolean(s))
+    const placed = new Set(known)
+    const result = [...known]
+    rest.forEach((s, i) => {
+      if (placed.has(s)) return
+      // Not in the saved order: goes right after the section it follows in the design.
+      const before = rest
+        .slice(0, i)
+        .reverse()
+        .find((p) => result.includes(p))
+      result.splice(before ? result.indexOf(before) + 1 : 0, 0, s)
+    })
+    out = first ? [first, ...result] : result
+  }
+  return (
+    <>
+      {out
+        .filter((s, i) => (pinFirst && i === 0) || !hidden.has(s.key))
+        .map((s, i) => React.cloneElement(s.el as React.ReactElement<Record<string, unknown>>, { key: s.key || i, 'data-kk-sec': s.key || undefined, ...(pinFirst && i === 0 ? { 'data-kk-first': '' } : {}) }))}
+    </>
+  )
+}

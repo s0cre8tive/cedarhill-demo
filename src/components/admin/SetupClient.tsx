@@ -179,6 +179,10 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
     if (k === 'church' && !a.name.trim()) return 'Add your church’s name to continue.'
     if (k === 'church' && !a.town.trim()) return 'Add your town or city. It appears in your page titles and helps people nearby find you.'
     if (k === 'colors' && ownColors && ((a.main && !isHex(a.main)) || (a.accent && !isHex(a.accent)))) return 'Colors need a six-digit code, like #5B3FD9.'
+    // Without these the site would show the sample church's address and phone number.
+    if (k === 'where' && (!a.street.trim() || !a.cityLine.trim())) return 'Add your street address and your city, state and ZIP. Visitors look for these first.'
+    if (k === 'where' && !a.phone.trim()) return 'Add a phone number people can call.'
+    if (k === 'where' && !a.services.some((s) => s.name.trim() && s.time.trim())) return 'Add at least one service time.'
     if (k === 'where' && a.services.some((s) => s.name.trim() && !s.time.trim())) return 'Add a time for each service, or remove the empty one.'
     if (k === 'where' && !link(a.givingLink)) return 'The giving link should start with https://'
     if (k === 'pastors' && leaders.some((l) => !l.name.trim() && (l.title.trim() || l.bio.trim() || l.file))) return 'Add a name for each person, or remove the empty one.'

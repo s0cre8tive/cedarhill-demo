@@ -6,6 +6,7 @@ import type { Look as LookDef } from './looks'
 import type { LookExtras } from './extras'
 import { siteColorCss } from '@/churches/saved'
 import type { Lang, T } from '@/lib/lang'
+import { Sections } from './Sections'
 
 /**
  * The church in one of the eight ready-made designs. Its name, logo, headline and intro come from the church's
@@ -442,6 +443,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
         {hero}
       </div>
 
+      <Sections plan={data.plan} pinFirst={false}>
       {social && sunday && (
         <section className="live" aria-label={t('Next live service')}>
           <div className="wrap">
@@ -998,6 +1000,8 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
           </div>
         </section>
       )}
+
+      </Sections>
 
       <footer style={{ '--line-d': 'rgba(255,255,255,.2)' } as React.CSSProperties}>
         <div className="wrap">

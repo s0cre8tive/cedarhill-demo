@@ -7,6 +7,7 @@ import { LEAD_PASTORS } from './starter'
 import { currentChurch, usesSavedDetails } from '../churches/current'
 import { pinnedPackage } from './packageView'
 import { asLook, type LookSlug } from '../looks/looks'
+import { sitePlan } from './wordingServer'
 
 export type Photo = { url: string; alt: string; caption?: string | null }
 export type Service = { name: string; day?: string | null; time: string; note?: string | null }
@@ -148,6 +149,8 @@ export async function getHomeData() {
 
   return {
     church,
+    /** The church's own section order and switched-off sections (Edit this page). Empty = as designed. */
+    plan: await sitePlan(church),
     /** True on the shared demo, false on a real church's site (KIT_PACKAGE set). */
     demo: !pinnedPackage(),
     info,

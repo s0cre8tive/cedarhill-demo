@@ -6,6 +6,8 @@ import './styles.css'
 import { getLang } from '@/lib/langServer'
 import { LangProvider } from '@/lib/LangClient'
 import { wordingFor } from '@/lib/wordingServer'
+import { siteEditor } from '@/lib/siteEditorServer'
+import { SiteEditor } from '@/components/SiteEditor'
 import { currentChurch } from '@/churches/current'
 import { namesOf } from '@/churches/churches'
 import { pinnedPackage } from '@/lib/packageView'
@@ -23,13 +25,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [lang, church] = await Promise.all([getLang(), currentChurch()])
-  const own = await wordingFor(church)
+  const [own, editor] = await Promise.all([wordingFor(church), siteEditor(church)])
   return (
     <html lang={lang}>
       <body>
         <LangProvider lang={lang} names={namesOf(church)} own={own}>
           {children}
         </LangProvider>
+        {/* Signed-in staff only: click any line to rewrite it, drag sections, replace photos. */}
+        {editor && lang === 'en' && <SiteEditor {...editor} />}
       </body>
     </html>
   )

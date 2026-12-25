@@ -12,6 +12,7 @@ import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import { SummitBehaviors } from './SummitClient'
 import { RiverbendNewsletter } from './RiverbendClient'
 import './riverbend.css'
+import { Sections } from './Sections'
 
 /**
  * The Riverbend design, with its own layout: rounded panels on a soft page. A photo header with the
@@ -347,6 +348,7 @@ export function Riverbend({
     const shown = events.slice(0, 3)
     body = (
       <main>
+        <Sections plan={data.plan}>
         <div className="first">
           <section className="hero" aria-label={t('Welcome')}>
             <div className="hero__bg js-slides" aria-hidden="true">
@@ -647,6 +649,7 @@ export function Riverbend({
           </div>
         </section>
         {newsletter}
+        </Sections>
       </main>
     )
   }

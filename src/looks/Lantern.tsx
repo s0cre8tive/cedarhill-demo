@@ -9,6 +9,7 @@ import type { ChurchPhoto } from '@/churches/churches'
 import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import './lantern.css'
+import { Sections } from './Sections'
 
 /**
  * The Lantern design, with its own layout: a header that fills the window with a rotating arched photo, a navy
@@ -160,6 +161,7 @@ export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data:
         </nav>
       </header>
 
+      <Sections plan={data.plan}>
       <section className="hero" id="top" aria-label={t('Welcome')}>
         <div className="hero__g">
           <div className="hero__tx">
@@ -430,6 +432,7 @@ export function Lantern({ data, on, extras: x, t, lang }: { look: LookDef; data:
         )}
       </section>
 
+      </Sections>
       <footer>
         <div className="wrap">
           <a className="flogo" href="/">

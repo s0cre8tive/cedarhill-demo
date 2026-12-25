@@ -1681,6 +1681,15 @@ export interface Wording {
     | number
     | boolean
     | null;
+  sections?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   editedBy?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1788,6 +1797,7 @@ export interface SiteExtrasSelect<T extends boolean = true> {
  */
 export interface WordingSelect<T extends boolean = true> {
   overrides?: T;
+  sections?: T;
   editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
