@@ -6,6 +6,7 @@ import type { Block, SitePage } from './blocks'
 import { has, PAGE_LIMIT } from './packageView'
 import { viewPackage } from './viewPackage'
 import { aiWriterReady } from './aiWriter'
+import { BAND_LOOKS } from '../looks/bandLooks'
 
 type Group = Array<{ label: string; items: Array<{ text: string; quiet?: boolean }> }>
 const M = manifest as Record<string, Group>
@@ -28,6 +29,8 @@ export type EditorProps = {
   pageLimit: number | null
   /** The writing helper ("Help me write"): Embark only, and only once its key is set. */
   canAI: boolean
+  /** The scrolling band of words: on, off, or null when this design has none. */
+  band: boolean | null
   admin: string
 }
 
@@ -49,13 +52,13 @@ export async function siteEditor(church: Church): Promise<EditorProps | null> {
     if (role !== 'admin' && role !== 'editor') return null
     const admin = payload.config.routes.admin
     const ready = editsApply(church)
-    if (!ready) return { ready, look: church.slug, lines: {}, plan: { order: [], hidden: [] }, blocks: [], pages: [], canPages: false, pageLimit: 0, canAI: false, admin }
+    if (!ready) return { ready, look: church.slug, lines: {}, plan: { order: [], hidden: [] }, blocks: [], pages: [], canPages: false, pageLimit: 0, canAI: false, band: null, admin }
     const [own, plan, blocks, pages, pkg] = await Promise.all([wordingFor(church), sitePlan(church), siteBlocks(church), sitePages(church), viewPackage()])
     const names = namesOf(church)
     const lines: Record<string, string> = {}
     const groups = [M[OWN.includes(church.slug) ? church.slug : 'shared'], POPUPS.includes(church.slug) ? M.popups : [], M.forms]
     for (const g of groups) for (const s of g ?? []) for (const i of s.items) if (!i.quiet) lines[squash(fillNames(own[i.text] ?? i.text, names))] ??= i.text
-    return { ready, look: church.slug, lines, plan: { order: plan.order, hidden: plan.hidden }, blocks, pages, canPages: has(pkg, 'pages'), pageLimit: PAGE_LIMIT[pkg], canAI: has(pkg, 'aiWriter') && aiWriterReady(), admin }
+    return { ready, look: church.slug, lines, plan: { order: plan.order, hidden: plan.hidden }, blocks, pages, canPages: has(pkg, 'pages'), pageLimit: PAGE_LIMIT[pkg], band: BAND_LOOKS.includes(church.slug) ? church.band !== false : null, canAI: has(pkg, 'aiWriter') && aiWriterReady(), admin }
   } catch {
     return null
   }

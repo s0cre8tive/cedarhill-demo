@@ -212,9 +212,11 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
             </div>
           </div>
         </div>
-        <div className="band" aria-hidden="true">
-          <span>{band.repeat(6)}</span>
-        </div>
+        {church.band !== false && (
+          <div className="band" aria-hidden="true">
+            <span>{band.repeat(6)}</span>
+          </div>
+        )}
       </section>
 
       <section className="about" id="about">

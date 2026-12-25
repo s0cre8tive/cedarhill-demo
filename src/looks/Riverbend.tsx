@@ -386,9 +386,11 @@ export function Riverbend({
               </a>
             </div>
           </section>
-          <div className="band" aria-hidden="true">
-            <span>{Array.from({ length: 8 }, (_, k) => bandWords.map((w, i) => (i % 2 ? <i key={`${k}-${i}`}>{w}</i> : <b key={`${k}-${i}`}>{w}</b>)))}</span>
-          </div>
+          {church.band !== false && (
+            <div className="band" aria-hidden="true">
+              <span>{Array.from({ length: 8 }, (_, k) => bandWords.map((w, i) => (i % 2 ? <i key={`${k}-${i}`}>{w}</i> : <b key={`${k}-${i}`}>{w}</b>)))}</span>
+            </div>
+          )}
         </div>
 
         <section className="open" id="about">

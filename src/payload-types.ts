@@ -1688,6 +1688,10 @@ export interface Brand {
       )
     | null;
   /**
+   * Some designs (Lantern, Summit, Riverbend and Anthem) have a band of words that scrolls across the page. Turn this off for a still page; the design closes the gap on its own. It can also be switched from “Edit this page”.
+   */
+  movingBand?: boolean | null;
+  /**
    * No street address is shown or asked for. Instead, add the web address where you meet under Service Times & Contact (Livestream link); “Get directions” becomes “Join us online”.
    */
   onlineOnly?: boolean | null;
@@ -1877,6 +1881,7 @@ export interface BrandSelect<T extends boolean = true> {
   dashAccent?: T;
   dashFontHead?: T;
   dashFontBody?: T;
+  movingBand?: T;
   onlineOnly?: T;
   notifyEmail?: T;
   updatedAt?: T;

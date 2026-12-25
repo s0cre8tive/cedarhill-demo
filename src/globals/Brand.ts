@@ -132,6 +132,13 @@ export const Brand: GlobalConfig = {
       ],
     },
     {
+      name: 'movingBand',
+      label: 'Show the scrolling band',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { description: 'Some designs (Lantern, Summit, Riverbend and Anthem) have a band of words that scrolls across the page. Turn this off for a still page; the design closes the gap on its own. It can also be switched from “Edit this page”.' },
+    },
+    {
       name: 'onlineOnly',
       label: 'We are an online-only church',
       type: 'checkbox',

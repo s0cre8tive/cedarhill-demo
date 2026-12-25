@@ -458,10 +458,13 @@ export function Summit({
             </div>
           </div>
         </section>
-        <div className="tickwrap">
-          <div className="ticker" aria-hidden="true">
-            <span>{bandText}</span>
-          </div>
+        {/* With the band switched off, the slanted edge into the next section stays, so the page keeps its angle. */}
+        <div className={church.band === false ? 'tickwrap tickwrap--still' : 'tickwrap'}>
+          {church.band !== false && (
+            <div className="ticker" aria-hidden="true">
+              <span>{bandText}</span>
+            </div>
+          )}
         </div>
 
         {latest && (

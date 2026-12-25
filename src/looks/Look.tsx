@@ -40,6 +40,8 @@ const thumb = (url: string) => {
 }
 
 const EXTRA_CSS = `
+/* Phones: with the language switch, Give and the menu button all showing, the top bar must still fit. */
+@media(max-width:480px){.nav__in{gap:10px;padding-left:14px;padding-right:14px}.brand{min-width:0;flex:1 1 0;font-size:clamp(15px,4.6vw,20px);gap:8px}.nav__cta{gap:6px;flex:none}.nav__cta .btn--sm{padding-left:12px;padding-right:12px}.nav__cta .langsw{padding-left:9px;padding-right:9px;font-size:12px}}
 .lk .pause .i-play,.lk .pause[data-state=paused] .i-pause{display:none}
 .lk .pause[data-state=paused] .i-play{display:block}
 .lk .brand img{width:40px;height:40px;border-radius:50%;flex:none}
@@ -375,9 +377,11 @@ export function Look({ look, data, on, extras: x, t, lang, custom }: { look: Loo
               </div>
             </div>
           </div>
-          <div className="tick" aria-hidden="true">
-            <div>{tick.repeat(4)}</div>
-          </div>
+          {church.band !== false && (
+            <div className="tick" aria-hidden="true">
+              <div>{tick.repeat(4)}</div>
+            </div>
+          )}
         </section>
       )
     }

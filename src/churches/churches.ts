@@ -95,6 +95,8 @@ export type Church = {
   dash?: { name?: string | null; head?: string | null; body?: string | null }
   /** An online-only church: no street address; the place to go is its web address. */
   online?: boolean
+  /** False when the church switched off the scrolling band of words some designs have. Anything else: on. */
+  band?: boolean
 }
 
 const midweek = { name: 'Groups and Prayer', day: 'Wednesday', time: '7:00 PM' }

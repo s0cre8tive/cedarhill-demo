@@ -70,7 +70,7 @@ async function shrink(file: File): Promise<File> {
   }
 }
 
-export function SiteEditor({ ready, look, lines, plan, blocks: homeBlocks, pages, canPages, pageLimit, canAI, admin }: EditorProps) {
+export function SiteEditor({ ready, look, lines, plan, blocks: homeBlocks, pages, canPages, pageLimit, canAI, band, admin }: EditorProps) {
   const [on, setOn] = useState(false)
   /** The added page being looked at, if this is one. On a page, the sections are the page's own and their order is the page's. */
   const [here, setHere] = useState<SitePage | null>(null)
@@ -416,6 +416,19 @@ export function SiteEditor({ ready, look, lines, plan, blocks: homeBlocks, pages
   }
 
   /* ---------- save ---------- */
+  /** The scrolling band is one switch for the whole church, kept with its brand so it follows the church to another design. */
+  async function setBand(show: boolean) {
+    setBusy(true)
+    setError('')
+    try {
+      const r = await fetch('/api/globals/brand', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ movingBand: show }) })
+      if (!r.ok) throw new Error((await r.json().catch(() => null))?.errors?.[0]?.message || 'That could not be saved. Please try again.')
+      reload()
+    } catch (e) {
+      setError((e as Error).message)
+      setBusy(false)
+    }
+  }
   async function save(next?: { blocks?: Block[]; order?: string[]; hidden?: string[] }) {
     setBusy(true)
     setError('')
@@ -752,6 +765,11 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
         {(canPages || pages.length > 0) && (
           <button type="button" className="kk-ed-btn" onClick={() => (count ? setError('Save or discard your changes before managing pages.') : (setError(''), setManaging(true)))}>
             Pages{pages.length ? ` (${pages.length})` : ''}
+          </button>
+        )}
+        {band !== null && !here && (
+          <button type="button" className="kk-ed-btn" aria-pressed={band} disabled={busy} title="The band of words that scrolls across this design. Off leaves a still page." onClick={() => (count ? setError('Save or discard your changes before switching the scrolling band.') : setBand(!band))}>
+            Scrolling band: {band ? 'On' : 'Off'}
           </button>
         )}
         <a className="kk-ed-btn" href={`${admin}/wording`}>

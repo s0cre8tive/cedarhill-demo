@@ -18,6 +18,7 @@ import * as migration_20261225_100809_site_pages from './20261225_100809_site_pa
 import * as migration_20261225_104624_ai_usage from './20261225_104624_ai_usage';
 import * as migration_20261225_120836_header_video from './20261225_120836_header_video';
 import * as migration_20261225_123518_own_defaults from './20261225_123518_own_defaults';
+import * as migration_20261225_132342_moving_band from './20261225_132342_moving_band';
 
 export const migrations = [
   {
@@ -118,6 +119,11 @@ export const migrations = [
   {
     up: migration_20261225_123518_own_defaults.up,
     down: migration_20261225_123518_own_defaults.down,
-    name: '20261225_123518_own_defaults'
+    name: '20261225_123518_own_defaults',
+  },
+  {
+    up: migration_20261225_132342_moving_band.up,
+    down: migration_20261225_132342_moving_band.down,
+    name: '20261225_132342_moving_band'
   },
 ];
