@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { logCollection } from '../lib/changeLog'
+import { markSample, sampleField } from './sample'
 
 export const Stories: CollectionConfig = {
   slug: 'stories',
@@ -17,11 +18,12 @@ export const Stories: CollectionConfig = {
   },
   defaultSort: 'order',
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
-  hooks: logCollection({ area: 'Stories', slug: 'stories', title: (d) => String(d.name ?? '') }),
+  hooks: { beforeChange: [markSample], ...logCollection({ area: 'Stories', slug: 'stories', title: (d) => String(d.name ?? '') }) },
   fields: [
     { name: 'quote', label: 'What they said', type: 'textarea', required: true, admin: { description: 'One or two sentences, in their words.' } },
     { name: 'name', label: 'Name', type: 'text', required: true, admin: { placeholder: 'e.g. Danielle' } },
     { name: 'detail', label: 'A few words about them', type: 'text', admin: { placeholder: 'e.g. member since 2024' } },
     { name: 'order', label: 'Order on the page', type: 'number', defaultValue: 1, admin: { position: 'sidebar', description: '1 shows first.' } },
+    sampleField,
   ],
 }

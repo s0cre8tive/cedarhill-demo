@@ -20,6 +20,8 @@ export function cedarColorCss(site: Church['site']) {
   const out: string[] = []
   if (site.main) out.push(`--violet:${readable(site.main, '#FFFFFF')}`)
   if (site.accent) out.push(`--coral:${readable(site.accent, '#FFFFFF')}`, `--peach:${readable(site.accent, '#1C1633', 3)}`)
+  // Buttons keep the church's exact main color; only links and text in that color are deepened to read.
+  if (site.main) out.push(`--btn:${site.main}`, `--on-btn:${textOn(site.main)}`)
   return out.length ? `.ch{${out.join(';')}}` : ''
 }
 
@@ -44,6 +46,8 @@ export function meadowColorCss(site: Church['site']) {
     out.push(`--green:${green}`, `--green2:${darken(green, 0.18)}`)
   }
   if (site.accent) out.push(`--clay:${readable(site.accent, '#FAFCF5')}`, `--sun:${readable(site.accent, '#1F3324', 6)}`)
+  // Buttons keep the church's exact main color; only links and text in that color are deepened to read.
+  if (site.main) out.push(`--btn:${site.main}`, `--on-btn:${textOn(site.main)}`)
   return out.length ? `.mw{${out.join(';')}}` : ''
 }
 
@@ -59,6 +63,8 @@ export function riverbendColorCss(site: Church['site']) {
   // The tinted shade laid over the header photos follows the main color.
   if (site.main) out.push(`--shade:${darken(deep, 0.55)}`)
   if (site.accent) out.push(`--rust:${readable(site.accent, '#F2F6F5')}`, `--peach:${readable(site.accent, deep, 7)}`)
+  // Buttons keep the church's exact main color; only links and text in that color are deepened to read.
+  if (site.main) out.push(`--btn:${site.main}`, `--on-btn:${textOn(site.main)}`)
   return out.length ? `.rb{${out.join(';')}}` : ''
 }
 /** Summit is black, white and one color: the main color is that color; the accent is its light tint on the dark panels. */
@@ -71,6 +77,8 @@ export function summitColorCss(site: Church['site']) {
   }
   const tint = site.accent ?? site.main
   if (tint) out.push(`--sky:${readable(tint, '#0B0D12', 7)}`)
+  // Buttons keep the church's exact main color; only links and text in that color are deepened to read.
+  if (site.main) out.push(`--btn:${site.main}`, `--on-btn:${textOn(site.main)}`)
   return out.length ? `.sm{${out.join(';')}}` : ''
 }
 

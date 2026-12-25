@@ -18,7 +18,7 @@
 .sm .kick{display:flex;align-items:center;gap:12px;font:800 13.5px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:18px}
 .sm .kick b{font:400 13.5px/1 var(--fd);background:var(--blue);color:#fff;padding:6px 8px}
 .sm .dark .kick{color:var(--sky)}
-.sm .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border:0;background:var(--blue);color:#fff;font:800 15px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.sm .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border:0;background:var(--btn,var(--blue));color:var(--on-btn,#fff);font:800 15px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
 .sm .btn:hover{background:var(--blue2);transform:translateY(-2px)}
 .sm .btn--white{background:#fff;color:var(--ink)}
 .sm .btn--white:hover{background:var(--sky)}

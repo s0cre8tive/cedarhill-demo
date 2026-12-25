@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 import { anyone, isStaff } from '../access'
 import { logGlobal } from '../lib/changeLog'
+import { cleanBlocks } from '../lib/blocks'
 
 /**
  * The church's own version of the wording that comes with its design: section headings, intro lines,
@@ -47,6 +48,15 @@ export const Wording: GlobalConfig = {
         if (typeof v !== 'object' || Array.isArray(v)) return 'Sections must be a list per design.'
         const ok = (a: unknown) => Array.isArray(a) && a.length <= 60 && a.every((x) => typeof x === 'string' && /^[A-Za-z0-9_-]{1,60}$/.test(x))
         return Object.values(v as Record<string, { order?: unknown; hidden?: unknown }>).every((p) => p && typeof p === 'object' && ok(p.order ?? []) && ok(p.hidden ?? [])) || 'A section list is not in the right shape.'
+      },
+    },
+    {
+      // Sections the church added to its page (Edit this page → Add a section). See lib/blocks.ts.
+      name: 'blocks',
+      type: 'json',
+      validate: (v: unknown) => {
+        const r = cleanBlocks(v)
+        return typeof r === 'string' ? r : true
       },
     },
     { name: 'editedBy', type: 'text', admin: { readOnly: true } },

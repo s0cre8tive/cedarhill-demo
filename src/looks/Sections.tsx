@@ -1,7 +1,9 @@
 import React from 'react'
+import { Added, type ShownBlock } from './Added'
+import { blockKey } from '../lib/blocks'
 
 /** The order a church put its sections in, and the ones it switched off (Edit this page on the site). */
-export type SitePlan = { order: string[]; hidden: string[] }
+export type SitePlan = { order: string[]; hidden: string[]; /** Sections the church added, with their photos looked up. */ blocks?: ShownBlock[] }
 export const NO_PLAN: SitePlan = { order: [], hidden: [] }
 
 type El = React.ReactElement<{ id?: string; className?: string; children?: React.ReactNode }>
@@ -39,6 +41,8 @@ export function Sections({ plan, children, pinFirst = true }: { plan?: SitePlan 
     seen.set(base, n)
     return { el, key: n === 1 ? base : `${base}-${n}` }
   })
+  // Sections the church added. Until it is placed in this design's order, an added section sits at the end.
+  for (const b of plan?.blocks ?? []) tagged.push({ el: (<Added block={b} />) as El, key: blockKey(b.id) })
   const order = plan?.order ?? []
   const hidden = new Set(plan?.hidden ?? [])
   let out = tagged

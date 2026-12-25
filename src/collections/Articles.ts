@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { logCollection } from '../lib/changeLog'
+import { markSample, sampleField } from './sample'
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
@@ -17,7 +18,7 @@ export const Articles: CollectionConfig = {
   },
   defaultSort: '-date',
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
-  hooks: logCollection({ area: 'Articles', slug: 'articles', title: (d) => String(d.title ?? '') }),
+  hooks: { beforeChange: [markSample], ...logCollection({ area: 'Articles', slug: 'articles', title: (d) => String(d.title ?? '') }) },
   fields: [
     { name: 'title', label: 'Title', type: 'text', required: true },
     { name: 'summary', label: 'One-sentence summary', type: 'textarea', required: true, admin: { description: 'Shown on the homepage card.' } },
@@ -25,5 +26,6 @@ export const Articles: CollectionConfig = {
     { name: 'author', label: 'Written by', type: 'text' },
     { name: 'date', label: 'Date', type: 'date', required: true, defaultValue: () => new Date().toISOString(), admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly' } } },
     { name: 'image', label: 'Photo', type: 'upload', relationTo: 'media', admin: { position: 'sidebar' } },
+    sampleField,
   ],
 }

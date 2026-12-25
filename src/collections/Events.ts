@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, isLoggedIn, ministryOf, roleOf, staffOrOwnMinistry, isStaffField, hiddenForVolunteers } from '../access'
 import { logCollection } from '../lib/changeLog'
+import { markSample, sampleField } from './sample'
 import { teamCommOn } from '../lib/package'
 import { siteChurch } from '../churches/pinned'
 
@@ -40,6 +41,7 @@ export const Events: CollectionConfig = {
         }
         return data
       },
+      markSample,
     ],
     ...logCollection({
       area: 'Events',
@@ -124,5 +126,6 @@ export const Events: CollectionConfig = {
     ...(teamCommOn()
       ? [{ name: 'teamComments', type: 'ui' as const, admin: { position: 'sidebar' as const, components: { Field: '@/components/admin/CommentPanel#CommentPanel' } } }]
       : []),
+    sampleField,
   ],
 }

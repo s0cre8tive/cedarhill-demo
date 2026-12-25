@@ -11,7 +11,7 @@ export type WordingSection = {
   links: Array<{ label: string; href: string }>
 }
 type Names = { church: string; short: string; town: string }
-type Version = { id: string | number; updatedAt: string; version: { overrides?: Record<string, string> | null; editedBy?: string | null } }
+type Version = { id: string | number; updatedAt: string; version: { overrides?: Record<string, string> | null; blocks?: unknown[] | null; editedBy?: string | null } }
 
 const fill = (s: string, n: Names) => s.replace(/\{(church|short|town)\}/g, (_, k: keyof Names) => n[k] || `{${k}}`)
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
@@ -154,6 +154,7 @@ export function WordingClient({ sections, saved, names, design, admin }: { secti
                       <span>
                         {v.version.editedBy ? `Saved by ${v.version.editedBy}. ` : ''}
                         {n === 0 ? 'All original wording.' : `${n} ${n === 1 ? 'line' : 'lines'} rewritten.`}
+                        {Array.isArray(v.version.blocks) && v.version.blocks.length > 0 ? ` ${v.version.blocks.length} added ${v.version.blocks.length === 1 ? 'section' : 'sections'}.` : ''}
                         {i === 0 ? ' This is what is on your site now.' : ''}
                       </span>
                     </div>

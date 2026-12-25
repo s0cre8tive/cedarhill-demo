@@ -100,8 +100,8 @@
   font-size: 15px;
 }
 .ch .btn--violet {
-  background: var(--violet);
-  color: #fff;
+  background: var(--btn, var(--violet));
+  color: var(--on-btn, #fff);
 }
 .ch .btn--violet:hover {
   background: #fff;
@@ -112,8 +112,8 @@
   color: var(--ink);
 }
 .ch .btn--white:hover {
-  background: var(--violet);
-  color: #fff;
+  background: var(--btn, var(--violet));
+  color: var(--on-btn, #fff);
 }
 .ch .btn--glass {
   border-color: rgba(255, 255, 255, 0.7);
@@ -187,8 +187,8 @@
   color: var(--ink);
 }
 .nav--solid .btn--white {
-  background: var(--violet);
-  color: #fff;
+  background: var(--btn, var(--violet));
+  color: var(--on-btn, #fff);
 }
 .brand {
   display: flex;

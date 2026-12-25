@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { logCollection } from '../lib/changeLog'
+import { markSample, sampleField } from './sample'
 
 export const Leaders: CollectionConfig = {
   slug: 'leaders',
@@ -17,7 +18,7 @@ export const Leaders: CollectionConfig = {
   },
   defaultSort: 'order',
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
-  hooks: logCollection({ area: 'Leaders', slug: 'leaders', title: (d) => String(d.name ?? '') }),
+  hooks: { beforeChange: [markSample], ...logCollection({ area: 'Leaders', slug: 'leaders', title: (d) => String(d.name ?? '') }) },
   fields: [
     { name: 'name', label: 'Name', type: 'text', required: true },
     { name: 'title', label: 'Title', type: 'text', admin: { placeholder: 'e.g. Lead Pastor' } },
@@ -30,5 +31,6 @@ export const Leaders: CollectionConfig = {
       defaultValue: 1,
       admin: { position: 'sidebar', description: '1 shows first.' },
     },
+    sampleField,
   ],
 }

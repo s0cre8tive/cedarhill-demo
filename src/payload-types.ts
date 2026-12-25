@@ -231,6 +231,7 @@ export interface Event {
    */
   ministry?: (number | null) | Ministry;
   submittedBy?: string | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -379,6 +380,7 @@ export interface Ministry {
    * 1 shows first.
    */
   order?: number | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -543,6 +545,7 @@ export interface Sermon {
         id?: string | null;
       }[]
     | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -565,6 +568,7 @@ export interface Leader {
    * 1 shows first.
    */
   order?: number | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -585,6 +589,7 @@ export interface Faq {
    * 1 shows first.
    */
   order?: number | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -606,6 +611,7 @@ export interface Story {
    * 1 shows first.
    */
   order?: number | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -629,6 +635,7 @@ export interface Article {
   author?: string | null;
   date: string;
   image?: (number | null) | Media;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -652,6 +659,7 @@ export interface Clip {
    * Optional. YouTube clips show their own cover.
    */
   image?: (number | null) | Media;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1041,6 +1049,7 @@ export interface EventsSelect<T extends boolean = true> {
   approval?: T;
   ministry?: T;
   submittedBy?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1056,6 +1065,7 @@ export interface MinistriesSelect<T extends boolean = true> {
   photo?: T;
   leaderName?: T;
   order?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1078,6 +1088,7 @@ export interface SermonsSelect<T extends boolean = true> {
         at?: T;
         id?: T;
       };
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1137,6 +1148,7 @@ export interface LeadersSelect<T extends boolean = true> {
   photo?: T;
   bio?: T;
   order?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1148,6 +1160,7 @@ export interface FaqsSelect<T extends boolean = true> {
   question?: T;
   answer?: T;
   order?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1160,6 +1173,7 @@ export interface StoriesSelect<T extends boolean = true> {
   name?: T;
   detail?: T;
   order?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1174,6 +1188,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   author?: T;
   date?: T;
   image?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1188,6 +1203,7 @@ export interface ClipsSelect<T extends boolean = true> {
   length?: T;
   date?: T;
   image?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1779,6 +1795,15 @@ export interface Wording {
     | number
     | boolean
     | null;
+  blocks?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   editedBy?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1898,6 +1923,7 @@ export interface SiteExtrasSelect<T extends boolean = true> {
 export interface WordingSelect<T extends boolean = true> {
   overrides?: T;
   sections?: T;
+  blocks?: T;
   editedBy?: T;
   updatedAt?: T;
   createdAt?: T;

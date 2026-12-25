@@ -46,6 +46,14 @@ const CLIPS = [
   ['You are not behind', 'Ecclesiastes 3:1–11', '0:41'],
 ]
 
+/** The starter records' names, for telling samples apart where a record has no sample mark (see collections/sample.ts). */
+export const SAMPLE_EXTRAS = {
+  faqs: FAQS.map((f) => f[0]),
+  stories: STORIES.map((s) => s[1]),
+  articles: ARTICLES.map((a) => a[0]),
+  clips: CLIPS.map((c) => c[0]),
+}
+
 export async function loadStarterExtras(payload: Payload, opts: { reset?: boolean } = {}) {
   const ctx = { skipLog: true }
   const empty = async (collection: 'faqs' | 'stories' | 'articles' | 'clips') => (await payload.count({ collection })).totalDocs === 0

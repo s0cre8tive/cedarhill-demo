@@ -1,13 +1,16 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Media } from '@/payload-types'
-import { STOCK, stockUrl, type StockKey } from './starter'
+import { SAMPLE, STARTER_ANNOUNCEMENT, STOCK, stockUrl, type StockKey } from './starter'
+import { ownOnly } from '../collections/sample'
 import { portraitFor } from './portraits'
 import { LEAD_PASTORS } from './starter'
 import { currentChurch, usesSavedDetails } from '../churches/current'
 import { pinnedPackage } from './packageView'
 import { asLook, type LookSlug } from '../looks/looks'
-import { sitePlan } from './wordingServer'
+import { siteBlocks, sitePlan } from './wordingServer'
+import { isEmptyBlock } from './blocks'
+import type { ShownBlock } from '../looks/Added'
 
 export type Photo = { url: string; alt: string; caption?: string | null }
 export type Service = { name: string; day?: string | null; time: string; note?: string | null }
@@ -94,7 +97,8 @@ export async function getSiteInfo(): Promise<{ info: SiteInfo; announcement: Ann
     ? new Date(an.hideAfter).setHours(23, 59, 59, 999) < Date.now()
     : false
   const announcement: Announcement =
-    an.show && an.message && !expired
+    // A church's own site never shows the sample banner.
+    an.show && an.message && !expired && !(church.fromSetup && an.message === STARTER_ANNOUNCEMENT.message)
       ? { message: an.message, linkText: an.linkText, linkUrl: an.linkUrl }
       : null
 
@@ -110,11 +114,28 @@ const MINISTRY_STOCK: Record<string, StockKey> = {
   'Neighbors Outreach': 'outreach',
 }
 
+/** The sections a church added, with each photo looked up in Photos. A section with nothing to show is left out. */
+async function shownBlocks(church: { fromSetup?: boolean }): Promise<ShownBlock[]> {
+  const blocks = (await siteBlocks(church)).filter((b) => !isEmptyBlock(b))
+  const ids = [...new Set(blocks.flatMap((b) => [b.photo, ...(b.photos ?? [])]).filter((id): id is string | number => id != null && id !== ''))]
+  if (!ids.length) return blocks.map((b) => ({ ...b, shot: null, shots: [] }))
+  const payload = await getPayloadClient()
+  const found = await payload.find({ collection: 'media', where: { id: { in: ids } }, limit: ids.length, depth: 0, pagination: false }).catch(() => ({ docs: [] }))
+  const byId = new Map(found.docs.map((m) => [String(m.id), m]))
+  const shot = (id: string | number | null | undefined, size: 'card' | 'large') => (id == null ? null : photo(byId.get(String(id)), size))
+  return blocks
+    .map((b) => ({ ...b, shot: shot(b.photo, 'large'), shots: (b.photos ?? []).map((id) => shot(id, 'large')).filter((p): p is Photo => Boolean(p)) }))
+    .filter((b) => b.type !== 'gallery' || b.shots.length > 0)
+}
+
 export async function getHomeData() {
   const payload = await getPayloadClient()
   const today = new Date()
   today.setHours(0, 0, 0, 0)
 
+  // A church's own site leaves out the sample pastors, ministries, events and sermons it started with.
+  const mine = (await currentChurch()).fromSetup
+  const own = (field: string, names: readonly string[]) => (mine ? [ownOnly(field, names)] : [])
   const [church, { info, announcement }, events, sermons, leaders, ministries, photos] = await Promise.all([
     currentChurch(),
     getSiteInfo(),
@@ -124,15 +145,16 @@ export async function getHomeData() {
         and: [
           { date: { greater_than_equal: today.toISOString() } },
           { approval: { not_equals: 'pending' } },
+          ...own('title', SAMPLE.events),
         ],
       },
       sort: 'date',
       limit: 6,
       depth: 2,
     }),
-    payload.find({ collection: 'sermons', sort: '-date', limit: 3, depth: 0 }),
-    payload.find({ collection: 'leaders', sort: 'order', limit: 12, depth: 1 }),
-    payload.find({ collection: 'ministries', sort: 'order', limit: 12, depth: 1 }),
+    payload.find({ collection: 'sermons', where: { and: own('title', SAMPLE.sermons) }, sort: '-date', limit: 3, depth: 0 }),
+    payload.find({ collection: 'leaders', where: { and: own('name', SAMPLE.leaders) }, sort: 'order', limit: 12, depth: 1 }),
+    payload.find({ collection: 'ministries', where: { and: own('name', SAMPLE.ministries) }, sort: 'order', limit: 12, depth: 1 }),
     payload.find({
       collection: 'media',
       where: { spot: { not_equals: 'library' } },
@@ -156,11 +178,18 @@ export async function getHomeData() {
   return {
     church,
     /** The church's own section order and switched-off sections (Edit this page). Empty = as designed. */
-    plan: await sitePlan(church).then((p) => ({
+    plan: await sitePlan(church).then(async (p) => ({
       ...p,
+      blocks: await shownBlocks(church),
       // A set-up church that left About empty has no About section, rather than an empty one. (Riverbend's
       // invitation band is the sentence under the headline plus the end of About: empty when both are.)
-      hidden: [...p.hidden, ...(church.fromSetup && !church.about.paragraphs.length ? ['about', ...(church.lede ? [] : ['invite'])] : [])],
+      hidden: [
+        ...p.hidden,
+        ...(church.fromSetup && !church.about.paragraphs.length ? ['about', ...(church.lede ? [] : ['invite'])] : []),
+        // The same for a calendar or ministries list with nothing of the church's own in it yet (the names each design uses).
+        ...(church.fromSetup && !events.docs.length ? ['events', 'calendar', 'coming-up'] : []),
+        ...(church.fromSetup && !ministries.docs.length ? ['ministries'] : []),
+      ],
     })),
     /** True on the shared demo, false on a real church's site (KIT_PACKAGE set). */
     demo: !pinnedPackage(),

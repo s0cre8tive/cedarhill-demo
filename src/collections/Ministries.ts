@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, isStaff, isStaffField, staffOrOwnMinistry, hiddenForVolunteers } from '../access'
 import { logCollection } from '../lib/changeLog'
+import { markSample, sampleField } from './sample'
 
 export const Ministries: CollectionConfig = {
   slug: 'ministries',
@@ -23,7 +24,7 @@ export const Ministries: CollectionConfig = {
     update: staffOrOwnMinistry('id'),
     delete: isStaff,
   },
-  hooks: logCollection({ area: 'Ministries', slug: 'ministries', title: (d) => String(d.name ?? '') }),
+  hooks: { beforeChange: [markSample], ...logCollection({ area: 'Ministries', slug: 'ministries', title: (d) => String(d.name ?? '') }) },
   fields: [
     { name: 'name', label: 'Ministry name', type: 'text', required: true, access: { update: isStaffField } },
     { name: 'tagline', label: 'One-line description', type: 'text', admin: { placeholder: 'e.g. Ages 11–18 · real talk, real faith' } },
@@ -39,5 +40,6 @@ export const Ministries: CollectionConfig = {
       admin: { position: 'sidebar', description: '1 shows first.' },
       access: { update: isStaffField },
     },
+    sampleField,
   ],
 }

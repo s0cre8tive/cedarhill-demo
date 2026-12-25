@@ -1,7 +1,8 @@
 import { cookies, headers } from 'next/headers'
 import { fillNames, namesOf, type Church } from '../churches/churches'
 import manifest from '../wording/manifest.json'
-import { editsApply, sitePlan, wordingFor } from './wordingServer'
+import { editsApply, siteBlocks, sitePlan, wordingFor } from './wordingServer'
+import type { Block } from './blocks'
 
 type Group = Array<{ label: string; items: Array<{ text: string; quiet?: boolean }> }>
 const M = manifest as Record<string, Group>
@@ -16,6 +17,8 @@ export type EditorProps = {
   /** What is on the page now → the design's original line. How a clicked line is recognised. */
   lines: Record<string, string>
   plan: { order: string[]; hidden: string[] }
+  /** Sections this church added to its page. */
+  blocks: Block[]
   admin: string
 }
 
@@ -37,13 +40,13 @@ export async function siteEditor(church: Church): Promise<EditorProps | null> {
     if (role !== 'admin' && role !== 'editor') return null
     const admin = payload.config.routes.admin
     const ready = editsApply(church)
-    if (!ready) return { ready, look: church.slug, lines: {}, plan: { order: [], hidden: [] }, admin }
-    const [own, plan] = await Promise.all([wordingFor(church), sitePlan(church)])
+    if (!ready) return { ready, look: church.slug, lines: {}, plan: { order: [], hidden: [] }, blocks: [], admin }
+    const [own, plan, blocks] = await Promise.all([wordingFor(church), sitePlan(church), siteBlocks(church)])
     const names = namesOf(church)
     const lines: Record<string, string> = {}
     const groups = [M[OWN.includes(church.slug) ? church.slug : 'shared'], POPUPS.includes(church.slug) ? M.popups : [], M.forms]
     for (const g of groups) for (const s of g ?? []) for (const i of s.items) if (!i.quiet) lines[squash(fillNames(own[i.text] ?? i.text, names))] ??= i.text
-    return { ready, look: church.slug, lines, plan, admin }
+    return { ready, look: church.slug, lines, plan: { order: plan.order, hidden: plan.hidden }, blocks, admin }
   } catch {
     return null
   }

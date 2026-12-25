@@ -2,21 +2,23 @@ import { cache } from 'react'
 import { pinnedPackage } from './packageView'
 import { currentChurch } from '../churches/current'
 import { NO_PLAN, type SitePlan } from '../looks/Sections'
+import { cleanBlocks, type Block } from './blocks'
 
 export type OwnWording = Record<string, string>
 
 type Plans = Record<string, { order?: string[]; hidden?: string[] }>
 const isObj = (o: unknown): o is Record<string, unknown> => Boolean(o) && typeof o === 'object' && !Array.isArray(o)
 
-const doc = cache(async (): Promise<{ overrides: OwnWording; sections: Plans }> => {
+const doc = cache(async (): Promise<{ overrides: OwnWording; sections: Plans; blocks: Block[] }> => {
   try {
     const { getPayload } = await import('payload')
     const config = (await import('@payload-config')).default
     const payload = await getPayload({ config })
     const d = await payload.findGlobal({ slug: 'wording', depth: 0 })
-    return { overrides: isObj(d?.overrides) ? (d.overrides as OwnWording) : {}, sections: isObj(d?.sections) ? (d.sections as Plans) : {} }
+    const blocks = cleanBlocks((d as { blocks?: unknown })?.blocks)
+    return { overrides: isObj(d?.overrides) ? (d.overrides as OwnWording) : {}, sections: isObj(d?.sections) ? (d.sections as Plans) : {}, blocks: Array.isArray(blocks) ? blocks : [] }
   } catch {
-    return { overrides: {}, sections: {} }
+    return { overrides: {}, sections: {}, blocks: [] }
   }
 })
 const saved = async () => (await doc()).overrides
@@ -42,3 +44,6 @@ export const sitePlan = async (church: { fromSetup?: boolean; slug: string }): P
   const p = (await doc()).sections[church.slug]
   return { order: Array.isArray(p?.order) ? p.order : [], hidden: Array.isArray(p?.hidden) ? p.hidden : [] }
 }
+
+/** The sections this church added to its page. They go with the church, not with one design. */
+export const siteBlocks = async (church: { fromSetup?: boolean }): Promise<Block[]> => (editsApply(church) ? (await doc()).blocks : [])

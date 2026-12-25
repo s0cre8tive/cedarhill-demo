@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { logCollection } from '../lib/changeLog'
+import { markSample, sampleField } from './sample'
 import { teamCommOn } from '../lib/package'
 
 export const Sermons: CollectionConfig = {
@@ -18,7 +19,7 @@ export const Sermons: CollectionConfig = {
   },
   defaultSort: '-date',
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
-  hooks: logCollection({ area: 'Sermons', slug: 'sermons', title: (d) => String(d.title ?? '') }),
+  hooks: { beforeChange: [markSample], ...logCollection({ area: 'Sermons', slug: 'sermons', title: (d) => String(d.title ?? '') }) },
   fields: [
     { name: 'title', label: 'Sermon title', type: 'text', required: true },
     {
@@ -73,5 +74,6 @@ export const Sermons: CollectionConfig = {
     ...(teamCommOn()
       ? [{ name: 'teamComments', type: 'ui' as const, admin: { position: 'sidebar' as const, components: { Field: '@/components/admin/CommentPanel#CommentPanel' } } }]
       : []),
+    sampleField,
   ],
 }

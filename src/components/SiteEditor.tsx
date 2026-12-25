@@ -2,12 +2,15 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { EditorProps } from '../lib/siteEditorServer'
+import { BLOCK_KINDS, MAX_BLOCKS, MAX_GALLERY, MAX_QUESTIONS, blockKey, cleanBlocks, labelOf, safeLink, videoEmbed, type Block, type BlockType } from '../lib/blocks'
 
 /**
  * "Edit this page": signed-in staff edit their real site in place.
  *  - Click any heading, button or message to rewrite it (saved to Website Wording, so history and undo apply).
  *  - Drag a section by its handle, or use the arrows, to move it; switch a section off.
  *  - Click a photo to replace it.
+ *  - Add a section between any two (text, photo with text, gallery, video, button banner, questions), then
+ *    edit, copy or remove it. Added sections save right away, together with any other unsaved changes.
  * Visitors never receive this component. It touches the page as little as it can: lines are edited where they
  * are, section tools float above the page instead of being added inside it, and saving reloads the page so
  * what staff see afterward is exactly what visitors get.
@@ -46,6 +49,7 @@ const NAMES: Array<[RegExp, string]> = [
   [/^newsletter|^news$|^panel$/, 'Newsletter'],
   [/^find$/, 'Find us'],
 ]
+const newId = () => Math.random().toString(36).slice(2, 10).padEnd(8, '0')
 const nameOf = (key: string) => NAMES.find(([re]) => re.test(key.toLowerCase()))?.[1] ?? key.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase())
 
 /** Big phone photos are scaled down in the browser, because the host refuses uploads over about 4 MB. */
@@ -65,7 +69,7 @@ async function shrink(file: File): Promise<File> {
   }
 }
 
-export function SiteEditor({ ready, look, lines, plan, admin }: EditorProps) {
+export function SiteEditor({ ready, look, lines, plan, blocks, admin }: EditorProps) {
   const [on, setOn] = useState(false)
   const [edits, setEdits] = useState<Record<string, string>>({})
   const [order, setOrder] = useState<string[] | null>(null)
@@ -77,6 +81,16 @@ export function SiteEditor({ ready, look, lines, plan, admin }: EditorProps) {
   const [error, setError] = useState('')
   const [photoChanged, setPhotoChanged] = useState(false)
   const media = useRef<MediaDoc[] | null>(null)
+  /** The boundary where the "add a section" list is open (the key of the section above it). */
+  const [adding, setAdding] = useState<string | null>(null)
+  /** The added section being filled in or changed. */
+  const [form, setForm] = useState<{ block: Block; isNew: boolean; after?: string } | null>(null)
+  const [removing, setRemoving] = useState<string | null>(null)
+  const blockOf = (key: string) => blocks.find((b) => blockKey(b.id) === key)
+  const title = (key: string) => {
+    const b = blockOf(key)
+    return b ? `${labelOf(b.type)}${b.heading ? `: ${b.heading.length > 24 ? b.heading.slice(0, 24) + '…' : b.heading}` : ''}` : nameOf(key)
+  }
   const fileBox = useRef<HTMLInputElement>(null)
   /** Set just before the editor reloads the page itself, so the browser does not ask about unsaved work. */
   const leaving = useRef(false)
@@ -324,15 +338,19 @@ export function SiteEditor({ ready, look, lines, plan, admin }: EditorProps) {
   }, [drag, rects])
 
   /* ---------- photos ---------- */
+  async function allMedia(): Promise<MediaDoc[]> {
+    if (!media.current) {
+      const j = await fetch('/api/media?limit=400&depth=0', { credentials: 'include' }).then((x) => x.json())
+      media.current = j.docs ?? []
+    }
+    return media.current!
+  }
   async function choosePhoto(img: HTMLImageElement) {
     const r = img.getBoundingClientRect()
     const at = { el: img, top: r.top + window.scrollY + 12, left: Math.max(12, Math.min(r.left + 12, window.innerWidth - 300)) }
     setPic({ ...at, state: 'looking' })
     try {
-      if (!media.current) {
-        const j = await fetch('/api/media?limit=400&depth=0', { credentials: 'include' }).then((x) => x.json())
-        media.current = j.docs ?? []
-      }
+      await allMedia()
       const name = decodeURIComponent((img.currentSrc || img.src).split(/[?#]/)[0].split('/').pop() ?? '')
       const doc = media.current!.find((d) => d.filename === name || Object.values(d.sizes ?? {}).some((s) => s?.filename === name))
       setPic(doc ? { ...at, id: doc.id, alt: doc.alt ?? '', state: 'own' } : { ...at, state: 'sample' })
@@ -365,21 +383,52 @@ export function SiteEditor({ ready, look, lines, plan, admin }: EditorProps) {
   }
 
   /* ---------- save ---------- */
-  async function save() {
+  async function save(next?: { blocks?: Block[]; order?: string[]; hidden?: string[] }) {
     setBusy(true)
     setError('')
     try {
       const now = await fetch('/api/globals/wording?depth=0', { credentials: 'include' }).then((r) => r.json())
       const overrides = { ...(now?.overrides && typeof now.overrides === 'object' ? now.overrides : {}), ...edits }
       const all = now?.sections && typeof now.sections === 'object' ? now.sections : {}
-      const sectionsNext = { ...all, [look]: { order: order ?? plan.order, hidden } }
-      const res = await fetch('/api/globals/wording', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ overrides, sections: sectionsNext }) })
+      const sectionsNext = { ...all, [look]: { order: next?.order ?? order ?? plan.order, hidden: next?.hidden ?? hidden } }
+      const res = await fetch('/api/globals/wording', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ overrides, sections: sectionsNext, ...(next?.blocks ? { blocks: next.blocks } : {}) }) })
       if (!res.ok) throw new Error((await res.json().catch(() => null))?.errors?.[0]?.message || 'That could not be saved. Please try again.')
       reload()
     } catch (e) {
       setError((e as Error).message)
       setBusy(false)
     }
+  }
+
+  /* ---------- added sections ---------- */
+  /** The order on the page now, by section key (the header stays out of it). */
+  const orderNow = () => movable().map((s) => s.dataset.kkSec || '').filter(Boolean)
+  const startAdd = (type: BlockType, after: string) => {
+    setAdding(null)
+    setForm({ isNew: true, after, block: { id: newId(), type, tone: type === 'banner' ? 'tint' : 'plain', side: 'left', photos: [], items: type === 'faq' ? [{ q: '', a: '' }] : [] } })
+  }
+  async function saveBlock(b: Block) {
+    if (!form) return
+    const list = form.isNew ? [...blocks, b] : blocks.map((x) => (x.id === b.id ? b : x))
+    const checked = cleanBlocks(list)
+    if (typeof checked === 'string') return setError(checked)
+    let ord = orderNow()
+    if (form.isNew) {
+      const at = form.after ? ord.indexOf(form.after) : -1
+      ord = [...ord.slice(0, at + 1), blockKey(b.id), ...ord.slice(at + 1)]
+    }
+    await save({ blocks: checked, order: ord })
+  }
+  async function copyBlock(key: string) {
+    const b = blockOf(key)
+    if (!b || blocks.length >= MAX_BLOCKS) return
+    const twin = { ...b, id: newId() }
+    const ord = orderNow()
+    const at = ord.indexOf(key)
+    await save({ blocks: [...blocks, twin], order: [...ord.slice(0, at + 1), blockKey(twin.id), ...ord.slice(at + 1)] })
+  }
+  async function removeBlock(key: string) {
+    await save({ blocks: blocks.filter((b) => blockKey(b.id) !== key), order: orderNow().filter((k) => k !== key), hidden: hidden.filter((k) => k !== key) })
   }
 
   const css = useMemo(
@@ -407,6 +456,42 @@ export function SiteEditor({ ready, look, lines, plan, admin }: EditorProps) {
 .kk-ed-line{position:absolute;left:0;right:0;z-index:2147482500;height:6px;margin-top:-3px;background:#ffd166;box-shadow:0 0 0 2px #1c1633;pointer-events:none}
 .kk-ed-pic{position:absolute;z-index:2147482600;width:280px;padding:14px;border-radius:14px;background:#1c1633;color:#fff;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;gap:10px}
 .kk-ed-pic a{color:#ffd166;font-weight:700}
+  .kk-ed-plus{position:absolute;left:50%;z-index:2147482100;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:2px solid #fff;background:#7c5cff;color:#fff;font-size:13.5px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.28);white-space:nowrap}
+.kk-ed-plus:hover,.kk-ed-plus[aria-expanded=true]{background:#5b3fd9}
+.kk-ed-menu{position:absolute;left:50%;z-index:2147482700;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));padding:8px;border-radius:14px;background:#1c1633;color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.4);display:grid;gap:2px}
+.kk-ed-menu button{display:grid;gap:2px;text-align:left;padding:10px 12px;border:0;border-radius:9px;background:transparent;color:#fff;font-size:14.5px}
+.kk-ed-menu button:hover,.kk-ed-menu button:focus-visible{background:rgba(255,255,255,.14);outline:0}
+.kk-ed-menu button b{font-size:15px}
+.kk-ed-menu button span{color:#cfc8e8;font-size:13px}
+.kk-ed-menu p{margin:0;padding:8px 12px;color:#cfc8e8;font-size:13.5px}
+.kk-ed-tool .kk-ed-sep{width:1px;height:22px;background:rgba(255,255,255,.25);margin:0 4px;padding:0}
+.kk-ed-tool .kk-ed-danger{color:#ffb4a6}
+.kk-ed-shade{position:fixed;inset:0;z-index:2147483100;background:rgba(18,14,36,.45)}
+.kk-ed-form{position:fixed;top:0;right:0;bottom:0;z-index:2147483200;width:min(440px,100vw);display:flex;flex-direction:column;background:#fff;color:#1c1633;box-shadow:-12px 0 40px rgba(0,0,0,.3);font-size:15px}
+.kk-ed-form header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid #e2dcf3}
+.kk-ed-form header h2{margin:0;font-size:19px;font-weight:800;color:#1c1633}
+.kk-ed-form .kk-ed-x{border:0;background:transparent;font-size:24px;line-height:1;padding:6px 10px;border-radius:8px;color:#1c1633}
+.kk-ed-form .kk-ed-x:hover{background:#f3f0fb}
+.kk-ed-form .kk-ed-fields{flex:1;overflow:auto;padding:18px 20px;display:grid;gap:16px;align-content:start}
+.kk-ed-form label,.kk-ed-form fieldset{display:grid;gap:6px;font-weight:700;font-size:14.5px;border:0;padding:0;margin:0;min-width:0}
+.kk-ed-form legend{padding:0;margin-bottom:6px;font-weight:700}
+.kk-ed-form small{font-weight:400;color:#5d5876;font-size:13.5px}
+.kk-ed-form input[type=text],.kk-ed-form input[type=url],.kk-ed-form textarea,.kk-ed-form select{width:100%;padding:11px 12px;border:1.5px solid #cfc8e8;border-radius:10px;font-size:16px;font-weight:400;color:#1c1633;background:#fff}
+.kk-ed-form textarea{min-height:120px;resize:vertical;line-height:1.5}
+.kk-ed-form input:focus-visible,.kk-ed-form textarea:focus-visible,.kk-ed-form select:focus-visible{outline:3px solid #7c5cff;outline-offset:1px;border-color:#7c5cff}
+.kk-ed-form .kk-ed-row{display:flex;flex-wrap:wrap;gap:8px}
+.kk-ed-form .kk-ed-opt{padding:9px 14px;border-radius:999px;border:1.5px solid #cfc8e8;background:#fff;color:#1c1633;font-weight:700;font-size:14px}
+.kk-ed-form .kk-ed-opt[aria-pressed=true]{background:#1c1633;border-color:#1c1633;color:#fff}
+.kk-ed-form .kk-ed-photo{display:grid;grid-template-columns:84px 1fr auto;gap:10px;align-items:center;padding:8px;border:1.5px solid #e2dcf3;border-radius:12px}
+.kk-ed-form .kk-ed-photo img{width:84px;height:63px;object-fit:cover;border-radius:8px;background:#f3f0fb;cursor:default;outline:0}
+.kk-ed-form .kk-ed-qa{display:grid;gap:8px;padding:12px;border:1.5px solid #e2dcf3;border-radius:12px}
+.kk-ed-form .kk-ed-link{border:0;background:transparent;color:#5b3fd9;font-weight:700;padding:4px 0;justify-self:start;text-decoration:underline}
+.kk-ed-form .kk-ed-link--red{color:#b42318}
+.kk-ed-form footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-top:1px solid #e2dcf3}
+.kk-ed-form .kk-ed-save{padding:12px 22px;border-radius:999px;border:0;background:#1c1633;color:#fff;font-weight:700;font-size:15px}
+.kk-ed-form .kk-ed-save:disabled{opacity:.5;cursor:default}
+.kk-ed-form .kk-ed-cancel{padding:12px 18px;border-radius:999px;border:1.5px solid #cfc8e8;background:#fff;color:#1c1633;font-weight:700;font-size:15px}
+.kk-ed-form .kk-ed-msg{flex-basis:100%;margin:0;color:#b42318;font-weight:700;font-size:14px}
 html.kk-editing body{padding-bottom:120px}
 html.kk-editing [data-kk-line]{outline:1.5px dashed rgba(124,92,255,.55);outline-offset:3px;border-radius:3px;cursor:text;min-width:1ch}
 html.kk-editing [data-kk-line]:hover{outline:2px solid #7c5cff;background:rgba(124,92,255,.10)}
@@ -444,16 +529,16 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
         return (
           <React.Fragment key={r.key + n}>
             <div className="kk-ed-frame" style={{ top: r.top }} />
-            <div className="kk-ed-tool" style={{ top: r.top + 10 }} role="group" aria-label={`${nameOf(r.key)} section`}>
+            <div className="kk-ed-tool" style={{ top: r.top + 10 }} role="group" aria-label={`${title(r.key)} section`}>
               {r.first ? (
-                <span style={{ paddingLeft: 10 }}>{nameOf(r.key)} · stays first</span>
+                <span style={{ paddingLeft: 10 }}>{title(r.key)} · stays first</span>
               ) : (
                 <>
                   <button
                     type="button"
                     className="kk-ed-grip"
                     draggable
-                    aria-label={`Drag to move the ${nameOf(r.key)} section`}
+                    aria-label={`Drag to move the ${title(r.key)} section`}
                     title="Drag to move"
                     onDragStart={(e) => {
                       e.dataTransfer.effectAllowed = 'move'
@@ -463,22 +548,70 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
                   >
                     ⠿
                   </button>
-                  <span>{nameOf(r.key)}</span>
-                  <button type="button" aria-label={`Move ${nameOf(r.key)} up`} title="Move up" disabled={i <= 0} onClick={() => move(r.key, -1)}>
+                  <span>{title(r.key)}</span>
+                  <button type="button" aria-label={`Move ${title(r.key)} up`} title="Move up" disabled={i <= 0} onClick={() => move(r.key, -1)}>
                     ↑
                   </button>
-                  <button type="button" aria-label={`Move ${nameOf(r.key)} down`} title="Move down" disabled={i === live.length - 1} onClick={() => move(r.key, 1)}>
+                  <button type="button" aria-label={`Move ${title(r.key)} down`} title="Move down" disabled={i === live.length - 1} onClick={() => move(r.key, 1)}>
                     ↓
                   </button>
-                  <button type="button" aria-label={`Hide the ${nameOf(r.key)} section`} onClick={() => hide(r.key)}>
+                  <button type="button" aria-label={`Hide the ${title(r.key)} section`} onClick={() => hide(r.key)}>
                     Hide
                   </button>
+                  {blockOf(r.key) && (
+                    <>
+                      <i className="kk-ed-sep" aria-hidden="true" />
+                      <button type="button" disabled={busy} onClick={() => (setError(''), setForm({ block: blockOf(r.key)!, isNew: false }))}>
+                        Edit
+                      </button>
+                      <button type="button" disabled={busy || blocks.length >= MAX_BLOCKS} title="Make a copy below this one" onClick={() => copyBlock(r.key)}>
+                        Copy
+                      </button>
+                      {removing === r.key ? (
+                        <>
+                          <button type="button" className="kk-ed-danger" disabled={busy} onClick={() => removeBlock(r.key)}>
+                            Yes, remove
+                          </button>
+                          <button type="button" onClick={() => setRemoving(null)}>
+                            Keep
+                          </button>
+                        </>
+                      ) : (
+                        <button type="button" className="kk-ed-danger" disabled={busy} onClick={() => setRemoving(r.key)}>
+                          Remove
+                        </button>
+                      )}
+                    </>
+                  )}
                 </>
               )}
             </div>
+            <button type="button" className="kk-ed-plus" style={{ top: r.top + r.height }} aria-expanded={adding === r.key} onClick={() => setAdding(adding === r.key ? null : r.key)}>
+              <span aria-hidden="true">+</span> Add a section
+            </button>
+            {adding === r.key && (
+              <div className="kk-ed-menu" style={{ top: r.top + r.height + 24 }} role="menu" aria-label="Kinds of section">
+                {blocks.length >= MAX_BLOCKS ? (
+                  <p>This page has {MAX_BLOCKS} added sections, which is the most it can hold. Remove one to add another.</p>
+                ) : (
+                  BLOCK_KINDS.map((k) => (
+                    <button key={k.type} type="button" role="menuitem" onClick={() => (setError(''), startAdd(k.type, r.first ? '' : r.key))}>
+                      <b>{k.label}</b>
+                      <span>{k.hint}</span>
+                    </button>
+                  ))
+                )}
+              </div>
+            )}
           </React.Fragment>
         )
       })}
+      {form && (
+        <>
+          <div className="kk-ed-shade" onClick={() => !busy && setForm(null)} />
+          <BlockForm key={form.block.id} start={form.block} isNew={form.isNew} busy={busy} error={error} count={count} loadMedia={allMedia} onSave={saveBlock} onCancel={() => (setError(''), setForm(null))} />
+        </>
+      )}
       {drag?.at != null && <div className="kk-ed-line" style={{ top: drag.at }} />}
 
       {pic && (
@@ -527,7 +660,7 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
             Done
           </button>
         )}
-        <button type="button" className="kk-ed-btn kk-ed-btn--go" disabled={busy || !count} onClick={save}>
+        <button type="button" className="kk-ed-btn kk-ed-btn--go" disabled={busy || !count} onClick={() => save()}>
           {busy ? 'Saving…' : 'Save'}
         </button>
         {hidden.length > 0 && (
@@ -535,7 +668,7 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
             Switched off:
             {hidden.map((k) => (
               <button key={k} type="button" className="kk-ed-chip" onClick={() => show(k)}>
-                {nameOf(k)} · show
+                {title(k)} · show
               </button>
             ))}
             {hidden.some((k) => !sections().some((s) => s.dataset.kkSec === k)) && <span>(shown again after you save)</span>}
@@ -548,5 +681,266 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
         )}
       </div>
     </div>
+  )
+}
+
+/* ---------- the form for one added section ---------- */
+type Shot = { url: string; alt: string; was: string }
+const TONES: Array<[NonNullable<Block['tone']>, string]> = [
+  ['plain', 'Page color'],
+  ['tint', 'Soft tint'],
+  ['dark', 'Dark'],
+]
+
+function BlockForm({
+  start,
+  isNew,
+  busy,
+  error,
+  count,
+  loadMedia,
+  onSave,
+  onCancel,
+}: {
+  start: Block
+  isNew: boolean
+  busy: boolean
+  error: string
+  count: number
+  loadMedia: () => Promise<MediaDoc[]>
+  onSave: (b: Block) => Promise<void>
+  onCancel: () => void
+}) {
+  const [b, setB] = useState<Block>(start)
+  const [shots, setShots] = useState<Record<string, Shot>>({})
+  const [uploading, setUploading] = useState(false)
+  const [msg, setMsg] = useState('')
+  const firstBox = useRef<HTMLInputElement>(null)
+  const one = useRef<HTMLInputElement>(null)
+  const many = useRef<HTMLInputElement>(null)
+  const set = (patch: Partial<Block>) => (setMsg(''), setB((p) => ({ ...p, ...patch })))
+  const kind = labelOf(b.type)
+
+  useEffect(() => {
+    firstBox.current?.focus()
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel()
+    }
+    document.addEventListener('keydown', esc)
+    // Photos already in this section: look up their pictures.
+    const ids = [start.photo, ...(start.photos ?? [])].filter((id) => id != null && id !== '').map(String)
+    if (ids.length)
+      loadMedia()
+        .then((docs) => {
+          const found: Record<string, Shot> = {}
+          for (const d of docs) if (ids.includes(String(d.id))) found[String(d.id)] = { url: d.sizes?.card?.url || d.url || '', alt: d.alt ?? '', was: d.alt ?? '' }
+          setShots((p) => ({ ...found, ...p }))
+        })
+        .catch(() => null)
+    return () => document.removeEventListener('keydown', esc)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  async function upload(files: FileList | null, single: boolean) {
+    const room = single ? 1 : MAX_GALLERY - (b.photos ?? []).length
+    const picked = [...(files ?? [])].slice(0, Math.max(0, room))
+    if (!picked.length) return
+    setUploading(true)
+    setMsg('')
+    try {
+      for (const f of picked) {
+        const body = new FormData()
+        body.append('file', await shrink(f))
+        body.append('_payload', JSON.stringify({ alt: 'Photo', spot: 'library' }))
+        const res = await fetch('/api/media', { method: 'POST', credentials: 'include', body })
+        const j = await res.json().catch(() => null)
+        if (!res.ok || !j?.doc?.id) throw new Error()
+        const d = j.doc as MediaDoc
+        setShots((p) => ({ ...p, [String(d.id)]: { url: d.sizes?.card?.url || d.url || '', alt: '', was: 'Photo' } }))
+        if (single) setB((p) => ({ ...p, photo: d.id }))
+        else setB((p) => ({ ...p, photos: [...(p.photos ?? []), d.id].slice(0, MAX_GALLERY) }))
+      }
+    } catch {
+      setMsg('That photo could not be uploaded. Try a JPG or PNG.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    const items = (b.items ?? []).filter((i) => i.q.trim() && i.a.trim())
+    if (b.type === 'text' && !b.heading?.trim() && !b.body?.trim()) return setMsg('Add a heading or some text.')
+    if (b.type === 'photoText' && !b.heading?.trim() && !b.body?.trim() && !b.photo) return setMsg('Add a photo, a heading or some text.')
+    if (b.type === 'banner' && !b.heading?.trim()) return setMsg('Add the line people should read.')
+    if ((b.type === 'banner' || b.type === 'photoText') && b.label?.trim() && !safeLink(b.link)) return setMsg('Add where the button goes: a web address, or a page on your site like /give.')
+    if (b.type === 'banner' && !b.label?.trim()) return setMsg('Add the words for the button.')
+    if (b.type === 'gallery' && !(b.photos ?? []).length) return setMsg('Add at least one photo.')
+    if (b.type === 'video' && !videoEmbed(b.url)) return setMsg('Paste the link to a YouTube or Vimeo video.')
+    if (b.type === 'faq' && !items.length) return setMsg('Add at least one question with its answer.')
+    // Photo descriptions are kept with the photo, so they follow it wherever it is used.
+    const used = [b.photo, ...(b.photos ?? [])].filter((id) => id != null && id !== '').map(String)
+    for (const id of used) {
+      const s = shots[id]
+      const alt = s?.alt.trim() || ''
+      if (s && alt !== s.was && (alt || s.was === 'Photo'))
+        await fetch(`/api/media/${id}`, { method: 'PATCH', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ alt: alt || b.heading?.trim() || 'Photo' }) }).catch(() => null)
+    }
+    await onSave({ ...b, items })
+  }
+
+  const photoRow = (id: string | number, drop: () => void) => {
+    const s = shots[String(id)]
+    return (
+      <div className="kk-ed-photo" key={String(id)}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {s?.url ? <img src={s.url} alt="" /> : <span />}
+        <label>
+          <small>What is in this photo? (read aloud to people who cannot see it)</small>
+          <input type="text" value={s?.alt ?? ''} maxLength={200} onChange={(e) => setShots((p) => ({ ...p, [String(id)]: { url: s?.url ?? '', was: s?.was ?? '', alt: e.target.value } }))} />
+        </label>
+        <button type="button" className="kk-ed-link kk-ed-link--red" onClick={drop}>
+          Take out
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form className="kk-ed-form" role="dialog" aria-modal="true" aria-label={`${isNew ? 'Add' : 'Edit'}: ${kind}`} onSubmit={submit}>
+      <header>
+        <h2>{isNew ? `Add: ${kind}` : `Edit: ${kind}`}</h2>
+        <button type="button" className="kk-ed-x" aria-label="Close without saving" onClick={onCancel}>
+          ×
+        </button>
+      </header>
+      <div className="kk-ed-fields">
+        <label>
+          {b.type === 'banner' ? 'The line people read' : 'Heading'}
+          {b.type !== 'banner' && <small>Optional.</small>}
+          <input ref={firstBox} type="text" value={b.heading ?? ''} maxLength={160} onChange={(e) => set({ heading: e.target.value })} />
+        </label>
+
+        {(b.type === 'text' || b.type === 'photoText' || b.type === 'banner') && (
+          <label>
+            {b.type === 'banner' ? 'A second, smaller line' : 'Text'}
+            <small>{b.type === 'banner' ? 'Optional.' : 'Leave an empty line between paragraphs.'}</small>
+            <textarea value={b.body ?? ''} maxLength={4000} style={b.type === 'banner' ? { minHeight: 70 } : undefined} onChange={(e) => set({ body: e.target.value })} />
+          </label>
+        )}
+
+        {b.type === 'photoText' && (
+          <fieldset>
+            <legend>Photo</legend>
+            {b.photo ? photoRow(b.photo, () => set({ photo: null })) : <small>No photo yet. The text fills the section until you add one.</small>}
+            <button type="button" className="kk-ed-cancel" style={{ justifySelf: 'start' }} disabled={uploading} onClick={() => one.current?.click()}>
+              {uploading ? 'Uploading…' : b.photo ? 'Choose a different photo' : 'Choose a photo'}
+            </button>
+            <input ref={one} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => (upload(e.target.files, true), (e.target.value = ''))} />
+            <div className="kk-ed-row" role="group" aria-label="Which side the photo sits on">
+              {(['left', 'right'] as const).map((side) => (
+                <button key={side} type="button" className="kk-ed-opt" aria-pressed={(b.side ?? 'left') === side} onClick={() => set({ side })}>
+                  Photo on the {side}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        {b.type === 'gallery' && (
+          <fieldset>
+            <legend>
+              Photos ({(b.photos ?? []).length} of {MAX_GALLERY})
+            </legend>
+            {(b.photos ?? []).map((id) => photoRow(id, () => set({ photos: (b.photos ?? []).filter((x) => x !== id) })))}
+            {(b.photos ?? []).length < MAX_GALLERY && (
+              <button type="button" className="kk-ed-cancel" style={{ justifySelf: 'start' }} disabled={uploading} onClick={() => many.current?.click()}>
+                {uploading ? 'Uploading…' : 'Add photos'}
+              </button>
+            )}
+            <input ref={many} type="file" accept="image/png,image/jpeg,image/webp" multiple hidden onChange={(e) => (upload(e.target.files, false), (e.target.value = ''))} />
+          </fieldset>
+        )}
+
+        {b.type === 'video' && (
+          <label>
+            Video link
+            <small>Copy the address of a YouTube or Vimeo video and paste it here.</small>
+            <input type="url" inputMode="url" value={b.url ?? ''} maxLength={500} placeholder="https://www.youtube.com/watch?v=…" onChange={(e) => set({ url: e.target.value })} />
+          </label>
+        )}
+
+        {(b.type === 'photoText' || b.type === 'banner') && (
+          <>
+            <label>
+              Button words
+              {b.type === 'photoText' && <small>Optional. Leave empty for no button.</small>}
+              <input type="text" value={b.label ?? ''} maxLength={60} placeholder="e.g. Sign up" onChange={(e) => set({ label: e.target.value })} />
+            </label>
+            <label>
+              Where the button goes
+              <small>A web address, or a page on your site such as /give.</small>
+              <input type="text" inputMode="url" value={b.link ?? ''} maxLength={500} placeholder="https://… or /give" onChange={(e) => set({ link: e.target.value })} />
+            </label>
+          </>
+        )}
+
+        {b.type === 'faq' && (
+          <fieldset>
+            <legend>Questions</legend>
+            {(b.items ?? []).map((item, i) => (
+              <div className="kk-ed-qa" key={i}>
+                <label>
+                  Question {i + 1}
+                  <input type="text" value={item.q} maxLength={240} onChange={(e) => set({ items: (b.items ?? []).map((x, n) => (n === i ? { ...x, q: e.target.value } : x)) })} />
+                </label>
+                <label>
+                  Answer
+                  <textarea value={item.a} maxLength={2000} style={{ minHeight: 80 }} onChange={(e) => set({ items: (b.items ?? []).map((x, n) => (n === i ? { ...x, a: e.target.value } : x)) })} />
+                </label>
+                {(b.items ?? []).length > 1 && (
+                  <button type="button" className="kk-ed-link kk-ed-link--red" onClick={() => set({ items: (b.items ?? []).filter((_, n) => n !== i) })}>
+                    Take out this question
+                  </button>
+                )}
+              </div>
+            ))}
+            {(b.items ?? []).length < MAX_QUESTIONS && (
+              <button type="button" className="kk-ed-link" onClick={() => set({ items: [...(b.items ?? []), { q: '', a: '' }] })}>
+                + Add another question
+              </button>
+            )}
+          </fieldset>
+        )}
+
+        <fieldset>
+          <legend>Background</legend>
+          <div className="kk-ed-row">
+            {TONES.map(([tone, label]) => (
+              <button key={tone} type="button" className="kk-ed-opt" aria-pressed={(b.tone ?? 'plain') === tone} onClick={() => set({ tone })}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <small>Colors and fonts come from your design, so the section matches the rest of your site.</small>
+        </fieldset>
+      </div>
+      <footer>
+        {(msg || error) && (
+          <p className="kk-ed-msg" role="alert">
+            {msg || error}
+          </p>
+        )}
+        <button type="submit" className="kk-ed-save" disabled={busy || uploading}>
+          {busy ? 'Saving…' : isNew ? 'Add to my page' : 'Save section'}
+        </button>
+        <button type="button" className="kk-ed-cancel" disabled={busy} onClick={onCancel}>
+          Cancel
+        </button>
+        <small style={{ flexBasis: '100%', color: '#5d5876' }}>
+          Saves right away{count ? `, along with your ${count} other unsaved ${count === 1 ? 'change' : 'changes'}` : ''}. You can undo it from History.
+        </small>
+      </footer>
+    </form>
   )
 }
