@@ -185,7 +185,7 @@ export function Renew({
   }
   const promos =
     sample && church.promos?.length
-      ? church.promos.slice(0, 2).map((p) => ({ ...p, href: to('events') }))
+      ? church.promos.slice(0, 2).map((p) => ({ ...p, href: to(p.go ?? 'events') }))
       : events.slice(0, 2).map((e) => ({ small: church.name, top: fmt(lang, e.date).long, big: e.title, foot: [e.time, e.location].filter(Boolean).join(' · '), href: `/events/${e.id}` }))
 
   const kidsIndex = ministries.findIndex((m) => /kid|child/i.test(m.name))

@@ -107,7 +107,7 @@ export type Church = {
   /** When the church meets online, as one line: "Sundays online at 9:00 & 11:30 AM ET". */
   online?: string
   /** Two things the church is promoting right now, shown as large tiles (Renew). */
-  promos?: Array<{ small?: string; top: string; big: string; foot: string }>
+  promos?: Array<{ small?: string; top: string; big: string; foot: string; /** Which page the card opens. Events unless set. */ go?: 'visit' | 'events' }>
   /** Outreach or program tiles (Renew): a short title, one line, and a photo or a flat color. */
   tiles?: Array<{ title: string; sub: string; photo?: ChurchPhoto; tone?: 'gray' | 'warm' | 'teal' | 'blue' }>
   /** Up to three big numbers for designs with a numbers strip. */
@@ -617,8 +617,9 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     ],
     online: 'Sundays online at 9:00 & 11:30 AM ET',
     promos: [
-      { small: 'Renew City Church', top: '21 Days of', big: 'Prayer.', foot: 'Begins January 11' },
-      { top: 'Christmas', big: 'at Renew', foot: 'December 24 · 5:00 & 7:00 PM' },
+      // The first card is the welcome: when we meet and how to plan a visit. Neither card names a date that can pass.
+      { small: 'Welcome to Renew City Church', top: 'Join us', big: 'this Sunday.', foot: '9:00 & 11:30 AM · Plan your visit', go: 'visit' },
+      { small: 'Every January', top: '21 Days of', big: 'Prayer.', foot: 'Start the year with us' },
     ],
     tiles: [
       { title: 'Renew the Block', sub: 'Neighborhood outreach', photo: { src: '/churches/renew/exterior.jpg', alt: '' }, tone: 'gray' },
