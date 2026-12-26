@@ -47,6 +47,14 @@ export const Brand: GlobalConfig = {
   fields: [
     { name: 'setupDone', label: 'Setup finished', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar', description: 'Ticked when the setup questionnaire has been completed.' } },
     {
+      name: 'published',
+      label: 'Website is published',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar', description: 'Off: your site is a private draft that only signed-in staff can see; visitors get a short “coming soon” page. On: everyone can see it. The dashboard home page has a Publish button with a checklist.' },
+    },
+    { name: 'publishedAt', label: 'First published', type: 'date', admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+    {
       type: 'row',
       fields: [
         { name: 'name', label: 'Church name', type: 'text', admin: { width: '50%', placeholder: 'Grace Community Church' } },

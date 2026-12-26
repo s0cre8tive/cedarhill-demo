@@ -22,6 +22,7 @@ import * as migration_20261225_132342_moving_band from './20261225_132342_moving
 import * as migration_20261225_150000_hearth_look from './20261225_150000_hearth_look';
 import * as migration_20261225_160000_renew_look from './20261225_160000_renew_look';
 import * as migration_20261225_170000_mosaic_look from './20261225_170000_mosaic_look';
+import * as migration_20261226_092309_published from './20261226_092309_published';
 
 export const migrations = [
   {
@@ -143,5 +144,10 @@ export const migrations = [
     up: migration_20261225_170000_mosaic_look.up,
     down: migration_20261225_170000_mosaic_look.down,
     name: '20261225_170000_mosaic_look',
+  },
+  {
+    up: migration_20261226_092309_published.up,
+    down: migration_20261226_092309_published.down,
+    name: '20261226_092309_published'
   },
 ];

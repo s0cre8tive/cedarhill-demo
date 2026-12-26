@@ -116,6 +116,8 @@ export type Church = {
   colors: ChurchColors
   /** True when this church was built from the setup answers in the back office (Brand & Church Details). */
   fromSetup?: boolean
+  /** A set-up church's site stays a private draft until staff publish it. */
+  published?: boolean
   /** The church's own colors for the website, when it chose any at setup. Empty = the design's own colors. */
   site?: {
     main: string | null

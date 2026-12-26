@@ -5,6 +5,8 @@ import { setupChecklist } from './setupChecklist'
 
 type U = { role?: string; name?: string; email?: string } | null
 const ROLES = ['editor', 'leader'] as const
+/** Checklist items a site cannot go live without. Everything else is a reminder, not a gate. */
+export const PUBLISH_NEEDS = ['name', 'where']
 
 /** True when this site can email a new staff member a link to choose their password. */
 export const canInviteStaff = () => Boolean(pinnedPackage() && process.env.RESEND_API_KEY && process.env.EMAIL_FROM && process.env.NEXT_PUBLIC_SERVER_URL)
@@ -18,6 +20,27 @@ export const setupEndpoints: Endpoint[] = [
       const u = req.user as unknown as U
       if (!u || (u.role !== 'admin' && u.role !== 'editor')) return Response.json({ error: 'Sign in as staff to see this.' }, { status: 403 })
       return Response.json({ items: await setupChecklist(req.payload, req.payload.config.routes.admin) })
+    },
+  },
+  {
+    // POST /api/site-publish { on: boolean } — staff put the site live, or take it back to a private draft.
+    // Going live needs the basics a visitor looks for first: the church's name, and where and when it meets.
+    path: '/site-publish',
+    method: 'post',
+    handler: async (req) => {
+      const u = req.user as unknown as U
+      if (!u || (u.role !== 'admin' && u.role !== 'editor')) return Response.json({ error: 'Sign in as staff to publish.' }, { status: 403 })
+      const body = (await req.json?.().catch(() => null)) as { on?: boolean } | null
+      const on = body?.on !== false
+      const brand = await req.payload.findGlobal({ slug: 'brand', depth: 0 })
+      if (!brand.setupDone) return Response.json({ error: 'Finish the setup first.' }, { status: 400 })
+      if (on) {
+        const items = await setupChecklist(req.payload, req.payload.config.routes.admin)
+        const missing = items.filter((i) => PUBLISH_NEEDS.includes(i.key) && !i.done)
+        if (missing.length) return Response.json({ error: `Add these before publishing: ${missing.map((i) => i.label.toLowerCase()).join(', ')}.`, missing: missing.map((i) => i.key) }, { status: 400 })
+      }
+      await req.payload.updateGlobal({ slug: 'brand', data: { published: on, ...(on && !brand.publishedAt ? { publishedAt: new Date().toISOString() } : {}) }, req })
+      return Response.json({ ok: true, published: on })
     },
   },
   {

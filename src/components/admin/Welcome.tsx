@@ -9,6 +9,8 @@ import { teamCommOn } from '../../lib/package'
 import { TeamBoard } from './TeamBoard'
 import { currentChurch } from '../../churches/current'
 import { pinnedPackage } from '../../lib/packageView'
+import { PublishSite } from './PublishSite'
+import { PUBLISH_NEEDS } from '../../lib/setupEndpoints'
 
 type Props = { payload: Payload; user?: TypedUser | null }
 type U = { name?: string; role?: string; ministry?: unknown } | null
@@ -52,7 +54,9 @@ const ago = (iso: string) => {
 
 export const Welcome = async ({ payload, user }: Props) => {
   const church = await currentChurch()
-  const setupDone = Boolean((await payload.findGlobal({ slug: 'brand', depth: 0 })).setupDone)
+  const brandNow = await payload.findGlobal({ slug: 'brand', depth: 0 })
+  const setupDone = Boolean(brandNow.setupDone)
+  const published = Boolean(brandNow.published)
   // After setup: what is still sample content. On the demo, only for the visitor who set up their own church.
   const staff = (user as unknown as U)?.role === 'admin' || (user as unknown as U)?.role === 'editor'
   const checklist = staff && setupDone && (pinnedPackage() || church.fromSetup) ? await setupChecklist(payload, payload.config.routes.admin) : []
@@ -360,6 +364,14 @@ export const Welcome = async ({ payload, user }: Props) => {
           </div>
           <i aria-hidden="true">{setupDone ? 'Open →' : 'Start →'}</i>
         </a>
+      )}
+
+      {checklist.length > 0 && (
+        <PublishSite
+          published={published}
+          blockers={todo.filter((i) => PUBLISH_NEEDS.includes(i.key)).map((i) => ({ label: i.label, href: i.href, action: i.action }))}
+          reminders={todo.filter((i) => !PUBLISH_NEEDS.includes(i.key) && i.group !== 'extras').map((i) => ({ label: i.label, note: i.note, href: i.href, action: i.action }))}
+        />
       )}
 
       {checklist.length > 0 && todo.length > 0 && (

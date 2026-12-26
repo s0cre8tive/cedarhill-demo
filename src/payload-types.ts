@@ -1567,6 +1567,11 @@ export interface Brand {
    * Ticked when the setup questionnaire has been completed.
    */
   setupDone?: boolean | null;
+  /**
+   * Off: your site is a private draft that only signed-in staff can see; visitors get a short “coming soon” page. On: everyone can see it. The dashboard home page has a Publish button with a checklist.
+   */
+  published?: boolean | null;
+  publishedAt?: string | null;
   name?: string | null;
   /**
    * How people say it.
@@ -1871,6 +1876,8 @@ export interface Wording {
  */
 export interface BrandSelect<T extends boolean = true> {
   setupDone?: T;
+  published?: T;
+  publishedAt?: T;
   name?: T;
   short?: T;
   town?: T;

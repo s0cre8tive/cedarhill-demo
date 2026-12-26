@@ -24,6 +24,7 @@ export type SavedBrand = {
   dashFontBody?: string | null
   onlineOnly?: boolean | null
   movingBand?: boolean | null
+  published?: boolean | null
   headline1?: string | null
   headline2?: string | null
   lede?: string | null
@@ -112,6 +113,7 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
     onlineOnly: Boolean(b.onlineOnly),
     band: b.movingBand !== false,
     fromSetup: true,
+    published: Boolean(b.published),
     site: main || accent || bg || ink || deep || head || body ? { main, accent, bg, ink, dark: deep, head, body } : undefined,
   }
 }
