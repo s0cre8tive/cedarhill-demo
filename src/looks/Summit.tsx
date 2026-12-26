@@ -72,6 +72,7 @@ export function Summit({
   t,
   lang,
   page = 'home',
+  shared,
   more = {},
   custom,
 }: {
@@ -82,6 +83,8 @@ export function Summit({
   t: T
   lang: Lang
   page?: SummitPage
+  /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */
+  shared?: React.ReactNode
   more?: SummitMore
   /** A page the church added: drawn with this design's menu and footer. */
   custom?: OwnPageParts
@@ -175,7 +178,9 @@ export function Summit({
   )
 
   let body: React.ReactNode
-  if (custom) {
+  if (shared) {
+    body = shared
+  } else if (custom) {
     body = (
       <main>
         <OwnHead title={custom.title} intro={custom.intro} />
@@ -525,7 +530,7 @@ export function Summit({
                         <button className="row" type="button" data-pop={a.kind} data-what={m.name}>
                           <span className="n">{String(i + 1).padStart(2, '0')}</span>
                           <span>
-                            <strong className="h3">{m.name}</strong>
+                            <strong className="h3">{t(m.name)}</strong>
                             <small>{[m.tagline, m.meets].filter(Boolean).join(' · ')}</small>
                           </span>
                           <span className="go">

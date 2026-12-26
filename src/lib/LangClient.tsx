@@ -1,12 +1,13 @@
 'use client'
 
 import React, { createContext, useContext, useMemo } from 'react'
-import { DEFAULT_NAMES, makeT, type Lang, type T } from './lang'
+import { DEFAULT_NAMES, makeT, setSavedSpanish, type Lang, type T } from './lang'
 import type { ChurchNames } from '../churches/churches'
 
 type Own = Record<string, string> | null | undefined
 const Ctx = createContext<{ lang: Lang; names: ChurchNames; own?: Own }>({ lang: 'en', names: DEFAULT_NAMES })
-export function LangProvider({ lang, names, own, children }: { lang: Lang; names: ChurchNames; own?: Own; children: React.ReactNode }) {
+export function LangProvider({ lang, names, own, saved, children }: { lang: Lang; names: ChurchNames; own?: Own; saved?: Record<string, string>; children: React.ReactNode }) {
+  if (saved) setSavedSpanish(saved)
   const value = useMemo(() => ({ lang, names, own }), [lang, names, own])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

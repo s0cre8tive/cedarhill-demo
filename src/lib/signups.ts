@@ -8,8 +8,8 @@ import { currentChurch } from '../churches/current'
 /** The Eastern-time calendar day of a stored date, as noon UTC (what reminders look for). */
 export const dayOf = (iso: string) => serviceDay(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(iso)))
 
-export const fmtDay = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' })
+export const fmtDay = (iso: string, lang: 'en' | 'es' = 'en') =>
+  new Date(iso).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' })
 
 const today = () => serviceDay()
 

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState, useTransition } from 'react'
 import { submitForm } from './actions'
-import { useChurchNames } from '@/lib/LangClient'
+import { useChurchNames, useT } from '@/lib/LangClient'
 
 type Props = { photo?: { url: string; alt: string } | null; caption?: string; where?: string }
 
@@ -34,6 +34,7 @@ export function ConnectPopup({ photo, caption, where = 'in Maple Grove' }: Props
   const [error, setError] = useState('')
   const [pending, start] = useTransition()
   const { short } = useChurchNames()
+  const tr = useT()
   const [started, setStarted] = useState(0)
   const dialogRef = useRef<HTMLDivElement>(null)
   const firstRef = useRef<HTMLInputElement>(null)
@@ -111,7 +112,7 @@ export function ConnectPopup({ photo, caption, where = 'in Maple Grove' }: Props
   return (
     <div className="cp" onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div className="cp__box" role="dialog" aria-modal="true" aria-labelledby="cp-title" ref={dialogRef}>
-        <button type="button" className="cp__x" onClick={close} aria-label="Close">
+        <button type="button" className="cp__x" onClick={close} aria-label={tr('Close')}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
@@ -125,26 +126,26 @@ export function ConnectPopup({ photo, caption, where = 'in Maple Grove' }: Props
         <div className="cp__body">
           {done !== null ? (
             <div role="status">
-              <p className="cp__kicker">You’re on the list</p>
-              <h2 id="cp-title">Thank you{done ? `, ${done}` : ''}!</h2>
-              <p className="cp__lede">Watch your inbox for what’s happening at {short}. We’re glad you’re here.</p>
+              <p className="cp__kicker">{tr('You’re on the list')}</p>
+              <h2 id="cp-title">{tr('Thank you')}{done ? `, ${done}` : ''}!</h2>
+              <p className="cp__lede">{tr('Watch your inbox for what’s happening at {short}. We’re glad you’re here.')}</p>
               <div className="cp__actions">
                 <a className="btn btn--violet" href="/visit" onClick={() => setOpen(false)}>
-                  Plan a visit
+                  {tr('Plan a visit')}
                 </a>
                 <button type="button" className="btn btn--line" onClick={close}>
-                  Back to the site
+                  {tr('Back to the site')}
                 </button>
               </div>
               <a className="cp__prayer" href="/prayer">
-                Need prayer? Send a prayer request →
+                {tr('Need prayer? Send a prayer request →')}
               </a>
             </div>
           ) : (
             <>
-              <p className="cp__kicker">Stay connected</p>
-              <h2 id="cp-title">Don’t miss what’s next</h2>
-              <p className="cp__lede">Get a short note each week: events, new sermons and ways to serve {where}.</p>
+              <p className="cp__kicker">{tr('Stay connected')}</p>
+              <h2 id="cp-title">{tr('Don’t miss what’s next')}</h2>
+              <p className="cp__lede">{where === 'in Maple Grove' ? tr('Get a short note each week: events, new sermons and ways to serve in {town}.') : `${tr('Get a short note each week: events, new sermons and ways to serve')} ${where}.`}</p>
               <form
                 className="cp__form"
                 onSubmit={(e) => {
@@ -165,18 +166,18 @@ export function ConnectPopup({ photo, caption, where = 'in Maple Grove' }: Props
                 <input type="hidden" name="signup_from" value="Website pop-up" />
                 <div className="cp__row">
                   <label>
-                    <span>First name</span>
+                    <span>{tr('First name')}</span>
                     <input ref={firstRef} name="first_name" autoComplete="given-name" required maxLength={80} />
                   </label>
                   <label>
                     <span>
-                      Last name <i>(optional)</i>
+                      {tr('Last name')} <i>({tr('optional')})</i>
                     </span>
                     <input name="last_name" autoComplete="family-name" maxLength={80} />
                   </label>
                 </div>
                 <label>
-                  <span>Email</span>
+                  <span>{tr('Email')}</span>
                   <input name="email" type="email" autoComplete="email" inputMode="email" required maxLength={200} />
                 </label>
                 {error && (
@@ -185,12 +186,12 @@ export function ConnectPopup({ photo, caption, where = 'in Maple Grove' }: Props
                   </p>
                 )}
                 <button className="btn btn--violet cp__submit" type="submit" disabled={pending}>
-                  {pending ? 'Signing you up…' : 'Sign me up'}
+                  {pending ? tr('Signing you up…') : tr('Sign me up')}
                 </button>
-                <p className="cp__fine">We’ll only use this for {short} updates. Unsubscribe any time.</p>
+                <p className="cp__fine">{tr('We’ll only use this for {short} updates. Unsubscribe any time.')}</p>
               </form>
               <a className="cp__prayer" href="/prayer">
-                Need prayer? Send a prayer request →
+                {tr('Need prayer? Send a prayer request →')}
               </a>
             </>
           )}

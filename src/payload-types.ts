@@ -94,6 +94,7 @@ export interface Config {
     'team-files': TeamFile;
     changes: Change;
     'ai-usage': AiUsage;
+    translations: Translation;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -141,6 +142,7 @@ export interface Config {
     'team-files': TeamFilesSelect<false> | TeamFilesSelect<true>;
     changes: ChangesSelect<false> | ChangesSelect<true>;
     'ai-usage': AiUsageSelect<false> | AiUsageSelect<true>;
+    translations: TranslationsSelect<false> | TranslationsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -874,6 +876,24 @@ export interface AiUsage {
   createdAt: string;
 }
 /**
+ * What visitors read when they switch the site to Español. The site writes the Spanish for you each time you add or change something. Open any line to correct it. Your corrections are kept.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "translations".
+ */
+export interface Translation {
+  id: number;
+  source: string;
+  /**
+   * Change this if the Spanish reads wrong. It shows on the site within a minute of saving.
+   */
+  es: string;
+  edited?: boolean | null;
+  hash: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1004,6 +1024,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'ai-usage';
         value: number | AiUsage;
+      } | null)
+    | ({
+        relationTo: 'translations';
+        value: number | Translation;
       } | null)
     | ({
         relationTo: 'users';
@@ -1485,6 +1509,18 @@ export interface ChangesSelect<T extends boolean = true> {
 export interface AiUsageSelect<T extends boolean = true> {
   month?: T;
   count?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "translations_select".
+ */
+export interface TranslationsSelect<T extends boolean = true> {
+  source?: T;
+  es?: T;
+  edited?: T;
+  hash?: T;
   updatedAt?: T;
   createdAt?: T;
 }

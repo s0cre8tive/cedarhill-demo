@@ -16,6 +16,8 @@ import { goneAnchors } from '@/lib/site'
 import { draftState } from '@/lib/draft'
 import { churchJsonLd, siteFacts } from '@/lib/seo'
 import { ComingSoon, DraftBar } from '@/components/ComingSoon'
+import { getPayloadClient } from '@/lib/site'
+import { savedSpanish } from '@/lib/spanish'
 
 /** Page titles end with the church's name: a page that sets "Plan your visit" shows "Plan your visit · Lantern Street". */
 export async function generateMetadata(): Promise<Metadata> {
@@ -54,6 +56,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Links to sections this church's site leaves out are left out of the menu and footer too.
   const safe = gone.filter((k) => /^[A-Za-z0-9_-]+$/.test(k))
   const goneCss = safe.length ? `${safe.map((k) => `a[href$="#${k}"]`).join(',')},${safe.map((k) => `li:has(>a[href$="#${k}"]:only-child)`).join(',')}{display:none!important}` : ''
+  // Names and other short lines the site put into Spanish, for the parts of a page that run in the browser.
+  const saved = lang === 'es' ? Object.fromEntries(Object.entries(await savedSpanish(await getPayloadClient())).filter(([k]) => k.length <= 40).slice(0, 300)) : undefined
   return (
     <html lang={lang}>
       <body>
@@ -68,7 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <script dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${facts.analyticsId}');` }} />
           </>
         )}
-        <LangProvider lang={lang} names={namesOf(church)} own={own}>
+        <LangProvider lang={lang} names={namesOf(church)} own={own} saved={saved}>
           {children}
         </LangProvider>
         {/* Signed-in staff only: click any line to rewrite it, drag sections, replace photos. */}

@@ -131,6 +131,12 @@
     },
     {
      "text": "Nothing special on the calendar this month. Join us"
+    },
+    {
+     "text": "at"
+    },
+    {
+     "text": "on Sunday"
     }
    ]
   },
@@ -258,6 +264,9 @@
     },
     {
      "text": "Kingdom Kit"
+    },
+    {
+     "text": "and everyone named here are fictional. Photos from Unsplash."
     },
     {
      "text": "Try the staff dashboard"
@@ -2162,6 +2171,9 @@
      "text": "Call us at"
     },
     {
+     "text": "or talk with a greeter after {service} at {time}."
+    },
+    {
      "text": "Membership form"
     },
     {
@@ -2223,6 +2235,12 @@
   {
    "label": "“I said yes” form",
    "items": [
+    {
+     "text": "at"
+    },
+    {
+     "text": "and"
+    },
     {
      "text": "Salvation"
     },
@@ -2308,6 +2326,9 @@
     },
     {
      "text": "Pray with us"
+    },
+    {
+     "text": "Join us {days} at {time} for groups and prayer, or call {phone}."
     },
     {
      "text": "Prayer request form"

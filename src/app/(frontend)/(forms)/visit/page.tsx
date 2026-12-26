@@ -57,7 +57,7 @@ export default async function VisitPage() {
               <select className="inp" name="visit_service" required defaultValue="">
                 <option value="">{t('Choose a service')}</option>
                 {info.services.map((s) => (
-                  <option key={s.name + s.time}>{`${s.name.replace(/[“”"]/g, '')} · ${s.time}`}</option>
+                  <option key={s.name + s.time} value={`${s.name.replace(/[“”"]/g, '')} · ${s.time}`}>{`${t(s.name).replace(/[“”"]/g, '')} · ${s.time}`}</option>
                 ))}
                 <option value="Not sure yet">{t('Not sure yet')}</option>
               </select>

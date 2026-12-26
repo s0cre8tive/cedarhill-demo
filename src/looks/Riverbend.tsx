@@ -73,6 +73,7 @@ export function Riverbend({
   t,
   lang,
   page = 'home',
+  shared,
   more = {},
   custom,
 }: {
@@ -83,6 +84,8 @@ export function Riverbend({
   t: T
   lang: Lang
   page?: SummitPage
+  /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */
+  shared?: React.ReactNode
   more?: SummitMore
   /** A page the church added: drawn with this design's menu and footer. */
   custom?: OwnPageParts
@@ -184,7 +187,9 @@ export function Riverbend({
   )
 
   let body: React.ReactNode
-  if (custom) {
+  if (shared) {
+    body = shared
+  } else if (custom) {
     body = (
       <main>
         <OwnHead title={custom.title} intro={custom.intro} />
@@ -531,7 +536,7 @@ export function Riverbend({
                           <img src={m.photo.url} alt={m.photo.alt} loading="lazy" />
                         </div>
                       )}
-                      <h3>{m.name}</h3>
+                      <h3>{t(m.name)}</h3>
                       {m.meets && <small>{m.meets}</small>}
                       <p>{m.tagline}</p>
                       <button className="btn btn--light btn--sm" type="button" data-pop={a.kind} data-what={m.name}>

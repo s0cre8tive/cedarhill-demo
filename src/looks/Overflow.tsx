@@ -127,6 +127,7 @@ export function Overflow({
   t,
   lang,
   page = 'home',
+  shared,
   more = {},
   custom,
 }: {
@@ -139,6 +140,8 @@ export function Overflow({
   t: T
   lang: Lang
   page?: OverflowPage
+  /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */
+  shared?: React.ReactNode
   more?: SummitMore
 }) {
   const { church, demo, info, events, sermons, leaders, ministries, photos } = data
@@ -322,7 +325,9 @@ export function Overflow({
     </a>
   ))
   let body: React.ReactNode
-  if (custom) {
+  if (shared) {
+    body = shared
+  } else if (custom) {
     body = (
       <main className="inner">
         <OwnHead title={custom.title} intro={custom.intro} />
@@ -500,7 +505,7 @@ export function Overflow({
                   <div className="ph">{p && <img src={p.url} alt={p.alt} loading="lazy" style={at(p)} />}</div>
                   <div>
                     {m.tagline && <small>{m.tagline}</small>}
-                    <h2>{m.name}</h2>
+                    <h2>{t(m.name)}</h2>
                     {m.meets && <p className="when">{m.meets}</p>}
                     {m.about && <p>{m.about}</p>}
                     <button className="btn btn--line btn--sm" type="button" data-pop={a.kind} data-what={m.name}>
@@ -946,7 +951,7 @@ export function Overflow({
                     <a className="mcard" href={to('ministries')} key={m.id}>
                       {p && <img src={p.url} alt="" loading="lazy" style={at(p)} />}
                       <span>
-                        <b>{m.name}</b>
+                        <b>{t(m.name)}</b>
                         <i>
                           <Arrow />
                         </i>

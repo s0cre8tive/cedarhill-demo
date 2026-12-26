@@ -1,4 +1,4 @@
-import { getPayloadClient } from '@/lib/site'
+import { getPayloadClient, inLanguage } from '@/lib/site'
 import { SAMPLE } from '@/lib/starter'
 import { ownOnly } from '@/collections/sample'
 import { currentChurch } from '@/churches/current'
@@ -14,7 +14,7 @@ export type ListedEvent = { id: string; title: string; date: string; time: strin
 export async function getSermonLibrary(limit = 60): Promise<LibrarySermon[]> {
   const payload = await getPayloadClient()
   const res = await payload.find({ collection: 'sermons', where: { and: await own(SAMPLE.sermons) }, sort: '-date', limit, depth: 0 })
-  return res.docs.map((s) => ({
+  return inLanguage(res.docs.map((s) => ({
     id: String(s.id),
     title: s.title,
     date: s.date,
@@ -23,7 +23,7 @@ export async function getSermonLibrary(limit = 60): Promise<LibrarySermon[]> {
     video: s.video ?? '',
     series: s.series ?? '',
     summary: s.summary ?? '',
-  }))
+  })))
 }
 
 /** Everything on the calendar from today on. Events waiting for approval stay hidden. */
@@ -38,7 +38,7 @@ export async function getUpcomingEvents(limit = 24): Promise<ListedEvent[]> {
     limit,
     depth: 0,
   })
-  return res.docs.map((e) => ({
+  return inLanguage(res.docs.map((e) => ({
     id: String(e.id),
     title: e.title,
     date: e.date,
@@ -46,5 +46,5 @@ export async function getUpcomingEvents(limit = 24): Promise<ListedEvent[]> {
     location: e.location || '',
     details: e.details || '',
     signUp: Boolean(e.signUp),
-  }))
+  })))
 }

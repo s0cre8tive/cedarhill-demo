@@ -55,7 +55,7 @@ const Lamp = () => (
   </svg>
 )
 
-export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; custom?: OwnPageParts }) {
+export function Lantern({ data, on, extras: x, t, lang, custom, shared }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; custom?: OwnPageParts; /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */ shared?: React.ReactNode }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
   const sample = demo && church.slug !== 'cedar' && !church.fromSetup
@@ -111,6 +111,8 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
   const logo = (cls: string, lazy?: boolean) =>
     church.logo.onDark ? <img src={church.logo.onDark} alt={church.name} loading={lazy ? 'lazy' : undefined} /> : <span className={cls}>{church.name}</span>
 
+  // On a shared page the in-page links go back to the home page.
+  const hp = (h: string) => (shared && h.startsWith('#') ? `/${h}` : h)
   return (
     <div className="ln">
       <OwnStyle church={church} />
@@ -131,7 +133,7 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
           </a>
           <nav className="nav__links" aria-label={t('Primary')}>
             {nav.map(([h, l]) => (
-              <a key={h} href={h}>
+              <a key={h} href={hp(h)}>
                 {t(l)}
               </a>
             ))}
@@ -161,7 +163,7 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
         </div>
         <nav className="mobile" aria-label={t('Mobile')}>
           {nav.map(([h, l]) => (
-            <a key={h} href={h}>
+            <a key={h} href={hp(h)}>
               {t(l)}
             </a>
           ))}
@@ -173,7 +175,9 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
         </nav>
       </header>
 
-      {custom ? (
+      {shared ? (
+        shared
+      ) : custom ? (
 
         <>
 
@@ -200,7 +204,7 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
               <a className="btn" href="/visit" data-pop="visit">
                 {t('Plan your visit')}
               </a>
-              <a className="btn" href="#sermon">
+              <a className="btn" href={hp('#sermon')}>
                 {t('This Sunday’s message')}
               </a>
             </div>
@@ -233,7 +237,7 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
               {t('Join us on {when} at {where}.').replace('{when}', when).replace('{where}', `${info.street}, ${city}`)}
             </p>
             <div className="btns">
-              <a className="btn" href="#pastors">
+              <a className="btn" href={hp('#pastors')}>
                 {t('Our pastors')}
               </a>
               <a className="btn" href="/visit" data-pop="visit">
@@ -285,7 +289,7 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
                 const a = ministryAction(m.name)
                 return (
                   <article key={m.id}>
-                    <h3>{m.name}</h3>
+                    <h3>{t(m.name)}</h3>
                     <p>{m.tagline}</p>
                     <small>{m.meets}</small>
                     <button className="btn btn--glow" type="button" data-pop={a.kind} data-what={m.name}>
@@ -445,7 +449,7 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
       </section>
 
       <section className="tri" aria-label={t('Quick links')}>
-        <a href="#about">{t('About us')}</a>
+        <a href={hp('#about')}>{t('About us')}</a>
         <a href="/visit" data-pop="visit">
           {t('Plan a visit')}
         </a>
@@ -469,8 +473,8 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
           <div className="fcols">
             <div>
               <h4>{t('About us')}</h4>
-              <a href="#about">{t('Our story')}</a>
-              <a href="#pastors">{t('Our pastors')}</a>
+              <a href={hp('#about')}>{t('Our story')}</a>
+              <a href={hp('#pastors')}>{t('Our pastors')}</a>
               <a href="/admin">{t('Staff sign-in')}</a>
             </div>
             <div>
@@ -483,16 +487,16 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
             <div>
               <h4>{t('Ministries')}</h4>
               {ministries.slice(0, 3).map((m) => (
-                <a key={m.id} href="#ministries">
-                  {m.name}
+                <a key={m.id} href={hp('#ministries')}>
+                  {t(m.name)}
                 </a>
               ))}
               {on.sundays && <a href="/serve">{t('Serve on a team')}</a>}
             </div>
             <div>
               <h4>{t('Messages')}</h4>
-              <a href={on.library ? '/watch' : '#sermon'}>{t('Sermons')}</a>
-              <a href="#calendar">{t('Calendar')}</a>
+              <a href={on.library ? '/watch' : hp('#sermon')}>{t('Sermons')}</a>
+              <a href={hp('#calendar')}>{t('Calendar')}</a>
               {on.sundays && <a href="/recap">{t('Sunday Recap')}</a>}
               {info.givingLink && <a href={info.givingLink}>{t('Give')}</a>}
             </div>

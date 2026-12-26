@@ -88,7 +88,7 @@ const Em = ({ text, word }: { text: string; word: string }) => {
 }
 const lastWord = (s: string) => s.replace(/[.!?…]+$/, '').split(/\s+/).pop() ?? ''
 
-export function Hearth({ data, on, extras: x, t, lang, custom }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; /** A page the church added: drawn with this design's menu and footer. */ custom?: OwnPageParts }) {
+export function Hearth({ data, on, extras: x, t, lang, custom, shared }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; /** A page the church added: drawn with this design's menu and footer. */ custom?: OwnPageParts; /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */ shared?: React.ReactNode }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
   const sample = demo && church.slug !== 'cedar' && !church.fromSetup
@@ -178,6 +178,8 @@ export function Hearth({ data, on, extras: x, t, lang, custom }: { look: LookDef
     return <Em text={text} word={lang === 'es' ? lastWord(text) : (word ?? lastWord(text))} />
   }
 
+  // On a shared page the in-page links go back to the home page.
+  const hp = (h: string) => (shared && h.startsWith('#') ? `/${h}` : h)
   const menu = (
         <header className="nav">
           <a className="logo" href="/" aria-label={`${church.name} ${t('home')}`}>
@@ -185,7 +187,7 @@ export function Hearth({ data, on, extras: x, t, lang, custom }: { look: LookDef
           </a>
           <nav aria-label={t('Primary')}>
             {nav.map(([href, label]) => (
-              <a key={href} href={href}>
+              <a key={href} href={hp(href)}>
                 {t(label)}
               </a>
             ))}
@@ -230,7 +232,12 @@ export function Hearth({ data, on, extras: x, t, lang, custom }: { look: LookDef
         </div>
       )}
 
-      {custom ? (
+      {shared ? (
+        <>
+          <div className="sh-top">{menu}</div>
+          {shared}
+        </>
+      ) : custom ? (
         <>
           {/* A page the church added: the menu on the design's dark panel, then the page. */}
           <div className="he-own">{menu}</div>
@@ -279,7 +286,7 @@ export function Hearth({ data, on, extras: x, t, lang, custom }: { look: LookDef
               ))}
               <p className="it">{t('Come as you are. The coffee is already on.')}</p>
               {leaders.length > 0 && (
-                <a className="btn" href="#pastors">
+                <a className="btn" href={hp('#pastors')}>
                   {t('Meet our pastors')}
                 </a>
               )}
@@ -375,7 +382,7 @@ export function Hearth({ data, on, extras: x, t, lang, custom }: { look: LookDef
                 return (
                   <article className="min" key={m.id}>
                     {p && <img src={p.url} alt={p.alt} loading="lazy" style={at(p)} />}
-                    <h3>{m.name}</h3>
+                    <h3>{t(m.name)}</h3>
                     {m.tagline && <p>{m.tagline}</p>}
                     {m.meets && <p className="when">{m.meets}</p>}
                     <button className="btn btn--sm" type="button" data-pop={a.kind} data-what={m.name}>

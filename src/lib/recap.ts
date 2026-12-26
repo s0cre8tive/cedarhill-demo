@@ -106,7 +106,7 @@ export async function recapData(payload: Payload, id: string | number) {
 }
 export type RecapData = Awaited<ReturnType<typeof recapData>>
 
-const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+const day = (iso: string, lang: 'en' | 'es' = 'en') => new Date(iso).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
 
 /** Simple, inline-styled HTML that looks right in Gmail, Outlook and phones. */
 export function recapHtml(r: RecapData) {
@@ -115,36 +115,37 @@ export function recapHtml(r: RecapData) {
 
 /** The recap itself, without the page around it (also used for the web version). */
 /** `church` is the church named in the recap. Emails use the site's own church. */
-export function recapBody(r: RecapData, church: { name: string; short: string } = siteChurch()) {
+/** The web version passes `t` and `lang` so it reads in the visitor's language. Emails go out as written. */
+export function recapBody(r: RecapData, church: { name: string; short: string } = siteChurch(), t: (s: string) => string = (x) => x, lang: 'en' | 'es' = 'en') {
   const url = site()
   const btn = (href: string, label: string) =>
     `<a href="${esc(href)}" style="display:inline-block;background:#C2410C;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;font-size:15px">${esc(label)}</a>`
   const h2 = (t: string) => `<h2 style="font-family:Impact,Anton,Arial Narrow,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.5px;font-size:24px;color:#1C1633;margin:32px 0 12px">${esc(t)}</h2>`
   const p = (t: string) => `<p style="margin:0 0 12px;font-size:16px;line-height:1.55;color:#3d3857">${esc(t).replace(/\n/g, '<br>')}</p>`
   const parts: string[] = []
-  parts.push(`<div style="background:#1C1633;padding:28px 28px 24px;border-radius:18px 18px 0 0"><p style="margin:0;color:#FF8A5B;font-weight:800;letter-spacing:3px;font-size:12px;text-transform:uppercase">${esc(church.name)} · Sunday Recap</p><h1 style="margin:8px 0 0;font-family:Impact,Anton,Arial Narrow,sans-serif;font-weight:400;text-transform:uppercase;font-size:34px;line-height:1.05;color:#ffffff">${esc(r.subject.replace(/^Sunday Recap:\s*/, ''))}</h1></div>`)
+  parts.push(`<div style="background:#1C1633;padding:28px 28px 24px;border-radius:18px 18px 0 0"><p style="margin:0;color:#FF8A5B;font-weight:800;letter-spacing:3px;font-size:12px;text-transform:uppercase">${esc(church.name)} · ${esc(t('Sunday Recap'))}</p><h1 style="margin:8px 0 0;font-family:Impact,Anton,Arial Narrow,sans-serif;font-weight:400;text-transform:uppercase;font-size:34px;line-height:1.05;color:#ffffff">${esc(t(r.subject.replace(/^Sunday Recap:\s*/, '')))}</h1></div>`)
   parts.push('<div style="background:#ffffff;padding:8px 28px 28px;border-radius:0 0 18px 18px">')
-  if (r.note) parts.push(`<div style="margin-top:20px">${p(r.note)}</div>`)
-  if (r.announcement) parts.push(`<div style="background:#FFEDE2;border-radius:12px;padding:14px 16px;margin-top:16px">${p(r.announcement)}</div>`)
+  if (r.note) parts.push(`<div style="margin-top:20px">${p(t(r.note))}</div>`)
+  if (r.announcement) parts.push(`<div style="background:#FFEDE2;border-radius:12px;padding:14px 16px;margin-top:16px">${p(t(r.announcement))}</div>`)
   if (r.sermon) {
-    parts.push(h2('Missed Sunday? Catch up'))
+    parts.push(h2(t('Missed Sunday? Catch up')))
     if (r.sermon.thumb) parts.push(`<a href="${url}/watch"><img src="${r.sermon.thumb}" alt="" width="100%" style="display:block;border-radius:12px;max-width:540px"></a>`)
-    parts.push(`<p style="margin:12px 0 4px;font-size:18px;font-weight:800;color:#1C1633">${esc(r.sermon.title)}</p>`)
-    parts.push(p([r.sermon.preacher, r.sermon.scripture].filter(Boolean).join(' · ')))
-    if (r.sermon.summary) parts.push(p(r.sermon.summary))
-    parts.push(btn(`${url}/watch`, 'Watch the message'))
+    parts.push(`<p style="margin:12px 0 4px;font-size:18px;font-weight:800;color:#1C1633">${esc(t(r.sermon.title))}</p>`)
+    parts.push(p([r.sermon.preacher, t(r.sermon.scripture ?? '')].filter(Boolean).join(' · ')))
+    if (r.sermon.summary) parts.push(p(t(r.sermon.summary)))
+    parts.push(btn(`${url}/watch`, t('Watch the message')))
   }
   if (r.events.length) {
-    parts.push(h2(`This week at ${church.short}`))
+    parts.push(h2(t('This week at {short}').replace('{short}', church.short)))
     for (const e of r.events)
-      parts.push(`<p style="margin:0 0 10px;font-size:16px;color:#3d3857"><b style="color:#1C1633">${esc(e.title)}</b><br>${esc([day(e.date), e.time, e.location].filter(Boolean).join(' · '))}${e.signUp ? ` · <a href="${url}/events/${e.id}" style="color:#C2410C;font-weight:700">Sign up</a>` : ''}</p>`)
+      parts.push(`<p style="margin:0 0 10px;font-size:16px;color:#3d3857"><b style="color:#1C1633">${esc(t(e.title))}</b><br>${esc([day(e.date, lang), t(e.time ?? ''), t(e.location ?? '')].filter(Boolean).join(' · '))}${e.signUp ? ` · <a href="${url}/events/${e.id}" style="color:#C2410C;font-weight:700">${esc(t('Sign up'))}</a>` : ''}</p>`)
   }
   if (r.serve.length) {
-    parts.push(h2('Serve this week'))
-    for (const s of r.serve) parts.push(p(`${s.team} · ${day(s.date)}${s.time ? ` · ${s.time}` : ''}: ${s.open} ${s.open === 1 ? 'spot' : 'spots'} open`))
-    parts.push(btn(`${url}/serve`, 'Grab a spot'))
+    parts.push(h2(t('Serve this week')))
+    for (const s of r.serve) parts.push(p(`${t(s.team)} · ${day(s.date, lang)}${s.time ? ` · ${s.time}` : ''}: ${s.open} ${t(s.open === 1 ? 'spot' : 'spots')} ${t('open')}`))
+    parts.push(btn(`${url}/serve`, t('Grab a spot')))
   }
-  parts.push(`<p style="margin:28px 0 0;font-size:13px;color:#8a84a3">Read this on the web: <a href="${url}/recap/${r.id}" style="color:#5B3FD9">${url.replace(/^https?:\/\//, '')}/recap</a></p>`)
+  parts.push(`<p style="margin:28px 0 0;font-size:13px;color:#8a84a3">${esc(t('Read this on the web:'))} <a href="${url}/recap/${r.id}" style="color:#5B3FD9">${url.replace(/^https?:\/\//, '')}/recap</a></p>`)
   parts.push('</div>')
   return `<div style="max-width:600px;margin:0 auto;font-family:Arial,Helvetica,sans-serif">${parts.join('')}</div>`
 }

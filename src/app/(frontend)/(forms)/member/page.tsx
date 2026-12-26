@@ -44,7 +44,7 @@ export default async function MemberPage() {
             <h3>{t('Questions?')}</h3>
             <p>
               {t('Call us at')}{' '}{info.phone}
-              {sunday ? ` or talk with a greeter after ${sunday.name} at ${sunday.time.replace(':00', '')}.` : '.'}
+              {sunday ? ' ' + t('or talk with a greeter after {service} at {time}.').replace('{service}', t(sunday.name)).replace('{time}', sunday.time.replace(':00', '')) : '.'}
             </p>
           </div>
           <OtherSteps current="/member" />

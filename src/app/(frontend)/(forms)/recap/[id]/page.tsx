@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { getPayloadClient } from '@/lib/site'
 import { recapBody, recapData } from '@/lib/recap'
+import { getLang, getT } from '@/lib/langServer'
 import { FormShell, OtherSteps } from '../../FormShell'
 import { currentChurch } from '@/churches/current'
 
@@ -21,13 +22,14 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
     if (!user) notFound()
     draft = true
   }
-  const week = new Date(r.weekOf).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  const [lang, t] = await Promise.all([getLang(), getT()])
+  const week = new Date(r.weekOf).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
   return (
     <FormShell
       decor="arc"
       kicker={draft ? 'Sunday Recap · Draft preview' : 'Sunday Recap'}
-      title={r.subject.replace(/^Sunday Recap:\s*/, '')}
-      lede={`The week of ${week}. Everything from Sunday and everything coming up, in one place.`}
+      title={t(r.subject.replace(/^Sunday Recap:\s*/, ''))}
+      lede={t('The week of {week}. Everything from Sunday and everything coming up, in one place.').replace('{week}', week)}
       aside={
         <>
           {draft && (
@@ -47,7 +49,7 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
         </>
       }
     >
-      <div className="rc" dangerouslySetInnerHTML={{ __html: recapBody(r, await currentChurch()) }} />
+      <div className="rc" dangerouslySetInnerHTML={{ __html: recapBody(r, await currentChurch(), t, lang) }} />
     </FormShell>
   )
 }

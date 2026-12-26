@@ -61,7 +61,7 @@ function PopForm({ pop, services, onClose }: { pop: Pop; services: string[]; onC
         ×
       </button>
       <p className="sub">{t(c.sub)}</p>
-      <h2 id="ln-pop-title">{c.title ? t(c.title) : pop.what}</h2>
+      <h2 id="ln-pop-title">{c.title ? t(c.title) : t(pop.what)}</h2>
       {done !== null ? (
         <>
           <p className="ok" role="status">

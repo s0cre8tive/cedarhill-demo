@@ -291,9 +291,9 @@ export default function Home({ data, on = ALL_ON, custom, social }: { data: Home
           <ul>
             {info.services.map((s) => (
               <li key={s.name + s.time}>
-                <span>{s.day ? `${s.day}s` : s.name}</span>
+                <span>{s.day ? t(`${s.day}s`) : t(s.name)}</span>
                 <b>{s.time}</b>
-                <small>{s.name}</small>
+                <small>{t(s.name)}</small>
               </li>
             ))}
           </ul>
@@ -382,7 +382,7 @@ export default function Home({ data, on = ALL_ON, custom, social }: { data: Home
             </div>
           ) : (
             <p className="empty">
-              {t('Nothing special on the calendar this month. Join us')}{' '}{sunday ? `${sunday.day ? sunday.day + 's' : ''} at ${sunday.time}` : 'on Sunday'}.
+              {t('Nothing special on the calendar this month. Join us')}{' '}{sunday ? `${sunday.day ? t(sunday.day + 's') : ''} ${t('at')} ${sunday.time}` : t('on Sunday')}.
             </p>
           )}
         </div>
@@ -402,7 +402,7 @@ export default function Home({ data, on = ALL_ON, custom, social }: { data: Home
                   <Img p={m.photo} />
                   <div className="tile__shade" aria-hidden="true" />
                   <div className="tile__body">
-                    <h3>{m.name}</h3>
+                    <h3>{t(m.name)}</h3>
                     {m.tagline && <p className="tile__tag">{m.tagline}</p>}
                     {m.meets && <p className="tile__meets">{m.meets}</p>}
                   </div>
@@ -601,7 +601,7 @@ export default function Home({ data, on = ALL_ON, custom, social }: { data: Home
           </div>
           {demo && (
             <p className="foot__demo">
-              {t('Demo site for')}{' '}<b>{t('Kingdom Kit')}</b>. {church.name} and everyone named here are fictional. Photos from Unsplash.{' '}
+              {t('Demo site for')}{' '}<b>{t('Kingdom Kit')}</b>. {church.name} {t('and everyone named here are fictional. Photos from Unsplash.')}{' '}
               <a href="/admin">{t('Try the staff dashboard')}</a>
             </p>
           )}

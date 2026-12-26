@@ -10,6 +10,9 @@ import { LEAD_PASTORS } from './starter'
 import { currentChurch, usesSavedDetails } from '../churches/current'
 import { pinnedPackage } from './packageView'
 import { asLook, type LookSlug } from '../looks/looks'
+import { esText, localize } from './lang'
+import { ensureSpanishLater, primeSpanish } from './spanish'
+import { getLang } from './langServer'
 import { cache } from 'react'
 import { siteBlocks, sitePages, sitePlan } from './wordingServer'
 import { isEmptyBlock, type Block } from './blocks'
@@ -64,7 +67,27 @@ export async function getPayloadClient() {
   return getPayload({ config })
 }
 
+/**
+ * Page data in the visitor's language. Wording with no Spanish yet is shown as written, and the site writes its
+ * Spanish once the page has been sent (lib/spanish.ts). `names` lists names the pages show through t().
+ */
+export async function inLanguage<V>(data: V, names?: (d: V) => string[]): Promise<V> {
+  const lang = await getLang()
+  if (lang !== 'es') return data
+  const payload = await getPayloadClient()
+  await primeSpanish(payload)
+  const missing: string[] = []
+  const out = localize(data, lang, (s) => missing.push(s))
+  for (const n of names?.(data) ?? []) if (esText(n) === n) missing.push(n)
+  await ensureSpanishLater(payload, missing)
+  return out
+}
+
+/** The church's details and announcement, in the visitor's language. */
 export async function getSiteInfo(): Promise<{ info: SiteInfo; announcement: Announcement }> {
+  return inLanguage(await siteInfoRaw(), (d) => d.info.services.map((x) => x.name))
+}
+async function siteInfoRaw(): Promise<{ info: SiteInfo; announcement: Announcement }> {
   const payload = await getPayloadClient()
   const [ci, an, church] = await Promise.all([
     payload.findGlobal({ slug: 'church-info' }),
@@ -200,7 +223,11 @@ export const ownDesignColors = (slug: string) => {
   return t ? { ink: t.ink, link: t.link, acc: t.acc } : { ink: '#1C1633', link: '#5B3FD9', acc: '#FFB08A' }
 }
 
+/** Everything the home page shows, in the visitor's language. */
 export async function getHomeData() {
+  return inLanguage(await homeDataRaw(), (d) => [...d.ministries.map((m) => m.name), ...d.info.services.map((x) => x.name)])
+}
+async function homeDataRaw() {
   const payload = await getPayloadClient()
   const today = new Date()
   today.setHours(0, 0, 0, 0)
@@ -210,7 +237,7 @@ export async function getHomeData() {
   const own = (field: string, names: readonly string[]) => (mine ? [ownOnly(field, names)] : [])
   const [church, { info, announcement }, events, sermons, leaders, ministries, photos] = await Promise.all([
     currentChurch(),
-    getSiteInfo(),
+    siteInfoRaw(),
     payload.find({
       collection: 'events',
       where: {

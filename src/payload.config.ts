@@ -3,11 +3,12 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
-import { buildConfig } from 'payload'
+import { buildConfig, type CollectionConfig, type GlobalConfig, type Payload } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { Users } from './collections/Users'
+import { Translations } from './collections/Translations'
 import { Media } from './collections/Media'
 import { Events } from './collections/Events'
 import { Sermons } from './collections/Sermons'
@@ -63,6 +64,18 @@ const pastedToken = process.env.BLOB_READ_WRITE_TOKEN ?? ''
 const blobToken = pastedToken.match(/vercel_blob_rw_[a-z\d]+_[a-z\d]+/i)?.[0]
 if (pastedToken && !blobToken) console.warn('BLOB_READ_WRITE_TOKEN does not contain a storage key, so photo uploads are off.')
 
+/** When staff save visitor-facing wording, the site writes its Spanish in the background (lib/spanish.ts). */
+const SPANISH_FOR = new Set(['events', 'ministries', 'sermons', 'leaders', 'faqs', 'stories', 'articles', 'clips', 'campuses'])
+const writeSpanish = async (doc: unknown, payload: Payload) => {
+  try {
+    const { ensureSpanishLater, wordingOf } = await import('./lib/spanish')
+    await ensureSpanishLater(payload, wordingOf(doc))
+  } catch {}
+}
+const withSpanish = (c: CollectionConfig): CollectionConfig =>
+  SPANISH_FOR.has(c.slug) ? { ...c, hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), async ({ doc, req }) => void (await writeSpanish(doc, req.payload))] } } : c
+const withSpanishGlobal = (g: GlobalConfig): GlobalConfig => ({ ...g, hooks: { ...g.hooks, afterChange: [...(g.hooks?.afterChange ?? []), async ({ doc, req }) => void (await writeSpanish(doc, req.payload))] } })
+
 export default buildConfig({
   serverURL,
   // Only the site itself may talk to the API from a browser.
@@ -109,8 +122,8 @@ export default buildConfig({
     },
   },
   // Nav order = the order staff see in the side menu.
-  globals: [Brand, Announcement, ChurchInfo, SiteExtras, Wording],
-  collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, AiUsage, Users],
+  globals: [Brand, Announcement, ChurchInfo, SiteExtras, Wording].map(withSpanishGlobal),
+  collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, AiUsage, Translations, Users].map(withSpanish),
   // Reminders, confirmations and the Sunday Recap. Turns on when RESEND_API_KEY and EMAIL_FROM are set.
   email:
     process.env.RESEND_API_KEY && process.env.EMAIL_FROM

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState, useTransition } from 'react'
+import { useT } from '@/lib/LangClient'
 import { signUp } from '../actions'
 import { Field } from './fields'
 
@@ -17,6 +18,7 @@ type Props = {
 export function SignUpForm({ kind, id, guests, submitLabel, compact }: Props) {
   const [done, setDone] = useState<null | { first: string; what: string }>(null)
   const [error, setError] = useState('')
+  const t = useT()
   const [pending, start] = useTransition()
   const [started, setStarted] = useState(0)
   useEffect(() => setStarted(Date.now()), [])
@@ -29,11 +31,11 @@ export function SignUpForm({ kind, id, guests, submitLabel, compact }: Props) {
             <path d="M5 12.5l4.5 4.5L19 7.5" />
           </svg>
         </span>
-        <h2>{done.first ? `You’re in, ${done.first}!` : 'You’re in!'}</h2>
+        <h2>{done.first ? t('You’re in, {name}!').replace('{name}', done.first) : t('You’re in!')}</h2>
         <p>
           {done.what ? <b>{done.what}</b> : null}
           {done.what ? <br /> : null}
-          We’ll send you a reminder the day before. Thank you!
+          {t('We’ll send you a reminder the day before. Thank you!')}
         </p>
       </div>
     )
@@ -90,9 +92,9 @@ export function SignUpForm({ kind, id, guests, submitLabel, compact }: Props) {
       )}
       <div className="submit">
         <button className="btn btn-ink" type="submit" disabled={pending}>
-          {pending ? 'Saving…' : submitLabel}
+          {pending ? t('Saving…') : t(submitLabel)}
         </button>
-        <p className="fine">We’ll only use this to remind you and say thanks.</p>
+        <p className="fine">{t('We’ll only use this to remind you and say thanks.')}</p>
       </div>
     </form>
   )

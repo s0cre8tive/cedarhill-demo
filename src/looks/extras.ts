@@ -1,4 +1,4 @@
-import { getPayloadClient, ownDesignColors, photo, type Photo } from '@/lib/site'
+import { getPayloadClient, inLanguage, ownDesignColors, photo, type Photo } from '@/lib/site'
 import { textTile, tileColors } from '@/lib/textTile'
 import { SAMPLE, STOCK, stockUrl, type StockKey } from '@/lib/starter'
 import { SAMPLE_EXTRAS, STARTER_EXTRAS } from '@/lib/starterExtras'
@@ -14,6 +14,9 @@ const ytThumb = (url: string): Photo | null => {
 }
 
 export async function getLookExtras() {
+  return inLanguage(await lookExtrasRaw())
+}
+async function lookExtrasRaw() {
   const payload = await getPayloadClient()
   // A church's own site leaves out the sample questions, stories, articles, clips and social posts.
   const mine = Boolean((await currentChurch()).fromSetup)
@@ -97,6 +100,9 @@ export async function getLookExtras() {
 export type LookExtras = Awaited<ReturnType<typeof getLookExtras>>
 
 export async function getArticle(id: string) {
+  return inLanguage(await articleRaw(id))
+}
+async function articleRaw(id: string) {
   const payload = await getPayloadClient()
   try {
     const a = await payload.findByID({ collection: 'articles', id, depth: 1 })

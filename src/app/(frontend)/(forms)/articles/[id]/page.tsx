@@ -2,6 +2,7 @@ import React from 'react'
 import { notFound } from 'next/navigation'
 import { getSiteInfo } from '@/lib/site'
 import { getArticle } from '@/looks/extras'
+import { getLang } from '@/lib/langServer'
 import { FormShell, OtherSteps, TimesCard } from '../../FormShell'
 
 export const dynamic = 'force-dynamic'
@@ -15,7 +16,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function ArticlePage({ params }: { params: Promise<{ id: string }> }) {
   const [a, { info }] = await Promise.all([getArticle((await params).id), getSiteInfo()])
   if (!a) notFound()
-  const date = new Date(a.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  const lang = await getLang()
+  const date = new Date(a.date).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
   return (
     <FormShell
       decor="arc"

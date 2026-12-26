@@ -20,8 +20,8 @@ export default async function SalvationPage() {
   const { info } = await getSiteInfo()
   const times = info.services
     .slice(0, 2)
-    .map((s) => `${s.day ? s.day + 's' : s.name} at ${s.time.replace(':00', '')}`)
-    .join(' and ')
+    .map((s) => `${s.day ? t(s.day + 's') : t(s.name)} ${t('at')} ${s.time.replace(':00', '')}`)
+    .join(` ${t('and')} `)
   return (
     <FormShell
       decor="rays"

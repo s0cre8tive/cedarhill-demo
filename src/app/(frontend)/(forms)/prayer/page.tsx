@@ -34,7 +34,7 @@ export default async function PrayerPage() {
           <div className="info">
             <h3>{t('Pray with us')}</h3>
             <p>
-              {bible ? `Join us ${bible.day ? bible.day + 's' : ''} at ${bible.time.replace(':00', '')} for groups and prayer, or call ${info.phone}.` : `Call us at ${info.phone}.`}
+              {bible ? t('Join us {days} at {time} for groups and prayer, or call {phone}.').replace('{days}', bible.day ? t(bible.day + 's') : '').replace('{time}', bible.time.replace(':00', '')).replace('{phone}', info.phone) : `${t('Call us at')} ${info.phone}.`}
             </p>
           </div>
           <OtherSteps current="/prayer" />

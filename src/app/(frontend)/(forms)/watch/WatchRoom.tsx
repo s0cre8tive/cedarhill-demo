@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
+import { useT } from '@/lib/LangClient'
 
 export type Message = {
   id: string
@@ -25,6 +26,7 @@ const secs = (at?: string | null) =>
 const thumb = (m: Message) => (m.yt ? `https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg` : null)
 
 export function WatchRoom({ messages, startId, startAt }: { messages: Message[]; startId?: string; startAt?: string }) {
+  const t = useT()
   const first = messages.find((m) => m.id === startId) ?? messages[0]
   const [cur, setCur] = useState(first?.id)
   const [at, setAt] = useState(startId ? secs(startAt) : 0)
@@ -41,11 +43,11 @@ export function WatchRoom({ messages, startId, startAt }: { messages: Message[];
       (!q || `${x.title} ${x.scripture} ${x.preacher} ${x.series}`.toLowerCase().includes(q.toLowerCase())),
   )
 
-  if (!m) return <p className="sv-empty">The first message is coming soon.</p>
+  if (!m) return <p className="sv-empty">{t('The first message is coming soon.')}</p>
 
-  const play = (id: string, t = 0) => {
+  const play = (id: string, sec = 0) => {
     setCur(id)
-    setAt(t)
+    setAt(sec)
     setPlaying(true)
     try {
       document.getElementById('wt-player')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -73,7 +75,7 @@ export function WatchRoom({ messages, startId, startAt }: { messages: Message[];
             allowFullScreen
           />
         ) : m.yt ? (
-          <button type="button" className="wt-poster" onClick={() => setPlaying(true)} aria-label={`Play ${m.title}`}>
+          <button type="button" className="wt-poster" onClick={() => setPlaying(true)} aria-label={`${t('Play')} ${m.title}`}>
             <img src={thumb(m)!} alt="" />
             <span className="wt-play" aria-hidden="true">
               <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
@@ -83,7 +85,7 @@ export function WatchRoom({ messages, startId, startAt }: { messages: Message[];
           </button>
         ) : (
           <div className="wt-poster wt-soon">
-            <p>Video coming soon</p>
+            <p>{t('Video coming soon')}</p>
           </div>
         )}
       </div>
@@ -96,7 +98,7 @@ export function WatchRoom({ messages, startId, startAt }: { messages: Message[];
 
       {m.clips.length > 0 && (
         <div className="wt-clips">
-          <h3>Short clips</h3>
+          <h3>{t('Short clips')}</h3>
           <ul>
             {m.clips.map((c) => (
               <li key={c.at + c.title}>
@@ -104,8 +106,8 @@ export function WatchRoom({ messages, startId, startAt }: { messages: Message[];
                   <span className="wt-at">{c.at}</span>
                   <span className="wt-ct">{c.title}</span>
                 </button>
-                <button type="button" className="wt-share" onClick={() => share(c)} aria-label={`Share the clip “${c.title}”`}>
-                  {copied === c.at ? 'Copied!' : 'Share'}
+                <button type="button" className="wt-share" onClick={() => share(c)} aria-label={`${t('Share the clip')} “${c.title}”`}>
+                  {copied === c.at ? t('Copied!') : t('Share')}
                 </button>
               </li>
             ))}
@@ -115,15 +117,15 @@ export function WatchRoom({ messages, startId, startAt }: { messages: Message[];
 
       <div className="wt-lib">
         <div className="wt-libhead">
-          <h3>All messages</h3>
-          <input className="inp wt-search" type="search" placeholder="Search by title or scripture" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search messages" />
+          <h3>{t('All messages')}</h3>
+          <input className="inp wt-search" type="search" placeholder={t('Search by title or scripture')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('Search messages')} />
         </div>
         {allSeries.length > 2 && (
-          <div className="chips" role="group" aria-label="Series">
+          <div className="chips" role="group" aria-label={t('Series')}>
             {allSeries.map((s) => (
               <label className="chip" key={s}>
                 <input type="radio" name="series" checked={series === s} onChange={() => setSeries(s)} />
-                <span>{s === 'All' ? 'All series' : s}</span>
+                <span>{s === 'All' ? t('All series') : s}</span>
               </label>
             ))}
           </div>
@@ -139,7 +141,7 @@ export function WatchRoom({ messages, startId, startAt }: { messages: Message[];
               </span>
             </button>
           ))}
-          {!list.length && <p className="sv-empty">No messages match that search.</p>}
+          {!list.length && <p className="sv-empty">{t('No messages match that search.')}</p>}
         </div>
       </div>
     </div>

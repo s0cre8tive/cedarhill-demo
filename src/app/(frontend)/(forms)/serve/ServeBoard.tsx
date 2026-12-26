@@ -1,12 +1,14 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
+import { useT } from '@/lib/LangClient'
 import { SignUpForm } from '../SignUpForm'
 
 export type Shift = { id: string; team: string; blurb: string; day: string; time: string; notes: string; spots: number; left: number }
 
 /** Upcoming shifts by day. Tap one to sign up right there. */
 export function ServeBoard({ shifts }: { shifts: Shift[] }) {
+  const t = useT()
   const [team, setTeam] = useState('All')
   const [open, setOpen] = useState<string | null>(null)
   const teams = useMemo(() => ['All', ...Array.from(new Set(shifts.map((s) => s.team)))], [shifts])
@@ -18,15 +20,15 @@ export function ServeBoard({ shifts }: { shifts: Shift[] }) {
     return acc
   }, [])
 
-  if (!shifts.length) return <p className="sv-empty">The next schedule is coming soon. Check back this week!</p>
+  if (!shifts.length) return <p className="sv-empty">{t('The next schedule is coming soon. Check back this week!')}</p>
 
   return (
     <div className="sv">
-      <div className="chips" role="group" aria-label="Filter by team">
-        {teams.map((t) => (
-          <label className="chip" key={t}>
-            <input type="radio" name="team" checked={team === t} onChange={() => setTeam(t)} />
-            <span>{t}</span>
+      <div className="chips" role="group" aria-label={t('Filter by team')}>
+        {teams.map((tm) => (
+          <label className="chip" key={tm}>
+            <input type="radio" name="team" checked={team === tm} onChange={() => setTeam(tm)} />
+            <span>{t(tm)}</span>
           </label>
         ))}
       </div>
@@ -37,26 +39,26 @@ export function ServeBoard({ shifts }: { shifts: Shift[] }) {
             <div className={`sv-shift${open === s.id ? ' is-open' : ''}`} key={s.id}>
               <div className="sv-row">
                 <div className="sv-what">
-                  <b>{s.team}</b>
+                  <b>{t(s.team)}</b>
                   <span>{[s.time, s.notes].filter(Boolean).join(' · ') || s.blurb}</span>
                 </div>
                 <div className="sv-meter" aria-label={`${s.spots - s.left} of ${s.spots} filled`}>
                   {Array.from({ length: s.spots }, (_, i) => (
                     <i key={i} className={i < s.spots - s.left ? 'on' : ''} />
                   ))}
-                  <small>{s.left ? `${s.left} open` : 'Full'}</small>
+                  <small>{s.left ? `${s.left} ${t('open')}` : t('Full')}</small>
                 </div>
                 {s.left > 0 ? (
                   <button type="button" className="btn btn-line sv-btn" aria-expanded={open === s.id} onClick={() => setOpen(open === s.id ? null : s.id)}>
-                    {open === s.id ? 'Close' : 'Sign up'}
+                    {open === s.id ? t('Close') : t('Sign up')}
                   </button>
                 ) : (
-                  <span className="sv-full">Thank you!</span>
+                  <span className="sv-full">{t('Thank you!')}</span>
                 )}
               </div>
               {open === s.id && (
                 <div className="sv-form">
-                  <SignUpForm kind="serve" id={s.id} submitLabel={`Serve with ${s.team}`} compact />
+                  <SignUpForm kind="serve" id={s.id} submitLabel={`${t('Serve with')} ${t(s.team)}`} compact />
                 </div>
               )}
             </div>

@@ -24,6 +24,7 @@ import * as migration_20261225_160000_renew_look from './20261225_160000_renew_l
 import * as migration_20261225_170000_mosaic_look from './20261225_170000_mosaic_look';
 import * as migration_20261226_092309_published from './20261226_092309_published';
 import * as migration_20261226_100000_check_before from './20261226_100000_check_before';
+import * as migration_20261226_102457_spanish_wording from './20261226_102457_spanish_wording';
 
 export const migrations = [
   {
@@ -154,6 +155,11 @@ export const migrations = [
   {
     up: migration_20261226_100000_check_before.up,
     down: migration_20261226_100000_check_before.down,
-    name: '20261226_100000_check_before'
+    name: '20261226_100000_check_before',
+  },
+  {
+    up: migration_20261226_102457_spanish_wording.up,
+    down: migration_20261226_102457_spanish_wording.down,
+    name: '20261226_102457_spanish_wording'
   },
 ];

@@ -86,6 +86,7 @@ export function Renew({
   t,
   lang,
   page = 'home',
+  shared,
   item,
   more = {},
   custom,
@@ -99,6 +100,8 @@ export function Renew({
   t: T
   lang: Lang
   page?: RenewPage
+  /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */
+  shared?: React.ReactNode
   /** Which campus (its slug) or ministry (its id) a campus or ministry page shows. */
   item?: string
   more?: RenewMore
@@ -433,7 +436,7 @@ export function Renew({
             <div key={m.id}>
               {p && <img src={p.url} alt="" loading="lazy" style={at(p)} />}
               <div className="in">
-                <h3>{m.name}</h3>
+                <h3>{t(m.name)}</h3>
                 {(m.tagline || m.meets) && <p>{[m.tagline, m.meets].filter(Boolean).join('. ')}</p>}
                 <a className="btn btn--acc btn--sm" href={to(`ministry-${m.id}`)}>
                   {t('Learn more')}
@@ -556,7 +559,9 @@ export function Renew({
   const mapOf = (street: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(street)}`
 
   let body: React.ReactNode
-  if (custom) {
+  if (shared) {
+    body = shared
+  } else if (custom) {
     body = (
       <>
         <OwnHead title={custom.title} intro={custom.intro} />
@@ -944,7 +949,7 @@ export function Renew({
         <PageHead
           p={p}
           eyebrow={t('Ministries')}
-          title={ministry.name}
+          title={t(ministry.name)}
           btns={
             <>
               <button className="btn btn--acc" type="button" data-pop={a.kind} data-what={ministry.name}>
@@ -973,7 +978,7 @@ export function Renew({
           </section>
         )}
         {ministry.about && (
-          <Split h2={`${t('About')} ${ministry.name}`} p={p}>
+          <Split h2={`${t('About')} ${t(ministry.name)}`} p={p}>
             {ministry.about
               .split(/\n+/)
               .filter(Boolean)
@@ -994,7 +999,7 @@ export function Renew({
         <section className="newband dark" id="signup">
           <div className="wrap">
             <div>
-              <p className="eyebrow">{ministry.name}</p>
+              <p className="eyebrow">{t(ministry.name)}</p>
               <h2>{t('Save a spot.')}</h2>
               <p>{t('Tell us who is coming and a leader will reach out before your first week.')}</p>
             </div>
@@ -1012,7 +1017,7 @@ export function Renew({
             h2={t('Other ministries')}
             items={others.map((m) => ({
               key: m.id,
-              title: m.name,
+              title: t(m.name),
               text: m.tagline || m.meets,
               action: (
                 <a className="btn btn--out btn--sm" href={to(`ministry-${m.id}`)}>
@@ -1045,7 +1050,7 @@ export function Renew({
                   </button>
                   {[...names, 'Online'].map((n) => (
                     <button key={n} className="chip js-ev-chip" type="button" aria-pressed="false" data-c={n}>
-                      {n === 'Online' ? t('Online events') : `${n} ${t('events')}`}
+                      {n === 'Online' ? t('Online events') : t('{place} events').replace('{place}', n)}
                     </button>
                   ))}
                 </div>
@@ -1511,7 +1516,7 @@ export function Renew({
                 <ul>
                   {ministries.slice(0, 5).map((m) => (
                     <li key={m.id}>
-                      <a href={to(`ministry-${m.id}`)}>{m.name}</a>
+                      <a href={to(`ministry-${m.id}`)}>{t(m.name)}</a>
                     </li>
                   ))}
                 </ul>
