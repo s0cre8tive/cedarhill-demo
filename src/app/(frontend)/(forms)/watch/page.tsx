@@ -1,5 +1,5 @@
 import React from 'react'
-import { getPayloadClient, getSiteInfo } from '@/lib/site'
+import { getPayloadClient, getSiteInfo, inLanguage } from '@/lib/site'
 import { youTubeId } from '@/lib/recap'
 import { FormShell } from '../FormShell'
 import { localize } from '@/lib/lang'
@@ -26,7 +26,7 @@ export default async function WatchPage({ searchParams }: { searchParams: Promis
     payload.find({ collection: 'sermons', sort: '-date', limit: 60, depth: 0 }),
     payload.find({ collection: 'recaps', where: { status: { equals: 'sent' } }, sort: '-weekOf', limit: 1, depth: 0 }),
   ])
-  const messages: Message[] = localize(res.docs.map((s) => ({
+  const messages: Message[] = await inLanguage(res.docs.map((s) => ({
     id: String(s.id),
     title: s.title,
     preacher: s.preacher ?? '',
@@ -37,7 +37,7 @@ export default async function WatchPage({ searchParams }: { searchParams: Promis
     video: s.video ?? '',
     yt: youTubeId(s.video),
     clips: (s.clips ?? []).map((c) => ({ title: c.title, at: c.at })),
-  })), lang)
+  })))
   const sunday = info.services[0]
   const live = liveNow()
 

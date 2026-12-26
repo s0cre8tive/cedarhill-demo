@@ -10,6 +10,7 @@ import * as migration_20261224_085245_ministry_interest from './20261224_085245_
 import * as migration_20261225_150000_hearth_look from './20261225_150000_hearth_look';
 import * as migration_20261225_160000_renew_look from './20261225_160000_renew_look';
 import * as migration_20261225_170000_mosaic_look from './20261225_170000_mosaic_look';
+import * as migration_20261226_101108_spanish_wording from './20261226_101108_spanish_wording';
 
 export const migrations = [
   {
@@ -60,16 +61,21 @@ export const migrations = [
   {
     up: migration_20261225_150000_hearth_look.up,
     down: migration_20261225_150000_hearth_look.down,
-    name: '20261225_150000_hearth_look'
+    name: '20261225_150000_hearth_look',
   },
   {
     up: migration_20261225_160000_renew_look.up,
     down: migration_20261225_160000_renew_look.down,
-    name: '20261225_160000_renew_look'
+    name: '20261225_160000_renew_look',
   },
   {
     up: migration_20261225_170000_mosaic_look.up,
     down: migration_20261225_170000_mosaic_look.down,
-    name: '20261225_170000_mosaic_look'
+    name: '20261225_170000_mosaic_look',
+  },
+  {
+    up: migration_20261226_101108_spanish_wording.up,
+    down: migration_20261226_101108_spanish_wording.down,
+    name: '20261226_101108_spanish_wording'
   },
 ];

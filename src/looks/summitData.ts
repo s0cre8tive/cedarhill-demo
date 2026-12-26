@@ -1,6 +1,4 @@
-import { getPayloadClient } from '@/lib/site'
-import { localize } from '@/lib/lang'
-import { getLang } from '@/lib/langServer'
+import { getPayloadClient, inLanguage } from '@/lib/site'
 
 /** What Summit's own Sermons and Events pages need beyond the homepage data. */
 export type LibrarySermon = { id: string; title: string; date: string; preacher: string; scripture: string; video: string; series: string; summary: string }
@@ -10,7 +8,7 @@ export type ListedEvent = { id: string; title: string; date: string; time: strin
 export async function getSermonLibrary(limit = 60): Promise<LibrarySermon[]> {
   const payload = await getPayloadClient()
   const res = await payload.find({ collection: 'sermons', sort: '-date', limit, depth: 0 })
-  return localize(res.docs.map((s) => ({
+  return inLanguage(res.docs.map((s) => ({
     id: String(s.id),
     title: s.title,
     date: s.date,
@@ -19,7 +17,7 @@ export async function getSermonLibrary(limit = 60): Promise<LibrarySermon[]> {
     video: s.video ?? '',
     series: s.series ?? '',
     summary: s.summary ?? '',
-  })), await getLang())
+  })))
 }
 
 /** Everything on the calendar from today on. Events waiting for approval stay hidden. */
@@ -34,7 +32,7 @@ export async function getUpcomingEvents(limit = 24): Promise<ListedEvent[]> {
     limit,
     depth: 0,
   })
-  return localize(res.docs.map((e) => ({
+  return inLanguage(res.docs.map((e) => ({
     id: String(e.id),
     title: e.title,
     date: e.date,
@@ -42,5 +40,5 @@ export async function getUpcomingEvents(limit = 24): Promise<ListedEvent[]> {
     location: e.location || '',
     details: e.details || '',
     signUp: Boolean(e.signUp),
-  })), await getLang())
+  })))
 }

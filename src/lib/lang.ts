@@ -26,8 +26,13 @@ const BOOKS: Record<string, string> = {
 /** "Psalm 1:1–3" → "Salmo 1:1–3". Only when the text starts with a book of the Bible followed by a chapter. */
 const bookRef = (s: string) => s.replace(/^((?:[12] )?[A-Z][a-z]+)(?= \d)/, (b) => BOOKS[b] ?? b)
 /** One piece of text in Spanish: the saved wording if there is any, else the English as written. */
+/** Spanish the site wrote for what staff typed (lib/spanish.ts), loaded for the page being built. */
+let SAVED: Record<string, string> = {}
+export const setSavedSpanish = (m: Record<string, string>) => {
+  SAVED = m
+}
 export const esText = (s: string): string => {
-  const hit = DICT[s]
+  const hit = DICT[s] ?? SAVED[s]
   if (hit !== undefined) return hit
   // Long text (an article, a pastor's note) is saved paragraph by paragraph.
   if (s.includes('\n')) return s.split('\n').map((p) => (p.trim() ? esText(p) : p)).join('\n')
@@ -45,10 +50,14 @@ const KEEP = new Set(['id', 'slug', 'name', 'day', 'url', 'src', 'href', 'link',
  * Text with no saved Spanish (anything staff typed themselves) stays as written. Names are shown through t() instead,
  * because pages match on them (a ministry's sign-up, a service's day).
  */
-export function localize<V>(v: V, lang: Lang): V {
+export function localize<V>(v: V, lang: Lang, onMiss?: (s: string) => void): V {
   if (lang !== 'es') return v
   const walk = (x: unknown): unknown => {
-    if (typeof x === 'string') return esText(x)
+    if (typeof x === 'string') {
+      const es = esText(x)
+      if (es === x && onMiss) onMiss(x)
+      return es
+    }
     if (Array.isArray(x)) return x.map(walk)
     if (x && typeof x === 'object' && (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null)) {
       const o: Record<string, unknown> = {}

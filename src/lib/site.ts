@@ -7,7 +7,8 @@ import { LEAD_PASTORS } from './starter'
 import { currentChurch, usesSavedDetails } from '../churches/current'
 import { pinnedPackage } from './packageView'
 import { asLook, type LookSlug } from '../looks/looks'
-import { localize } from './lang'
+import { esText, localize } from './lang'
+import { ensureSpanishLater, primeSpanish } from './spanish'
 import { getLang } from './langServer'
 
 export type Photo = { url: string; alt: string; caption?: string | null }
@@ -54,9 +55,25 @@ export async function getPayloadClient() {
   return getPayload({ config })
 }
 
+/**
+ * Page data in the visitor's language. Wording with no Spanish yet is shown as written, and the site writes its
+ * Spanish once the page has been sent (lib/spanish.ts). `names` lists names the pages show through t().
+ */
+export async function inLanguage<V>(data: V, names?: (d: V) => string[]): Promise<V> {
+  const lang = await getLang()
+  if (lang !== 'es') return data
+  const payload = await getPayloadClient()
+  await primeSpanish(payload)
+  const missing: string[] = []
+  const out = localize(data, lang, (s) => missing.push(s))
+  for (const n of names?.(data) ?? []) if (esText(n) === n) missing.push(n)
+  await ensureSpanishLater(payload, missing)
+  return out
+}
+
 /** The church's details and announcement, in the visitor's language. */
 export async function getSiteInfo(): Promise<{ info: SiteInfo; announcement: Announcement }> {
-  return localize(await siteInfoRaw(), await getLang())
+  return inLanguage(await siteInfoRaw(), (d) => d.info.services.map((x) => x.name))
 }
 async function siteInfoRaw(): Promise<{ info: SiteInfo; announcement: Announcement }> {
   const payload = await getPayloadClient()
@@ -113,7 +130,7 @@ const MINISTRY_STOCK: Record<string, StockKey> = {
 
 /** Everything the home page shows, in the visitor's language. */
 export async function getHomeData() {
-  return localize(await homeDataRaw(), await getLang())
+  return inLanguage(await homeDataRaw(), (d) => [...d.ministries.map((m) => m.name), ...d.info.services.map((x) => x.name)])
 }
 async function homeDataRaw() {
   const payload = await getPayloadClient()
