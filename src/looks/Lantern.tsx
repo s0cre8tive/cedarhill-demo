@@ -12,6 +12,7 @@ import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
 import { OwnStyle } from './OwnStyle'
 import { FooterSocial } from '@/looks/FooterSocial'
+import { srcSet } from '@/lib/srcset'
 
 /**
  * The Lantern design, with its own layout: a header that fills the window with a rotating arched photo, a navy
@@ -212,7 +213,7 @@ export function Lantern({ data, on, extras: x, t, lang, custom, shared }: { look
           <div className="hero__ph">
             <div id="ln-slides" className="js-slides">
               {heroes.map((p, i) => (
-                <img key={p.url} className={i === 0 ? 'on' : undefined} src={p.url} alt={p.alt} style={p.at ? { objectPosition: p.at } : undefined} />
+                <img key={p.url} className={i === 0 ? 'on' : undefined} src={p.url} srcSet={srcSet(p.url)} sizes="100vw" fetchPriority={i === 0 ? 'high' : undefined} alt={p.alt} style={p.at ? { objectPosition: p.at } : undefined} />
               ))}
             </div>
           </div>

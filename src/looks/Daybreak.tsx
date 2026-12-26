@@ -15,6 +15,7 @@ import { OwnStyle } from './OwnStyle'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
 import { FooterSocial } from '@/looks/FooterSocial'
+import { srcSet } from '@/lib/srcset'
 import './daybreak.css'
 
 /**
@@ -651,7 +652,7 @@ export function Daybreak({
         <Sections plan={data.plan}>
         <section className="hero" aria-label={t('Welcome')}>
           <div className="hero__bg js-reel" aria-hidden="true">
-            {poster && <img className="poster" src={poster} alt="" />}
+            {poster && <img className="poster" src={poster} srcSet={srcSet(poster)} sizes="100vw" fetchPriority="high" alt="" />}
             {reel.map((m, i) =>
               m.kind === 'video' ? (
                 <video key={m.url} className="clip" muted playsInline loop={reel.length === 1} preload={i === 0 ? 'auto' : 'metadata'} src={m.url} />

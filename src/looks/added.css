@@ -124,3 +124,9 @@
   .he [class*="hero"] .btns .btn+.btn{background:transparent!important;border-color:transparent!important;box-shadow:none!important;text-decoration:underline!important;text-underline-offset:5px;padding-left:6px!important;padding-right:6px!important;min-height:44px}
   .he [class*="hero"] .btns .btn:first-child{background:#fff!important;border-color:#fff!important;color:#2b1d14!important}
 }
+
+/* Phones: the scrolling band of words is left off. On a small screen it lands half on, half off the first
+   view and adds little, so the first screen ends cleanly on the header. Wider screens keep it. */
+@media (max-width:640px){
+  .rb .band,.ln .band,.sm .ticker,.an .ticker,.lk .tick{display:none!important}
+}
