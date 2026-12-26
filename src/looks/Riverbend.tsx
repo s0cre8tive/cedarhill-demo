@@ -16,6 +16,7 @@ import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
 import { HeroVideo } from './HeroVideo'
 import { OwnStyle } from './OwnStyle'
+import { FooterSocial } from '@/looks/FooterSocial'
 
 /**
  * The Riverbend design, with its own layout: rounded panels on a soft page. A photo header with the
@@ -782,7 +783,8 @@ export function Riverbend({
             {t('Demo site for Kingdom Kit. {church} and everyone named here are fictional.')} <a href="/admin">{t('Try the staff dashboard')}</a>
           </small>
         )}
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={false} root=".rb" />
       <SummitBehaviors root=".rb" />

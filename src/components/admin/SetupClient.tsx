@@ -1,6 +1,8 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
+import type { FoundColors } from '../../lib/siteColors'
+import { suggestLook, type CheckNeeds, type SiteNeeds } from '../../lib/suggestLook'
 import { Writer } from '../Writer'
 import { contrast, isHex, luminance, readable, textOn } from '../../churches/color'
 import { fontsFor } from '../../churches/fonts'
@@ -189,14 +191,27 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   // The head start: read the church's current website and fill in whatever is still empty.
   const [oldSite, setOldSite] = useState('')
   const [hs, setHs] = useState<{ busy: boolean; note: string; bad?: boolean }>({ busy: false, note: '' })
+  // From the old site: its colors (with a judgment), what it has, and its score once the check comes back.
+  const [oldColors, setOldColors] = useState<FoundColors | null>(null)
+  const [needs, setNeeds] = useState<SiteNeeds | null>(null)
+  const [oldCheck, setOldCheck] = useState<CheckNeeds>(null)
+  const pick = useMemo(() => (needs ? suggestLook(needs, oldCheck, start.canVideo) : null), [needs, oldCheck, start.canVideo])
+  const fileFrom = async (d: { dataUrl: string; name: string }) => {
+    const blob = await (await fetch(d.dataUrl)).blob()
+    return new File([blob], d.name, { type: blob.type })
+  }
   async function headStart() {
     if (!oldSite.trim() || hs.busy) return
     setHs({ busy: true, note: 'Reading your website…' })
     try {
-      const j = (await send('/api/setup-headstart', 'POST', { url: oldSite.trim() })) as { found: Record<string, unknown> & { services?: Service[]; url?: string }; logo: { dataUrl: string; name: string } | null }
+      const j = (await send('/api/setup-headstart', 'POST', { url: oldSite.trim() })) as {
+        found: Record<string, unknown> & { services?: Service[]; url?: string; colors?: FoundColors; needs?: SiteNeeds }
+        logo: { dataUrl: string; name: string } | null
+        people?: Array<{ name: string; title: string; photo: { dataUrl: string; name: string } | null }>
+      }
       const f = j.found
       const got: string[] = []
-      const TEXT: Array<[keyof SetupStart, string]> = [['name', 'name'], ['town', 'town'], ['street', 'address'], ['cityLine', 'address'], ['phone', 'phone'], ['email', 'email'], ['lede', 'a welcome sentence'], ['givingLink', 'giving link'], ['liveLink', 'livestream link'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', 'TikTok']]
+      const TEXT: Array<[keyof SetupStart, string]> = [['name', 'name'], ['town', 'town'], ['street', 'address'], ['cityLine', 'address'], ['phone', 'phone'], ['email', 'email'], ['lede', 'a welcome sentence'], ['headline1', 'headline'], ['headline2', 'headline'], ['about', 'About'], ['givingLink', 'giving link'], ['liveLink', 'livestream link'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', 'TikTok']]
       // Worked out from the answers on screen, then applied in one go: only boxes that are still empty are filled.
       const patch: Record<string, unknown> = {}
       for (const [k, label] of TEXT) {
@@ -212,17 +227,33 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
       }
       setA((p) => ({ ...p, ...patch }))
       if (j.logo && !a.logo && !logoFile) {
-        const blob = await (await fetch(j.logo.dataUrl)).blob()
-        setLogoFile(new File([blob], j.logo.name, { type: blob.type }))
+        setLogoFile(await fileFrom(j.logo))
         got.push('logo')
       }
+      // Pastors and staff, with their photos, when none have been typed in yet.
+      if (j.people?.length && !leaders.some((l) => l.name.trim())) {
+        const rows: LeaderRow[] = []
+        for (const person of j.people) {
+          const file = person.photo ? await fileFrom(person.photo).catch(() => null) : null
+          rows.push({ name: person.name, title: person.title, bio: '', photo: file ? URL.createObjectURL(file) : '', file })
+        }
+        setLeaders(rows)
+        got.push(`${rows.length} ${rows.length === 1 ? 'person' : 'people'} on your team`)
+      }
+      if (f.colors) {
+        setOldColors(f.colors)
+        got.push('colors')
+      }
+      if (f.needs) setNeeds(f.needs)
       setHs({
         busy: false,
         note: got.length ? `Found your ${got.join(', ')}. Nothing is saved yet: check each one as you go through the steps.` : 'We opened your site but could not pick out your details. No problem: the next screens ask for them.',
         bad: !got.length,
       })
       // Scored in the background, so the dashboard can show what the new site improves. Not shown here, and a miss is fine.
-      void send('/api/setup-check', 'POST', { url: f.url || oldSite.trim() }).catch(() => null)
+      void send('/api/setup-check', 'POST', { url: f.url || oldSite.trim() })
+        .then((r: { result?: CheckNeeds }) => setOldCheck(r?.result ?? null))
+        .catch(() => null)
     } catch (err) {
       setHs({ busy: false, note: err instanceof Error ? err.message : 'We could not open that website.', bad: true })
     }
@@ -609,6 +640,20 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
           </div>
         )}
 
+        {key === 'design' && pick && (
+          <div className="ch-setup__found">
+            <b>Suggested for you: {a.looks.find((l) => l.slug === pick.slug)?.name ?? pick.slug}</b>
+            <span>{pick.why} Any design works with your plan, and you can switch later without losing anything.</span>
+            {a.look !== pick.slug && (
+              <div>
+                <button type="button" onClick={() => set('look', pick.slug)}>
+                  Use {a.looks.find((l) => l.slug === pick.slug)?.name ?? 'it'}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
         {key === 'design' && (
           <>
             <p className="ch-setup__lead">Each picture is the design’s sample site. Every design shows the same content, so you can switch later without losing anything.</p>
@@ -626,7 +671,10 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                         <i style={{ background: l.accent }} />
                       </span>
                     )}
-                    <b>{l.name}</b>
+                    <b>
+                      {l.name}
+                      {pick?.slug === l.slug ? <em className="ch-setup__badge">Suggested</em> : null}
+                    </b>
                     <small>{l.blurb}</small>
                   </button>
                   <a href={`/look/${l.slug}`} target="_blank" rel="noopener">
@@ -665,6 +713,40 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               </label>
             </div>
           </>
+        )}
+
+        {key === 'colors' && oldColors && (
+          <div className="ch-setup__found">
+            <b>{oldColors.good ? 'The colors from your current website' : 'Your current colors, and a suggestion'}</b>
+            {!oldColors.good && <span>{oldColors.why} Here is a version that keeps your color and is easy to read.</span>}
+            <div>
+              {!oldColors.good && oldColors.suggested && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOwnColors(true)
+                    setA((p) => ({ ...p, main: oldColors.suggested!.main, accent: oldColors.suggested!.accent }))
+                  }}
+                >
+                  <i style={{ background: oldColors.suggested.main }} />
+                  <i style={{ background: oldColors.suggested.accent }} />
+                  Use the suggestion
+                </button>
+              )}
+              <button
+                type="button"
+                className={oldColors.good ? '' : 'is-quiet'}
+                onClick={() => {
+                  setOwnColors(true)
+                  setA((p) => ({ ...p, main: oldColors.main, accent: oldColors.accent ?? p.accent }))
+                }}
+              >
+                <i style={{ background: oldColors.main }} />
+                {oldColors.accent && <i style={{ background: oldColors.accent }} />}
+                {oldColors.good ? 'Use these colors' : 'Use mine as they are'}
+              </button>
+            </div>
+          </div>
         )}
 
         {key === 'colors' && (

@@ -14,6 +14,7 @@ import { RenewBehaviors } from './RenewClient'
 import { OwnStyle } from './OwnStyle'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
+import { FooterSocial } from '@/looks/FooterSocial'
 import './renew.css'
 
 /**
@@ -707,7 +708,8 @@ export function Renew({
                 {x.stories.map((s) => (
                   <blockquote key={s.id}>
                     <p>“{s.quote}”</p>
-                    <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}</footer>
+                    <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}<FooterSocial />
+</footer>
                   </blockquote>
                 ))}
               </div>
@@ -1552,7 +1554,8 @@ export function Renew({
             )}
           </p>
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={visitOptions} fullSermons={on.library} root=".rn" />
       <SummitBehaviors root=".rn" />

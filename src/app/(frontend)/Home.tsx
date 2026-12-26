@@ -83,7 +83,7 @@ function useScrollY(off: boolean) {
 type On = { guestCare: boolean; sundays: boolean; emailList: boolean; library: boolean; spanish?: boolean }
 const ALL_ON: On = { guestCare: true, sundays: true, emailList: true, library: true }
 
-export default function Home({ data, on = ALL_ON, custom }: { data: HomeData; on?: On; custom?: OwnPageParts }) {
+export default function Home({ data, on = ALL_ON, custom, social }: { data: HomeData; on?: On; custom?: OwnPageParts; /** The church's social links for the footer, made on the server. */ social?: React.ReactNode }) {
   const t = useT()
   const lang = useLang()
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
@@ -612,7 +612,8 @@ export default function Home({ data, on = ALL_ON, custom }: { data: HomeData; on
             </a>
           </p>
         </div>
-      </footer>
+      {social}
+</footer>
       {on.emailList && (
         church.fromSetup ? (
           // A church's own site: its own pastor's photo if it has one, and its own name. Never the sample pastors or town.

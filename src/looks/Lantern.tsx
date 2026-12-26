@@ -11,6 +11,7 @@ import './lantern.css'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
 import { OwnStyle } from './OwnStyle'
+import { FooterSocial } from '@/looks/FooterSocial'
 
 /**
  * The Lantern design, with its own layout: a header that fills the window with a rotating arched photo, a navy
@@ -507,7 +508,8 @@ export function Lantern({ data, on, extras: x, t, lang, custom }: { look: LookDe
             )}
           </small>
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={on.library} />
     </div>

@@ -15,6 +15,7 @@ import { BloomBehaviors, BloomPrayerForm } from './BloomClient'
 import { OwnStyle } from './OwnStyle'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
+import { FooterSocial } from '@/looks/FooterSocial'
 import './overflow.css'
 
 /**
@@ -1220,7 +1221,8 @@ export function Overflow({
             )}
           </small>
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={false} root=".ov" />
       <SummitBehaviors root=".ov" />

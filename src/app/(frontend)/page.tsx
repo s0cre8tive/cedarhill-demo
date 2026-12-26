@@ -1,4 +1,5 @@
 import React from 'react'
+import { FooterSocial } from '@/looks/FooterSocial'
 import { redirect } from 'next/navigation'
 import { getHomeData } from '@/lib/site'
 import Home from './Home'
@@ -20,7 +21,7 @@ export default async function HomePage() {
   return (
     <>
       {canSwitchPackage() && <PackageBar pkg={pkg} mine={data.church.fromSetup ? data.church.name : undefined} />}
-      <Home data={data} on={on} />
+      <Home data={data} on={on} social={<FooterSocial />} />
     </>
   )
 }

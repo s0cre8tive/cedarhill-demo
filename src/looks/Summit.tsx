@@ -14,6 +14,7 @@ import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
 import { HeroVideo } from './HeroVideo'
 import { OwnStyle } from './OwnStyle'
+import { FooterSocial } from '@/looks/FooterSocial'
 
 /**
  * The Summit design, with its own layout: a climb. Slanted edges between sections, numbered sections, a
@@ -820,7 +821,8 @@ export function Summit({
             </small>
           )}
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={false} root=".sm" />
       <SummitBehaviors />

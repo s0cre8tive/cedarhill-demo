@@ -1,4 +1,5 @@
 import React from 'react'
+import { FooterSocial } from '@/looks/FooterSocial'
 import { notFound } from 'next/navigation'
 import { getHomeData, ownPages, shownBlocks, staffViewing } from '@/lib/site'
 import { blockKey } from '@/lib/blocks'
@@ -63,7 +64,7 @@ export default async function OwnPage({ params }: { params: Promise<{ page: stri
     <>
       {canSwitchPackage() && <PackageBar pkg={pkg} look={slug === 'cedar' ? undefined : slug} mine={data.church.fromSetup ? data.church.name : undefined} />}
       {slug === 'cedar' ? (
-        <Home data={data} on={on} custom={custom} />
+        <Home data={data} on={on} custom={custom} social={<FooterSocial />} />
       ) : slug === 'lantern' ? (
         <Lantern {...shared} />
       ) : slug === 'meadow' ? (

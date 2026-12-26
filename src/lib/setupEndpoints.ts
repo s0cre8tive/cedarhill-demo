@@ -34,8 +34,13 @@ export const setupEndpoints: Endpoint[] = [
       const body = (await req.json?.().catch(() => null)) as { url?: string } | null
       try {
         const found = await headStart(String(body?.url ?? ''))
-        const logo = found.logoUrl ? await fetchLogo(found.logoUrl) : null
-        return Response.json({ found, logo })
+        // The logo and up to four portraits come back as small files the setup can show and later save.
+        const [logo, ...portraits] = await Promise.all([
+          found.logoUrl ? fetchLogo(found.logoUrl) : null,
+          ...(found.people ?? []).slice(0, 4).map((p, i) => (p.photoUrl ? fetchLogo(p.photoUrl, `portrait-${i + 1}`, 500_000) : null)),
+        ])
+        const people = (found.people ?? []).map((p, i) => ({ name: p.name, title: p.title, photo: portraits[i] ?? null }))
+        return Response.json({ found: { ...found, people: undefined }, logo, people })
       } catch (err) {
         return Response.json({ error: err instanceof Error ? err.message : 'We could not open that website.' }, { status: 400 })
       }

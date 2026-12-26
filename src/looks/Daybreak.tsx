@@ -14,6 +14,7 @@ import { DaybreakBehaviors, DaybreakNewsletter, DaybreakSignUp } from './Daybrea
 import { OwnStyle } from './OwnStyle'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
+import { FooterSocial } from '@/looks/FooterSocial'
 import './daybreak.css'
 
 /**
@@ -1281,7 +1282,8 @@ export function Daybreak({
             </span>
           </div>
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       {/* The bar does not promote a page to someone already on it. */}
       {(barSpot ? spot?.slug !== barSpot.slug : Boolean(announcement)) && (

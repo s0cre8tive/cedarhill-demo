@@ -10,6 +10,7 @@ import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
 import { HeroVideo } from './HeroVideo'
 import { OwnStyle } from './OwnStyle'
+import { FooterSocial } from '@/looks/FooterSocial'
 
 /**
  * The church in one of the eight ready-made designs. Its name, logo, headline and intro come from the church's
@@ -855,7 +856,8 @@ export function Look({ look, data, on, extras: x, t, lang, custom }: { look: Loo
               {x.stories.map((s) => (
                 <blockquote key={s.id}>
                   <p>“{s.quote}”</p>
-                  <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}</footer>
+                  <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}<FooterSocial />
+</footer>
                 </blockquote>
               ))}
             </div>
@@ -1093,7 +1095,8 @@ export function Look({ look, data, on, extras: x, t, lang, custom }: { look: Loo
             </p>
           )}
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
       <LookBehaviors />
     </div>
   )

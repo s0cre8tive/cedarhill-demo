@@ -13,6 +13,7 @@ import { BloomBehaviors } from './BloomClient'
 import { OwnStyle } from './OwnStyle'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
+import { FooterSocial } from '@/looks/FooterSocial'
 import './mosaic.css'
 
 /**
@@ -790,7 +791,8 @@ export function Mosaic({
                 {x.stories.map((s) => (
                   <blockquote key={s.id}>
                     <p>“{s.quote}”</p>
-                    <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}</footer>
+                    <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}<FooterSocial />
+</footer>
                   </blockquote>
                 ))}
               </div>
@@ -1352,7 +1354,8 @@ export function Mosaic({
             )}
           </p>
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={on.library} root=".mo" />
       <SummitBehaviors root=".mo" />

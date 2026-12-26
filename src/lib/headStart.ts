@@ -1,5 +1,7 @@
 import dns from 'dns/promises'
 import net from 'net'
+import { countColors, judgeColors, type FoundColors } from './siteColors'
+import type { SiteNeeds } from './suggestLook'
 
 /**
  * The head start: read a church's current website and pull out what the setup would otherwise ask for.
@@ -25,6 +27,15 @@ export type HeadStart = {
   services?: Array<{ name: string; day: string; time: string }>
   /** Where the logo file lives on the old site. */
   logoUrl?: string
+  /** The big line at the top of the old home page, split for the two headline boxes. */
+  headline1?: string
+  headline2?: string
+  about?: string
+  /** Pastors and staff found on the old site. photoUrl is on the old site. */
+  people?: Array<{ name: string; title: string; photoUrl?: string }>
+  colors?: FoundColors
+  /** What the old site has, for suggesting a design. */
+  needs?: SiteNeeds
 }
 
 const UA = 'Mozilla/5.0 (compatible; KingdomKitSetup/1.0; +https://kingdomkit.co)'
@@ -145,6 +156,9 @@ function servicesIn(text: string): HeadStart['services'] {
       if (found.length >= 4) return found
     }
   }
+  // Two services with one name are told apart by their time ("9:00 AM Worship", "11:00 AM Worship").
+  const twice = new Set(found.map((f) => f.name).filter((n, i, all) => all.indexOf(n) !== i))
+  for (const f of found) if (twice.has(f.name)) f.name = `${f.time} ${f.name.replace(/^(Sunday|Saturday|Wednesday|Friday|Thursday|Tuesday|Monday)\s+/i, '')}`
   return found.length ? found : undefined
 }
 
@@ -234,8 +248,83 @@ export function extract(html: string, base: string): HeadStart {
     if (src && abs(src)) out.logoUrl = abs(src)
   }
 
+  // The big line at the top of the page, unless it is only the church's name or a greeting.
+  const h1 = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) => clean(m[1].replace(/<br\s*\/?>/gi, ' | ').replace(/<[^>]+>/g, ' '), 120)).find((t) => t.length >= 8 && t.length <= 90 && t.toLowerCase() !== (out.name ?? '').toLowerCase() && !/^(welcome|home)$/i.test(t))
+  if (h1) {
+    const parts = h1.includes('|') ? h1.split('|').map((p) => p.trim()).filter(Boolean) : (h1.match(/^(.+?[.!?])\s+(.+)$/)?.slice(1) ?? [h1])
+    out.headline1 = parts[0]
+    if (parts[1]) out.headline2 = parts.slice(1).join(' ')
+  }
+
+  const nav = html.match(/<nav\b[\s\S]*?<\/nav>/i)?.[0] ?? html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] ?? ''
+  const menu = new Set([...nav.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].map((m) => clean(m[1].replace(/<[^>]+>/g, ' '), 40).toLowerCase()).filter((t) => t.length > 1)).size
+  const labels = links.map((l) => l.label.toLowerCase())
+  const MIN = /\b(kids|children|youth|students|men|women|young adults|seniors|worship|music|choir|small groups|life groups|outreach|missions|prayer|marriage|singles|college|care|recovery)\b/
+  out.needs = {
+    menu: menu || undefined,
+    sermons: labels.some((l) => /sermon|messages|teaching|podcast/.test(l)),
+    events: labels.some((l) => /events|calendar/.test(l)),
+    video: Boolean(out.liveLink) || /youtube\.com\/embed|player\.vimeo|<video\b/i.test(html),
+    campuses: /\b(campuses|our locations|multi-?site|choose (a|your) (campus|location))\b/i.test(text),
+    ministries: new Set(labels.map((l) => l.match(MIN)?.[1]).filter(Boolean)).size,
+  }
+
   for (const k of Object.keys(out) as Array<keyof HeadStart>) if (out[k] === undefined || out[k] === '') delete out[k]
   return out
+}
+
+const NAME = /^(?:(Pastor|Senior Pastor|Lead Pastor|Rev\.?|Reverend|Dr\.?|Bishop|Elder|Minister|Apostle|First Lady|Lady|Deacon|Deaconess|Evangelist|Prophetess|Overseer|Mother|Father|Fr\.?)\s+)?((?:[A-Z][a-zA-Z'’.-]+\s+){1,3}[A-Z][a-zA-Z'’-]+(?:,?\s+(?:Jr|Sr|II|III)\.?)?)$/
+const ROLE = /pastor|minister|director|elder|bishop|worship|youth|children|kids|administrator|secretary|deacon|leader|coordinator|founder|overseer|reverend|first lady|apostle|evangelist|associate|assistant|trustee|treasurer|clerk|music/i
+
+/** People on a staff or leadership page: a photo followed closely by a name and a title. Pure. */
+export function peopleIn(html: string, base: string): NonNullable<HeadStart['people']> {
+  const body = html.replace(/<(script|style|noscript|svg|template|header|nav|footer)\b[\s\S]*?<\/\1>/gi, ' ')
+  const found: NonNullable<HeadStart['people']> = []
+  const seen = new Set<string>()
+  const imgs = [...body.matchAll(/<img\b[^>]*>/gi)]
+  for (const [i, m] of imgs.entries()) {
+    const tag = m[0]
+    if (/logo|icon|sprite|banner|badge/i.test(tag)) continue
+    const src = tag.match(/\s(?:src|data-src|data-lazy-src)=["']([^"']+)["']/i)?.[1]
+    const start = (m.index ?? 0) + tag.length
+    const stop = Math.min(start + 1400, imgs[i + 1]?.index ?? body.length)
+    const lines = textOf(body.slice(start, stop)).split('\n').map((l) => l.trim()).filter((l) => l.length > 1).slice(0, 5)
+    const alt = clean(tag.match(/\salt=["']([^"']*)["']/i)?.[1], 80)
+    let name = ''
+    let title = ''
+    for (const line of [...lines.slice(0, 3), alt]) {
+      const hit = line.length <= 48 ? line.match(NAME) : null
+      if (hit && !ROLE.test(hit[2])) {
+        name = hit[2].trim()
+        title = hit[1] ? hit[1].replace(/\.$/, '') : ''
+        break
+      }
+    }
+    if (!name) continue
+    const role = lines.find((l) => l !== name && !l.includes(name) && l.length <= 60 && ROLE.test(l))
+    if (role) title = role
+    if (!title) continue
+    const key = name.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    let photoUrl: string | undefined
+    try {
+      if (src && !/^data:/i.test(src)) photoUrl = new URL(src, base).toString()
+    } catch {
+      /* no usable photo address */
+    }
+    found.push({ name, title: clean(title, 60), photoUrl })
+    if (found.length >= 6) break
+  }
+  return found
+}
+
+/** A few paragraphs from an About page. Pure. */
+export function aboutIn(html: string): string | undefined {
+  const main = (html.match(/<main\b[\s\S]*?<\/main>/i)?.[0] ?? html).replace(/<(script|style|noscript|svg|header|nav|footer|form)\b[\s\S]*?<\/\1>/gi, ' ')
+  const paras = [...main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => clean(m[1].replace(/<[^>]+>/g, ' '), 600)).filter((p) => p.length >= 90 && !/cookie|copyright|all rights reserved|subscribe/i.test(p))
+  const pick = paras.slice(0, 2).join('\n\n')
+  return pick ? pick.slice(0, 900) : undefined
 }
 
 /** Reads a church's current homepage. */
@@ -249,19 +338,60 @@ export async function headStart(input: string): Promise<HeadStart> {
   }
   if (!res.ok || !(res.headers.get('content-type') || '').includes('html')) throw new Error('We could not open that website. Check the address and try again.')
   const html = (await res.text()).slice(0, MAX_HTML)
-  return extract(html, res.url || String(input))
+  const base = res.url || String(input)
+  const out = extract(html, base)
+
+  // A second look, on the same site only: its About page, its staff page and its styles. Each is optional
+  // and short-lived, so a slow page never holds up the setup.
+  const origin = new URL(base).origin
+  const page = async (re: RegExp) => {
+    const hit = [...html.matchAll(/<a\b[^>]*href=["']([^"'#][^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi)].map((m) => ({ href: m[1], label: clean(m[2].replace(/<[^>]+>/g, ' '), 60) })).find((l) => re.test(l.label))
+    if (!hit) return ''
+    try {
+      const u = new URL(hit.href, base)
+      if (u.origin !== origin) return ''
+      const r = await fetchPublic(u.toString(), { ms: 7000 })
+      return r.ok && (r.headers.get('content-type') || '').includes('html') ? (await r.text()).slice(0, MAX_HTML) : ''
+    } catch {
+      return ''
+    }
+  }
+  const sheets = [...html.matchAll(/<link\b[^>]*rel=["'][^"']*stylesheet[^"']*["'][^>]*>/gi)]
+    .map((m) => m[0].match(/href=["']([^"']+)["']/i)?.[1])
+    .filter((h): h is string => Boolean(h) && !/fonts\.googleapis|font-?awesome|bootstrap|icon/i.test(String(h)))
+    .slice(0, 3)
+  const [aboutHtml, staffHtml, ...css] = await Promise.all([
+    page(/^(about|about us|who we are|our story|our church)$/i),
+    page(/staff|leadership|our team|our pastors?|meet (the|our)|pastors?$/i),
+    ...sheets.map(async (h) => {
+      try {
+        const r = await fetchPublic(new URL(h, base).toString(), { ms: 6000, accept: 'text/css,*/*' })
+        return r.ok ? (await r.text()).slice(0, 400_000) : ''
+      } catch {
+        return ''
+      }
+    }),
+  ])
+  if (aboutHtml) out.about = aboutIn(aboutHtml)
+  const people = [...(staffHtml ? peopleIn(staffHtml, base) : []), ...peopleIn(html, base)]
+  if (people.length) out.people = people.filter((p, i) => people.findIndex((q) => q.name === p.name) === i).slice(0, 6)
+  const inline = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n') + [...html.matchAll(/\sstyle=["']([^"']+)["']/gi)].map((m) => m[1]).join(';')
+  const theme = html.match(/<meta[^>]+name=["']theme-color["'][^>]*>/i)?.[0].match(/content=["'](#[0-9a-fA-F]{6})["']/i)?.[1]
+  const colors = judgeColors(countColors(`${inline}\n${css.join('\n')}`), theme)
+  if (colors) out.colors = colors
+  return out
 }
 
 /** The old site's logo as a small file the setup can show and save. Null when it is missing, huge or not a picture. */
-export async function fetchLogo(url: string): Promise<{ dataUrl: string; name: string } | null> {
+export async function fetchLogo(url: string, stem = 'logo-from-your-site', max = 800_000): Promise<{ dataUrl: string; name: string } | null> {
   try {
     const res = await fetchPublic(url, { ms: 8000, accept: 'image/*' })
     const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
     if (!res.ok || !['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'].includes(type)) return null
     const buf = Buffer.from(await res.arrayBuffer())
-    if (buf.length < 200 || buf.length > 1_500_000) return null
+    if (buf.length < 200 || buf.length > max) return null
     const ext = type === 'image/svg+xml' ? 'svg' : type.split('/')[1].replace('jpeg', 'jpg')
-    return { dataUrl: `data:${type};base64,${buf.toString('base64')}`, name: `logo-from-your-site.${ext}` }
+    return { dataUrl: `data:${type};base64,${buf.toString('base64')}`, name: `${stem}.${ext}` }
   } catch {
     return null
   }

@@ -15,6 +15,7 @@ import { BloomBehaviors, BloomPrayerForm } from './BloomClient'
 import { OwnStyle } from './OwnStyle'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
+import { FooterSocial } from '@/looks/FooterSocial'
 import './bloom.css'
 
 /**
@@ -1307,7 +1308,8 @@ export function Bloom({
             )}
           </small>
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={false} root=".bl" />
       <SummitBehaviors root=".bl" />

@@ -11,6 +11,7 @@ import './meadow.css'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
 import { OwnStyle } from './OwnStyle'
+import { FooterSocial } from '@/looks/FooterSocial'
 
 /**
  * The Meadow design, with its own layout: a floating menu pill, a header that fills the window with round
@@ -576,7 +577,8 @@ export function Meadow({ data, on, extras: x, t, lang, custom }: { look: LookDef
             </small>
           )}
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={on.library} root=".mw" />
     </div>

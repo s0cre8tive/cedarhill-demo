@@ -11,6 +11,7 @@ import { OwnStyle } from './OwnStyle'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
 import './hearth.css'
+import { FooterSocial } from '@/looks/FooterSocial'
 
 /**
  * The Hearth design, with its own layout: clay, cream and dark brown with thin serif headlines. One
@@ -540,6 +541,7 @@ export function Hearth({ data, on, extras: x, t, lang, custom }: { look: LookDef
             )}
           </small>
         </div>
+        <FooterSocial />
       </footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={on.library} root=".he" />
