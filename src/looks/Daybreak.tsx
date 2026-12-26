@@ -16,6 +16,7 @@ import { OwnStyle } from './OwnStyle'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
 import { FooterSocial } from '@/looks/FooterSocial'
+import { srcSet } from '@/lib/srcset'
 import './daybreak.css'
 
 /**
@@ -359,11 +360,20 @@ export function Daybreak({
       </main>
     )
   } else if (page === 'give') {
-    const giveLink = (cls: string, label: string) => (
-      <a className={cls} href={give} target="_blank" rel="noopener">
-        {label}
-      </a>
-    )
+    // A sample church gives through the demo's own sample page, so its button is a small form that stays on
+    // the site. A real church's button opens its giving provider in a new window.
+    const giveLink = (cls: string, label: string) =>
+      give.startsWith('/') ? (
+        <form action={give} method="get" style={{ display: 'inline' }}>
+          <button className={cls} type="submit" style={{ font: 'inherit', cursor: 'pointer' }}>
+            {label}
+          </button>
+        </form>
+      ) : (
+        <a className={cls} href={give} target="_blank" rel="noopener">
+          {label}
+        </a>
+      )
     const ways: Array<{ key: string; main?: boolean; title: string; text: React.ReactNode; action?: React.ReactNode }> = [
       ...(give
         ? [
@@ -643,7 +653,7 @@ export function Daybreak({
         <Sections plan={data.plan}>
         <section className="hero" aria-label={t('Welcome')}>
           <div className="hero__bg js-reel" aria-hidden="true">
-            {poster && <img className="poster" src={poster} alt="" />}
+            {poster && <img className="poster" src={poster} srcSet={srcSet(poster)} sizes="100vw" fetchPriority="high" alt="" />}
             {reel.map((m, i) =>
               m.kind === 'video' ? (
                 <video key={m.url} className="clip" muted playsInline loop={reel.length === 1} preload={i === 0 ? 'auto' : 'metadata'} src={m.url} />

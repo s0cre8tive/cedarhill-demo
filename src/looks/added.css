@@ -106,3 +106,38 @@
 /* A section with nothing in it yet. Only signed-in staff are shown this note; visitors never receive it. */
 .kkx.kkx--empty{padding:22px 0;background:repeating-linear-gradient(135deg,rgba(124,92,255,.10) 0 12px,transparent 12px 24px),#f7f5ff;border-top:2px dashed #7c5cff;border-bottom:2px dashed #7c5cff}
 .kkx.kkx--empty p{margin:0;max-width:none;font:400 15px/1.5 system-ui,sans-serif;color:#1c1633}
+
+/* Announcement bar on phones, every design: text large enough to read at a glance, and the link set apart
+   as its own tap target instead of trailing the sentence. */
+@media (max-width:640px){
+  .ann{font-size:16px!important;line-height:1.4!important;padding:12px 18px!important;text-wrap:balance}
+  .ann a{display:inline-block;margin:6px 0 2px 8px!important;padding:5px 14px;border:1.5px solid currentColor;border-radius:99px;text-decoration:none!important;font-weight:800;white-space:nowrap;min-height:24px}
+}
+
+/* Phones, first screen: one clear main button. The second choice stays, as a quiet text link, so a guest
+   sees the next step at once (Cedar, Lantern, Hearth, Summit, Mosaic). */
+@media (max-width:640px){
+  .hero__ctas .btn--glass~.btn--glass,
+  .ln [class*="hero"] .btns .btn+.btn,
+  .sm [class*="hero"] .btns .btn--ghost,
+  .mo [class*="hero"] .btn--line,
+  .he [class*="hero"] .btns .btn+.btn{background:transparent!important;border-color:transparent!important;box-shadow:none!important;text-decoration:underline!important;text-underline-offset:5px;padding-left:6px!important;padding-right:6px!important;min-height:44px}
+  .he [class*="hero"] .btns .btn:first-child{background:#fff!important;border-color:#fff!important;color:#2b1d14!important}
+}
+
+/* Phones: the scrolling band of words is left off. On a small screen it lands half on, half off the first
+   view and adds little, so the first screen ends cleanly on the header. Wider screens keep it. */
+@media (max-width:640px){
+  .rb .band,.ln .band,.sm .ticker,.an .ticker,.lk .tick{display:none!important}
+}
+
+/* Small words over a photo get a soft shadow so they can be read wherever the photo is busy. It does not
+   change the look of the type. Hearth, Summit, Daybreak, Bloom and Anthem. */
+.he [class*="hero"] :is(p,small,.eyebrow,.kick,li,dd,dt),
+.sm [class*="hero"] :is(p,small,.eyebrow,.kick,li,dd,dt,.stat),
+.db [class*="hero"] :is(p,small,.eyebrow,.kick,li),
+.bl [class*="hero"] :is(p,small,.eyebrow,.kick,li),
+.an [class*="hero"] :is(p,small,.eyebrow,.kick,li){text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.45)}
+
+/* Phones, Mosaic: a little less air above the headline, so the first photo tiles are in the first screen. */
+@media (max-width:640px){.mo .hero{padding-top:20px!important}}

@@ -17,6 +17,7 @@ import { OwnStyle } from './OwnStyle'
 import { Sections } from './Sections'
 import { OwnHead, type OwnPageParts } from './Added'
 import { FooterSocial } from '@/looks/FooterSocial'
+import { srcSet } from '@/lib/srcset'
 import './overflow.css'
 
 /**
@@ -622,11 +623,20 @@ export function Overflow({
       </main>
     )
   } else if (page === 'give') {
-    const giveLink = (cls: string, label: string) => (
-      <a className={cls} href={give} target="_blank" rel="noopener">
-        {label}
-      </a>
-    )
+    // A sample church gives through the demo's own sample page, so its button is a small form that stays on
+    // the site. A real church's button opens its giving provider in a new window.
+    const giveLink = (cls: string, label: string) =>
+      give.startsWith('/') ? (
+        <form action={give} method="get" style={{ display: 'inline' }}>
+          <button className={cls} type="submit" style={{ font: 'inherit', cursor: 'pointer' }}>
+            {label}
+          </button>
+        </form>
+      ) : (
+        <a className={cls} href={give} target="_blank" rel="noopener">
+          {label}
+        </a>
+      )
     const ways: Array<{ key: string; title: string; text: React.ReactNode; action?: React.ReactNode }> = [
       ...(give
         ? [
@@ -746,12 +756,12 @@ export function Overflow({
         <Sections plan={data.plan}>
         <section className="hero" aria-label={t('Welcome')}>
           <div className="hero__bg js-reel" aria-hidden="true">
-            {poster && <img className="poster" src={poster} alt="" />}
+            {poster && <img className="poster" src={poster} srcSet={srcSet(poster)} sizes="100vw" fetchPriority="high" alt="" />}
             {reel.map((m, i) =>
               m.kind === 'video' ? (
                 <video key={m.url} className="reel" muted playsInline loop={reel.length === 1} preload={i === 0 ? 'auto' : 'metadata'} src={m.url} />
               ) : (
-                <img key={m.url} className={i === 0 && !poster ? 'reel on' : 'reel'} src={m.url} alt="" style={m.at ? { objectPosition: m.at } : undefined} />
+                <img key={m.url} className={i === 0 && !poster ? 'reel on' : 'reel'} src={m.url} srcSet={srcSet(m.url)} sizes="100vw" fetchPriority={i === 0 && !poster ? 'high' : undefined} alt="" style={m.at ? { objectPosition: m.at } : undefined} />
               ),
             )}
           </div>

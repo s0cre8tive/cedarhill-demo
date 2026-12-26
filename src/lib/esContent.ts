@@ -267,6 +267,7 @@ export const ES_CONTENT: Record<string, string> = {
   "A church that looks like its neighborhood should also show up for it.": "Una iglesia que se parece a su vecindario también debe estar presente para él.",
   "nationalities in one room": "nacionalidades en un salón",
   "languages in the lobby": "idiomas en el vestíbulo",
+  "New here? We’d love to meet you this Sunday.": "¿Nuevo por aquí? Nos encantaría conocerte este domingo.",
   "Fall Festival is Saturday, Nov 14 · free food, games and a bounce house for the kids.": "El Festival de Otoño es el sábado 14 de nov. · comida gratis, juegos y un inflable para los niños.",
   "Why we read slowly": "Por qué leemos despacio",
   "A whole chapter in a week is fast. Here is what happens when a church takes a month.": "Un capítulo entero en una semana es rápido. Esto es lo que pasa cuando una iglesia se toma un mes.",

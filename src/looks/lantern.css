@@ -101,7 +101,7 @@
 @media(max-width:860px){.ln .why__g{grid-template-columns:1fr}.ln .why__l{position:static}.ln .row{grid-template-columns:1fr}}
 
 /* ministries */
-.ln .min{background:var(--slate);color:#fff;text-align:center}
+.ln .min{background:color-mix(in srgb,var(--slate) 62%,#14213D);color:#fff;text-align:center}
 .ln .min .script{display:block;font-size:64px;color:var(--paper)}
 .ln .min .wide{margin-top:4px}
 .ln .min__g{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px;text-align:left}
@@ -183,7 +183,7 @@
 .ln .err{font-weight:700;color:#8a1c1c;background:#fbe7e4;padding:12px 14px}
 .ln .tri{display:grid;grid-template-columns:repeat(3,1fr);padding:0}
 .ln .tri a{display:grid;place-items:center;padding:34px 16px;font:900 clamp(18px,2.6vw,30px)/1 var(--wide);font-stretch:125%;text-transform:uppercase;text-decoration:none;text-align:center}
-.ln .tri a:nth-child(1){background:var(--slate);color:#fff}
+.ln .tri a:nth-child(1){background:color-mix(in srgb,var(--slate) 62%,#14213D);color:#fff}
 .ln .tri a:nth-child(2){background:var(--glow);color:var(--ink)}
 .ln .tri a:nth-child(3){background:var(--blue);color:var(--ink)}
 .ln footer{background:var(--foot);color:#fff;padding:60px 0 30px;text-align:center}

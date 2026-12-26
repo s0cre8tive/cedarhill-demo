@@ -1,7 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Media } from '@/payload-types'
-import { SAMPLE, STARTER_ANNOUNCEMENT, STOCK, stockUrl, type StockKey } from './starter'
+import { OLD_SAMPLE_ANNOUNCEMENTS, SAMPLE, STARTER_ANNOUNCEMENT, STOCK, stockUrl, type StockKey } from './starter'
 import type { Where } from 'payload'
 import { ownOnly } from '../collections/sample'
 import { SAMPLE_EXTRAS } from './starterExtras'
@@ -131,11 +131,19 @@ async function siteInfoRaw(): Promise<{ info: SiteInfo; announcement: Announceme
   const expired = an.hideAfter
     ? new Date(an.hideAfter).setHours(23, 59, 59, 999) < Date.now()
     : false
+  const isSample = an.message === STARTER_ANNOUNCEMENT.message || OLD_SAMPLE_ANNOUNCEMENTS.includes(an.message ?? '')
+  // The demo's banner looks after itself: if the saved one has ended, or names a day that has passed, the
+  // sample churches fall back to the standing sample, so a demo never shows a stale announcement.
+  const staleDemo = !church.fromSetup && !pinnedPackage() && Boolean(an.show) && (expired || namesPastDay(an.message ?? ''))
   const announcement: Announcement =
     // A church's own site never shows the sample banner.
-    an.show && an.message && !expired && !(church.fromSetup && an.message === STARTER_ANNOUNCEMENT.message)
-      ? { message: an.message, linkText: an.linkText, linkUrl: an.linkUrl }
-      : null
+    staleDemo
+      ? { message: STARTER_ANNOUNCEMENT.message, linkText: STARTER_ANNOUNCEMENT.linkText, linkUrl: STARTER_ANNOUNCEMENT.linkUrl }
+      : !an.show || !an.message || expired || (church.fromSetup && isSample)
+      ? null
+      : isSample
+        ? { message: STARTER_ANNOUNCEMENT.message, linkText: STARTER_ANNOUNCEMENT.linkText, linkUrl: STARTER_ANNOUNCEMENT.linkUrl }
+        : { message: an.message, linkText: an.linkText, linkUrl: an.linkUrl }
 
   return { info, announcement }
 }
@@ -394,3 +402,18 @@ async function homeDataRaw() {
 }
 
 export type HomeData = Awaited<ReturnType<typeof getHomeData>>
+
+
+const MONTHS3 = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+/** True when a line names a month and day ("Nov 14", "December 24") that fell more than a day ago and within the last four months. An older-looking date is read as next year's. */
+export function namesPastDay(text: string, now = new Date()): boolean {
+  for (const m of text.toLowerCase().matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b/g)) {
+    const day = Number(m[2])
+    if (day < 1 || day > 31) continue
+    const d = new Date(now.getFullYear(), MONTHS3.indexOf(m[1]), day, 23, 59)
+    const ago = (now.getTime() - d.getTime()) / 86_400_000
+    // This year's date has just passed, or it was late last year and we are early in this one.
+    if ((ago > 1 && ago < 120) || (ago < -245 && ago + 365 > 1)) return true
+  }
+  return false
+}

@@ -503,3 +503,6 @@
 @media (max-width:980px){.mo .m-b4[data-n],.mo .m-b3[data-n]{grid-template-columns:1fr 1fr}}
 @media (max-width:860px){.mo .facts[data-n="2"]{grid-template-columns:1fr}.mo .pop .two{grid-template-columns:1fr}.mo .pop h2{font-size:28px}}
 @media (max-width:560px){.mo .m-b4[data-n],.mo .m-b3[data-n]{grid-template-columns:1fr}}
+
+/* Phones: the social links live in the footer, so the first screen keeps to the two main buttons. */
+@media (max-width:640px){.mo .hero .follow{display:none}}

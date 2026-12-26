@@ -433,6 +433,8 @@ export function SiteEditor({ ready, look, lines, plan, blocks: homeBlocks, pages
     }
   }
 
+  const [bannerOpen, setBannerOpen] = useState(false)
+
   /* ---------- save ---------- */
   /** The scrolling band is one switch for the whole church, kept with its brand so it follows the church to another design. */
   async function setBand(show: boolean) {
@@ -783,6 +785,12 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
         {(canPages || pages.length > 0) && (
           <button type="button" className="kk-ed-btn" onClick={() => (count ? setError('Save or discard your changes before managing pages.') : (setError(''), setManaging(true)))}>
             Pages{pages.length ? ` (${pages.length})` : ''}
+          </button>
+        )}
+        {bannerOpen && <BannerPanel onClose={() => setBannerOpen(false)} onSaved={reload} />}
+        {!here && (
+          <button type="button" className="kk-ed-btn" aria-expanded={bannerOpen} onClick={() => setBannerOpen((o) => !o)} title="The announcement across the top of your site, and the day it should turn itself off.">
+            Top banner
           </button>
         )}
         {band !== null && !here && (
@@ -1389,6 +1397,101 @@ function PagesPanel({
         </button>
         <small style={{ flex: '1 1 200px', color: '#5d5876' }}>Each change here saves right away. You can undo it from History.</small>
       </footer>
+    </div>
+  )
+}
+
+
+/**
+ * The top banner, edited from the page itself: what it says, where its link goes, and the day it turns
+ * itself off. A Christmas banner set to end on Dec 26 comes down on its own, even if nobody signs in.
+ */
+function BannerPanel({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
+  const [f, setF] = useState<{ show: boolean; message: string; linkText: string; linkUrl: string; hideAfter: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  useEffect(() => {
+    fetch('/api/globals/announcement?depth=0', { credentials: 'include' })
+      .then((r) => r.json())
+      .then((a) => setF({ show: Boolean(a.show), message: a.message ?? '', linkText: a.linkText ?? '', linkUrl: a.linkUrl ?? '', hideAfter: a.hideAfter ? String(a.hideAfter).slice(0, 10) : '' }))
+      .catch(() => setErr('The banner could not be opened. Please try again.'))
+  }, [])
+  const today = new Date().toISOString().slice(0, 10)
+  const ended = Boolean(f?.hideAfter && f.hideAfter < today)
+  async function save() {
+    if (!f) return
+    if (f.show && !f.message.trim()) return setErr('Type what the banner should say, or switch it off.')
+    if (f.linkUrl.trim() && !/^(https?:\/\/|\/|#|mailto:|tel:)/i.test(f.linkUrl.trim())) return setErr('The link should start with https:// or /.')
+    setBusy(true)
+    setErr('')
+    try {
+      const r = await fetch('/api/globals/announcement', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ show: f.show, message: f.message.trim(), linkText: f.linkText.trim(), linkUrl: f.linkUrl.trim(), hideAfter: f.hideAfter ? `${f.hideAfter}T12:00:00.000Z` : null }),
+      })
+      if (!r.ok) throw new Error((await r.json().catch(() => null))?.errors?.[0]?.message || 'That could not be saved. Please try again.')
+      onSaved()
+    } catch (e) {
+      setErr((e as Error).message)
+      setBusy(false)
+    }
+  }
+  const box: React.CSSProperties = { position: 'fixed', right: 16, bottom: 76, zIndex: 2147483600, width: 'min(380px, calc(100vw - 32px))', background: '#fff', color: '#1c1633', borderRadius: 16, boxShadow: '0 18px 50px rgba(0,0,0,.35)', padding: 18, font: '500 15px/1.4 system-ui, sans-serif', display: 'grid', gap: 10, textAlign: 'left' }
+  const inp: React.CSSProperties = { width: '100%', boxSizing: 'border-box', minHeight: 42, padding: '8px 12px', borderRadius: 10, border: '1px solid #c9c5d6', font: 'inherit', color: 'inherit', background: '#fff' }
+  const lab: React.CSSProperties = { display: 'grid', gap: 4, fontWeight: 700, fontSize: 13 }
+  return (
+    <div role="dialog" aria-label="Top banner" style={box}>
+      <b style={{ fontSize: 17 }}>Top banner</b>
+      {!f ? (
+        <span>{err || 'Opening…'}</span>
+      ) : (
+        <>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 700 }}>
+            <input type="checkbox" checked={f.show} onChange={(e) => setF({ ...f, show: e.target.checked })} /> Show the banner
+          </label>
+          <label style={lab}>
+            What it says
+            <textarea style={{ ...inp, minHeight: 64 }} maxLength={160} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} placeholder="Christmas Eve services at 4:00 and 6:00 PM." />
+          </label>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <label style={lab}>
+              Link words
+              <input style={inp} value={f.linkText} onChange={(e) => setF({ ...f, linkText: e.target.value })} placeholder="Details" />
+            </label>
+            <label style={lab}>
+              Link goes to
+              <input style={inp} value={f.linkUrl} onChange={(e) => setF({ ...f, linkUrl: e.target.value })} placeholder="/#happening" />
+            </label>
+          </div>
+          <label style={lab}>
+            Turn itself off after
+            <input style={inp} type="date" min={today} value={f.hideAfter} onChange={(e) => setF({ ...f, hideAfter: e.target.value })} />
+            <span style={{ fontWeight: 500, color: '#5b5670' }}>
+              {ended ? 'That day has passed, so the banner is hidden now. Pick a new day or clear the date to show it again.' : f.hideAfter ? 'The banner shows through that day, then comes down on its own.' : 'Optional. Leave empty to keep it up until you switch it off.'}
+            </span>
+          </label>
+          {f.hideAfter && (
+            <button type="button" onClick={() => setF({ ...f, hideAfter: '' })} style={{ justifySelf: 'start', background: 'none', border: 0, padding: 0, color: '#5b3fd9', font: 'inherit', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}>
+              Clear the date
+            </button>
+          )}
+          {err && (
+            <span role="alert" style={{ color: '#b42318', fontWeight: 700 }}>
+              {err}
+            </span>
+          )}
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <button type="button" onClick={onClose} style={{ minHeight: 42, padding: '0 16px', borderRadius: 99, border: '1px solid #c9c5d6', background: '#fff', font: 'inherit', fontWeight: 700, cursor: 'pointer', color: 'inherit' }}>
+              Close
+            </button>
+            <button type="button" disabled={busy} onClick={() => void save()} style={{ minHeight: 42, padding: '0 18px', borderRadius: 99, border: 0, background: '#5b3fd9', color: '#fff', font: 'inherit', fontWeight: 800, cursor: 'pointer' }}>
+              {busy ? 'Saving…' : 'Save banner'}
+            </button>
+          </div>
+        </>
+      )}
     </div>
   )
 }
