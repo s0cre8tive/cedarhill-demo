@@ -1140,7 +1140,7 @@ export function Bloom({
                 })}
               </div>
               {beliefsButton(church, leaders) && (
-                <p className="bf-more">
+                <p className="bf-more" style={{ margin: 0, paddingTop: 44, textAlign: 'center' }}>
                   <a className="btn btn--line" href="/beliefs">
                     {t(beliefsButton(church, leaders)!)}
                   </a>

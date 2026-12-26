@@ -346,7 +346,7 @@ export function beliefsIn(html: string): HeadStart['beliefs'] {
   const junk = /subscribe|newsletter|stay connected|follow us|contact|copyright|cookie|learn more|read (now|more)|sign up|donate|give online/i
   const split = (text: string) => {
     const m = text.match(/\s*[([]([^()[\]]{4,220})[)\]]\.?\s*$/)
-    return m && REF.test(m[1]) ? { text: text.slice(0, m.index).trim(), refs: m[1].replace(/\s*[;,]\s*(?=(?:[1-3] ?)?[A-Z])/g, '; ').trim() } : { text, refs: '' }
+    return m && REF.test(m[1]) ? { text: text.slice(0, m.index).trim(), refs: m[1].replace(/\s*[;,]\s*(?=(?:[1-3] ?)?[A-Z])/g, '; ').trim().slice(0, 200) } : { text, refs: '' }
   }
   const items: Array<{ title: string; text: string; refs: string }> = []
   let intro = ''
@@ -358,7 +358,7 @@ export function beliefsIn(html: string): HeadStart['beliefs'] {
   for (const x of parts) {
     if (x.head) {
       close()
-      if (x.text.length <= 80) open = { title: x.text.replace(/^\d+[.)]\s*/, '').replace(/[:.]$/, ''), body: [] }
+      if (x.text.length <= 78) open = { title: x.text.replace(/^\d+[.)]\s*/, '').replace(/[:.]$/, ''), body: [] }
     } else if (open) open.body.push(x.text)
     else if (!intro && !items.length && x.text.length >= 60 && x.text.length <= 600 && !junk.test(x.text)) intro = x.text
   }

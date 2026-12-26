@@ -418,7 +418,7 @@ export function Lantern({ data, on, extras: x, t, lang, custom, shared }: { look
               })}
             </div>
             {beliefsButton(church, leaders) && (
-              <p className="bf-more">
+              <p className="bf-more" style={{ margin: 0, paddingTop: 44, textAlign: 'center' }}>
                 <a className="btn" href="/beliefs">
                   {t(beliefsButton(church, leaders)!)}
                 </a>
