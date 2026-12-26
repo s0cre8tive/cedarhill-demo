@@ -1235,7 +1235,15 @@ export function Renew({
           </Split>
         )}
         <Steps alt />
-        <VisitBand />
+        <section id="coming" className="dark visit">
+          <div className="wrap visit__in">
+            <div className="visit__tx">
+              <p className="eyebrow">{t('Your first Sunday')}</p>
+              <h2>{t('We’ll save you a seat.')}</h2>
+            </div>
+            <LanternVisitForm services={visitOptions} />
+          </div>
+        </section>
       </>
     )
   } else if (page === 'visit') {
@@ -1288,11 +1296,20 @@ export function Renew({
       </>
     )
   } else {
-    const giveBtn = (cls: string, label: string) => (
-      <a className={cls} href={give} target="_blank" rel="noopener">
-        {label}
-      </a>
-    )
+    // A sample church gives through the demo's own sample page, so its button is a small form that stays on
+    // the site. A real church's button opens its giving provider in a new window.
+    const giveBtn = (cls: string, label: string) =>
+      give.startsWith('/') ? (
+        <form action={give} method="get" style={{ display: 'inline' }}>
+          <button className={cls} type="submit" style={{ font: 'inherit', cursor: 'pointer' }}>
+            {label}
+          </button>
+        </form>
+      ) : (
+        <a className={cls} href={give} target="_blank" rel="noopener">
+          {label}
+        </a>
+      )
     const qs: Array<[string, React.ReactNode]> = [
       ...(give ? ([[t('Is online giving secure?'), t('Yes. Online gifts go through the church’s giving provider on its own secure page. This site never sees or stores your card or bank details.')]] as Array<[string, React.ReactNode]>) : []),
       [t('How do I get a giving statement?'), <>{t('Statements go out every January. Need one sooner? Ask the church office.')} {info.phone}</>],

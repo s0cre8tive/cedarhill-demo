@@ -105,6 +105,7 @@ async function siteInfoRaw(): Promise<{ info: SiteInfo; announcement: Announceme
   // An online-only church has no street address: where an address would be, the site says it meets online and
   // names its web address, and "Get directions" (reworded in wordingServer) goes there.
   const liveLink = ci.liveLink || ''
+  const typedGive = ci.givingLink && !/example\.com/i.test(ci.givingLink) ? ci.givingLink : ''
   const online = Boolean(church.onlineOnly && liveLink)
   const host = online ? liveLink.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '') : ''
   const street = online ? 'We meet online' : (!saved && ci.street) || (church.onlineOnly ? '' : church.street)
@@ -120,7 +121,8 @@ async function siteInfoRaw(): Promise<{ info: SiteInfo; announcement: Announceme
     phone,
     phoneHref: `tel:+${digits.length === 10 ? '1' + digits : digits}`,
     email: saved ? church.email : (ci as { email?: string | null }).email || '',
-    givingLink: ci.givingLink || '',
+    // A sample church's Give button opens the demo's sample giving page. A real church's opens its own link, or nothing.
+    givingLink: church.fromSetup ? typedGive : (!saved && typedGive) || '/give',
     liveLink,
     mapLink: online ? liveLink : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street} ${cityLine}`)}`,
     look: asLook((ci as { look?: string | null }).look) ?? 'cedar',

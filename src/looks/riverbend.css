@@ -138,7 +138,7 @@
 .rb .tile span{font:italic 400 22px/1 var(--fd);color:var(--peach);margin-top:6px}
 .rb .card:nth-child(3n+2) .tile{background:var(--ink)}
 .rb .card:nth-child(3n) .tile{background:var(--peach);color:var(--ink)}
-.rb .card:nth-child(3n) .tile span{color:var(--rust)}
+.rb .card:nth-child(3n) .tile span{color:color-mix(in srgb,var(--rust) 82%,#000)}
 .rb .card:nth-child(3n) .tile::before,.rb .card:nth-child(3n) .tile::after{border-color:#10302E33}
 @media(max-width:860px){
   .rb .cards{grid-template-columns:1fr 1fr}

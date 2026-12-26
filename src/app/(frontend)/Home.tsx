@@ -124,7 +124,7 @@ export default function Home({ data, on = ALL_ON, custom, social }: { data: Home
     ['/#events', 'Events'],
     [on.library ? '/watch' : '/#watch', 'Watch'],
     ...(on.sundays ? ([['/serve', 'Serve']] as Array<[string, string]>) : []),
-    ['/#visit', 'Visit'],
+    ['/visit', 'Visit'],
   ]
 
   const ctas: Array<[string, string, boolean]> = [

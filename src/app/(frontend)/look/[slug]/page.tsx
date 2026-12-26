@@ -2,7 +2,7 @@ import React from 'react'
 import { notFound } from 'next/navigation'
 import { getHomeData } from '@/lib/site'
 import { has } from '@/lib/packageView'
-import { canSwitchPackage, viewPackage } from '@/lib/viewPackage'
+import { canSwitchPackage, viewPackage, showDemoBar } from '@/lib/viewPackage'
 import { asLook, lookBySlug } from '@/looks/looks'
 import { Look } from '@/looks/Look'
 import { Lantern } from '@/looks/Lantern'
@@ -36,7 +36,7 @@ export default async function LookPage({ params }: { params: Promise<{ slug: str
   const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library'), spanish: has(pkg, 'spanish') }
   return (
     <>
-      {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} mine={data.church.fromSetup ? data.church.name : undefined} />}
+      {(await showDemoBar()) && <PackageBar pkg={pkg} look={slug} mine={data.church.fromSetup ? data.church.name : undefined} />}
       {/* Lantern, Meadow, Hearth, Summit, Riverbend, Daybreak, Renew, Bloom, Overflow, Anthem and Mosaic have their own layouts. */}
       {slug === 'lantern' ? (
         <Lantern look={lookBySlug(slug)} data={data} on={on} extras={extras} t={t} lang={lang} />

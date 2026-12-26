@@ -398,3 +398,6 @@
   /* On a short phone with the demo bar and a banner above, the sentence under the headline gives way first. */
   .sm .hero p.lede{overflow:hidden;max-height:clamp(0px,calc((var(--avail) - 545px)*999),160px);margin-top:clamp(0px,calc((var(--avail) - 545px)*999),12px)}
 }
+
+/* The line under "Next steps" keeps full strength so it reads on white. */
+.sm #steps .head>p{color:var(--muted);opacity:1}

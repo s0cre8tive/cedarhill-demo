@@ -57,6 +57,7 @@ export type SetupStart = {
   youtube: string
   tiktok: string
   notifyEmail: string
+  analyticsId: string
   leaders: LeaderRow[]
   /** Sample pastors to remove when the church adds its own. */
   replaceLeaders: Id[]
@@ -156,6 +157,55 @@ async function upload(original: File, alt: string, spot: string, kind: 'logo' | 
   return j.doc.id
 }
 
+/** How to create each page a church may not have yet. Each opens the platform in a new window. */
+const HOW_TO: Array<{ name: string; field: 'facebook' | 'instagram' | 'youtube' | 'tiktok' | 'analyticsId'; why: string; steps: string[]; example: string; open: string; button: string }> = [
+  {
+    name: 'Facebook Page',
+    field: 'facebook',
+    why: 'Where most church families already are.',
+    steps: ['Sign in to Facebook with your own account. A Page is separate from your profile.', 'Choose “Create new Page”, type your church’s name and pick the category “Church”.', 'Add your logo as the profile picture and a photo of your people as the cover.', 'Open your new Page, copy the address from the top of the window, and paste it into the Facebook box above.'],
+    example: 'https://facebook.com/gracecommunitychurch',
+    open: 'https://www.facebook.com/pages/create',
+    button: 'Open Facebook to create a Page',
+  },
+  {
+    name: 'Instagram',
+    field: 'instagram',
+    why: 'Photos and short videos from Sunday.',
+    steps: ['Sign up with the church office email, not a personal one, so the account stays with the church.', 'Pick a username close to your church’s name, and use the same one on every platform if you can.', 'Add your logo and a one-line welcome with your service times.', 'Paste the address of your profile into the Instagram box above.'],
+    example: 'https://instagram.com/gracecommunity',
+    open: 'https://www.instagram.com/accounts/emailsignup/',
+    button: 'Open Instagram to sign up',
+  },
+  {
+    name: 'YouTube channel',
+    field: 'youtube',
+    why: 'Sermons and your livestream.',
+    steps: ['Sign in with the church’s Google account.', 'Choose your picture at the top right, then “Create a channel”, and name it after your church.', 'Open your channel and copy its address. It starts with youtube.com/@.', 'Paste it into the YouTube box above.'],
+    example: 'https://youtube.com/@gracecommunity',
+    open: 'https://www.youtube.com/',
+    button: 'Open YouTube',
+  },
+  {
+    name: 'TikTok',
+    field: 'tiktok',
+    why: 'Optional. Short clips that reach younger people.',
+    steps: ['Sign up with the church office email.', 'Use the same username as your Instagram.', 'Paste the address of your profile into the TikTok box above.'],
+    example: 'https://tiktok.com/@gracecommunity',
+    open: 'https://www.tiktok.com/signup',
+    button: 'Open TikTok to sign up',
+  },
+  {
+    name: 'Google Analytics',
+    field: 'analyticsId',
+    why: 'See how many people visit your site.',
+    steps: ['Sign in with the church’s Google account and choose “Start measuring”.', 'Name the account after your church. For the property, use your church’s name again.', 'Choose “Web”, type your website address, and create the stream.', 'Copy the Measurement ID. It starts with G-. Paste it into the Google Analytics ID box above.'],
+    example: 'G-AB12CD34EF',
+    open: 'https://analytics.google.com/',
+    button: 'Open Google Analytics',
+  },
+]
+
 const blankLeader = (): LeaderRow => ({ name: '', title: '', bio: '', photo: '' })
 
 export function SetupClient({ start, admin }: { start: SetupStart; admin: string }) {
@@ -191,6 +241,21 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   // The head start: read the church's current website and fill in whatever is still empty.
   const [oldSite, setOldSite] = useState('')
   const [hs, setHs] = useState<{ busy: boolean; note: string; bad?: boolean }>({ busy: false, note: '' })
+  // The Links screen can be saved on its own, so a church that just made a page can connect it right away.
+  const [linkNote, setLinkNote] = useState<{ busy: boolean; note: string; bad?: boolean }>({ busy: false, note: '' })
+  async function saveLinks() {
+    const p = problemAt('connect')
+    if (p) return setLinkNote({ busy: false, note: p, bad: true })
+    setLinkNote({ busy: true, note: '' })
+    try {
+      await saveGlobal('site-extras', { instagram: a.instagram.trim(), facebook: a.facebook.trim(), youtube: a.youtube.trim(), tiktok: a.tiktok.trim() })
+      await saveGlobal('brand', { analyticsId: a.analyticsId.trim().toUpperCase() || null })
+      const n = [a.instagram, a.facebook, a.youtube, a.tiktok].filter((v) => v.trim()).length
+      setLinkNote({ busy: false, note: `Saved. ${n ? `${n} social ${n === 1 ? 'page is' : 'pages are'} connected and ${n === 1 ? 'shows' : 'show'} at the bottom of every page.` : 'No social pages yet.'}${a.analyticsId.trim() ? ' Visitor counts are on.' : ''}` })
+    } catch (err) {
+      setLinkNote({ busy: false, note: err instanceof Error ? err.message : 'That did not save. Please try again.', bad: true })
+    }
+  }
   // From the old site: its colors (with a judgment), what it has, and its score once the check comes back.
   const [oldColors, setOldColors] = useState<FoundColors | null>(null)
   const [needs, setNeeds] = useState<SiteNeeds | null>(null)
@@ -300,6 +365,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
     if (k === 'pastors' && leaders.some((l) => !l.name.trim() && (l.title.trim() || l.bio.trim() || l.file))) return 'Add a name for each person, or remove the empty one.'
     if (k === 'ministries' && ministries.some((m) => !m.name.trim())) return 'Give each ministry a name, or remove the empty one.'
     if (k === 'connect' && !email(a.notifyEmail)) return 'That email address does not look right.'
+    if (k === 'connect' && a.analyticsId.trim() && !/^G-[A-Z0-9]{6,14}$/i.test(a.analyticsId.trim())) return 'A Google Analytics ID starts with G- followed by letters and numbers, like G-AB12CD34EF.'
     if (k === 'connect' && [a.instagram, a.facebook, a.youtube, a.tiktok, a.liveLink].some((v) => !link(v))) return 'Links should be the full address, starting with https://'
     return ''
   }
@@ -357,6 +423,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         about: a.about.trim(),
         handle: a.handle.trim(),
         notifyEmail: a.notifyEmail.trim() || null,
+        analyticsId: a.analyticsId.trim().toUpperCase() || null,
         fontHead: (fontsFor(a.look).head.includes(a.fontHead) && a.fontHead) || null,
         fontBody: (fontsFor(a.look, a.fontHead).body.includes(a.fontBody) && a.fontBody) || null,
         bg: ownColors && isHex(a.bg) ? a.bg.toUpperCase() : null,
@@ -1117,6 +1184,44 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               {field('TikTok', 'tiktok', { placeholder: 'https://tiktok.com/@yourchurch', inputMode: 'url' })}
               {field('Social handle', 'handle', { placeholder: '@yourchurch' }, 'Shown beside your posts and on your link page.')}
               {!a.onlineOnly && field('Livestream link', 'liveLink', { placeholder: 'https://', inputMode: 'url' }, 'Where people watch live on Sunday. It becomes the Watch Live button.')}
+            </div>
+            <div className="ch-setup__grid ch-setup__grid--2">
+              {field('Google Analytics ID', 'analyticsId', { placeholder: 'G-XXXXXXXXXX' }, 'Free from Google. Shows how many people visit your site and which pages they read.')}
+            </div>
+            {start.done && (
+              <div className="ch-setup__savenow">
+                <button type="button" onClick={() => void saveLinks()} disabled={linkNote.busy}>
+                  {linkNote.busy ? 'Saving…' : 'Save these links now'}
+                </button>
+                {linkNote.note && (
+                  <span role="status" className={linkNote.bad ? 'is-bad' : ''}>
+                    {linkNote.note}
+                  </span>
+                )}
+              </div>
+            )}
+            <h2 className="ch-setup__h2">Don’t have one yet?</h2>
+            <p className="ch-setup__lead">Each one is free and takes a few minutes. The button opens it in a new window; when you’re done, come back and paste the link above.</p>
+            <div className="ch-setup__howto">
+              {HOW_TO.map((h) => (
+                <details key={h.name} open={false}>
+                  <summary>
+                    <b>{h.name}</b>
+                    <small>{String(a[h.field] ?? '').trim() ? 'Connected' : h.why}</small>
+                  </summary>
+                  <ol>
+                    {h.steps.map((s) => (
+                      <li key={s}>{s}</li>
+                    ))}
+                  </ol>
+                  <p>
+                    <i>Looks like:</i> <code>{h.example}</code>
+                  </p>
+                  <a href={h.open} target="_blank" rel="noopener noreferrer">
+                    {h.button} ↗
+                  </a>
+                </details>
+              ))}
             </div>
             <h2 className="ch-setup__h2">When someone fills in a form</h2>
             {field('Email us at', 'notifyEmail', { placeholder: 'office@yourchurch.org', inputMode: 'email' }, 'Visit cards, prayer requests and sign-ups always land in your dashboard Inbox. Add an email here to also be told the moment one arrives.')}
