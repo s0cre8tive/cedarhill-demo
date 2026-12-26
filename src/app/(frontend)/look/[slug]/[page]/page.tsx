@@ -2,7 +2,7 @@ import React from 'react'
 import { notFound } from 'next/navigation'
 import { getHomeData } from '@/lib/site'
 import { has } from '@/lib/packageView'
-import { canSwitchPackage, viewPackage } from '@/lib/viewPackage'
+import { canSwitchPackage, viewPackage, showDemoBar } from '@/lib/viewPackage'
 import { asLook, lookBySlug } from '@/looks/looks'
 import { Summit, SUMMIT_PAGES, type SummitPage } from '@/looks/Summit'
 import { Riverbend } from '@/looks/Riverbend'
@@ -69,7 +69,7 @@ export default async function LookSubPage({ params, searchParams }: { params: Pr
   const shared = { look: lookBySlug(slug), data, on, extras, t, lang, more }
   return (
     <>
-      {canSwitchPackage() && <PackageBar pkg={pkg} look={slug} />}
+      {(await showDemoBar()) && <PackageBar pkg={pkg} look={slug} />}
       {slug === 'mosaic' ? <Mosaic {...shared} page={page as MosaicPage} item={item} /> : slug === 'renew' ? <Renew {...shared} page={page as RenewPage} item={item} /> : slug === 'anthem' ? <Anthem {...shared} page={page as BloomPage} /> : slug === 'overflow' ? <Overflow {...shared} page={page as BloomPage} /> : slug === 'bloom' ? <Bloom {...shared} page={page as BloomPage} /> : slug === 'daybreak' ? <Daybreak {...shared} page={page as DaybreakPage} spot={spot} /> : slug === 'riverbend' ? <Riverbend {...shared} page={page as SummitPage} /> : <Summit {...shared} page={page as SummitPage} />}
     </>
   )
