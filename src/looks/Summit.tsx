@@ -651,6 +651,13 @@ export function Summit({
                   )
                 })}
               </div>
+              {!church.fromSetup && (
+                <p style={{ marginTop: 36 }}>
+                  <a className="btn btn--ink" href="/beliefs">
+                    {t('Their stories and what we believe')}
+                  </a>
+                </p>
+              )}
             </div>
           </section>
         )}

@@ -1,0 +1,35 @@
+/* Our pastors and what we believe (/beliefs). Uses the same color names as the other shared pages. */
+.fp.fp .bf-sec{scroll-margin-top:110px}
+.fp.fp .bf-sec + .bf-sec{margin-top:56px;padding-top:48px;border-top:1.5px solid var(--line)}
+.fp.fp .bf-sec > .sec-h{margin:0 0 26px;font-size:clamp(26px,3vw,36px)}
+.fp.fp .bf-pastor{display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;align-items:start}
+.fp.fp .bf-pastor + .bf-pastor{margin-top:36px}
+.fp.fp .bf-face{width:150px;height:180px;border-radius:18px;overflow:hidden;background:color-mix(in srgb,var(--deep2) 14%,var(--paper));display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:800;color:var(--deep2)}
+.fp.fp .bf-face img{width:100%;height:100%;object-fit:cover;display:block}
+.fp.fp .bf-pastor h3{margin:0;font-size:24px;line-height:1.15}
+.fp.fp .bf-role{margin:6px 0 12px;font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--deep2)}
+.fp.fp .bf-pastor p:not(.bf-role){margin:0 0 12px;font-size:17px;line-height:1.65;color:var(--ink)}
+.fp.fp .bf-about{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.fp.fp .bf-about > div{border:1.5px solid var(--line);border-radius:16px;padding:22px}
+.fp.fp .bf-about h3{margin:0 0 8px;font-size:20px;line-height:1.2}
+.fp.fp .bf-about p{margin:0;font-size:15.5px;line-height:1.55;color:var(--mute)}
+.fp.fp .bf-intro{margin:0 0 28px;font-size:17px;line-height:1.65;color:var(--mute);max-width:620px}
+.fp.fp .bf-list{list-style:none;margin:0;padding:0;display:grid;gap:26px}
+.fp.fp .bf-list li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;align-items:start}
+.fp.fp .bf-n{font-size:15px;font-weight:800;color:var(--deep2);padding-top:5px;letter-spacing:.06em}
+.fp.fp .bf-list h3{margin:0 0 6px;font-size:22px;line-height:1.2}
+.fp.fp .bf-list p{margin:0;font-size:17px;line-height:1.65;color:var(--ink)}
+.fp.fp .bf-list .bf-refs{margin-top:8px;font-size:13.5px;font-weight:700;color:var(--mute)}
+.fp.fp .bf-cta{margin:40px 0 0;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.fp.fp .bf-link{font-weight:800;color:var(--deep2);text-decoration:none}
+.fp.fp .bf-jump{display:block;padding:11px 0;border-top:1px solid color-mix(in srgb,var(--on2) 26%,transparent);color:var(--on2);font-weight:700;text-decoration:none}
+.fp.fp .bf-jump:first-of-type{border-top:0}
+.fp.fp .bf-jump:hover{color:var(--acc)}
+/* Inside a design the corners follow that design's cards. */
+.sh.fp.fp .bf-sec{padding-left:0;padding-right:0}
+.sh.fp.fp .bf-sec + .bf-sec{padding-top:48px}
+@media (max-width:640px){
+  .fp.fp .bf-pastor{grid-template-columns:1fr;gap:16px}
+  .fp.fp .bf-face{width:120px;height:140px}
+  .fp.fp .bf-list li{grid-template-columns:36px minmax(0,1fr);gap:10px}
+}

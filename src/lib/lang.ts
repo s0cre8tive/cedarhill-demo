@@ -17,7 +17,7 @@ export const DEFAULT_NAMES: ChurchNames = namesOf(CHURCHES.cedar)
 /** Built-in wording first, then the sample churches' own content (lib/esContent.ts). */
 const DICT: Record<string, string> = { ...ES_CONTENT, ...ES }
 const BOOKS: Record<string, string> = {
-  Genesis: 'Génesis', Exodus: 'Éxodo', Psalm: 'Salmo', Psalms: 'Salmos', Proverbs: 'Proverbios', Ecclesiastes: 'Eclesiastés',
+  Genesis: 'Génesis', Exodus: 'Éxodo', Deuteronomy: 'Deuteronomio', '2 Timothy': '2 Timoteo', '1 Timothy': '1 Timoteo', Psalm: 'Salmo', Psalms: 'Salmos', Proverbs: 'Proverbios', Ecclesiastes: 'Eclesiastés',
   Isaiah: 'Isaías', Jeremiah: 'Jeremías', Matthew: 'Mateo', Mark: 'Marcos', Luke: 'Lucas', John: 'Juan', Acts: 'Hechos',
   Romans: 'Romanos', '1 Corinthians': '1 Corintios', '2 Corinthians': '2 Corintios', Galatians: 'Gálatas', Ephesians: 'Efesios',
   Philippians: 'Filipenses', Colossians: 'Colosenses', Hebrews: 'Hebreos', James: 'Santiago', '1 Peter': '1 Pedro',

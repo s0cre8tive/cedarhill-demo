@@ -416,6 +416,13 @@ export function Lantern({ data, on, extras: x, t, lang, custom, shared }: { look
                 )
               })}
             </div>
+            {!church.fromSetup && (
+              <p style={{ textAlign: 'center', marginTop: 36 }}>
+                <a className="btn" href="/beliefs">
+                  {t('Their stories and what we believe')}
+                </a>
+              </p>
+            )}
           </div>
         </section>
       )}
