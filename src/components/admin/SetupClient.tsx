@@ -570,7 +570,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
       </header>
 
       <div className="ch-setup__body">
-        {key === 'church' && !start.done && (
+        {key === 'church' && (
           <div className="ch-setup__start">
             <b>Already have a website? Get a head start.</b>
             <span>Type its address and we’ll fill in what we can find: your name, address, service times, phone, links and logo. You can change anything.</span>
