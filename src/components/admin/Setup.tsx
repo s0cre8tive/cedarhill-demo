@@ -97,6 +97,7 @@ export async function Setup({ initPageResult, params, searchParams }: AdminViewS
     youtube: fresh ? '' : extras.youtube || '',
     tiktok: fresh ? '' : extras.tiktok || '',
     notifyEmail: fresh ? '' : brand.notifyEmail || '',
+    analyticsId: fresh ? '' : brand.analyticsId || '',
     leaders: sampleLeaders ? [] : leaders.docs.map((l) => ({ id: l.id, name: l.name, title: l.title || '', bio: l.bio || '', photo: url(l.photo) })),
     replaceLeaders: sampleLeaders ? leaders.docs.map((l) => l.id) : [],
     ministries: sampleMinistries ? [] : ministries.docs.map((m) => ({ id: m.id, name: m.name, meets: m.meets || '', leaderName: m.leaderName || '', tagline: m.tagline || '' })),

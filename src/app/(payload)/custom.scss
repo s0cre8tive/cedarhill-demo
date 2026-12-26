@@ -2411,3 +2411,21 @@ button.ch-btn:disabled { opacity: 0.55; cursor: default; }
 .ch-setup__found button.is-quiet { background: transparent; color: #14573a; border: 1px solid #14573a; }
 .ch-setup__found button i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2); }
 .ch-setup__badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: #14573a; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; vertical-align: middle; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Setup, Links screen: save now, and how to create each page. */
+.ch-setup__savenow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0 18px; }
+.ch-setup__savenow button { min-height: 44px; padding: 0 20px; border-radius: 99px; border: 0; background: var(--ch-violet, #5b3fd9); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.ch-setup__savenow button:disabled { opacity: 0.5; }
+.ch-setup__savenow span { font-weight: 600; color: #14573a; }
+.ch-setup__savenow span.is-bad { color: #b42318; }
+.ch-setup__howto { display: grid; gap: 8px; margin: 0 0 22px; }
+.ch-setup__howto details { border: 1px solid var(--theme-elevation-150); border-radius: 14px; padding: 0 16px; background: var(--theme-elevation-0); }
+.ch-setup__howto summary { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 14px 0; cursor: pointer; list-style: none; }
+.ch-setup__howto summary::-webkit-details-marker { display: none; }
+.ch-setup__howto summary::after { content: '+'; font-weight: 800; margin-left: auto; padding-left: 12px; }
+.ch-setup__howto details[open] summary::after { content: '–'; }
+.ch-setup__howto summary small { color: var(--theme-elevation-600); text-align: right; }
+.ch-setup__howto ol { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; }
+.ch-setup__howto p { margin: 0 0 12px; color: var(--theme-elevation-650); }
+.ch-setup__howto code { font-size: 13px; word-break: break-all; }
+.ch-setup__howto a { display: inline-block; margin: 0 0 16px; padding: 10px 18px; border-radius: 99px; background: var(--ch-violet, #5b3fd9); color: #fff; font-weight: 800; text-decoration: none; }
