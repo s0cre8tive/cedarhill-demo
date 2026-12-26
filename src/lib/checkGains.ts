@@ -25,7 +25,6 @@ export const GAINS: Record<string, Gain> = {
   social: { was: 'No links to your social media', task: 'social', now: 'Your social pages are connected.' },
   analytics: { was: 'No way to see who visits', task: 'analytics', now: 'Google Analytics is connected.' },
   sitemap: { was: 'No site map for Google', built: 'A site map for Google is made for you and kept up to date.' },
-  local: { was: 'Your town was not in the page title', built: 'Your town is in the page title, for “church in …” searches.' },
   events: { was: 'No upcoming events with dates', task: 'events', now: 'Upcoming events are on the site with dates.' },
   design: { was: 'The design was holding it back', built: 'You start from a finished design, in your colors and fonts.' },
 }
