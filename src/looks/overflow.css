@@ -379,3 +379,6 @@
 .ov .vid__tx h2{font-size:20px}
 .ov .vid__x{flex:none;background:#ffffff1f;color:#fff;border:0;border-radius:6px;font:700 14px/1 var(--f);padding:13px 20px;cursor:pointer}
 @media(max-width:700px){.ov .hero__in{padding:20px 6px}.ov .slide p{padding-bottom:20px}}
+
+/* Small labels on the dark sections use the brighter pink so they can be read. */
+.ov .watch .kick,.ov .news .kick{color:var(--pink)}

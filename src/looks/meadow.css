@@ -1,6 +1,6 @@
 /* The Meadow design: a walk through a meadow. Round pebble photos, rolling hills between sections, round stones for dates.
    Everything is scoped to .mw so it never touches the other designs or the shared form pages. */
-.mw{color-scheme:light;--bg:#FAFCF5;--bg2:#E9F2DD;--card:#fff;--ink:#1F3324;--green:#2F6B3F;--green2:#24552F;--clay:#A84B08;--sun:#F9D65C;--peach:color-mix(in srgb,var(--clay) 16%,#fff);--muted:#55695A;--line:#1F332421;
+.mw{color-scheme:light;--bg:#FAFCF5;--bg2:#E9F2DD;--card:#fff;--ink:#1F3324;--green:#2F6B3F;--green2:#24552F;--clay:#A84B08;--sun:#FBDD72;--peach:color-mix(in srgb,var(--clay) 16%,#fff);--muted:#55695A;--line:#1F332421;
   --fd:"Bricolage Grotesque",system-ui,sans-serif;--fb:"Nunito Sans",system-ui,sans-serif;--r:28px}
 .mw *{box-sizing:border-box}
 .mw{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
