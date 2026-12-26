@@ -1,5 +1,5 @@
 /* Anthem: its own layout. Every rule is scoped to .an so nothing leaks into other designs. */
-.an{color-scheme:light;--k:#111;--k2:#1C1C1C;--w:#fff;--paper:#F3F1E7;--y:#FFE500;--fd:"Bebas Neue","Impact","Arial Narrow",sans-serif;--f:"Manrope",system-ui,sans-serif;--pad:clamp(16px,3.6vw,52px);--avail:calc(100svh - var(--top,130px))}
+.an{color-scheme:light;--k:#111;--k2:#1C1C1C;--w:#fff;--paper:#F3F1E7;--y:#FFE500;--fd:"Bebas Neue","Bebas Neue Fallback","Impact","Arial Narrow",sans-serif;--f:"Manrope",system-ui,sans-serif;--pad:clamp(16px,3.6vw,52px);--avail:calc(100svh - var(--top,130px))}
 .an *{box-sizing:border-box}
 .an{scroll-behavior:smooth}
 .an{margin:0;background:var(--w);color:var(--k);font:500 17px/1.6 var(--f);-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -374,3 +374,8 @@
 .an .vid__tx{padding:20px 26px 24px;display:flex;justify-content:space-between;gap:20px;align-items:center}
 .an .vid__tx h2{font-size:34px}
 .an .vid__x{flex:none;background:#fff;color:var(--k);border:0;font:800 13px/1 var(--f);text-transform:uppercase;letter-spacing:.05em;padding:14px 20px;cursor:pointer}
+
+/* While the tall headline font is still loading, an ordinary font stands in at 60% of its size, which takes
+   up about the same room. The headlines then keep their line breaks when the real font arrives, so nothing
+   on the page jumps. */
+@font-face{font-family:"Bebas Neue Fallback";src:local("Arial"),local("Roboto"),local("Helvetica Neue"),local("Liberation Sans"),local("DejaVu Sans");size-adjust:60%}
