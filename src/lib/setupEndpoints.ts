@@ -39,7 +39,7 @@ export const setupEndpoints: Endpoint[] = [
           found.logoUrl ? fetchLogo(found.logoUrl) : null,
           ...(found.people ?? []).slice(0, 4).map((p, i) => (p.photoUrl ? fetchLogo(p.photoUrl, `portrait-${i + 1}`, 500_000) : null)),
         ])
-        const people = (found.people ?? []).map((p, i) => ({ name: p.name, title: p.title, photo: portraits[i] ?? null }))
+        const people = (found.people ?? []).map((p, i) => ({ name: p.name, title: p.title, bio: p.bio ?? '', photo: portraits[i] ?? null }))
         return Response.json({ found: { ...found, people: undefined }, logo, people })
       } catch (err) {
         return Response.json({ error: err instanceof Error ? err.message : 'We could not open that website.' }, { status: 400 })

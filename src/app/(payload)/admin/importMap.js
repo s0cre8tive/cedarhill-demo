@@ -1,6 +1,7 @@
 import { AiField as AiField_835a94bfdd1b7030ed9db1a6934d7642 } from '@/components/admin/AiField'
 import { CommentPanel as CommentPanel_48a316a83b66097a21b375b008628619 } from '@/components/admin/CommentPanel'
 import { RecapActions as RecapActions_bf74cca341d4da9d5c8463741ddf44b0 } from '@/components/admin/RecapActions'
+import { BeliefRowLabel as BeliefRowLabel_7aedbc7ec783a76db60d7f665fd012f7 } from '@/components/admin/BeliefRowLabel'
 import { ServiceRowLabel as ServiceRowLabel_aea1494e32abb14c122cb1e5a420925a } from '@/components/admin/ServiceRowLabel'
 import { PackageBar as PackageBar_45e0c53ef1cca46ef4abb0b6df88adda } from '@/components/admin/PackageBar'
 import { Icon as Icon_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
@@ -25,6 +26,7 @@ export const importMap = {
   "@/components/admin/AiField#AiField": AiField_835a94bfdd1b7030ed9db1a6934d7642,
   "@/components/admin/CommentPanel#CommentPanel": CommentPanel_48a316a83b66097a21b375b008628619,
   "@/components/admin/RecapActions#RecapActions": RecapActions_bf74cca341d4da9d5c8463741ddf44b0,
+  "@/components/admin/BeliefRowLabel#BeliefRowLabel": BeliefRowLabel_7aedbc7ec783a76db60d7f665fd012f7,
   "@/components/admin/ServiceRowLabel#ServiceRowLabel": ServiceRowLabel_aea1494e32abb14c122cb1e5a420925a,
   "@/components/admin/PackageBar#PackageBar": PackageBar_45e0c53ef1cca46ef4abb0b6df88adda,
   "@/components/admin/Brand#Icon": Icon_066c562e10ad4e70ff0de1a39f9b91f6,

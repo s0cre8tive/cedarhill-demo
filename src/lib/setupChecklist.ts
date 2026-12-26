@@ -78,6 +78,15 @@ export async function setupChecklist(payload: Payload, admin = '/admin'): Promis
       action: 'Add yours',
     },
     {
+      key: 'beliefs',
+      group: 'content',
+      label: 'What you believe',
+      done: (brand.beliefs ?? []).length > 0,
+      note: (brand.beliefs ?? []).length ? `${(brand.beliefs ?? []).length} beliefs listed on your “Our pastors and what we believe” page.` : 'No statement of beliefs yet. Visitors choosing a church look for one.',
+      href: `${setup}?step=beliefs`,
+      action: 'Add it',
+    },
+    {
       key: 'ministries',
       group: 'content',
       label: 'Ministries',

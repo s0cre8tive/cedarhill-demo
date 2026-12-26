@@ -32,7 +32,9 @@ export type HeadStart = {
   headline2?: string
   about?: string
   /** Pastors and staff found on the old site. photoUrl is on the old site. */
-  people?: Array<{ name: string; title: string; photoUrl?: string }>
+  people?: Array<{ name: string; title: string; photoUrl?: string; bio?: string }>
+  /** The statement of beliefs from the old site's beliefs page, when it has one. */
+  beliefs?: { intro?: string; items: Array<{ title: string; text: string; refs: string }> }
   colors?: FoundColors
   /** What the old site has, for suggesting a design. */
   needs?: SiteNeeds
@@ -313,7 +315,9 @@ export function peopleIn(html: string, base: string): NonNullable<HeadStart['peo
     } catch {
       /* no usable photo address */
     }
-    found.push({ name, title: clean(title, 60), photoUrl })
+    // A sentence or more about them, when the page has one right under their name.
+    const about = textOf(body.slice(start, stop)).split('\n').map((l) => l.trim()).find((l) => l.length >= 80 && !l.startsWith(name + ' |'))
+    found.push({ name, title: clean(title, 60), photoUrl, bio: about ? clean(about, 1200) : undefined })
     if (found.length >= 6) break
   }
   return found
@@ -325,6 +329,46 @@ export function aboutIn(html: string): string | undefined {
   const paras = [...main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => clean(m[1].replace(/<[^>]+>/g, ' '), 600)).filter((p) => p.length >= 90 && !/cookie|copyright|all rights reserved|subscribe/i.test(p))
   const pick = paras.slice(0, 2).join('\n\n')
   return pick ? pick.slice(0, 900) : undefined
+}
+
+const REF = /\b(?:[1-3] ?)?[A-Z][a-z]+\.? \d{1,3}:\d{1,3}/
+
+/**
+ * A statement of beliefs from a beliefs page: each heading with the paragraph under it, or, on a page with
+ * no headings, each paragraph that begins "We believe". Scripture references in a closing bracket are
+ * lifted out into their own line. Needs at least three to count. Pure.
+ */
+export function beliefsIn(html: string): HeadStart['beliefs'] {
+  const main = (html.match(/<main\b[\s\S]*?<\/main>/i)?.[0] ?? html).replace(/<(script|style|noscript|svg|template|header|nav|footer|form|button)\b[\s\S]*?<\/\1>/gi, ' ')
+  const parts = [...main.matchAll(/<(h[2-6]|p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+    .map((m) => ({ head: /^h/i.test(m[1]), text: clean(m[2].replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' '), 1700) }))
+    .filter((x) => x.text.length > 1)
+  const junk = /subscribe|newsletter|stay connected|follow us|contact|copyright|cookie|learn more|read (now|more)|sign up|donate|give online/i
+  const split = (text: string) => {
+    const m = text.match(/\s*[([]([^()[\]]{4,220})[)\]]\.?\s*$/)
+    return m && REF.test(m[1]) ? { text: text.slice(0, m.index).trim(), refs: m[1].replace(/\s*[;,]\s*(?=(?:[1-3] ?)?[A-Z])/g, '; ').trim().slice(0, 200) } : { text, refs: '' }
+  }
+  const items: Array<{ title: string; text: string; refs: string }> = []
+  let intro = ''
+  let open: { title: string; body: string[] } | null = null
+  const close = () => {
+    if (open && open.body.join(' ').length >= 40 && !junk.test(open.title)) items.push({ title: open.title, ...split(open.body.join(' ').slice(0, 1500)) })
+    open = null
+  }
+  for (const x of parts) {
+    if (x.head) {
+      close()
+      if (x.text.length <= 78) open = { title: x.text.replace(/^\d+[.)]\s*/, '').replace(/[:.]$/, ''), body: [] }
+    } else if (open) open.body.push(x.text)
+    else if (!intro && !items.length && x.text.length >= 60 && x.text.length <= 600 && !junk.test(x.text)) intro = x.text
+  }
+  close()
+  let out = items
+  if (out.length < 3) {
+    out = parts.filter((x) => !x.head && /^we believe\b/i.test(x.text) && x.text.length >= 40).map((x) => ({ title: '', ...split(x.text.slice(0, 1500)) }))
+    if (intro && /^we believe\b/i.test(intro)) intro = ''
+  }
+  return out.length >= 3 ? { intro: intro || undefined, items: out.slice(0, 24) } : undefined
 }
 
 /** Reads a church's current homepage. */
@@ -344,8 +388,8 @@ export async function headStart(input: string): Promise<HeadStart> {
   // A second look, on the same site only: its About page, its staff page and its styles. Each is optional
   // and short-lived, so a slow page never holds up the setup.
   const origin = new URL(base).origin
-  const page = async (re: RegExp) => {
-    const hit = [...html.matchAll(/<a\b[^>]*href=["']([^"'#][^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi)].map((m) => ({ href: m[1], label: clean(m[2].replace(/<[^>]+>/g, ' '), 60) })).find((l) => re.test(l.label))
+  const page = async (re: RegExp, from = html) => {
+    const hit = [...from.matchAll(/<a\b[^>]*href=["']([^"'#][^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi)].map((m) => ({ href: m[1], label: clean(m[2].replace(/<[^>]+>/g, ' '), 60) })).find((l) => re.test(l.label))
     if (!hit) return ''
     try {
       const u = new URL(hit.href, base)
@@ -373,6 +417,11 @@ export async function headStart(input: string): Promise<HeadStart> {
     }),
   ])
   if (aboutHtml) out.about = aboutIn(aboutHtml)
+  // The beliefs page: linked from the home page, or from the About page, or the About page itself.
+  const BELIEFS = /belie|statement of faith|our faith|doctrin|what we teach|creed|essentials/i
+  const beliefsHtml = (await page(BELIEFS)) || (aboutHtml ? await page(BELIEFS, aboutHtml) : '')
+  const beliefs = (beliefsHtml ? beliefsIn(beliefsHtml) : undefined) ?? (aboutHtml ? beliefsIn(aboutHtml) : undefined)
+  if (beliefs) out.beliefs = beliefs
   const people = [...(staffHtml ? peopleIn(staffHtml, base) : []), ...peopleIn(html, base)]
   if (people.length) out.people = people.filter((p, i) => people.findIndex((q) => q.name === p.name) === i).slice(0, 6)
   const inline = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n') + [...html.matchAll(/\sstyle=["']([^"']+)["']/gi)].map((m) => m[1]).join(';')

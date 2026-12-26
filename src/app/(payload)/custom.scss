@@ -2203,6 +2203,8 @@ button.ch-btn:disabled { opacity: 0.55; cursor: default; }
 @media (max-width: 560px) { .ch-setup__svc { grid-template-columns: 1fr 1fr; } .ch-setup__svc input:first-child { grid-column: 1 / -1; } .ch-setup__svc button { grid-column: 1 / -1; height: 40px; } }
 .ch-setup__add { justify-self: start; padding: 0; border: 0; background: none; color: var(--ch-violet); font: inherit; font-weight: 800; cursor: pointer; }
 .ch-setup__fine { margin: 0; font-size: 13.5px; line-height: 1.5; color: #5d5876; }
+.ch-setup__note { margin: 0; padding: 12px 16px; border-radius: 12px; background: #fff7e0; border: 1px solid #f0d58a; font-size: 14.5px; line-height: 1.5; color: #4a3b06; }
+.ch-setup__belief { display: grid; gap: 12px; padding: 18px; border: 1px solid #e3e0ee; border-radius: 14px; background: #fff; }
 .ch-setup__error { margin: 16px 0 0; padding: 12px 16px; border-radius: 12px; background: #fff1ec; color: #9a2c06; font-weight: 700; }
 .ch-setup__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; > .ch-setup__row { align-items: center; justify-content: flex-end; margin-left: auto; } }
 .ch-setup__skip { font-weight: 700; color: #5d5876; }

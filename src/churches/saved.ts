@@ -31,6 +31,8 @@ export type SavedBrand = {
   lede?: string | null
   aboutTitle?: string | null
   about?: string | null
+  beliefsIntro?: string | null
+  beliefs?: Array<{ title?: string | null; text?: string | null; refs?: string | null }> | null
   logo?: unknown
   logoDark?: unknown
   mark?: unknown
@@ -114,6 +116,10 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
     onlineOnly: Boolean(b.onlineOnly),
     band: b.movingBand !== false,
     fromSetup: true,
+    beliefs: (() => {
+      const items = (b.beliefs ?? []).map((x) => ({ title: x.title?.trim() || '', text: x.text?.trim() || '', refs: (x.refs ?? '').split(/\s*;\s*/).map((r) => r.trim()).filter(Boolean) })).filter((x) => x.text)
+      return items.length ? { intro: b.beliefsIntro?.trim() || '', items } : undefined
+    })(),
     published: Boolean(b.published),
     site: main || accent || bg || ink || deep || head || body ? { main, accent, bg, ink, dark: deep, head, body } : undefined,
   }

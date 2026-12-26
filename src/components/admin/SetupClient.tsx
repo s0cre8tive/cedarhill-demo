@@ -1,5 +1,6 @@
 'use client'
 
+import { BELIEFS_INTRO, SAMPLE_BELIEFS } from '../../churches/beliefs'
 import React, { useEffect, useMemo, useState } from 'react'
 import type { FoundColors } from '../../lib/siteColors'
 import { suggestLook, type CheckNeeds, type SiteNeeds } from '../../lib/suggestLook'
@@ -11,7 +12,8 @@ import type { ChecklistItem } from '../../lib/setupChecklist'
 type Id = string | number
 type Service = { name: string; day: string; time: string }
 type LookCard = { slug: string; name: string; tier: string; blurb: string; bg: string; main: string; accent: string; sample: string; shot: string }
-type LeaderRow = { id?: Id; name: string; title: string; bio: string; photo: string; file?: File | null }
+type LeaderRow = { id?: Id; name: string; title: string; bio: string; story?: string; photo: string; file?: File | null }
+type BeliefRow = { title: string; text: string; refs: string }
 type MinistryRow = { id?: Id; name: string; meets: string; leaderName: string; tagline: string; photo?: string; file?: File | null }
 type Spot = 'hero' | 'gallery' | 'visit'
 type Pick = { file: File; alt: string; url: string }
@@ -59,6 +61,8 @@ export type SetupStart = {
   notifyEmail: string
   analyticsId: string
   leaders: LeaderRow[]
+  beliefsIntro: string
+  beliefs: BeliefRow[]
   /** Sample pastors to remove when the church adds its own. */
   replaceLeaders: Id[]
   ministries: MinistryRow[]
@@ -83,6 +87,7 @@ const ALL_STEPS = [
   { key: 'where', tab: 'Where and when', title: 'Where and when you meet' },
   { key: 'words', tab: 'Homepage words', title: 'Words for your homepage' },
   { key: 'pastors', tab: 'Pastors', title: 'Who leads your church' },
+  { key: 'beliefs', tab: 'Beliefs', title: 'What your church believes' },
   { key: 'ministries', tab: 'Ministries', title: 'Your ministries' },
   { key: 'photos', tab: 'Photos', title: 'Add your photos' },
   { key: 'connect', tab: 'Links', title: 'Stay connected' },
@@ -223,6 +228,11 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const [ownColors, setOwnColors] = useState(Boolean(start.main || start.accent || start.bg || start.ink || start.dark))
   const [ownDash, setOwnDash] = useState(Boolean(start.dashMain || start.dashAccent || start.dashFontHead || start.dashFontBody))
   const [leaders, setLeaders] = useState<LeaderRow[]>(start.leaders.length ? start.leaders : [blankLeader()])
+  const [beliefs, setBeliefs] = useState<BeliefRow[]>(start.beliefs)
+  const [beliefsIntro, setBeliefsIntro] = useState(start.beliefsIntro)
+  /** Where the statement on screen came from, so the screen can say so. */
+  const [beliefsFrom, setBeliefsFrom] = useState<'' | 'site' | 'starter'>('')
+  const setBelief = (i: number, patch: Partial<BeliefRow>) => setBeliefs((p) => p.map((b, j) => (j === i ? { ...b, ...patch } : b)))
   const [ministries, setMinistries] = useState<MinistryRow[]>(start.ministries)
   const [picks, setPicks] = useState<Record<Spot, Pick[]>>({ hero: [], gallery: [], visit: [] })
   const [invite, setInvite] = useState({ name: '', email: '', role: 'editor' })
@@ -270,9 +280,9 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
     setHs({ busy: true, note: 'Reading your website…' })
     try {
       const j = (await send('/api/setup-headstart', 'POST', { url: oldSite.trim() })) as {
-        found: Record<string, unknown> & { services?: Service[]; url?: string; colors?: FoundColors; needs?: SiteNeeds }
+        found: Record<string, unknown> & { services?: Service[]; url?: string; colors?: FoundColors; needs?: SiteNeeds; beliefs?: { intro?: string; items: BeliefRow[] } }
         logo: { dataUrl: string; name: string } | null
-        people?: Array<{ name: string; title: string; photo: { dataUrl: string; name: string } | null }>
+        people?: Array<{ name: string; title: string; bio?: string; photo: { dataUrl: string; name: string } | null }>
       }
       const f = j.found
       const got: string[] = []
@@ -300,10 +310,20 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         const rows: LeaderRow[] = []
         for (const person of j.people) {
           const file = person.photo ? await fileFrom(person.photo).catch(() => null) : null
-          rows.push({ name: person.name, title: person.title, bio: '', photo: file ? URL.createObjectURL(file) : '', file })
+          // A short write-up goes in the short bio; a long one becomes the longer story, with its opening as the short bio.
+          const about = (person.bio ?? '').trim()
+          const opening = about.length > 320 ? (about.match(/^(.{60,300}?[.!?])\s/)?.[1] ?? '') : about
+          rows.push({ name: person.name, title: person.title, bio: opening, story: about.length > 320 ? about : '', photo: file ? URL.createObjectURL(file) : '', file })
         }
         setLeaders(rows)
         got.push(`${rows.length} ${rows.length === 1 ? 'person' : 'people'} on your team`)
+      }
+      // Their statement of beliefs, when the old site has one and none has been typed here yet.
+      if (f.beliefs?.items?.length && !beliefs.some((b) => b.text.trim())) {
+        setBeliefs(f.beliefs.items.map((b) => ({ title: b.title || '', text: b.text || '', refs: b.refs || '' })))
+        if (f.beliefs.intro && !beliefsIntro.trim()) setBeliefsIntro(f.beliefs.intro)
+        setBeliefsFrom('site')
+        got.push(`statement of beliefs (${f.beliefs.items.length} points)`)
       }
       if (f.colors) {
         setOldColors(f.colors)
@@ -363,6 +383,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
     if (k === 'where' && a.services.some((s) => s.name.trim() && !s.time.trim())) return 'Add a time for each service, or remove the empty one.'
     if (k === 'where' && !link(a.givingLink)) return 'The giving link should start with https://'
     if (k === 'pastors' && leaders.some((l) => !l.name.trim() && (l.title.trim() || l.bio.trim() || l.file))) return 'Add a name for each person, or remove the empty one.'
+    if (k === 'beliefs' && beliefs.some((b) => !b.text.trim() && (b.title.trim() || b.refs.trim()))) return 'Write a sentence or two for each belief, or remove the empty one.'
     if (k === 'ministries' && ministries.some((m) => !m.name.trim())) return 'Give each ministry a name, or remove the empty one.'
     if (k === 'connect' && !email(a.notifyEmail)) return 'That email address does not look right.'
     if (k === 'connect' && a.analyticsId.trim() && !/^G-[A-Z0-9]{6,14}$/i.test(a.analyticsId.trim())) return 'A Google Analytics ID starts with G- followed by letters and numbers, like G-AB12CD34EF.'
@@ -435,6 +456,8 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         dashFontHead: (ownDash && a.dashFontHead) || null,
         dashFontBody: (ownDash && a.dashFontBody) || null,
         onlineOnly: a.onlineOnly,
+        beliefsIntro: beliefsIntro.trim(),
+        beliefs: beliefs.filter((b) => b.text.trim()).map((b) => ({ title: b.title.trim(), text: b.text.trim(), refs: b.refs.trim() })),
       }
       // A file that won't upload shouldn't lose the rest of the answers: finish without it and say so.
       setProgress('Saving your logo…')
@@ -467,7 +490,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         const keep = new Set(people.map((l) => l.id).filter(Boolean))
         for (const id of [...a.replaceLeaders, ...start.leaders.map((l) => l.id!).filter((id) => !keep.has(id))]) await send(`/api/leaders/${id}`, 'DELETE').catch(() => null)
         for (const [i, l] of people.entries()) {
-          const data: Record<string, unknown> = { name: l.name.trim(), title: l.title.trim(), bio: l.bio.trim(), order: i + 1 }
+          const data: Record<string, unknown> = { name: l.name.trim(), title: l.title.trim(), bio: l.bio.trim(), story: (l.story ?? '').trim(), order: i + 1 }
           if (l.file) {
             try {
               data.photo = await upload(l.file, `Portrait of ${l.name.trim()}`, 'library', 'photo')
@@ -1020,6 +1043,10 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                       <textarea rows={3} value={l.bio} onChange={(e) => setLeader(i, { bio: e.target.value })} />
                     </label>
                     {a.canAI && <Writer kind="bio" about={[l.name.trim(), l.title.trim(), church].filter(Boolean).join(', ')} getText={() => l.bio} onUse={(t) => setLeader(i, { bio: t })} />}
+                    <label className="ch-setup__field">
+                      <span>Longer story (optional)</span>
+                      <textarea rows={5} value={l.story ?? ''} placeholder="Where they come from, their family, how they came to your church. Leave a blank line between paragraphs." onChange={(e) => setLeader(i, { story: e.target.value })} />
+                    </label>
                     {leaders.length > 1 && (
                       <button type="button" className="ch-setup__add ch-setup__add--quiet" onClick={() => setLeaders((p) => p.filter((_, j) => j !== i))}>
                         Remove {l.name.trim() || 'this person'}
@@ -1034,7 +1061,68 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                 + Add another person
               </button>
             )}
-            <p className="ch-setup__fine">No portrait? Their initials show in a circle until you add one.</p>
+            <p className="ch-setup__fine">No portrait? Their initials show in a circle until you add one. The short bio shows on your homepage. The longer story shows on your “Our pastors and what we believe” page, which visitors open from a button under your pastors.</p>
+          </>
+        )}
+
+        {key === 'beliefs' && (
+          <>
+            <p className="ch-setup__lead">
+              People deciding whether to visit look for this page, and so do people choosing a church home. List what your church believes and teaches, one belief at a time. It appears on your “Our pastors and what we believe” page, under your pastors’ stories.
+            </p>
+            {beliefsFrom === 'site' && <p className="ch-setup__note">We found this statement on your current website. Read each one and fix anything that did not come across cleanly. Nothing is saved until you finish.</p>}
+            {beliefsFrom === 'starter' && <p className="ch-setup__note">This is a common starting statement, not yours yet. Read every line with your pastor and change, remove or add to it so it says what your church teaches.</p>}
+            {!beliefs.length && (
+              <div className="ch-setup__grid ch-setup__grid--2">
+                <button type="button" className="ch-setup__add" onClick={() => setBeliefs([{ title: '', text: '', refs: '' }])}>
+                  + Write our own
+                </button>
+                <button
+                  type="button"
+                  className="ch-setup__add"
+                  onClick={() => {
+                    setBeliefs(SAMPLE_BELIEFS.map((b) => ({ title: b.title, text: b.text, refs: b.refs.join('; ') })))
+                    if (!beliefsIntro.trim()) setBeliefsIntro(BELIEFS_INTRO)
+                    setBeliefsFrom('starter')
+                  }}
+                >
+                  Start from a common statement and edit it
+                </button>
+              </div>
+            )}
+            {beliefs.length > 0 && (
+              <label className="ch-setup__field">
+                <span>A sentence or two before the list (optional)</span>
+                <textarea rows={2} value={beliefsIntro} placeholder="These are the beliefs at the center of our church." onChange={(e) => setBeliefsIntro(e.target.value)} />
+              </label>
+            )}
+            {beliefs.map((b, i) => (
+              <div key={i} className="ch-setup__belief">
+                <div className="ch-setup__grid ch-setup__grid--2">
+                  <label className="ch-setup__field">
+                    <span>Belief {i + 1}: heading</span>
+                    <input type="text" maxLength={80} value={b.title} placeholder="The Bible" onChange={(e) => setBelief(i, { title: e.target.value })} />
+                  </label>
+                  <label className="ch-setup__field">
+                    <span>Scripture references (optional)</span>
+                    <input type="text" maxLength={200} value={b.refs} placeholder="2 Timothy 3:16–17; Psalm 119:105" onChange={(e) => setBelief(i, { refs: e.target.value })} />
+                  </label>
+                </div>
+                <label className="ch-setup__field">
+                  <span>What you believe about it</span>
+                  <textarea rows={3} maxLength={1600} value={b.text} onChange={(e) => setBelief(i, { text: e.target.value })} />
+                </label>
+                <button type="button" className="ch-setup__add ch-setup__add--quiet" onClick={() => setBeliefs((p) => p.filter((_, j) => j !== i))}>
+                  Remove {b.title.trim() || 'this belief'}
+                </button>
+              </div>
+            ))}
+            {beliefs.length > 0 && beliefs.length < 24 && (
+              <button type="button" className="ch-setup__add" onClick={() => setBeliefs((p) => [...p, { title: '', text: '', refs: '' }])}>
+                + Add another belief
+              </button>
+            )}
+            <p className="ch-setup__fine">Not ready? Skip this for now. Your site simply leaves the statement out until you add it, here or in Brand &amp; Church Details.</p>
           </>
         )}
 

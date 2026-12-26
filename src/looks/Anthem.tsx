@@ -1,3 +1,4 @@
+import { beliefsButton } from '../churches/beliefs'
 import React from 'react'
 import type { HeaderMedia, HomeData, Photo } from '@/lib/site'
 import type { Look as LookDef } from './looks'
@@ -1087,6 +1088,13 @@ export function Anthem({
                   )
                 })}
               </div>
+              {beliefsButton(church, leaders) && (
+                <p className="bf-more" style={{ margin: 0, paddingTop: 44, textAlign: 'center' }}>
+                  <a className="btn btn--dark" href="/beliefs">
+                    {t(beliefsButton(church, leaders)!)}
+                  </a>
+                </p>
+              )}
             </div>
           </section>
         )}

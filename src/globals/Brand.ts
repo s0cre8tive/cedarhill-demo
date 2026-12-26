@@ -120,6 +120,27 @@ export const Brand: GlobalConfig = {
         { name: 'about', label: 'About your church', type: 'textarea', admin: { components: aiHelp('about', 'about'), description: 'One or two short paragraphs. Leave a blank line between them.', rows: 6 } },
       ],
     },
+    {
+      type: 'collapsible',
+      label: 'What we believe',
+      admin: { description: 'Your statement of beliefs. It shows on the “Our pastors and what we believe” page, which visitors reach from the button under your pastors. Leave it empty and the page shows your pastors only.' },
+      fields: [
+        { name: 'beliefsIntro', label: 'A sentence or two before the list (optional)', type: 'textarea', admin: { rows: 3, placeholder: 'These are the beliefs at the center of our church.' } },
+        {
+          name: 'beliefs',
+          label: 'Beliefs',
+          labels: { singular: 'Belief', plural: 'Beliefs' },
+          type: 'array',
+          maxRows: 24,
+          admin: { initCollapsed: true, components: { RowLabel: '@/components/admin/BeliefRowLabel#BeliefRowLabel' } },
+          fields: [
+            { name: 'title', label: 'Heading', type: 'text', maxLength: 80, admin: { placeholder: 'The Bible' } },
+            { name: 'text', label: 'What you believe about it', type: 'textarea', required: true, maxLength: 1600, admin: { rows: 4 } },
+            { name: 'refs', label: 'Scripture references (optional)', type: 'text', maxLength: 200, admin: { placeholder: '2 Timothy 3:16–17; Psalm 119:105', description: 'Separate them with a semicolon.' } },
+          ],
+        },
+      ],
+    },
     { name: 'handle', label: 'Social handle (optional)', type: 'text', admin: { placeholder: '@gracecommunity' } },
     {
       type: 'collapsible',

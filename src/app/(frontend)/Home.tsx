@@ -1,5 +1,6 @@
 'use client'
 
+import { beliefsButton } from '@/churches/beliefs'
 import React, { useEffect, useRef, useState } from 'react'
 import { useLang, useT } from '@/lib/LangClient'
 import { ConnectPopup } from './ConnectPopup'
@@ -498,6 +499,13 @@ export default function Home({ data, on = ALL_ON, custom, social }: { data: Home
                 </article>
               ))}
             </div>
+            {beliefsButton(church, leaders) && (
+              <p className="bf-more" style={{ margin: 0, paddingTop: 44, textAlign: 'center' }}>
+                <a className="btn btn--violet" href="/beliefs">
+                  {t(beliefsButton(church, leaders)!)}
+                </a>
+              </p>
+            )}
           </div>
         </section>
       )}
