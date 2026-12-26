@@ -186,11 +186,13 @@ export const STARTER_INFO = {
   liveLink: '',
 }
 
+/** Sample banners the demo has shipped with. A dated one goes stale, so it is swapped for the current sample wherever it is still saved. */
+export const OLD_SAMPLE_ANNOUNCEMENTS = ['Fall Festival is Saturday, Nov 14 · free food, games and a bounce house for the kids.']
 export const STARTER_ANNOUNCEMENT = {
   show: true,
-  message: 'Fall Festival is Saturday, Nov 14 · free food, games and a bounce house for the kids.',
-  linkText: 'Details',
-  linkUrl: '/#happening',
+  message: 'New here? We’d love to meet you this Sunday.',
+  linkText: 'Plan a visit',
+  linkUrl: '/visit',
 }
 
 const isEmpty = async (payload: Payload, collection: 'events' | 'ministries' | 'leaders' | 'sermons') =>

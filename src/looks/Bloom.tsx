@@ -584,11 +584,20 @@ export function Bloom({
       </main>
     )
   } else if (page === 'give') {
-    const giveLink = (cls: string, label: string) => (
-      <a className={cls} href={give} target="_blank" rel="noopener">
-        {label}
-      </a>
-    )
+    // A sample church gives through the demo's own sample page, so its button is a small form that stays on
+    // the site. A real church's button opens its giving provider in a new window.
+    const giveLink = (cls: string, label: string) =>
+      give.startsWith('/') ? (
+        <form action={give} method="get" style={{ display: 'inline' }}>
+          <button className={cls} type="submit" style={{ font: 'inherit', cursor: 'pointer' }}>
+            {label}
+          </button>
+        </form>
+      ) : (
+        <a className={cls} href={give} target="_blank" rel="noopener">
+          {label}
+        </a>
+      )
     const ways: Array<{ key: string; title: string; text: React.ReactNode; action?: React.ReactNode }> = [
       ...(give
         ? [

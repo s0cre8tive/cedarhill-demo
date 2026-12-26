@@ -160,7 +160,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     ],
     headline: ['Deep roots.', 'Open doors.'],
     lede: 'A church family in Maple Grove for people who are curious, tired, hopeful or all three.',
-    about: { title: 'A church you can grow up in.', paragraphs: ['Cedars grow slowly and live for centuries. We think faith works the same way: rooted in Scripture, held together by people who show up for each other, and strong enough to give shade to the whole neighborhood.', 'Sundays are a little loud, the coffee is good, and the kids’ rooms are checked in and safe. You don’t need to know anything to belong here.'] },
+    about: { title: 'A church you can grow up in.', paragraphs: ['Cedars grow slowly and live for centuries. We think faith works the same way: rooted in Scripture, held together by people who show up for each other, and strong enough to give shade to the whole neighborhood. Last spring we baptized nineteen people in one morning, and their stories are why we do this.', 'Sundays are a little loud, the coffee is good, and the kids’ rooms are checked in and safe. You don’t need to know anything to belong here.'] },
     pastors: [
       { name: 'Pastors Jacob & Renee Walker', title: 'Lead Pastors', bio: 'Jacob and Renee have led Cedar Hill together for twelve years. They love a full fellowship hall, a long walk after Sunday dinner, and a sermon that sends people out ready to serve their neighbors.' },
     ],
@@ -217,7 +217,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     services: [{ name: 'Sunday Worship', day: 'Sunday', time: '10:00 AM' }, midweek, { name: 'Fairbrook Serve Days', day: 'Saturday', time: '9–11 AM' }],
     headline: ['Come grow', 'with us.'],
     lede: 'New Meadow is a young church full of strollers, grandparents and first-timers. Wear what you’re wearing. Bring the kids.',
-    about: { title: 'Room to breathe. Room to grow.', paragraphs: ['We started in a living room in 2019 and now fill a school gym every Sunday. We keep things simple: sing, open the Bible, pray for each other and eat together often.', 'Kids are loved here, noise is fine, and nobody will ask you to stand up and introduce yourself.'] },
+    about: { title: 'Room to breathe. Room to grow.', paragraphs: ['We started in a living room in 2019 and now fill a school gym every Sunday. We keep things simple: sing, open the Bible, pray for each other and eat together often. This year we baptized eleven neighbors in the creek behind the school, and their stories are why we do this.', 'Kids are loved here, noise is fine, and nobody will ask you to stand up and introduce yourself.'] },
     pastors: [
       { name: 'Pastor Jordan Ellis', title: 'Lead Pastor', bio: 'Jordan and his wife, Amara, planted New Meadow with eleven friends. He coaches rec soccer on Saturdays.', photo: { src: '/churches/meadow/face-jordan.jpg', alt: 'Pastor Jordan Ellis', at: '50% 30%' } },
       { name: 'Amara Ellis', title: 'Family Ministries', bio: 'Amara leads Meadow Kids and makes sure every volunteer is trained and background-checked.', photo: { src: '/churches/meadow/face-amara.jpg', alt: 'Amara Ellis', at: '50% 30%' } },
@@ -260,7 +260,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     services: [{ name: 'Worship and Hearth Kids', day: 'Sunday', time: '10:00 AM', note: 'Most of us stay for lunch' }, { name: 'Supper, Groups and Prayer', day: 'Wednesday', time: '7:00 PM', note: 'Supper is on us' }, { name: 'Saturday Table', day: 'Saturday', time: '9–11 AM', note: 'Come to receive or to serve' }],
     headline: ['Pull up a chair.', 'You’re family here.'],
     lede: 'Hearthside is a church that feels like a kitchen table: Scripture opened, prayers said out loud, and always one more seat.',
-    about: { title: 'A warm place to land.', paragraphs: ['We are about two hundred people who know each other’s names. Sundays are simple: we sing, we open the Bible, we pray for whoever needs it, and most of us stay for lunch.', 'If church is new to you, or it has been a while, come as you are. Nobody is put on the spot, and the coffee is already on.'] },
+    about: { title: 'A warm place to land.', paragraphs: ['We are about two hundred people who know each other’s names. Sundays are simple: we sing, we open the Bible, we pray for whoever needs it, and most of us stay for lunch. Around these tables, people tell their stories, and last Easter we baptized eight of them.', 'If church is new to you, or it has been a while, come as you are. Nobody is put on the spot, and the coffee is already on.'] },
     pastors: [
       { name: 'Pastor Ben Calloway', title: 'Lead Pastor', bio: 'Ben has pastored Hearthside for eight years. He preaches most Sundays and smokes the brisket for the fall picnic.', photo: { src: '/churches/hearth/face-ben.jpg', alt: 'Pastor Ben Calloway smiling in the sanctuary', at: '50% 20%' } },
       { name: 'Pastor Denise Calloway', title: 'Care & Prayer', bio: 'Denise leads the prayer team and visits every new family in their first month.', photo: { src: '/churches/hearth/face-denise.jpg', alt: 'Pastor Denise Calloway smiling in the lobby', at: '50% 20%' } },
@@ -599,7 +599,7 @@ export const CHURCHES: Record<ChurchSlug, Church> = {
     services: [{ name: 'Sunday Worship', day: 'Sunday', time: '9:00 & 11:30 AM' }, midweek],
     headline: ['Renewed people.', 'Renewed city.'],
     lede: 'When Jesus changes a person, that person changes their block. One church, three locations and online.',
-    about: { title: 'Vision and outreach', paragraphs: ['Renew City started in a hotel ballroom in 2011 with forty people and one conviction: when Jesus changes a person, that person changes their block. Today we meet in three locations and online.', 'Fifteen years later the conviction has not changed. We measure a good year by changed lives and changed streets.'] },
+    about: { title: 'Vision and outreach', paragraphs: ['Renew City started in a hotel ballroom in 2011 with forty people and one conviction: when Jesus changes a person, that person changes their block. Today we meet in three locations and online. Last year we baptized more than two hundred people across our campuses, and their stories are why we do this.', 'Fifteen years later the conviction has not changed. We measure a good year by changed lives and changed streets.'] },
     pastors: [
       { name: 'Dr. Marcus Whitfield', title: 'Lead Pastor', bio: 'Dr. Whitfield founded Renew City with his mother, Camille. He teaches at all three campuses and writes the weekly study guide.', photo: { src: '/churches/renew/face-marcus.jpg', alt: 'Dr. Marcus Whitfield smiling in the lobby', at: '50% 25%' } },
       { name: 'Pastor Camille Whitfield', title: 'Co-Pastor', bio: 'Camille is Dr. Whitfield’s mother. She leads HER Circle and the care ministry, and preaches several weekends a year.', photo: { src: '/churches/renew/face-camille.jpg', alt: 'Pastor Camille Whitfield smiling in the sanctuary', at: '50% 25%' } },

@@ -1,7 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Media } from '@/payload-types'
-import { SAMPLE, STARTER_ANNOUNCEMENT, STOCK, stockUrl, type StockKey } from './starter'
+import { OLD_SAMPLE_ANNOUNCEMENTS, SAMPLE, STARTER_ANNOUNCEMENT, STOCK, stockUrl, type StockKey } from './starter'
 import type { Where } from 'payload'
 import { ownOnly } from '../collections/sample'
 import { SAMPLE_EXTRAS } from './starterExtras'
@@ -131,11 +131,14 @@ async function siteInfoRaw(): Promise<{ info: SiteInfo; announcement: Announceme
   const expired = an.hideAfter
     ? new Date(an.hideAfter).setHours(23, 59, 59, 999) < Date.now()
     : false
+  const isSample = an.message === STARTER_ANNOUNCEMENT.message || OLD_SAMPLE_ANNOUNCEMENTS.includes(an.message ?? '')
   const announcement: Announcement =
     // A church's own site never shows the sample banner.
-    an.show && an.message && !expired && !(church.fromSetup && an.message === STARTER_ANNOUNCEMENT.message)
-      ? { message: an.message, linkText: an.linkText, linkUrl: an.linkUrl }
-      : null
+    !an.show || !an.message || expired || (church.fromSetup && isSample)
+      ? null
+      : isSample
+        ? { message: STARTER_ANNOUNCEMENT.message, linkText: STARTER_ANNOUNCEMENT.linkText, linkUrl: STARTER_ANNOUNCEMENT.linkUrl }
+        : { message: an.message, linkText: an.linkText, linkUrl: an.linkUrl }
 
   return { info, announcement }
 }
