@@ -46,190 +46,212 @@
 @media (max-width:640px){.sh-head__in{padding:0 16px}.sh-lede{font-size:17px}}
 
 /* Lantern */
-.ln .sh.fp{--ink:#14213D;--deep:#1E2E52;--deep2:#8F5D00;--paper:#F8F5EE;--card:#fff;--acc:#F2B84B;--mute:#4F5A72;--line:#14213D24;--on2:color-mix(in srgb,#F8F5EE 82%,#14213D);font-family:var(--fb);background:#F8F5EE;color:#14213D}
+/* The design's own colors under other names, so a church's own colors reach these pages too. */
+.ln{--s-ink:var(--ink,#14213d);--s-navy2:var(--navy2,#1e2e52);--s-amber:var(--amber,#8f5d00);--s-paper:var(--paper,#f8f5ee);--s-glow:var(--glow,#f2b84b);--s-muted:var(--muted,#4f5a72)}
+.ln .sh.fp{--ink:var(--s-ink);--deep:var(--s-navy2);--deep2:var(--s-amber);--paper:var(--s-paper);--card:#fff;--acc:var(--s-glow);--mute:var(--s-muted);--line:color-mix(in srgb,var(--s-ink) 14%,transparent);--on2:color-mix(in srgb,var(--s-paper) 82%,var(--s-ink));font-family:var(--fb);background:var(--s-paper);color:var(--s-ink)}
 .ln .sh.fp.fp :is(.h1,.info h3,.trow span,.sec-h,.done h2,.su-head h2,.sv-day h2,.wt-now h2,.wt h3,.wt-at){font-family:var(--wide);font-weight:900;font-style:normal;text-transform:uppercase;letter-spacing:.02em;}
 .ln .sh.fp.fp .card{border-radius:14px}
 .ln .sh.fp.fp :is(.info,.opt){border-radius:14px}
 .ln .sh.fp.fp .inp{border-radius:8px}
 .ln .sh.fp.fp .btn{border-radius:999px;font-family:var(--fb);text-transform:uppercase;letter-spacing:.06em;font-size:14.5px;font-weight:800;}
-.ln .sh.fp.fp .btn-ink{background:#8F5D00;color:#fff}
-.ln .sh.fp.fp .btn-ink:hover{background:#14213D;color:#fff}
+.ln .sh.fp.fp .btn-ink{background:var(--s-amber);color:#fff}
+.ln .sh.fp.fp .btn-ink:hover{background:var(--s-ink);color:#fff}
 .ln .sh.fp.fp .chip span{border-radius:999px}
-.ln .sh-head{background:#14213D;color:#F8F5EE;text-align:center;border-radius:0 0 50% 50%/0 0 64px 64px;padding-bottom:clamp(64px,8vw,104px)}
-.ln .sh-kick{font-family:var(--script);font-weight:400;font-size:clamp(28px,3.4vw,40px);letter-spacing:0;text-transform:none;color:#F2B84B;margin-bottom:6px}
+.ln .sh-head{background:var(--s-ink);color:var(--s-paper);text-align:center;border-radius:0 0 50% 50%/0 0 64px 64px;padding-bottom:clamp(64px,8vw,104px)}
+.ln .sh-kick{font-family:var(--script);font-weight:400;font-size:clamp(28px,3.4vw,40px);letter-spacing:0;text-transform:none;color:var(--s-glow);margin-bottom:6px}
 .ln .sh-title{font:900 clamp(36px,5.4vw,72px)/1.02 var(--wide);text-transform:uppercase;letter-spacing:.02em}
-.ln .sh-title em{color:#F2B84B}
+.ln .sh-title em{color:var(--s-glow)}
 .ln .sh-lede{color:#D5DCE8;margin-left:auto;margin-right:auto}
 .ln .sh.fp.fp .sec-h{font-size:22px}.ln .sh.fp.fp .info h3{font-size:20px}
 
 /* Meadow */
-.mw .sh.fp{--ink:#1F3324;--deep:#24552F;--deep2:#2F6B3F;--paper:#FAFCF5;--card:#fff;--acc:#F9D65C;--mute:#55695A;--line:#1F332421;--on2:color-mix(in srgb,#FAFCF5 82%,#1F3324);font-family:var(--fb);background:#FAFCF5;color:#1F3324}
+/* The design's own colors under other names, so a church's own colors reach these pages too. */
+.mw{--s-ink:var(--ink,#1f3324);--s-green2:var(--green2,#24552f);--s-green:var(--green,#2f6b3f);--s-bg:var(--bg,#fafcf5);--s-sun:var(--sun,#f9d65c);--s-muted:var(--muted,#55695a);--s-bg2:var(--bg2,#e9f2dd);--s-clay:var(--clay,#a84b08)}
+.mw .sh.fp{--ink:var(--s-ink);--deep:var(--s-green2);--deep2:var(--s-green);--paper:var(--s-bg);--card:#fff;--acc:var(--s-sun);--mute:var(--s-muted);--line:color-mix(in srgb,var(--s-ink) 13%,transparent);--on2:color-mix(in srgb,var(--s-bg) 82%,var(--s-ink));font-family:var(--fb);background:var(--s-bg);color:var(--s-ink)}
 .mw .sh.fp.fp :is(.h1,.info h3,.trow span,.sec-h,.done h2,.su-head h2,.sv-day h2,.wt-now h2,.wt h3,.wt-at){font-family:var(--fd);font-weight:700;font-style:normal;text-transform:none;letter-spacing:-.02em;}
 .mw .sh.fp.fp .card{border-radius:28px}
 .mw .sh.fp.fp :is(.info,.opt){border-radius:24px}
 .mw .sh.fp.fp .inp{border-radius:14px}
 .mw .sh.fp.fp .btn{border-radius:999px;font-family:var(--fb);font-weight:800;}
-.mw .sh.fp.fp .btn-ink{background:#2F6B3F;color:#fff}
-.mw .sh.fp.fp .btn-ink:hover{background:#24552F;color:#fff}
+.mw .sh.fp.fp .btn-ink{background:var(--btn,var(--s-green));color:var(--on-btn,#fff)}
+.mw .sh.fp.fp .btn-ink:hover{background:var(--s-green2);color:#fff}
 .mw .sh.fp.fp .chip span{border-radius:999px}
-.mw .sh-head{background:#E9F2DD;color:#1F3324;text-align:center;border-radius:0 0 50% 50%/0 0 72px 72px;padding-top:clamp(120px,12vw,150px);padding-bottom:clamp(64px,8vw,104px)}
-.mw .sh-kick{color:#A84B08}
+.mw .sh-head{background:var(--s-bg2);color:var(--s-ink);text-align:center;border-radius:0 0 50% 50%/0 0 72px 72px;padding-top:clamp(120px,12vw,150px);padding-bottom:clamp(64px,8vw,104px)}
+.mw .sh-kick{color:var(--s-clay)}
 .mw .sh-title{font:700 clamp(40px,6vw,80px)/1.02 var(--fd);letter-spacing:-.03em}
-.mw .sh-title em{background:linear-gradient(transparent 62%,#F9D65C 62%)}
-.mw .sh-lede{color:#55695A;margin-left:auto;margin-right:auto}
+.mw .sh-title em{background:linear-gradient(transparent 62%,var(--s-sun) 62%)}
+.mw .sh-lede{color:var(--s-muted);margin-left:auto;margin-right:auto}
 
 
 /* Hearth */
-.he .sh.fp{--ink:#2B1D16;--deep:#3A2A21;--deep2:#A9471F;--paper:#FBF3E8;--card:#FFFCF8;--acc:#C98A5E;--mute:#6B5A50;--line:#2B1D1626;--on2:color-mix(in srgb,#FBF3E8 82%,#2B1D16);font-family:var(--f);background:#FBF3E8;color:#2B1D16}
+/* The design's own colors under other names, so a church's own colors reach these pages too. */
+.he{--s-ink:var(--ink,#2b1d16);--s-ink2:var(--ink2,#3a2a21);--s-clay:var(--clay,#a9471f);--s-cream:var(--cream,#fbf3e8);--s-white:var(--white,#fffcf8);--s-tan:var(--tan,#c98a5e);--s-mu:var(--mu,#6b5a50)}
+.he .sh.fp{--ink:var(--s-ink);--deep:var(--s-ink2);--deep2:var(--s-clay);--paper:var(--s-cream);--card:var(--s-white);--acc:var(--s-tan);--mute:var(--s-mu);--line:color-mix(in srgb,var(--s-ink) 15%,transparent);--on2:color-mix(in srgb,var(--s-cream) 82%,var(--s-ink));font-family:var(--f);background:var(--s-cream);color:var(--s-ink)}
 .he .sh.fp.fp :is(.h1,.info h3,.trow span,.sec-h,.done h2,.su-head h2,.sv-day h2,.wt-now h2,.wt h3,.wt-at){font-family:var(--fd);font-weight:400;font-style:normal;text-transform:none;}
 .he .sh.fp.fp .card{border-radius:26px}
 .he .sh.fp.fp :is(.info,.opt){border-radius:22px}
 .he .sh.fp.fp .inp{border-radius:12px}
 .he .sh.fp.fp .btn{border-radius:999px;font-family:var(--f);text-transform:uppercase;letter-spacing:.09em;font-size:14px;font-weight:500;}
-.he .sh.fp.fp .btn-ink{background:#A9471F;color:#fff}
-.he .sh.fp.fp .btn-ink:hover{background:#2B1D16;color:#fff}
+.he .sh.fp.fp .btn-ink{background:var(--s-clay);color:#fff}
+.he .sh.fp.fp .btn-ink:hover{background:var(--s-ink);color:#fff}
 .he .sh.fp.fp .chip span{border-radius:999px}
-.he .sh-head{background:#2B1D16;color:#FFFCF8}
-.he .sh-kick{color:#C98A5E;font-weight:500}
+.he .sh-head{background:var(--s-ink);color:var(--s-white)}
+.he .sh-kick{color:var(--s-tan);font-weight:500}
 .he .sh-title{font:400 clamp(46px,6.6vw,96px)/1 var(--fd)}
-.he .sh-title em{font-style:italic;color:#C98A5E}
+.he .sh-title em{font-style:italic;color:var(--s-tan)}
 .he .sh-lede{color:#E7D8C8}
-.he .sh-top{background:#2B1D16;color:#FFFCF8;position:relative}.he .sh.fp.fp .sec-h{font-size:34px}.he .sh.fp.fp .info h3{font-size:30px}.he .sh.fp.fp .done h2{font-style:italic}
+.he .sh-top{background:var(--s-ink);color:var(--s-white);position:relative}.he .sh.fp.fp .sec-h{font-size:34px}.he .sh.fp.fp .info h3{font-size:30px}.he .sh.fp.fp .done h2{font-style:italic}
 
 /* Summit */
-.sm .sh.fp{--ink:#0B0D12;--deep:#161B28;--deep2:#1747E5;--paper:#F0F3F8;--card:#fff;--acc:#8FB0FF;--mute:#555C6B;--line:#0B0D1230;--on2:color-mix(in srgb,#F0F3F8 82%,#0B0D12);font-family:var(--fb);background:#F0F3F8;color:#0B0D12}
+/* The design's own colors under other names, so a church's own colors reach these pages too. */
+.sm{--s-ink:var(--ink,#0b0d12);--s-deep:var(--deep,#161b28);--s-blue:var(--blue,#1747e5);--s-bg2:var(--bg2,#f0f3f8);--s-sky:var(--sky,#8fb0ff);--s-muted:var(--muted,#555c6b);--s-blue2:var(--blue2,#1038bd)}
+.sm .sh.fp{--ink:var(--s-ink);--deep:var(--s-deep);--deep2:var(--s-blue);--paper:var(--s-bg2);--card:#fff;--acc:var(--s-sky);--mute:var(--s-muted);--line:color-mix(in srgb,var(--s-ink) 19%,transparent);--on2:color-mix(in srgb,var(--s-bg2) 82%,var(--s-ink));font-family:var(--fb);background:var(--s-bg2);color:var(--s-ink)}
 .sm .sh.fp.fp :is(.h1,.info h3,.trow span,.sec-h,.done h2,.su-head h2,.sv-day h2,.wt-now h2,.wt h3,.wt-at){font-family:var(--fd);font-weight:400;font-style:normal;text-transform:uppercase;}
 .sm .sh.fp.fp .card{border-radius:0px}
 .sm .sh.fp.fp :is(.info,.opt){border-radius:0px}
 .sm .sh.fp.fp .inp{border-radius:0px}
 .sm .sh.fp.fp .btn{border-radius:0px;font-family:var(--fb);text-transform:uppercase;letter-spacing:.06em;font-size:15px;font-weight:800;}
-.sm .sh.fp.fp .btn-ink{background:#1747E5;color:#fff}
-.sm .sh.fp.fp .btn-ink:hover{background:#1038BD;color:#fff}
+.sm .sh.fp.fp .btn-ink{background:var(--btn,var(--s-blue));color:var(--on-btn,#fff)}
+.sm .sh.fp.fp .btn-ink:hover{background:var(--s-blue2);color:#fff}
 .sm .sh.fp.fp .chip span{border-radius:0px}
-.sm .sh-head{background:#0B0D12;color:#fff;clip-path:polygon(0 0,100% 0,100% calc(100% - clamp(28px,5vw,72px)),0 100%);padding-bottom:clamp(84px,11vw,150px)}
-.sm .sh-kick{display:inline-block;background:#1747E5;color:#fff;padding:7px 12px;letter-spacing:.14em}
+.sm .sh-head{background:var(--s-ink);color:#fff;clip-path:polygon(0 0,100% 0,100% calc(100% - clamp(28px,5vw,72px)),0 100%);padding-bottom:clamp(84px,11vw,150px)}
+.sm .sh-kick{display:inline-block;background:var(--s-blue);color:#fff;padding:7px 12px;letter-spacing:.14em}
 .sm .sh-title{font:400 clamp(36px,5.8vw,84px)/1 var(--fd);text-transform:uppercase}
 .sm .sh-title em{color:transparent;-webkit-text-stroke:1.5px #fff}
 .sm .sh-lede{color:#C9D2E6}
-.sm .sh.fp.fp .inp{border:2px solid #0B0D1266;background:#fff}.sm .sh.fp.fp .body{margin-top:clamp(-56px,-4vw,-20px);padding-top:0;position:relative}.sm .sh.fp.fp .sec-h{font-size:22px}.sm .sh.fp.fp .info h3{font-size:20px}.sm .sh.fp.fp .card{border:0;border-top:6px solid #1747E5}
+.sm .sh.fp.fp .inp{border:2px solid color-mix(in srgb,var(--s-ink) 40%,transparent);background:#fff}.sm .sh.fp.fp .body{margin-top:clamp(-56px,-4vw,-20px);padding-top:0;position:relative}.sm .sh.fp.fp .sec-h{font-size:22px}.sm .sh.fp.fp .info h3{font-size:20px}.sm .sh.fp.fp .card{border:0;border-top:6px solid var(--s-blue)}
 
 /* Riverbend */
-.rb .sh.fp{--ink:#10302E;--deep:#17423F;--deep2:#0F5F5A;--paper:#F2F6F5;--card:#fff;--acc:#F0C9A0;--mute:#4C6663;--line:#10302E2b;--on2:color-mix(in srgb,#F2F6F5 82%,#10302E);font-family:var(--fb);background:#F2F6F5;color:#10302E}
+/* The design's own colors under other names, so a church's own colors reach these pages too. */
+.rb{--s-ink:var(--ink,#10302e);--s-deep:var(--deep,#17423f);--s-teal:var(--teal,#0f5f5a);--s-bg:var(--bg,#f2f6f5);--s-peach:var(--peach,#f0c9a0);--s-muted:var(--muted,#4c6663);--s-teal2:var(--teal2,#0a4a46)}
+.rb .sh.fp{--ink:var(--s-ink);--deep:var(--s-deep);--deep2:var(--s-teal);--paper:var(--s-bg);--card:#fff;--acc:var(--s-peach);--mute:var(--s-muted);--line:color-mix(in srgb,var(--s-ink) 17%,transparent);--on2:color-mix(in srgb,var(--s-bg) 82%,var(--s-ink));font-family:var(--fb);background:var(--s-bg);color:var(--s-ink)}
 .rb .sh.fp.fp :is(.h1,.info h3,.trow span,.sec-h,.done h2,.su-head h2,.sv-day h2,.wt-now h2,.wt h3,.wt-at){font-family:var(--fd);font-weight:500;font-style:normal;text-transform:none;letter-spacing:-.01em;}
 .rb .sh.fp.fp .card{border-radius:14px}
 .rb .sh.fp.fp :is(.info,.opt){border-radius:14px}
 .rb .sh.fp.fp .inp{border-radius:10px}
 .rb .sh.fp.fp .btn{border-radius:999px;font-family:var(--fb);font-weight:700;}
-.rb .sh.fp.fp .btn-ink{background:#0F5F5A;color:#fff}
-.rb .sh.fp.fp .btn-ink:hover{background:#0A4A46;color:#fff}
+.rb .sh.fp.fp .btn-ink{background:var(--btn,var(--s-teal));color:var(--on-btn,#fff)}
+.rb .sh.fp.fp .btn-ink:hover{background:var(--s-teal2);color:#fff}
 .rb .sh.fp.fp .chip span{border-radius:999px}
-.rb .sh-head{background:#17423F;color:#F2F6F5;margin:10px;border-radius:14px}
-.rb .sh-kick{color:#F0C9A0}
+.rb .sh-head{background:var(--s-deep);color:var(--s-bg);margin:10px;border-radius:14px}
+.rb .sh-kick{color:var(--s-peach)}
 .rb .sh-title{font:500 clamp(42px,6.2vw,88px)/1.02 var(--fd);letter-spacing:-.02em}
-.rb .sh-title em{font-style:italic;color:#F0C9A0}
+.rb .sh-title em{font-style:italic;color:var(--s-peach)}
 .rb .sh-lede{color:#D5E4E1}
 
 
 /* Daybreak */
-.db .sh.fp{--ink:#111;--deep:#1B1B1B;--deep2:#A4520F;--paper:#E9E2D7;--card:#fff;--acc:#FFB347;--mute:#5D5D5D;--line:#11111126;--on2:color-mix(in srgb,#E9E2D7 82%,#111);font-family:var(--fb);background:#E9E2D7;color:#111}
+/* The design's own colors under other names, so a church's own colors reach these pages too. */
+.db{--s-ink:var(--ink,#111);--s-nav:var(--nav,#1b1b1b);--s-acc:var(--acc,#a4520f);--s-cream:var(--cream,#e9e2d7);--s-amber:var(--amber,#ffb347);--s-muted:var(--muted,#5d5d5d);--s-black:var(--black,#111)}
+.db .sh.fp{--ink:var(--s-ink);--deep:var(--s-nav);--deep2:var(--s-acc);--paper:var(--s-cream);--card:#fff;--acc:var(--s-amber);--mute:var(--s-muted);--line:#11111126;--on2:color-mix(in srgb,var(--s-cream) 82%,var(--s-black));font-family:var(--fb);background:var(--s-cream);color:var(--s-ink)}
 .db .sh.fp.fp :is(.h1,.info h3,.trow span,.sec-h,.done h2,.su-head h2,.sv-day h2,.wt-now h2,.wt h3,.wt-at){font-family:var(--fd);font-weight:600;font-style:normal;text-transform:none;}
 .db .sh.fp.fp .card{border-radius:0px}
 .db .sh.fp.fp :is(.info,.opt){border-radius:0px}
 .db .sh.fp.fp .inp{border-radius:0px}
 .db .sh.fp.fp .btn{border-radius:0px;font-family:var(--fb);font-weight:500;font-size:15.5px;}
-.db .sh.fp.fp .btn-ink{background:#111;color:#fff}
-.db .sh.fp.fp .btn-ink:hover{background:#A4520F;color:#fff}
+.db .sh.fp.fp .btn-ink{background:var(--s-black);color:#fff}
+.db .sh.fp.fp .btn-ink:hover{background:var(--s-acc);color:#fff}
 .db .sh.fp.fp .chip span{border-radius:0px}
-.db .sh-head{background:#111;color:#fff;padding-top:clamp(150px,15vw,190px)}
-.db .sh-kick{color:#FFB347;font-weight:600}
+.db .sh-head{background:var(--s-black);color:#fff;padding-top:clamp(150px,15vw,190px)}
+.db .sh-kick{color:var(--s-amber);font-weight:600}
 .db .sh-title{font:400 clamp(40px,6vw,88px)/1 var(--fd);text-transform:uppercase;letter-spacing:.01em}
-.db .sh-title em{color:#FFB347}
+.db .sh-title em{color:var(--s-amber)}
 .db .sh-lede{color:#D9D9D9}
 .db .sh.fp.fp .inp{border:1px solid #1116;background:#fff}.db .sh.fp.fp .sec-h{font-size:32px}.db .sh.fp.fp .info h3{font-size:28px}
 
 /* Renew */
-.rn .sh.fp{--ink:#000;--deep:#000;--deep2:#1447E6;--paper:#F5F6F8;--card:#fff;--acc:#8FB0FF;--mute:#4A4A4A;--line:#0000001F;--on2:color-mix(in srgb,#F5F6F8 82%,#000);font-family:var(--fb);background:#F5F6F8;color:#000}
+/* The design's own colors under other names, so a church's own colors reach these pages too. */
+.rn{--s-ink:var(--ink,#000);--s-dark:var(--dark,#000);--s-acc2:var(--acc2,#1447e6);--s-acc:var(--acc,#1447e6);--s-on-acc:var(--on-acc,#fff);--s-bg2:var(--bg2,#f5f6f8);--s-hi:var(--hi,#8fb0ff);--s-muted:var(--muted,#4a4a4a)}
+.rn .sh.fp{--ink:var(--s-ink);--deep:var(--s-dark);--deep2:var(--s-acc2);--paper:var(--s-bg2);--card:#fff;--acc:var(--s-hi);--mute:var(--s-muted);--line:#0000001F;--on2:color-mix(in srgb,var(--s-bg2) 82%,var(--s-dark));font-family:var(--fb);background:var(--s-bg2);color:var(--s-ink)}
 .rn .sh.fp.fp :is(.h1,.info h3,.trow span,.sec-h,.done h2,.su-head h2,.sv-day h2,.wt-now h2,.wt h3,.wt-at){font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.04em;}
 .rn .sh.fp.fp .card{border-radius:14px}
 .rn .sh.fp.fp :is(.info,.opt){border-radius:12px}
 .rn .sh.fp.fp .inp{border-radius:7px}
 .rn .sh.fp.fp .btn{border-radius:4px;font-family:var(--fb);font-weight:700;}
-.rn .sh.fp.fp .btn-ink{background:#1447E6;color:#fff}
-.rn .sh.fp.fp .btn-ink:hover{background:#0F38BA;color:#fff}
+.rn .sh.fp.fp .btn-ink{background:var(--s-acc);color:var(--s-on-acc)}
+.rn .sh.fp.fp .btn-ink:hover{background:color-mix(in srgb,var(--s-acc) 82%,#000);color:var(--s-on-acc)}
 .rn .sh.fp.fp .chip span{border-radius:4px}
-.rn .sh-head{background:#000;color:#fff;margin:22px;border-radius:16px;text-align:center}
-.rn .sh-kick{color:#8FB0FF}
+.rn .sh-head{background:var(--s-dark);color:#fff;margin:22px;border-radius:16px;text-align:center}
+.rn .sh-kick{color:var(--s-hi)}
 .rn .sh-title{font:800 clamp(38px,6.2vw,92px)/1 var(--fd);text-transform:uppercase;letter-spacing:.02em}
-.rn .sh-title em{color:#8FB0FF}
+.rn .sh-title em{color:var(--s-hi)}
 .rn .sh-lede{color:#E2E6EE;margin-left:auto;margin-right:auto}
 .rn .sh.fp.fp .sec-h{font-size:22px}.rn .sh.fp.fp .info h3{font-size:20px}@media (max-width:860px){.rn .sh-head{margin:14px}}
 
 /* Bloom */
-.bl .sh.fp{--ink:#1F2147;--deep:#27359B;--deep2:#3244BE;--paper:#FBF7F1;--card:#fff;--acc:#F5CE7A;--mute:#585A78;--line:#1F214722;--on2:color-mix(in srgb,#FBF7F1 82%,#1F2147);font-family:var(--f);background:#FBF7F1;color:#1F2147}
+/* The design's own colors under other names, so a church's own colors reach these pages too. */
+.bl{--s-ink:var(--ink,#1f2147);--s-plum2:var(--plum2,#27359b);--s-deep:var(--deep,#3244be);--s-bg:var(--bg,#fbf7f1);--s-amber:var(--amber,#f5ce7a);--s-muted:var(--muted,#585a78);--s-orange:var(--orange,#bc3b69)}
+.bl .sh.fp{--ink:var(--s-ink);--deep:var(--s-plum2);--deep2:var(--s-deep);--paper:var(--s-bg);--card:#fff;--acc:var(--s-amber);--mute:var(--s-muted);--line:color-mix(in srgb,var(--s-ink) 13%,transparent);--on2:color-mix(in srgb,var(--s-bg) 82%,var(--s-ink));font-family:var(--f);background:var(--s-bg);color:var(--s-ink)}
 .bl .sh.fp.fp :is(.h1,.info h3,.trow span,.sec-h,.done h2,.su-head h2,.sv-day h2,.wt-now h2,.wt h3,.wt-at){font-family:var(--fh);font-weight:800;font-style:normal;text-transform:none;letter-spacing:-.02em;}
 .bl .sh.fp.fp .card{border-radius:22px}
 .bl .sh.fp.fp :is(.info,.opt){border-radius:18px}
 .bl .sh.fp.fp .inp{border-radius:12px}
 .bl .sh.fp.fp .btn{border-radius:999px;font-family:var(--f);font-weight:800;font-size:15.5px;}
-.bl .sh.fp.fp .btn-ink{background:#BC3B69;color:#fff}
-.bl .sh.fp.fp .btn-ink:hover{background:#3244BE;color:#fff}
+.bl .sh.fp.fp .btn-ink{background:var(--s-orange);color:#fff}
+.bl .sh.fp.fp .btn-ink:hover{background:var(--s-deep);color:#fff}
 .bl .sh.fp.fp .chip span{border-radius:999px}
-.bl .sh-head{background:#3244BE;color:#fff;border-radius:0 0 36px 36px}
-.bl .sh-kick{color:#F5CE7A}
+.bl .sh-head{background:var(--s-deep);color:#fff;border-radius:0 0 36px 36px}
+.bl .sh-kick{color:var(--s-amber)}
 .bl .sh-title{font:800 clamp(38px,5.8vw,80px)/1.04 var(--fh);letter-spacing:-.03em}
-.bl .sh-title em{color:#F5CE7A}
+.bl .sh-title em{color:var(--s-amber)}
 .bl .sh-lede{color:#E4E7FB}
 .bl .sh.fp.fp .sec-h{font-size:24px}.bl .sh.fp.fp .info h3{font-size:22px}
 
 /* Overflow */
-.ov .sh.fp{--ink:#0D0B14;--deep:#17142A;--deep2:#C2185B;--paper:#E9E6F0;--card:#fff;--acc:#FF4D8D;--mute:#4B4760;--line:#0D0B1426;--on2:color-mix(in srgb,#E9E6F0 82%,#0D0B14);font-family:var(--f);background:#E9E6F0;color:#0D0B14}
+/* The design's own colors under other names, so a church's own colors reach these pages too. */
+.ov{--s-ink:var(--ink,#0d0b14);--s-ink2:var(--ink2,#17142a);--s-pinkd:var(--pinkd,#c2185b);--s-paper:var(--paper,#e9e6f0);--s-pink:var(--pink,#ff4d8d);--s-mutedl:var(--mutedl,#4b4760);--s-orange:var(--orange,#ff9a3d);--s-fg:var(--fg,#f4f1ff);--s-muted:var(--muted,#b5afcf)}
+.ov .sh.fp{--ink:var(--s-ink);--deep:var(--s-ink2);--deep2:var(--s-pinkd);--paper:var(--s-paper);--card:#fff;--acc:var(--s-pink);--mute:var(--s-mutedl);--line:color-mix(in srgb,var(--s-ink) 15%,transparent);--on2:color-mix(in srgb,var(--s-paper) 82%,var(--s-ink));font-family:var(--f);background:var(--s-paper);color:var(--s-ink)}
 .ov .sh.fp.fp :is(.h1,.info h3,.trow span,.sec-h,.done h2,.su-head h2,.sv-day h2,.wt-now h2,.wt h3,.wt-at){font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;}
 .ov .sh.fp.fp .card{border-radius:16px}
 .ov .sh.fp.fp :is(.info,.opt){border-radius:16px}
 .ov .sh.fp.fp .inp{border-radius:8px}
 .ov .sh.fp.fp .btn{border-radius:4px;font-family:var(--f);font-weight:700;}
-.ov .sh.fp.fp .btn-ink{background:linear-gradient(90deg,#FF4D8D,#FF9A3D);color:#0D0B14}
-.ov .sh.fp.fp .btn-ink:hover{background:#0D0B14;color:#fff}
+.ov .sh.fp.fp .btn-ink{background:linear-gradient(90deg,var(--s-pink),var(--s-orange));color:var(--s-ink)}
+.ov .sh.fp.fp .btn-ink:hover{background:var(--s-ink);color:#fff}
 .ov .sh.fp.fp .chip span{border-radius:4px}
-.ov .sh-head{background:radial-gradient(60% 120% at 85% 0%,#FF4D8D55,transparent 60%),radial-gradient(50% 100% at 10% 100%,#FF9A3D40,transparent 60%),#0D0B14;color:#F4F1FF}
-.ov .sh-kick{color:#FF9A3D}
+.ov .sh-head{background:radial-gradient(60% 120% at 85% 0%,color-mix(in srgb,var(--s-pink) 33%,transparent),transparent 60%),radial-gradient(50% 100% at 10% 100%,color-mix(in srgb,var(--s-orange) 25%,transparent),transparent 60%),var(--s-ink);color:var(--s-fg)}
+.ov .sh-kick{color:var(--s-orange)}
 .ov .sh-title{font:800 clamp(28px,4.6vw,64px)/1.08 var(--fd);text-transform:uppercase}
-.ov .sh-title em{color:#FF4D8D}
-.ov .sh-lede{color:#B5AFCF}
+.ov .sh-title em{color:var(--s-pink)}
+.ov .sh-lede{color:var(--s-muted)}
 .ov .sh.fp.fp .sec-h{font-size:18px}.ov .sh.fp.fp .info h3{font-size:16px}.ov .sh.fp.fp .trow span{font-size:14px}.ov .sh.fp.fp .done h2{font-size:clamp(26px,3.4vw,40px)}
 
 /* Anthem */
-.an .sh.fp{--ink:#111;--deep:#111;--deep2:#111;--paper:#F3F1E7;--card:#fff;--acc:#FFE500;--mute:#555;--line:#11111140;--on2:color-mix(in srgb,#F3F1E7 82%,#111);font-family:var(--f);background:#F3F1E7;color:#111}
+/* The design's own colors under other names, so a church's own colors reach these pages too. */
+.an{--s-k:var(--k,#111);--s-paper:var(--paper,#f3f1e7);--s-y:var(--y,#ffe500)}
+.an .sh.fp{--ink:var(--s-k);--deep:var(--s-k);--deep2:var(--s-k);--paper:var(--s-paper);--card:#fff;--acc:var(--s-y);--mute:#555;--line:#11111140;--on2:color-mix(in srgb,var(--s-paper) 82%,var(--s-k));font-family:var(--f);background:var(--s-paper);color:var(--s-k)}
 .an .sh.fp.fp :is(.h1,.info h3,.trow span,.sec-h,.done h2,.su-head h2,.sv-day h2,.wt-now h2,.wt h3,.wt-at){font-family:var(--fd);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:.02em;}
 .an .sh.fp.fp .card{border-radius:0px}
 .an .sh.fp.fp :is(.info,.opt){border-radius:0px}
 .an .sh.fp.fp .inp{border-radius:0px}
 .an .sh.fp.fp .btn{border-radius:0px;font-family:var(--f);text-transform:uppercase;letter-spacing:.05em;font-size:14.5px;font-weight:800;}
-.an .sh.fp.fp .btn-ink{background:#FFE500;color:#111}
-.an .sh.fp.fp .btn-ink:hover{background:#111;color:#fff}
+.an .sh.fp.fp .btn-ink{background:var(--s-y);color:var(--s-k)}
+.an .sh.fp.fp .btn-ink:hover{background:var(--s-k);color:#fff}
 .an .sh.fp.fp .chip span{border-radius:0px}
-.an .sh-head{background:#111;color:#fff;border-bottom:12px solid #FFE500}
-.an .sh-kick{color:#FFE500}
+.an .sh-head{background:var(--s-k);color:#fff;border-bottom:12px solid var(--s-y)}
+.an .sh-kick{color:var(--s-y)}
 .an .sh-title{font:400 clamp(58px,9.5vw,150px)/.9 var(--fd);text-transform:uppercase;letter-spacing:.01em}
-.an .sh-title em{background:#FFE500;color:#111;padding:0 .12em;display:inline-block;margin-top:.08em}
+.an .sh-title em{background:var(--s-y);color:var(--s-k);padding:0 .12em;display:inline-block;margin-top:.08em}
 .an .sh-lede{color:#D8D8D8}
-.an .sh.fp{--hot:#FFE500;--on-hot:#111}.an .sh-lede{margin-top:28px}.an .sh.fp.fp .inp{border:2px solid #111;background:#fff}.an .sh.fp.fp .sec-h{font-size:36px}.an .sh.fp.fp .info h3{font-size:32px}.an .sh.fp.fp .trow span{font-size:24px}.an .sh.fp.fp .card{border:2px solid #111}.an .sh.fp.fp .chip input:checked + span{background:#FFE500;color:#111;border-color:#111}
+.an .sh.fp{--hot:var(--s-y);--on-hot:var(--s-k)}.an .sh-lede{margin-top:28px}.an .sh.fp.fp .inp{border:2px solid var(--s-k);background:#fff}.an .sh.fp.fp .sec-h{font-size:36px}.an .sh.fp.fp .info h3{font-size:32px}.an .sh.fp.fp .trow span{font-size:24px}.an .sh.fp.fp .card{border:2px solid var(--s-k)}.an .sh.fp.fp .chip input:checked + span{background:var(--s-y);color:var(--s-k);border-color:var(--s-k)}
 
 /* Mosaic */
-.mo .sh.fp{--ink:#1E1530;--deep:#1E1530;--deep2:#9C0445;--paper:#FFFBF2;--card:#fff;--acc:#FFC233;--mute:#5F5670;--line:#1E153022;--on2:color-mix(in srgb,#FFFBF2 82%,#1E1530);font-family:var(--fb);background:#FFFBF2;color:#1E1530}
+/* The design's own colors under other names, so a church's own colors reach these pages too. */
+.mo{--s-ink:var(--ink,#1e1530);--s-dark:var(--dark,#1e1530);--s-acc2:var(--acc2,#9c0445);--s-acc:var(--acc,#9c0445);--s-on-acc:var(--on-acc,#fff);--s-bg:var(--bg,#fffbf2);--s-hi:var(--hi,#ffc233);--s-muted:var(--muted,#5f5670)}
+.mo .sh.fp{--ink:var(--s-ink);--deep:var(--s-dark);--deep2:var(--s-acc2);--paper:var(--s-bg);--card:#fff;--acc:var(--s-hi);--mute:var(--s-muted);--line:color-mix(in srgb,var(--s-dark) 13%,transparent);--on2:color-mix(in srgb,var(--s-bg) 82%,var(--s-dark));font-family:var(--fb);background:var(--s-bg);color:var(--s-ink)}
 .mo .sh.fp.fp :is(.h1,.info h3,.trow span,.sec-h,.done h2,.su-head h2,.sv-day h2,.wt-now h2,.wt h3,.wt-at){font-family:var(--fd);font-weight:800;font-style:normal;text-transform:none;letter-spacing:-.02em;}
 .mo .sh.fp.fp .card{border-radius:22px}
 .mo .sh.fp.fp :is(.info,.opt){border-radius:22px}
 .mo .sh.fp.fp .inp{border-radius:11px}
 .mo .sh.fp.fp .btn{border-radius:999px;font-family:var(--fb);font-weight:700;}
-.mo .sh.fp.fp .btn-ink{background:#9C0445;color:#fff}
-.mo .sh.fp.fp .btn-ink:hover{background:#1E1530;color:#fff}
+.mo .sh.fp.fp .btn-ink{background:var(--s-acc);color:var(--s-on-acc)}
+.mo .sh.fp.fp .btn-ink:hover{background:var(--s-dark);color:#fff}
 .mo .sh.fp.fp .chip span{border-radius:999px}
 .mo .sh-head{padding:26px 0 0}
-.mo .sh-kick{display:inline-block;background:#FFC233;color:#1E1530;border-radius:999px;padding:8px 16px;letter-spacing:0;text-transform:none;font-size:13.5px;font-weight:700}
+.mo .sh-kick{display:inline-block;background:var(--s-hi);color:var(--s-ink);border-radius:999px;padding:8px 16px;letter-spacing:0;text-transform:none;font-size:13.5px;font-weight:700}
 .mo .sh-title{font:800 clamp(42px,6vw,88px)/1 var(--fd);letter-spacing:-.03em}
-.mo .sh-title em{color:#FFC233}
-.mo .sh-lede{color:#F6DCE6}
-.mo .sh-head__in{background:#9C0445;color:#fff;border-radius:22px;padding:48px 44px;max-width:1116px;margin:0 auto}@media (max-width:1180px){.mo .sh-head__in{margin:0 20px}}@media (max-width:640px){.mo .sh-head__in{padding:32px 24px;margin:0 16px}}.mo .sh.fp.fp .info:not(.dark):nth-child(2){background:#FFE49A;border-color:transparent}
+.mo .sh-title em{color:var(--s-hi)}
+.mo .sh-lede{color:inherit;opacity:.88}
+.mo .sh-head__in{background:var(--s-acc);color:var(--s-on-acc);border-radius:22px;padding:48px 44px;max-width:1116px;margin:0 auto}@media (max-width:1180px){.mo .sh-head__in{margin:0 20px}}@media (max-width:640px){.mo .sh-head__in{padding:32px 24px;margin:0 16px}}.mo .sh.fp.fp .info:not(.dark):nth-child(2){background:#FFE49A;border-color:transparent}
 :is(.ln,.mw,.rn) .sh.fp.fp .sh-extra .verse{margin:0 auto}
 :is(.ln,.mw,.rn) .sh.fp.fp .sh-extra .wt-live{justify-content:center}
