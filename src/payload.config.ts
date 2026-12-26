@@ -87,7 +87,7 @@ export default buildConfig({
     theme: 'light',
     avatar: 'default',
     meta: {
-      titleSuffix: ' · Website Dashboard',
+      titleSuffix: ' · Back Office',
       icons: [{ rel: 'icon', type: 'image/png', url: '/favicon.png' }],
       robots: 'noindex, nofollow',
     },

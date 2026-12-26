@@ -3,15 +3,26 @@ import { teamCommOn } from '../../lib/package'
 import { currentChurch } from '../../churches/current'
 import type { Church } from '../../churches/churches'
 import { FONTS, fontHref } from '../../churches/fonts'
+import { pinnedChurch } from '../../churches/pinned'
+
+/**
+ * In the demo the back office wears Kingdom Kit's own name, mark and colors, and each sample church
+ * (Cedar Hill included) is simply the church being looked at. A real church's dashboard keeps that
+ * church's own logo, colors and name.
+ */
+const KIT = { mark: '/kingdom-kit/mark.svg', colors: { main: '#5b3fd9', mainDeep: '#4a31c2', ink: '#16112b', accent: '#c2410c' } }
+export const kitBrand = (church: Church) => !church.fromSetup && !pinnedChurch()
+const markStyle = { display: 'block', objectFit: 'contain', background: '#fff', borderRadius: 8, padding: 3 } as const
 
 /**
  * The church's own colors for the dashboard: buttons, links, headings and small labels.
  * Rendered with the logo and the corner icon, so it is on the sign-in screen and every dashboard page.
  */
 const BrandColors = ({ church }: { church: Church }) => {
-  const c = church.colors
+  const kit = kitBrand(church)
+  const c = kit ? KIT.colors : church.colors
   // Fonts: the dashboard's own choice, or the website's (already folded together in church.dash).
-  const fonts = { head: church.dash?.head, body: church.dash?.body }
+  const fonts = kit ? {} : { head: church.dash?.head, body: church.dash?.body }
   const href = fontHref(fonts)
   const head = fonts.head && FONTS[fonts.head]?.css
   const body = fonts.body && FONTS[fonts.body]?.css
@@ -27,6 +38,17 @@ const BrandColors = ({ church }: { church: Church }) => {
 /** Login-screen logo */
 export const Logo = async () => {
   const church = await currentChurch()
+  if (kitBrand(church))
+    return (
+      <div className="ch-logo">
+        <BrandColors church={church} />
+        <img src={KIT.mark} alt="" width={72} height={72} style={{ ...markStyle, borderRadius: 16, padding: 8 }} />
+        <div>
+          <strong>Kingdom Kit</strong>
+          <span>Back Office · demo church: {church.short}</span>
+        </div>
+      </div>
+    )
   return (
     <div className={`ch-logo${church.logo.onLight ? ' ch-logo--full' : ''}`}>
       <BrandColors church={church} />
@@ -45,7 +67,11 @@ export const Icon = async () => {
   return (
     <>
       <BrandColors church={church} />
-      <img src={church.logo.mark} alt={church.short} width={30} height={30} style={{ display: 'block', objectFit: 'contain' }} />
+      {kitBrand(church) ? (
+        <img src={KIT.mark} alt="Kingdom Kit" width={30} height={30} style={markStyle} />
+      ) : (
+        <img src={church.logo.mark} alt={church.short} width={30} height={30} style={{ display: 'block', objectFit: 'contain' }} />
+      )}
     </>
   )
 }

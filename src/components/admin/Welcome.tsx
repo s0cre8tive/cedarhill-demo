@@ -1,3 +1,4 @@
+import { kitBrand } from './Brand'
 import type { Payload, TypedUser, Where } from 'payload'
 import React from 'react'
 import { ResetDemo } from './ResetDemo'
@@ -347,7 +348,7 @@ export const Welcome = async ({ payload, user }: Props) => {
     <section className="ch-welcome">
       <div className="ch-welcome__head">
         <div>
-          <p className="ch-kicker">{isLeader ? `${myMinistry?.name ?? 'Ministry'} · Leader view` : `${church.name} · ${church.dash?.name || 'Website dashboard'}`}</p>
+          <p className="ch-kicker">{isLeader ? `${myMinistry?.name ?? 'Ministry'} · Leader view` : kitBrand(church) ? `Kingdom Kit Back Office · demo church: ${church.name}` : `${church.name} · ${church.dash?.name || 'Website dashboard'}`}</p>
           <h1>
             {greeting()}
             {first ? `, ${first}` : ''}.
