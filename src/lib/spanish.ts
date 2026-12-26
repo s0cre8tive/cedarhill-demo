@@ -11,7 +11,7 @@
  */
 import crypto from 'crypto'
 import type { Payload } from 'payload'
-import { esText, setSavedSpanish } from './lang'
+import { esText, isWording, setSavedSpanish } from './lang'
 import { has, pinnedPackage } from './packageView'
 
 const apiKey = () => process.env.ANTHROPIC_API_KEY || ''
@@ -159,16 +159,17 @@ export async function ensureSpanishLater(payload: Payload, texts: string[]) {
   }
 }
 
-const SKIP = new Set(['id', 'slug', 'url', 'filename', 'mimeType', 'email', 'phone', 'link', 'video', 'date', 'createdAt', 'updatedAt', 'approval', 'status', 'look', 'hash', 'submittedBy', 'leaderName', 'preacher', 'author', 'handle', 'instagram', 'tiktok', 'youtube', 'facebook', 'givingLink', 'liveLink', 'street', 'cityLine', 'day', 'at', 'length', 'spot', 'team'])
-/** Every piece of wording in a saved record, for the save hooks. */
+const SKIP = new Set(['id', 'name', 'alt', 'slug', 'url', 'filename', 'mimeType', 'email', 'phone', 'link', 'video', 'date', 'createdAt', 'updatedAt', 'approval', 'status', 'look', 'hash', 'submittedBy', 'leaderName', 'preacher', 'author', 'handle', 'instagram', 'tiktok', 'youtube', 'facebook', 'givingLink', 'liveLink', 'street', 'cityLine', 'day', 'at', 'length', 'spot', 'team'])
+/** Every piece of wording in a saved record, for the save hooks. Settings and single-word keys are left out. */
 export function wordingOf(doc: unknown): string[] {
   const out: string[] = []
-  const walk = (x: unknown, depth: number) => {
-    if (depth > 4) return
-    if (typeof x === 'string') out.push(x)
-    else if (Array.isArray(x)) x.forEach((y) => walk(y, depth + 1))
-    else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (!SKIP.has(k)) walk(v, depth + 1)
+  const walk = (x: unknown, key: string, depth: number) => {
+    if (depth > 5) return
+    if (typeof x === 'string') {
+      if (isWording(x, key)) out.push(x)
+    } else if (Array.isArray(x)) x.forEach((y) => walk(y, key, depth + 1))
+    else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (!SKIP.has(k)) walk(v, k, depth + 1)
   }
-  walk(doc, 0)
+  walk(doc, '', 0)
   return out
 }

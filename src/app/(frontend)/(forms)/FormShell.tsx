@@ -1,6 +1,7 @@
 import React from 'react'
 import { getLang, getT } from '@/lib/langServer'
 import { makeT, type T } from '@/lib/lang'
+import { wordingFor } from '@/lib/wordingServer'
 import { GATED_PAGES, has } from '@/lib/packageView'
 import { viewHas, viewPackage } from '@/lib/viewPackage'
 import type { SiteInfo } from '@/lib/site'
@@ -64,7 +65,8 @@ function inLang(node: React.ReactNode, t: T): React.ReactNode {
 
 export async function FormShell(p: Props) {
   const [lang, spanish, church] = await Promise.all([getLang(), viewHas('spanish'), currentChurch()])
-  const t = makeT(lang, namesOf(church))
+  const own = await wordingFor(church)
+  const t = makeT(lang, namesOf(church), own)
   const { decor } = p
   const kicker = t(p.kicker)
   const lede = t(p.lede)
@@ -80,7 +82,7 @@ export async function FormShell(p: Props) {
       </SharedBody>
     )
     // "shared" is not one of a design's own pages, so its menu treats this as an inner page.
-    return <Design look={lookBySlug(look)} data={data} on={on} extras={extras} t={makeT(lang, namesOf(data.church))} lang={lang} page="shared" shared={body} />
+    return <Design look={lookBySlug(look)} data={data} on={on} extras={extras} t={makeT(lang, namesOf(data.church), await wordingFor(data.church))} lang={lang} page="shared" shared={body} />
   }
   return (
     <div className="fp">

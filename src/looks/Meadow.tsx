@@ -8,6 +8,10 @@ import type { ChurchPhoto } from '@/churches/churches'
 import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import './meadow.css'
+import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
+import { OwnStyle } from './OwnStyle'
+import { FooterSocial } from '@/looks/FooterSocial'
 
 /**
  * The Meadow design, with its own layout: a floating menu pill, a header that fills the window with round
@@ -34,6 +38,9 @@ const embed = (url: string) => {
   if (vm) return `https://player.vimeo.com/video/${vm[1]}?autoplay=1`
   return ''
 }
+const initials = (name: string) =>
+  name.split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w) && !/^(and|of|the|for|y|de|la|el)$/i.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
+
 const ministryAction = (name: string): { kind: 'kids' | 'ministry'; label: string } => {
   if (/kid|child|youth|student|nursery|little|teen/i.test(name)) return { kind: 'kids', label: 'Sign up' }
   if (/team/i.test(name)) return { kind: 'ministry', label: 'Join the team' }
@@ -77,10 +84,10 @@ const ICONS = [
   <path key="c" d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 15c0-3 2.500-5 7-5 0 3.500-2.500 5-7 5z" />,
 ]
 
-export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */ shared?: React.ReactNode }) {
+export function Meadow({ data, on, extras: x, t, lang, custom, shared }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; custom?: OwnPageParts; /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */ shared?: React.ReactNode }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
-  const sample = demo && church.slug !== 'cedar'
+  const sample = demo && church.slug !== 'cedar' && !church.fromSetup
   const saved = sample ? church.photos : undefined
   const pool = (saved?.heroes.length ? saved.heroes : [...photos.heroes, ...photos.gallery, photos.visit]).map(pic).filter((p): p is Pic => Boolean(p))
   const pebble = (i: number) => pool[i % Math.max(pool.length, 1)] ?? null
@@ -133,6 +140,7 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
   const hp = (h: string) => (shared && h.startsWith('#') ? `/${h}` : h)
   return (
     <div className="mw">
+      <OwnStyle church={church} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.meadow} precedence="default" />
@@ -152,6 +160,11 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
             {nav.map(([h, l]) => (
               <a key={h} href={hp(h)}>
                 {t(l)}
+              </a>
+            ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
               </a>
             ))}
           </nav>
@@ -179,12 +192,29 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
               {t(l)}
             </a>
           ))}
+          {data.pages.map((p) => (
+            <a key={p.slug} href={`/${p.slug}`}>
+              {p.title}
+            </a>
+          ))}
         </nav>
       </header>
 
-      {shared ?? (
+      {shared ? (
+        shared
+      ) : custom ? (
+
         <>
 
+          <OwnHead title={custom.title} intro={custom.intro} />
+
+          {custom.body}
+
+        </>
+
+      ) : (
+
+      <Sections plan={data.plan}>
       <section className="hero" id="top" aria-label={t('Welcome')} data-pool={JSON.stringify(pool.map((p) => [p.url, p.at ?? '', p.alt]))}>
         <div className="hero__g">
           <div className="hero__ph hero__ph--l" aria-hidden="true">
@@ -219,7 +249,7 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
           </div>
         </div>
         <div>
-          <Hill fill="#2F6B3F" />
+          <Hill fill="var(--green)" />
           <div className="times">
             <ul>
               {info.services.slice(0, 3).map((s) => (
@@ -242,16 +272,16 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
               <div className="peb big">{aboutPic && <img src={aboutPic.url} alt={aboutPic.alt} loading="lazy" style={at(aboutPic)} />}</div>
               <div className="peb small">{insetPic && <img src={insetPic.url} alt={insetPic.alt} loading="lazy" style={at(insetPic)} />}</div>
               <svg className="stamp" viewBox="0 0 132 132" aria-hidden="true">
-                <circle cx="66" cy="66" r="66" fill="#F9D65C" />
+                <circle cx="66" cy="66" r="66" fill="var(--sun)" />
                 <defs>
                   <path id="mw-ring" d="M66 66m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" />
                 </defs>
-                <text fontFamily="Nunito Sans,sans-serif" fontWeight="800" fontSize="10.5" fill="#1F3324">
-                  <textPath href={hp('#mw-ring')} textLength="282" lengthAdjust="spacing">
+                <text fontFamily="var(--fb)" fontWeight="800" fontSize="10.5" fill="var(--ink)">
+                  <textPath href="#mw-ring" textLength="282" lengthAdjust="spacing">
                     {stamp}
                   </textPath>
                 </text>
-                <path d="M66 44c-9 8-11 20 0 30 11-10 9-22 0-30zM66 74v16" fill="none" stroke="#2F6B3F" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M66 44c-9 8-11 20 0 30 11-10 9-22 0-30zM66 74v16" fill="none" stroke="var(--green)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <div className="about__tx">
@@ -277,7 +307,7 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
               {church.reasons.slice(0, 3).map((r, i) => (
                 <li key={r.title}>
                   <i aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1F3324" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       {ICONS[i % ICONS.length]}
                     </svg>
                   </i>
@@ -291,7 +321,7 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
       </section>
 
       <section className="min" id="ministries">
-        <Hill fill="#E9F2DD" d={2} />
+        <Hill fill="var(--bg2)" d={2} />
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">{t('Ministries')}</p>
@@ -305,7 +335,12 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
               const a = ministryAction(m.name)
               return (
                 <article key={m.id}>
-                  <div className="peb">{m.photo && <img src={m.photo.url} alt={m.photo.alt} loading="lazy" />}</div>
+                  {/* A round picture this small cannot hold a name, so a ministry with no photo shows its initials. */}
+                  {m.photo && m.photo.url.startsWith('data:image/svg') ? (
+                    <div className="peb peb--i" aria-hidden="true">{initials(m.name)}</div>
+                  ) : (
+                    <div className="peb">{m.photo && <img src={m.photo.url} alt={m.photo.alt} loading="lazy" />}</div>
+                  )}
                   <h3>{t(m.name)}</h3>
                   <small>{m.meets}</small>
                   <p>{m.tagline}</p>
@@ -416,7 +451,7 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
       )}
 
       <section className="steps" id="steps">
-        <Hill fill="#E9F2DD" flip />
+        <Hill fill="var(--bg2)" flip />
         <div className="wrap">
           <div className="head">
             <p className="eyebrow">{t('Next steps')}</p>
@@ -499,11 +534,11 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
         </div>
       </section>
 
-        </>
-      )}
+      </Sections>
 
+      )}
       <footer>
-        <Hill fill="#1F3324" />
+        <Hill fill="var(--ink)" />
         <div className="wrap">
           <div className="foot">
             <div>
@@ -546,7 +581,8 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
             </small>
           )}
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={on.library} root=".mw" />
     </div>

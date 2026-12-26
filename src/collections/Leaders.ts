@@ -1,9 +1,13 @@
 import type { CollectionConfig } from 'payload'
+import { aiHelp } from './aiHelp'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { logCollection } from '../lib/changeLog'
+import { markSample, sampleField } from './sample'
 
 export const Leaders: CollectionConfig = {
   slug: 'leaders',
+  // Earlier saves of each item are kept, so a change can be undone (the Versions tab).
+  versions: { maxPerDoc: 15 },
   labels: { singular: 'Leader', plural: 'Leaders' },
   admin: {
     hideAPIURL: true,
@@ -15,12 +19,12 @@ export const Leaders: CollectionConfig = {
   },
   defaultSort: 'order',
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
-  hooks: logCollection({ area: 'Leaders', slug: 'leaders', title: (d) => String(d.name ?? '') }),
+  hooks: { beforeChange: [markSample], ...logCollection({ area: 'Leaders', slug: 'leaders', title: (d) => String(d.name ?? '') }) },
   fields: [
     { name: 'name', label: 'Name', type: 'text', required: true },
     { name: 'title', label: 'Title', type: 'text', admin: { placeholder: 'e.g. Lead Pastor' } },
     { name: 'photo', label: 'Portrait', type: 'upload', relationTo: 'media' },
-    { name: 'bio', label: 'Short bio', type: 'textarea', admin: { description: 'Two or three sentences.' } },
+    { name: 'bio', label: 'Short bio', type: 'textarea', admin: { components: aiHelp('bio', 'bio'), description: 'Two or three sentences.' } },
     {
       name: 'order',
       label: 'Order on the page',
@@ -28,5 +32,6 @@ export const Leaders: CollectionConfig = {
       defaultValue: 1,
       admin: { position: 'sidebar', description: '1 shows first.' },
     },
+    sampleField,
   ],
 }

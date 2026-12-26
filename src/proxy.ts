@@ -32,6 +32,15 @@ export function proxy(req: NextRequest) {
     return res
   }
 
+  // Demo: /?mine=off leaves the church a visitor set up and goes back to the sample churches.
+  if (url.searchParams.get('mine') === 'off') {
+    const to = url.clone()
+    to.searchParams.delete('mine')
+    const res = NextResponse.redirect(to)
+    res.cookies.delete('kk_mine')
+    return res
+  }
+
   // /look/meadow → show that design and remember it for this visitor, so "/" and the back links follow.
   // /look/cedar is the original design at "/". /?look=site forgets the choice (back to what staff picked).
   const seg = url.pathname.split('/').filter(Boolean)

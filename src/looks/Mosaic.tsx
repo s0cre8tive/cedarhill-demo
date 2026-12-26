@@ -10,6 +10,10 @@ import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import { SummitBehaviors } from './SummitClient'
 import { BloomBehaviors } from './BloomClient'
+import { OwnStyle } from './OwnStyle'
+import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
+import { FooterSocial } from '@/looks/FooterSocial'
 import './mosaic.css'
 
 /**
@@ -79,7 +83,10 @@ export function Mosaic({
   shared,
   item,
   more = {},
+  custom,
 }: {
+  /** A page the church added: drawn with this design's menu and footer. */
+  custom?: OwnPageParts
   look: LookDef
   data: HomeData
   on: LookOn
@@ -97,7 +104,7 @@ export function Mosaic({
   const base = `/look/${look.slug}`
   const to = (p: string) => (p === 'home' ? base : `${base}/${p}`)
   // On the demo, a sample church shows what is saved with it. A church's own site shows what staff entered.
-  const sample = demo && church.slug !== 'cedar'
+  const sample = demo && church.slug !== 'cedar' && !church.fromSetup
   const saved = sample ? church.photos : undefined
   const beliefs = sample ? (church.reasons ?? []) : []
 
@@ -541,9 +548,16 @@ export function Mosaic({
   let body: React.ReactNode
   if (shared) {
     body = shared
-  } else if (page === 'home') {
+  } else if (custom) {
     body = (
       <>
+        <OwnHead title={custom.title} intro={custom.intro} />
+        {custom.body}
+      </>
+    )
+  } else if (page === 'home') {
+    body = (
+      <Sections plan={data.plan}>
         <section className="hero" aria-label={t('Welcome')}>
           <div className="wrap">
             <div>
@@ -739,7 +753,7 @@ export function Mosaic({
             </a>
           </div>
         </section>
-      </>
+      </Sections>
     )
   } else if (page === 'about') {
     body = (
@@ -782,7 +796,8 @@ export function Mosaic({
                 {x.stories.map((s) => (
                   <blockquote key={s.id}>
                     <p>“{s.quote}”</p>
-                    <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}</footer>
+                    <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}<FooterSocial />
+</footer>
                   </blockquote>
                 ))}
               </div>
@@ -1191,6 +1206,12 @@ export function Mosaic({
           {t(label)}
         </a>
       ))}
+      {/* Pages the church added and chose to list in the menu. */}
+      {data.pages.map((p) => (
+        <a key={p.slug} href={`/${p.slug}`}>
+          {p.title}
+        </a>
+      ))}
       {on.spanish && (
         <a className="lang" href={lang === 'es' ? '?lang=en' : '?lang=es'} lang={lang === 'es' ? 'en' : 'es'}>
           {lang === 'es' ? 'English' : 'Español'}
@@ -1200,6 +1221,7 @@ export function Mosaic({
   )
   return (
     <div className="mo">
+      <OwnStyle church={church} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.mosaic} precedence="default" />
@@ -1337,7 +1359,8 @@ export function Mosaic({
             )}
           </p>
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={on.library} root=".mo" />
       <SummitBehaviors root=".mo" />

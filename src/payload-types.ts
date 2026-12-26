@@ -93,6 +93,7 @@ export interface Config {
     'read-receipts': ReadReceipt;
     'team-files': TeamFile;
     changes: Change;
+    'ai-usage': AiUsage;
     translations: Translation;
     users: User;
     'payload-kv': PayloadKv;
@@ -140,6 +141,7 @@ export interface Config {
     'read-receipts': ReadReceiptsSelect<false> | ReadReceiptsSelect<true>;
     'team-files': TeamFilesSelect<false> | TeamFilesSelect<true>;
     changes: ChangesSelect<false> | ChangesSelect<true>;
+    'ai-usage': AiUsageSelect<false> | AiUsageSelect<true>;
     translations: TranslationsSelect<false> | TranslationsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -152,14 +154,18 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    brand: Brand;
     announcement: Announcement;
     'church-info': ChurchInfo;
     'site-extras': SiteExtra;
+    wording: Wording;
   };
   globalsSelect: {
+    brand: BrandSelect<false> | BrandSelect<true>;
     announcement: AnnouncementSelect<false> | AnnouncementSelect<true>;
     'church-info': ChurchInfoSelect<false> | ChurchInfoSelect<true>;
     'site-extras': SiteExtrasSelect<false> | SiteExtrasSelect<true>;
+    wording: WordingSelect<false> | WordingSelect<true>;
   };
   locale: null;
   widgets: {
@@ -229,6 +235,7 @@ export interface Event {
    */
   ministry?: (number | null) | Ministry;
   submittedBy?: string | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -377,6 +384,7 @@ export interface Ministry {
    * 1 shows first.
    */
   order?: number | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -392,7 +400,7 @@ export interface Media {
    * One short sentence, e.g. "Volunteers packing groceries at the Saturday pantry." This helps people who use screen readers.
    */
   alt: string;
-  spot: 'library' | 'hero' | 'gallery' | 'visit' | 'sermon';
+  spot: 'library' | 'hero' | 'gallery' | 'visit' | 'sermon' | 'heroVideo';
   /**
    * Shown on photo strip photos.
    */
@@ -541,6 +549,7 @@ export interface Sermon {
         id?: string | null;
       }[]
     | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -563,6 +572,7 @@ export interface Leader {
    * 1 shows first.
    */
   order?: number | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -583,6 +593,7 @@ export interface Faq {
    * 1 shows first.
    */
   order?: number | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -604,6 +615,7 @@ export interface Story {
    * 1 shows first.
    */
   order?: number | null;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -627,6 +639,7 @@ export interface Article {
   author?: string | null;
   date: string;
   image?: (number | null) | Media;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -650,6 +663,7 @@ export interface Clip {
    * Optional. YouTube clips show their own cover.
    */
   image?: (number | null) | Media;
+  sample?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -848,6 +862,20 @@ export interface Change {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage".
+ */
+export interface AiUsage {
+  id: number;
+  /**
+   * Year and month, like 2026-12.
+   */
+  month: string;
+  count: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * What visitors read when they switch the site to Español. The site writes the Spanish for you each time you add or change something. Open any line to correct it. Your corrections are kept.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -994,6 +1022,10 @@ export interface PayloadLockedDocument {
         value: number | Change;
       } | null)
     | ({
+        relationTo: 'ai-usage';
+        value: number | AiUsage;
+      } | null)
+    | ({
         relationTo: 'translations';
         value: number | Translation;
       } | null)
@@ -1061,6 +1093,7 @@ export interface EventsSelect<T extends boolean = true> {
   approval?: T;
   ministry?: T;
   submittedBy?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1076,6 +1109,7 @@ export interface MinistriesSelect<T extends boolean = true> {
   photo?: T;
   leaderName?: T;
   order?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1098,6 +1132,7 @@ export interface SermonsSelect<T extends boolean = true> {
         at?: T;
         id?: T;
       };
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1157,6 +1192,7 @@ export interface LeadersSelect<T extends boolean = true> {
   photo?: T;
   bio?: T;
   order?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1168,6 +1204,7 @@ export interface FaqsSelect<T extends boolean = true> {
   question?: T;
   answer?: T;
   order?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1180,6 +1217,7 @@ export interface StoriesSelect<T extends boolean = true> {
   name?: T;
   detail?: T;
   order?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1194,6 +1232,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   author?: T;
   date?: T;
   image?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1208,6 +1247,7 @@ export interface ClipsSelect<T extends boolean = true> {
   length?: T;
   date?: T;
   image?: T;
+  sample?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1464,6 +1504,16 @@ export interface ChangesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage_select".
+ */
+export interface AiUsageSelect<T extends boolean = true> {
+  month?: T;
+  count?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "translations_select".
  */
 export interface TranslationsSelect<T extends boolean = true> {
@@ -1540,6 +1590,184 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * Your name, logo and colors. Change them here and the whole website and this dashboard update. Prefer to be walked through it? Open the setup at /admin/setup.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brand".
+ */
+export interface Brand {
+  id: number;
+  /**
+   * Ticked when the setup questionnaire has been completed.
+   */
+  setupDone?: boolean | null;
+  /**
+   * Off: your site is a private draft that only signed-in staff can see; visitors get a short “coming soon” page. On: everyone can see it. The dashboard home page has a Publish button with a checklist.
+   */
+  published?: boolean | null;
+  /**
+   * The address given at setup for the head start.
+   */
+  oldSite?: string | null;
+  checkBefore?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  checkAfter?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  publishedAt?: string | null;
+  name?: string | null;
+  /**
+   * How people say it.
+   */
+  short?: string | null;
+  town?: string | null;
+  /**
+   * A PNG with a clear (transparent) background works best. Wide or stacked logos both fit.
+   */
+  logo?: (number | null) | Media;
+  /**
+   * A white or light version. Without it, dark areas show your small icon and name in text.
+   */
+  logoDark?: (number | null) | Media;
+  /**
+   * Used in tight spots, like the corner of this dashboard. Without it, your main logo is used.
+   */
+  mark?: (number | null) | Media;
+  /**
+   * Buttons and links.
+   */
+  main?: string | null;
+  /**
+   * Highlights and small labels.
+   */
+  accent?: string | null;
+  /**
+   * The page behind everything. Keep it on the same side as your design: light for a light design, dark for a dark one.
+   */
+  bg?: string | null;
+  /**
+   * Headings and paragraphs. Deepened automatically if it would be hard to read.
+   */
+  ink?: string | null;
+  /**
+   * The deep panels and the footer. Kept dark enough for white text.
+   */
+  dark?: string | null;
+  /**
+   * Leave empty to keep the font your design came with. A font your design does not offer is set aside; the setup shows the list for your design.
+   */
+  fontHead?:
+    | (
+        | 'playfair'
+        | 'fraunces'
+        | 'lora'
+        | 'merriweather'
+        | 'montserrat'
+        | 'poppins'
+        | 'oswald'
+        | 'raleway'
+        | 'archivo'
+        | 'bricolage'
+        | 'inter'
+      )
+    | null;
+  /**
+   * Paragraphs, menus and buttons.
+   */
+  fontBody?:
+    | (
+        | 'inter'
+        | 'dmsans'
+        | 'nunito'
+        | 'opensans'
+        | 'sourcesans'
+        | 'worksans'
+        | 'figtree'
+        | 'publicsans'
+        | 'lora'
+        | 'merriweather'
+      )
+    | null;
+  headline1?: string | null;
+  headline2?: string | null;
+  lede?: string | null;
+  aboutTitle?: string | null;
+  /**
+   * One or two short paragraphs. Leave a blank line between them.
+   */
+  about?: string | null;
+  handle?: string | null;
+  /**
+   * Shown on the sign-in screen and at the top of the home page. Empty = “Website Dashboard”.
+   */
+  dashName?: string | null;
+  /**
+   * Buttons, links and headings in the dashboard.
+   */
+  dashMain?: string | null;
+  dashAccent?: string | null;
+  dashFontHead?:
+    | (
+        | 'playfair'
+        | 'fraunces'
+        | 'lora'
+        | 'merriweather'
+        | 'montserrat'
+        | 'poppins'
+        | 'oswald'
+        | 'raleway'
+        | 'archivo'
+        | 'bricolage'
+        | 'inter'
+      )
+    | null;
+  dashFontBody?:
+    | (
+        | 'inter'
+        | 'dmsans'
+        | 'nunito'
+        | 'opensans'
+        | 'sourcesans'
+        | 'worksans'
+        | 'figtree'
+        | 'publicsans'
+        | 'lora'
+        | 'merriweather'
+      )
+    | null;
+  /**
+   * Some designs (Lantern, Summit, Riverbend and Anthem) have a band of words that scrolls across the page. Turn this off for a still page; the design closes the gap on its own. It can also be switched from “Edit this page”.
+   */
+  movingBand?: boolean | null;
+  /**
+   * No street address is shown or asked for. Instead, add the web address where you meet under Service Times & Contact (Livestream link); “Get directions” becomes “Join us online”.
+   */
+  onlineOnly?: boolean | null;
+  /**
+   * Paste your Measurement ID to see how many people visit and which pages they read. Free from Google. Leave empty to skip it.
+   */
+  analyticsId?: string | null;
+  /**
+   * Every new visit card, prayer request and sign-up is also emailed here. They are always kept in the Inbox, with or without this.
+   */
+  notifyEmail?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
  * A thin banner across the very top of the website. Great for weather closings or a special service.
@@ -1657,6 +1885,98 @@ export interface SiteExtra {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wording".
+ */
+export interface Wording {
+  id: number;
+  /**
+   * The original line, and what this church says there.
+   */
+  overrides?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  sections?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  blocks?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  pages?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  editedBy?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brand_select".
+ */
+export interface BrandSelect<T extends boolean = true> {
+  setupDone?: T;
+  published?: T;
+  oldSite?: T;
+  checkBefore?: T;
+  checkAfter?: T;
+  publishedAt?: T;
+  name?: T;
+  short?: T;
+  town?: T;
+  logo?: T;
+  logoDark?: T;
+  mark?: T;
+  main?: T;
+  accent?: T;
+  bg?: T;
+  ink?: T;
+  dark?: T;
+  fontHead?: T;
+  fontBody?: T;
+  headline1?: T;
+  headline2?: T;
+  lede?: T;
+  aboutTitle?: T;
+  about?: T;
+  handle?: T;
+  dashName?: T;
+  dashMain?: T;
+  dashAccent?: T;
+  dashFontHead?: T;
+  dashFontBody?: T;
+  movingBand?: T;
+  onlineOnly?: T;
+  analyticsId?: T;
+  notifyEmail?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "announcement_select".
  */
 export interface AnnouncementSelect<T extends boolean = true> {
@@ -1723,6 +2043,20 @@ export interface SiteExtrasSelect<T extends boolean = true> {
         name?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wording_select".
+ */
+export interface WordingSelect<T extends boolean = true> {
+  overrides?: T;
+  sections?: T;
+  blocks?: T;
+  pages?: T;
+  editedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

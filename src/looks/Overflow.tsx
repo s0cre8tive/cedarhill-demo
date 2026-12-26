@@ -12,6 +12,10 @@ import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import { SummitBehaviors } from './SummitClient'
 import { DaybreakNewsletter } from './DaybreakClient'
 import { BloomBehaviors, BloomPrayerForm } from './BloomClient'
+import { OwnStyle } from './OwnStyle'
+import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
+import { FooterSocial } from '@/looks/FooterSocial'
 import './overflow.css'
 
 /**
@@ -125,7 +129,10 @@ export function Overflow({
   page = 'home',
   shared,
   more = {},
+  custom,
 }: {
+  /** A page the church added: drawn with this design's menu and footer. */
+  custom?: OwnPageParts
   look: LookDef
   data: HomeData
   on: LookOn
@@ -143,7 +150,7 @@ export function Overflow({
   /** A section of the home page, from any page. */
   const home = (id: string) => (page === 'home' ? `#${id}` : `${base}#${id}`)
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
-  const sample = demo && church.slug !== 'cedar'
+  const sample = demo && church.slug !== 'cedar' && !church.fromSetup
   const saved = sample ? church.photos : undefined
   const heroes = pics(saved?.heroes.length ? saved.heroes : photos.heroes).slice(0, 4)
   // The header reel: photos and short clips that play one after another. A sample church shows what is
@@ -311,9 +318,22 @@ export function Overflow({
     </div>
   )
 
+  // Pages the church added and chose to list in the menu.
+  const ownLinks = data.pages.map((p) => (
+    <a key={p.slug} href={`/${p.slug}`}>
+      {p.title}
+    </a>
+  ))
   let body: React.ReactNode
   if (shared) {
     body = shared
+  } else if (custom) {
+    body = (
+      <main className="inner">
+        <OwnHead title={custom.title} intro={custom.intro} />
+        {custom.body}
+      </main>
+    )
   } else if (page === 'sermons') {
     const playing = library.find((s) => s.id === more.pick) ?? latest
     const src = playing?.video ? embed(playing.video) : ''
@@ -722,6 +742,7 @@ export function Overflow({
     const stag = [0, 1, 3, 5].map((k) => ministries[k]).filter(Boolean).length === 4 ? [0, 1, 3, 5] : [0, 1, 2, 3]
     body = (
       <main>
+        <Sections plan={data.plan}>
         <section className="hero" aria-label={t('Welcome')}>
           <div className="hero__bg js-reel" aria-hidden="true">
             {poster && <img className="poster" src={poster} alt="" />}
@@ -1096,6 +1117,7 @@ export function Overflow({
           </section>
         )}
         {newsletter()}
+        </Sections>
       </main>
     )
   }
@@ -1104,6 +1126,7 @@ export function Overflow({
   const logoDark = church.logo.onDark ?? church.logo.onLight
   return (
     <div className="ov">
+      <OwnStyle church={church} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.overflow} precedence="default" />
@@ -1119,7 +1142,8 @@ export function Overflow({
                   {t(label)}
                 </a>
               ))}
-              {langLink}
+              {ownLinks}
+            {langLink}
             </nav>
             <button className="menu" type="button" aria-label={t('Menu')} aria-expanded="false">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
@@ -1136,6 +1160,7 @@ export function Overflow({
             ))}
             <a href={to('steps')}>{t('Next steps')}</a>
             <a href={to('prayer')}>{t('Prayer request')}</a>
+            {ownLinks}
             {langLink}
           </nav>
         </header>
@@ -1201,7 +1226,8 @@ export function Overflow({
             )}
           </small>
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={false} root=".ov" />
       <SummitBehaviors root=".ov" />

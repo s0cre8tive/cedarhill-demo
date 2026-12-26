@@ -82,8 +82,11 @@ export const Inbox: CollectionConfig = {
       },
       async ({ doc, operation, req }) => {
         // Optional: email a notification when something new comes in.
-        const to = process.env.NOTIFY_EMAIL
-        if (operation !== 'create' || !to) return doc
+        if (operation !== 'create') return doc
+        // The address the church gave at setup (Brand & Church Details), or the one set by Kingdom Kit.
+        const brand = await req.payload.findGlobal({ slug: 'brand', depth: 0 }).catch(() => null)
+        const to = (brand as { notifyEmail?: string | null } | null)?.notifyEmail || process.env.NOTIFY_EMAIL
+        if (!to) return doc
         try {
           const type = FORM_TYPES.find((t) => t.value === doc.formType)?.label ?? 'Form'
           await req.payload.sendEmail({

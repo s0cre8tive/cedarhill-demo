@@ -1,6 +1,6 @@
 /* The Lantern design: hand-lettered script over wide block capitals, arched photos, flat color bands on paper.
    Everything is scoped to .ln so it never touches the other designs or the shared form pages. */
-.ln{color-scheme:light;--paper:#F8F5EE;--paper2:#ECE6DA;--ink:#14213D;--navy2:#1E2E52;--amber:#8F5D00;--glow:#F2B84B;--blue:#A9C1CC;--slate:#8C9BB0;--muted:#4F5A72;--line:#14213D24;
+.ln{color-scheme:light;--paper:#F8F5EE;--paper2:#ECE6DA;--ink:#14213D;--navy2:#1E2E52;--amber:#8F5D00;--glow:#F2B84B;--blue:color-mix(in srgb,var(--ink) 35%,#fff);--slate:#8C9BB0;--muted:#4F5A72;--line:#14213D24;
   --script:"Yellowtail","Brush Script MT",cursive;--wide:"Archivo","Arial Black",sans-serif;--caps:"Barlow Semi Condensed","Arial Narrow",sans-serif;--fb:"Barlow",system-ui,sans-serif;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .1 0 0 0 0 .2 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   background:var(--paper) var(--grain);color:var(--ink);font:400 17px/1.55 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -56,7 +56,7 @@
 .ln .hero__ph div{position:relative;height:100%;border-radius:999px 999px 0 0;overflow:hidden;background:var(--paper2)}
 .ln .hero__ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 .ln .hero__ph img.on{opacity:1}
-.ln .band{background:var(--blue);color:#14213Dcc;overflow:hidden;white-space:nowrap;font:700 21px/1 var(--caps);letter-spacing:.1em;text-transform:uppercase;padding:14px 0}
+.ln .band{background:var(--blue);color:color-mix(in srgb,var(--ink) 80%,transparent);overflow:hidden;white-space:nowrap;font:700 21px/1 var(--caps);letter-spacing:.1em;text-transform:uppercase;padding:14px 0}
 .ln .band span{display:inline-block;animation:ln-slide 38s linear infinite}
 @keyframes ln-slide{to{transform:translateX(-50%)}}
 /* Phones and small tablets: the arch sits beside the headline; the paragraph and buttons run full width below. */
@@ -80,7 +80,7 @@
 .ln .about__ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ln .about__tx{padding:76px 28px 48px 64px;max-width:560px;text-align:center}
 .ln .about__tx .btns{justify-content:center}
-.ln .about__tx p{color:#D7DEEE;margin-bottom:14px}
+.ln .about__tx p{color:color-mix(in srgb,#fff 85%,var(--ink));margin-bottom:14px}
 .ln .about__tx p.join{font:700 21px/1.25 var(--fb);color:#fff;margin:22px 0}
 .ln .about + section{padding-top:210px}
 @media(max-width:860px){.ln .about__g{grid-template-columns:1fr}.ln .about__ph{height:320px;margin-bottom:0;border-radius:0 0 46% 0/0 0 40% 0}.ln .about__tx{padding:36px 28px 56px;max-width:none}.ln .about + section{padding-top:92px}}
@@ -107,7 +107,7 @@
 .ln .min__g{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px;text-align:left}
 .ln .min article{background:var(--ink);padding:26px 24px;display:flex;flex-direction:column;gap:8px;border-radius:14px}
 .ln .min h3{font:900 18px/1.2 var(--wide);font-stretch:118%;text-transform:uppercase;letter-spacing:.02em}
-.ln .min p{color:#D7DEEE;font-size:15.5px}
+.ln .min p{color:color-mix(in srgb,#fff 85%,var(--ink));font-size:15.5px}
 .ln .min small{font:700 13.5px/1.3 var(--caps);letter-spacing:.08em;text-transform:uppercase;color:var(--glow);margin-top:auto;padding-top:8px}
 .ln .min .btn{align-self:flex-start;margin-top:10px}
 @media(max-width:860px){.ln .min__g{grid-template-columns:1fr 1fr}}
@@ -177,7 +177,7 @@
 .ln .visit p a:hover{text-decoration:underline}
 .ln .form{display:grid;gap:14px;background:var(--paper);border:1px solid var(--line);padding:28px}
 .ln .form label,.ln .pop label{display:grid;gap:6px;font:700 13px/1.2 var(--caps);letter-spacing:.08em;text-transform:uppercase}
-.ln .form input,.ln .form select{font:400 16px/1.2 var(--fb);padding:12px;border:1.5px solid #14213D66;background:#fff;color:var(--ink);width:100%;border-radius:0}
+.ln .form input,.ln .form select{font:400 16px/1.2 var(--fb);padding:12px;border:1.5px solid color-mix(in srgb,var(--ink) 40%,transparent);background:#fff;color:var(--ink);width:100%;border-radius:0}
 .ln .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ln .ok{font-weight:700;color:#1d5b34;background:#e3f1e6;padding:14px 16px}
 .ln .err{font-weight:700;color:#8a1c1c;background:#fbe7e4;padding:12px 14px}
@@ -186,14 +186,14 @@
 .ln .tri a:nth-child(1){background:var(--slate);color:#fff}
 .ln .tri a:nth-child(2){background:var(--glow);color:var(--ink)}
 .ln .tri a:nth-child(3){background:var(--blue);color:var(--ink)}
-.ln footer{background:#0F1930;color:#fff;padding:60px 0 30px;text-align:center}
+.ln footer{background:var(--foot);color:#fff;padding:60px 0 30px;text-align:center}
 .ln footer .flogo{display:inline-block;margin:0 auto 34px;text-decoration:none;font:900 22px/1.1 var(--wide);text-transform:uppercase}
 .ln footer .flogo img{height:120px;width:auto}
 .ln .fcols{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:780px;margin:0 auto 34px}
 .ln .fcols h4{font:700 14px/1 var(--caps);letter-spacing:.1em;text-transform:uppercase;color:var(--glow);margin:0 0 12px}
 .ln .fcols a{display:block;text-decoration:none;font-size:14.5px;line-height:1.9}
 .ln .fcols a:hover{color:var(--glow)}
-.ln footer small{color:#9BA8C4;font-size:13px;display:block}
+.ln footer small{color:color-mix(in srgb,#fff 60%,var(--ink));font-size:13px;display:block}
 .ln footer small a{color:#fff}
 @media(max-width:860px){.ln .visit__g{grid-template-columns:1fr;gap:34px}.ln .two{grid-template-columns:1fr}.ln .fcols{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.ln .tri{grid-template-columns:1fr}}
@@ -211,22 +211,22 @@
 
 /* pop-up forms */
 .ln .pop{border:0;padding:0;width:min(540px,calc(100% - 32px));max-height:calc(100% - 32px);background:var(--paper) var(--grain);color:var(--ink);border-radius:18px;box-shadow:0 30px 80px #0008}
-.ln .pop::backdrop{background:#0F1930B3}
+.ln .pop::backdrop{background:color-mix(in srgb,var(--foot) 70%,transparent)}
 .ln .pop__in{padding:34px 32px 30px;display:grid;gap:14px;position:relative}
 .ln .pop__x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:var(--paper2);color:var(--ink);font:700 20px/1 var(--fb);cursor:pointer}
 .ln .pop h2{font:400 52px/1 var(--script);padding-right:44px}
 .ln .pop .sub{font:700 14px/1.3 var(--caps);letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
 .ln .pop p.lede{font-size:15.5px;color:var(--muted)}
 .ln .pop label.check{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font:500 15px/1.3 var(--fb)}
-.ln .pop input:not([type=checkbox]),.ln .pop select,.ln .pop textarea{font:400 16px/1.3 var(--fb);padding:12px;border:1.5px solid #14213D66;background:#fff;color:var(--ink);width:100%;border-radius:10px}
+.ln .pop input:not([type=checkbox]),.ln .pop select,.ln .pop textarea{font:400 16px/1.3 var(--fb);padding:12px;border:1.5px solid color-mix(in srgb,var(--ink) 40%,transparent);background:#fff;color:var(--ink);width:100%;border-radius:10px}
 .ln .pop textarea{min-height:96px;resize:vertical}
 .ln .pop .ok,.ln .pop .err{border-radius:10px}
 .ln .pop .full{font-size:14px;color:var(--muted);text-align:center}
 @media(max-width:520px){.ln .pop__in{padding:28px 22px 24px}.ln .pop h2{font-size:42px}}
 
 /* video pop-up */
-.ln .vid{border:0;padding:0;width:min(860px,calc(100% - 32px));background:#0F1930;color:#fff;border-radius:18px;box-shadow:0 30px 80px #000a;overflow:hidden}
-.ln .vid::backdrop{background:#0F1930CC}
+.ln .vid{border:0;padding:0;width:min(860px,calc(100% - 32px));background:var(--foot);color:#fff;border-radius:18px;box-shadow:0 30px 80px #000a;overflow:hidden}
+.ln .vid::backdrop{background:color-mix(in srgb,var(--foot) 80%,transparent)}
 .ln .vid__player{position:relative;aspect-ratio:16/9;background:#000}
 .ln .vid__player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ln .vid__tx{padding:20px 26px 24px;display:flex;justify-content:space-between;gap:20px;align-items:center}
@@ -235,3 +235,6 @@
 .ln .vid__tx p a{color:var(--glow)}
 .ln .vid__x{flex:none;background:#ffffff1f;color:#fff;border:0;border-radius:999px;font:700 14.5px/1 var(--fb);padding:12px 18px;cursor:pointer}
 @media(max-width:520px){.ln .vid__tx{flex-direction:column;align-items:flex-start}}
+
+/* Shades made from the church's colors, so every tint follows a color change. */
+.ln{--foot:color-mix(in srgb,var(--ink) 78%,#000)}

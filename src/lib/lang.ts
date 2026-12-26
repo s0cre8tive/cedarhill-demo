@@ -38,33 +38,50 @@ export const esText = (s: string): string => {
   if (s.includes('\n')) return s.split('\n').map((p) => (p.trim() ? esText(p) : p)).join('\n')
   return bookRef(s)
 }
+/**
+ * `own` is the church's own wording (Website Wording in the dashboard), keyed by the original English line.
+ * A rewritten line replaces the English. In Spanish the built-in translation still wins where there is one,
+ * because the church's line was written in English; a rewritten line with no built-in Spanish uses its own.
+ */
+const inSpanish = (s: string, own?: Record<string, string> | null) => {
+  const es = esText(s)
+  if (es !== s) return es
+  const mine = own?.[s]
+  return mine !== undefined ? esText(mine) : s
+}
 export const makeT =
-  (lang: Lang, names: ChurchNames = DEFAULT_NAMES): T =>
+  (lang: Lang, names: ChurchNames = DEFAULT_NAMES, own?: Record<string, string> | null): T =>
   (s) =>
-    fillNames(lang === 'es' ? esText(s) : s, names)
+    fillNames(lang === 'es' ? inSpanish(s, own) : (own?.[s] ?? s), names)
 
 /** Fields that are names, addresses or keys the pages look things up by. They are never reworded. */
-const KEEP = new Set(['id', 'slug', 'name', 'day', 'url', 'src', 'href', 'link', 'video', 'email', 'phone', 'kind', 'look', 'date', 'handle', 'spot', 'what', 'short', 'town', 'street', 'cityLine', 'initials', 'logo', 'colors', 'at', 'place', 'tone', 'file'])
+const KEEP = new Set(['id', 'slug', 'name', 'preacher', 'leaderName', 'author', 'speaker', 'areas', 'socials', 'address', 'day', 'url', 'src', 'href', 'link', 'video', 'email', 'phone', 'kind', 'type', 'look', 'date', 'handle', 'spot', 'what', 'short', 'town', 'street', 'cityLine', 'initials', 'logo', 'colors', 'at', 'place', 'tone', 'file', 'layout', 'align', 'variant', 'icon', 'style', 'mode', 'size', 'color', 'bg', 'theme', 'photo', 'photos', 'hidden', 'order', 'key'])
+/** Fields that hold wording even when it is a single word ("Baptism" as an event's title). */
+export const WORDING = new Set(['title', 'label', 'heading', 'question', 'answer', 'text', 'body', 'summary', 'details', 'tagline', 'about', 'bio', 'note', 'caption', 'quote', 'detail', 'location', 'series', 'lede', 'intro', 'message', 'linkText', 'kicker', 'promo', 'sub', 'top', 'big', 'foot', 'blurb', 'button', 'when', 'where', 'meets', 'time', 'headline', 'paragraphs', 'points', 'done', 'times', 'online', 'role', 'subject', 'tag'])
+/** Wording, as opposed to a setting the pages read: more than one word, or a field known to hold wording. */
+export const isWording = (s: string, key: string) => /\s/.test(s.trim()) || WORDING.has(key)
 /**
  * A church's own content in Spanish: every piece of text in `v` that has saved Spanish wording is swapped in.
- * Text with no saved Spanish (anything staff typed themselves) stays as written. Names are shown through t() instead,
- * because pages match on them (a ministry's sign-up, a service's day).
+ * Text with no saved Spanish yet stays as written and is reported through `onMiss`. Names are shown through t()
+ * instead, because pages match on them (a ministry's sign-up, a service's day). A single word in a field that is
+ * not known to hold wording is left alone unless the built-in list has it: it may be a setting, not something to read.
  */
 export function localize<V>(v: V, lang: Lang, onMiss?: (s: string) => void): V {
   if (lang !== 'es') return v
-  const walk = (x: unknown): unknown => {
+  const walk = (x: unknown, key: string): unknown => {
     if (typeof x === 'string') {
+      if (!isWording(x, key)) return DICT[x] ?? x
       const es = esText(x)
       if (es === x && onMiss) onMiss(x)
       return es
     }
-    if (Array.isArray(x)) return x.map(walk)
+    if (Array.isArray(x)) return x.map((y) => walk(y, key))
     if (x && typeof x === 'object' && (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null)) {
       const o: Record<string, unknown> = {}
-      for (const [k, val] of Object.entries(x)) o[k] = KEEP.has(k) ? val : walk(val)
+      for (const [k, val] of Object.entries(x)) o[k] = KEEP.has(k) ? val : walk(val, k)
       return o
     }
     return x
   }
-  return walk(v) as V
+  return walk(v, '') as V
 }

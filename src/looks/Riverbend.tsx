@@ -12,6 +12,11 @@ import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import { SummitBehaviors } from './SummitClient'
 import { RiverbendNewsletter } from './RiverbendClient'
 import './riverbend.css'
+import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
+import { HeroVideo } from './HeroVideo'
+import { OwnStyle } from './OwnStyle'
+import { FooterSocial } from '@/looks/FooterSocial'
 
 /**
  * The Riverbend design, with its own layout: rounded panels on a soft page. A photo header with the
@@ -70,6 +75,7 @@ export function Riverbend({
   page = 'home',
   shared,
   more = {},
+  custom,
 }: {
   look: LookDef
   data: HomeData
@@ -81,12 +87,14 @@ export function Riverbend({
   /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */
   shared?: React.ReactNode
   more?: SummitMore
+  /** A page the church added: drawn with this design's menu and footer. */
+  custom?: OwnPageParts
 }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   const base = `/look/${look.slug}`
   const to = (p: SummitPage) => (p === 'home' ? base : `${base}/${p}`)
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
-  const sample = demo && church.slug !== 'cedar'
+  const sample = demo && church.slug !== 'cedar' && !church.fromSetup
   const saved = sample ? church.photos : undefined
   const heroes = pics(saved?.heroes.length ? saved.heroes : photos.heroes).slice(0, 4)
   const trio = pics(saved?.trio ?? photos.gallery.slice(0, 3)).slice(0, 3)
@@ -181,6 +189,13 @@ export function Riverbend({
   let body: React.ReactNode
   if (shared) {
     body = shared
+  } else if (custom) {
+    body = (
+      <main>
+        <OwnHead title={custom.title} intro={custom.intro} />
+        {custom.body}
+      </main>
+    )
   } else if (page === 'sermons') {
     const playing = library.find((s) => s.id === more.pick) ?? latest
     const src = playing?.video ? embed(playing.video) : ''
@@ -352,12 +367,14 @@ export function Riverbend({
     const shown = events.slice(0, 3)
     body = (
       <main>
+        <Sections plan={data.plan}>
         <div className="first">
           <section className="hero" aria-label={t('Welcome')}>
             <div className="hero__bg js-slides" aria-hidden="true">
               {heroes.map((p, i) => (
                 <img key={p.url} className={i === 0 ? 'on' : undefined} src={p.url} alt="" style={at(p)} />
               ))}
+              {photos.heroVideo && <HeroVideo src={photos.heroVideo} />}
             </div>
             <div className="hero__tx">
               <h1>
@@ -375,9 +392,11 @@ export function Riverbend({
               </a>
             </div>
           </section>
-          <div className="band" aria-hidden="true">
-            <span>{Array.from({ length: 8 }, (_, k) => bandWords.map((w, i) => (i % 2 ? <i key={`${k}-${i}`}>{w}</i> : <b key={`${k}-${i}`}>{w}</b>)))}</span>
-          </div>
+          {church.band !== false && (
+            <div className="band" aria-hidden="true">
+              <span>{Array.from({ length: 8 }, (_, k) => bandWords.map((w, i) => (i % 2 ? <i key={`${k}-${i}`}>{w}</i> : <b key={`${k}-${i}`}>{w}</b>)))}</span>
+            </div>
+          )}
         </div>
 
         <section className="open" id="about">
@@ -652,12 +671,14 @@ export function Riverbend({
           </div>
         </section>
         {newsletter}
+        </Sections>
       </main>
     )
   }
 
   return (
     <div className="rb">
+      <OwnStyle church={church} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.riverbend} precedence="default" />
@@ -675,8 +696,13 @@ export function Riverbend({
           </a>
           <nav aria-label={t('Primary')}>
             {nav.map(([p, l]) => (
-              <a key={p} href={to(p)} aria-current={p === page ? 'page' : undefined}>
+              <a key={p} href={to(p)} aria-current={!custom && p === page ? 'page' : undefined}>
                 {t(l)}
+              </a>
+            ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
               </a>
             ))}
             {on.spanish && (
@@ -696,8 +722,13 @@ export function Riverbend({
         </div>
         <nav className="mobile" aria-label={t('Mobile')}>
           {nav.map(([p, l]) => (
-            <a key={p} href={to(p)} aria-current={p === page ? 'page' : undefined}>
+            <a key={p} href={to(p)} aria-current={!custom && p === page ? 'page' : undefined}>
               {t(l)}
+            </a>
+          ))}
+          {data.pages.map((p) => (
+            <a key={p.slug} href={`/${p.slug}`}>
+              {p.title}
             </a>
           ))}
           <a href={to('new')}>{t('Plan a visit')}</a>
@@ -757,7 +788,8 @@ export function Riverbend({
             {t('Demo site for Kingdom Kit. {church} and everyone named here are fictional.')} <a href="/admin">{t('Try the staff dashboard')}</a>
           </small>
         )}
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={false} root=".rb" />
       <SummitBehaviors root=".rb" />

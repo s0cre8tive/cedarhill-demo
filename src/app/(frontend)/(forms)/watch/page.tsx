@@ -1,4 +1,7 @@
 import React from 'react'
+import { currentChurch } from '@/churches/current'
+import { SAMPLE } from '@/lib/starter'
+import { ownOnly } from '@/collections/sample'
 import { getPayloadClient, getSiteInfo, inLanguage } from '@/lib/site'
 import { youTubeId } from '@/lib/recap'
 import { FormShell } from '../FormShell'
@@ -23,7 +26,8 @@ export default async function WatchPage({ searchParams }: { searchParams: Promis
   const payload = await getPayloadClient()
   const [{ info }, res, recap] = await Promise.all([
     getSiteInfo(),
-    payload.find({ collection: 'sermons', sort: '-date', limit: 60, depth: 0 }),
+    // A church's own site leaves out the sample sermons it started with.
+    payload.find({ collection: 'sermons', where: { and: (await currentChurch()).fromSetup ? [ownOnly('title', SAMPLE.sermons)] : [] }, sort: '-date', limit: 60, depth: 0 }),
     payload.find({ collection: 'recaps', where: { status: { equals: 'sent' } }, sort: '-weekOf', limit: 1, depth: 0 }),
   ])
   const messages: Message[] = await inLanguage(res.docs.map((s) => ({

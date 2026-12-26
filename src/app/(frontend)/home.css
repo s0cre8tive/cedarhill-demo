@@ -100,8 +100,8 @@
   font-size: 15px;
 }
 .ch .btn--violet {
-  background: var(--violet);
-  color: #fff;
+  background: var(--btn, var(--violet));
+  color: var(--on-btn, #fff);
 }
 .ch .btn--violet:hover {
   background: #fff;
@@ -112,8 +112,8 @@
   color: var(--ink);
 }
 .ch .btn--white:hover {
-  background: var(--violet);
-  color: #fff;
+  background: var(--btn, var(--violet));
+  color: var(--on-btn, #fff);
 }
 .ch .btn--glass {
   border-color: rgba(255, 255, 255, 0.7);
@@ -187,8 +187,8 @@
   color: var(--ink);
 }
 .nav--solid .btn--white {
-  background: var(--violet);
-  color: #fff;
+  background: var(--btn, var(--violet));
+  color: var(--on-btn, #fff);
 }
 .brand {
   display: flex;
@@ -290,8 +290,8 @@
 .hero__shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(18, 14, 36, 0.55) 0%, rgba(18, 14, 36, 0.15) 30%, rgba(18, 14, 36, 0.35) 60%, rgba(18, 14, 36, 0.88) 100%),
-    linear-gradient(90deg, rgba(18, 14, 36, 0.55) 0%, rgba(18, 14, 36, 0) 60%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink-2) 55%, transparent) 0%, color-mix(in srgb, var(--ink-2) 15%, transparent) 30%, color-mix(in srgb, var(--ink-2) 35%, transparent) 60%, color-mix(in srgb, var(--ink-2) 88%, transparent) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink-2) 55%, transparent) 0%, color-mix(in srgb, var(--ink-2) 0%, transparent) 60%);
 }
 .hero__in {
   position: relative;
@@ -383,7 +383,7 @@
   height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.6);
-  background: rgba(18, 14, 36, 0.35);
+  background: color-mix(in srgb, var(--ink-2) 35%, transparent);
   color: #fff;
   display: flex;
   align-items: center;
@@ -416,7 +416,7 @@
   font-size: 26px;
 }
 .times__lead span {
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
   font-size: 14.5px;
 }
 .times ul {
@@ -449,7 +449,7 @@
 .times li small {
   font-size: 15px;
   font-weight: 600;
-  color: #e6e0ff;
+  color: color-mix(in srgb, #fff 88%, var(--violet));
 }
 
 /* About */
@@ -499,7 +499,7 @@
   bottom: 14px;
   padding: 7px 12px;
   border-radius: 999px;
-  background: rgba(18, 14, 36, 0.75);
+  background: color-mix(in srgb, var(--ink-2) 75%, transparent);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
@@ -552,7 +552,7 @@
 .ev-card__ph {
   position: relative;
   aspect-ratio: 16 / 9;
-  background: #ddd5f6;
+  background: color-mix(in srgb, var(--violet) 20%, #fff);
 }
 .ev-card__ph img {
   width: 100%;
@@ -658,7 +658,7 @@
 .tile__shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(18, 14, 36, 0) 35%, rgba(18, 14, 36, 0.85) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink-2) 0%, transparent) 35%, color-mix(in srgb, var(--ink-2) 85%, transparent) 100%);
 }
 .tile__body {
   position: absolute;
@@ -711,18 +711,18 @@
 .watch__by {
   margin-top: 14px !important;
   font-weight: 700;
-  color: #d9d3f2;
+  color: color-mix(in srgb, #fff 82%, var(--violet));
 }
 .watch__sum {
   margin-top: 12px !important;
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
   max-width: 48ch;
 }
 .watch__btns {
   margin-top: 28px;
 }
 .watch__soon {
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
 }
 .watch__older {
   list-style: none;
@@ -745,7 +745,7 @@
   color: #c9bcff;
 }
 .watch__older time {
-  color: #a9a2c6;
+  color: color-mix(in srgb, #fff 62%, var(--ink-2));
   font-weight: 500;
   white-space: nowrap;
 }
@@ -755,7 +755,7 @@
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   overflow: hidden;
-  background: #2e2845;
+  background: color-mix(in srgb, var(--ink-2) 86%, #fff);
 }
 .watch__art img {
   width: 100%;
@@ -858,13 +858,13 @@
   object-position: center 30%;
 }
 .pastor__ph--1 {
-  background: linear-gradient(160deg, #5b3fd9, #2a2350);
+  background: linear-gradient(160deg, var(--violet), color-mix(in srgb, var(--ink) 88%, var(--violet)));
 }
 .pastor__ph--2 {
-  background: linear-gradient(160deg, #047857, #1c1633);
+  background: linear-gradient(160deg, var(--green), var(--ink));
 }
 .pastor__ph--3 {
-  background: linear-gradient(160deg, #c2410c, #2a2350);
+  background: linear-gradient(160deg, var(--coral), color-mix(in srgb, var(--ink) 88%, var(--violet)));
 }
 .pastor h3 {
   margin-top: 20px;
@@ -946,7 +946,7 @@
 /* Footer */
 .foot {
   background: var(--ink-2);
-  color: #d9d3f2;
+  color: color-mix(in srgb, #fff 82%, var(--violet));
   padding: 72px 0 36px;
 }
 .foot__grid {
@@ -964,7 +964,7 @@
   color: #fff;
 }
 .foot__brand p {
-  color: #c3bce0;
+  color: color-mix(in srgb, #fff 72%, var(--violet));
   font-size: 15px;
 }
 .foot nav {
@@ -989,7 +989,7 @@
 }
 .foot__demo {
   padding-top: 24px !important;
-  color: #a9a2c6;
+  color: color-mix(in srgb, #fff 62%, var(--ink-2));
   font-size: 14px;
 }
 .foot__demo b {
@@ -1196,7 +1196,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(18, 14, 36, 0.62);
+  background: color-mix(in srgb, var(--ink-2) 62%, transparent);
   backdrop-filter: blur(3px);
   animation: cp-fade 0.25s ease-out;
 }
@@ -1233,7 +1233,7 @@
   bottom: 16px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(18, 14, 36, 0.72);
+  background: color-mix(in srgb, var(--ink-2) 72%, transparent);
   color: #fff;
   font-size: 13px;
   font-weight: 700;

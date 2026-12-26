@@ -8,6 +8,10 @@ import type { ChurchPhoto } from '@/churches/churches'
 import { LOOK_FONTS } from './css'
 import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import './lantern.css'
+import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
+import { OwnStyle } from './OwnStyle'
+import { FooterSocial } from '@/looks/FooterSocial'
 
 /**
  * The Lantern design, with its own layout: a header that fills the window with a rotating arched photo, a navy
@@ -51,10 +55,10 @@ const Lamp = () => (
   </svg>
 )
 
-export function Lantern({ data, on, extras: x, t, lang, shared }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */ shared?: React.ReactNode }) {
+export function Lantern({ data, on, extras: x, t, lang, custom, shared }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; custom?: OwnPageParts; /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */ shared?: React.ReactNode }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
-  const sample = demo && church.slug !== 'cedar'
+  const sample = demo && church.slug !== 'cedar' && !church.fromSetup
   const saved = sample ? church.photos : undefined
   const heroes = (saved?.heroes.length ? saved.heroes : photos.heroes).map(pic).filter((p): p is Pic => Boolean(p))
   const aboutPic = pic(saved?.about) ?? pic(photos.gallery[0])
@@ -111,6 +115,7 @@ export function Lantern({ data, on, extras: x, t, lang, shared }: { look: LookDe
   const hp = (h: string) => (shared && h.startsWith('#') ? `/${h}` : h)
   return (
     <div className="ln">
+      <OwnStyle church={church} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.lantern} precedence="default" />
@@ -130,6 +135,11 @@ export function Lantern({ data, on, extras: x, t, lang, shared }: { look: LookDe
             {nav.map(([h, l]) => (
               <a key={h} href={hp(h)}>
                 {t(l)}
+              </a>
+            ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
               </a>
             ))}
           </nav>
@@ -157,12 +167,29 @@ export function Lantern({ data, on, extras: x, t, lang, shared }: { look: LookDe
               {t(l)}
             </a>
           ))}
+          {data.pages.map((p) => (
+            <a key={p.slug} href={`/${p.slug}`}>
+              {p.title}
+            </a>
+          ))}
         </nav>
       </header>
 
-      {shared ?? (
+      {shared ? (
+        shared
+      ) : custom ? (
+
         <>
 
+          <OwnHead title={custom.title} intro={custom.intro} />
+
+          {custom.body}
+
+        </>
+
+      ) : (
+
+      <Sections plan={data.plan}>
       <section className="hero" id="top" aria-label={t('Welcome')}>
         <div className="hero__g">
           <div className="hero__tx">
@@ -190,9 +217,11 @@ export function Lantern({ data, on, extras: x, t, lang, shared }: { look: LookDe
             </div>
           </div>
         </div>
-        <div className="band" aria-hidden="true">
-          <span>{band.repeat(6)}</span>
-        </div>
+        {church.band !== false && (
+          <div className="band" aria-hidden="true">
+            <span>{band.repeat(6)}</span>
+          </div>
+        )}
       </section>
 
       <section className="about" id="about">
@@ -433,9 +462,9 @@ export function Lantern({ data, on, extras: x, t, lang, shared }: { look: LookDe
         )}
       </section>
 
-        </>
-      )}
+      </Sections>
 
+      )}
       <footer>
         <div className="wrap">
           <a className="flogo" href="/">
@@ -473,7 +502,7 @@ export function Lantern({ data, on, extras: x, t, lang, shared }: { look: LookDe
             </div>
           </div>
           <small>
-            {info.street} · {info.cityLine} · {info.phone}
+            {[info.street, info.cityLine, info.phone].filter(Boolean).join(' · ')}
             {demo && (
               <>
                 <br />
@@ -483,7 +512,8 @@ export function Lantern({ data, on, extras: x, t, lang, shared }: { look: LookDe
             )}
           </small>
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={on.library} />
     </div>

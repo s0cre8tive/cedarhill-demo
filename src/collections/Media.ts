@@ -9,8 +9,12 @@ export const PHOTO_SPOTS = [
   { label: 'Homepage photo strip (newest 3 show)', value: 'gallery' },
   { label: '“Plan your visit” section', value: 'visit' },
   { label: 'Sermon artwork (when there’s no video thumbnail)', value: 'sermon' },
+  { label: 'Homepage header video (Growth and Embark; newest one plays)', value: 'heroVideo' },
 ] as const
 
+/** The largest header video a church can upload through the setup: about 30 seconds of ordinary footage. */
+export const HEADER_VIDEO_MAX = 30 * 1024 * 1024
+/** The largest clip for a header that plays several clips in turn (Daybreak, Bloom, Overflow). */
 const MAX_CLIP_BYTES = 40 * 1024 * 1024
 
 export const Media: CollectionConfig = {
@@ -39,20 +43,28 @@ export const Media: CollectionConfig = {
       title: (d) => String(d.alt || d.filename || 'Photo'),
     }),
     beforeValidate: [
-      // Video clips are for the homepage header only, and are kept small so the page still loads fast on a phone.
+      // A video is only ever for the homepage header, and it has to stay small enough to load quickly on a phone.
+      // Two spots take one: "Homepage header" (designs that play several clips) and "Homepage header video" (one clip behind the header).
       ({ data, originalDoc }) => {
         const mime = String(data?.mimeType ?? originalDoc?.mimeType ?? '')
-        if (!mime.startsWith('video/')) return data
         const where = data?.spot ?? originalDoc?.spot
-        if (where !== 'hero') throw new APIError('Video clips can only go in the homepage header. Choose “Homepage header” for this clip.', 400, undefined, true)
+        if (!mime.startsWith('video/')) {
+          if (where === 'heroVideo' && mime) throw new APIError('The header video has to be an MP4 or WebM video.', 400, undefined, true)
+          return data
+        }
         const size = Number(data?.filesize ?? originalDoc?.filesize ?? 0)
+        if (where === 'heroVideo') {
+          if (size > HEADER_VIDEO_MAX) throw new APIError('That video is over 30 MB. Use a shorter clip (about 30 seconds) or export it smaller.', 400, undefined, true)
+          return data
+        }
+        if (where !== 'hero') throw new APIError('Videos can only be used in the homepage header. Choose “Homepage header” or “Homepage header video” for this clip. For other videos, paste a YouTube or Vimeo link.', 400, undefined, true)
         if (size > MAX_CLIP_BYTES) throw new APIError('That clip is too big. Keep header clips under 40 MB (about 10 seconds is plenty).', 400, undefined, true)
         return data
       },
     ],
   },
   upload: {
-    // Photos anywhere; MP4 and WebM clips for a video header (the two kinds every current browser plays).
+    // Photos anywhere; MP4 and WebM clips for the homepage header (the two kinds every current browser plays).
     mimeTypes: ['image/*', 'video/mp4', 'video/webm'],
     imageSizes: [
       { name: 'card', width: 900 },

@@ -12,6 +12,10 @@ import { LanternBehaviors, LanternVisitForm } from './LanternClient'
 import { SummitBehaviors } from './SummitClient'
 import { DaybreakNewsletter } from './DaybreakClient'
 import { BloomBehaviors, BloomPrayerForm } from './BloomClient'
+import { OwnStyle } from './OwnStyle'
+import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
+import { FooterSocial } from '@/looks/FooterSocial'
 import './anthem.css'
 
 /**
@@ -102,7 +106,10 @@ export function Anthem({
   page = 'home',
   shared,
   more = {},
+  custom,
 }: {
+  /** A page the church added: drawn with this design's menu and footer. */
+  custom?: OwnPageParts
   look: LookDef
   data: HomeData
   on: LookOn
@@ -120,7 +127,7 @@ export function Anthem({
   /** A section of the home page, from any page. */
   const home = (id: string) => (page === 'home' ? `#${id}` : `${base}#${id}`)
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
-  const sample = demo && church.slug !== 'cedar'
+  const sample = demo && church.slug !== 'cedar' && !church.fromSetup
   const saved = sample ? church.photos : undefined
   const heroes = pics(saved?.heroes.length ? saved.heroes : photos.heroes).slice(0, 4)
   // The header reel: photos and short clips that play one after another. A sample church shows what is
@@ -267,9 +274,22 @@ export function Anthem({
     </div>
   )
 
+  // Pages the church added and chose to list in the menu.
+  const ownLinks = data.pages.map((p) => (
+    <a key={p.slug} href={`/${p.slug}`}>
+      {p.title}
+    </a>
+  ))
   let body: React.ReactNode
   if (shared) {
     body = shared
+  } else if (custom) {
+    body = (
+      <main className="inner">
+        <OwnHead title={custom.title} intro={custom.intro} />
+        {custom.body}
+      </main>
+    )
   } else if (page === 'sermons') {
     const playing = library.find((s) => s.id === more.pick) ?? latest
     const src = playing?.video ? embed(playing.video) : ''
@@ -702,6 +722,7 @@ export function Anthem({
     const handle = church.slug === 'cedar' ? x.handle : church.handle
     body = (
       <main>
+        <Sections plan={data.plan}>
         <section className="hero" aria-label={t('Welcome')}>
           <div className="hero__box">
             <div className="hero__bg js-reel" aria-hidden="true">
@@ -740,18 +761,21 @@ export function Anthem({
               </div>
             </div>
           </div>
-          <div className="ticker" role="note" aria-label={ticker.join('. ')}>
-            <div aria-hidden="true">
-              {[0, 1, 2, 3].map((n) =>
-                ticker.map((item) => (
-                  <React.Fragment key={`${n}${item}`}>
-                    <span>{item}</span>
-                    <i>★</i>
-                  </React.Fragment>
-                )),
-              )}
+          {/* A church can switch the scrolling band off (Brand → Show the scrolling band); the header then ends on its own edge. */}
+          {church.band !== false && (
+            <div className="ticker" role="note" aria-label={ticker.join('. ')}>
+              <div aria-hidden="true">
+                {[0, 1, 2, 3].map((n) =>
+                  ticker.map((item) => (
+                    <React.Fragment key={`${n}${item}`}>
+                      <span>{item}</span>
+                      <i>★</i>
+                    </React.Fragment>
+                  )),
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </section>
 
         {sunday && countDay >= 0 && countTime && (
@@ -1066,6 +1090,7 @@ export function Anthem({
             </div>
           </section>
         )}
+        </Sections>
       </main>
     )
   }
@@ -1074,6 +1099,7 @@ export function Anthem({
   const kidsName = ministries.find((m) => /kid|child|nursery|little/i.test(m.name))
   return (
     <div className="an">
+      <OwnStyle church={church} />
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS.anthem} precedence="default" />
@@ -1088,6 +1114,7 @@ export function Anthem({
                 {t(label)}
               </a>
             ))}
+            {ownLinks}
             {langLink}
           </nav>
           <div className="nav__r">
@@ -1108,7 +1135,8 @@ export function Anthem({
           ))}
           <a href={to('steps')}>{t('Next steps')}</a>
           <a href={to('prayer')}>{t('Prayer request')}</a>
-          {langLink}
+          {ownLinks}
+            {langLink}
         </nav>
       </header>
 
@@ -1174,7 +1202,8 @@ export function Anthem({
             )}
           </small>
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
 
       <LanternBehaviors services={serviceOptions} fullSermons={false} root=".an" />
       <SummitBehaviors root=".an" />

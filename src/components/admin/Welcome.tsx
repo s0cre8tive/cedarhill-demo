@@ -1,12 +1,19 @@
 import type { Payload, TypedUser, Where } from 'payload'
 import React from 'react'
 import { ResetDemo } from './ResetDemo'
+import { setupChecklist } from '../../lib/setupChecklist'
 import { emailService } from '../../lib/emailList'
 import { missingPeople } from '../../lib/care'
 import { openServeShifts } from '../../lib/recap'
 import { teamCommOn } from '../../lib/package'
 import { TeamBoard } from './TeamBoard'
 import { currentChurch } from '../../churches/current'
+import { pinnedPackage } from '../../lib/packageView'
+import { PublishSite } from './PublishSite'
+import { CheckGains } from './CheckGains'
+import { gainsFor, gapKeys } from '../../lib/checkGains'
+import type { CheckResult } from '../../lib/headStart'
+import { PUBLISH_NEEDS } from '../../lib/setupEndpoints'
 
 type Props = { payload: Payload; user?: TypedUser | null }
 type U = { name?: string; role?: string; ministry?: unknown } | null
@@ -50,6 +57,17 @@ const ago = (iso: string) => {
 
 export const Welcome = async ({ payload, user }: Props) => {
   const church = await currentChurch()
+  const brandNow = await payload.findGlobal({ slug: 'brand', depth: 0 })
+  const setupDone = Boolean(brandNow.setupDone)
+  const published = Boolean(brandNow.published)
+  // After setup: what is still sample content. On the demo, only for the visitor who set up their own church.
+  const staff = (user as unknown as U)?.role === 'admin' || (user as unknown as U)?.role === 'editor'
+  const checklist = staff && setupDone && (pinnedPackage() || church.fromSetup) ? await setupChecklist(payload, payload.config.routes.admin) : []
+  // The old site's score from the head start: its gaps are listed first, so the lowest scores improve first.
+  const before = (checklist.length ? brandNow.checkBefore : null) as CheckResult | null
+  const gaps = gapKeys(before)
+  const todo = checklist.filter((i) => !i.done).sort((a, b) => Number(gaps.has(b.key)) - Number(gaps.has(a.key)))
+  const gains = gainsFor(before, checklist)
   const admin = payload.config.routes.admin
   const u = user as unknown as U
   const first = String(u?.name ?? '').split(' ')[0]
@@ -329,7 +347,7 @@ export const Welcome = async ({ payload, user }: Props) => {
     <section className="ch-welcome">
       <div className="ch-welcome__head">
         <div>
-          <p className="ch-kicker">{isLeader ? `${myMinistry?.name ?? 'Ministry'} · Leader view` : `${church.name} · Website dashboard`}</p>
+          <p className="ch-kicker">{isLeader ? `${myMinistry?.name ?? 'Ministry'} · Leader view` : `${church.name} · ${church.dash?.name || 'Website dashboard'}`}</p>
           <h1>
             {greeting()}
             {first ? `, ${first}` : ''}.
@@ -340,6 +358,59 @@ export const Welcome = async ({ payload, user }: Props) => {
           View the website ↗
         </a>
       </div>
+
+      {!isLeader && (!pinnedPackage() || !setupDone) && (
+        <a className="ch-setupcard" href={`${admin}/setup`}>
+          <div>
+            <b>{pinnedPackage() ? 'Set up your church: about five minutes' : setupDone ? 'Change your setup answers' : 'Try the setup with your own church'}</b>
+            <span>
+              {pinnedPackage()
+                ? 'Add your name, logo, colors and service times. Every page, form and this dashboard fill in from your answers.'
+                : 'Answer ten short screens (name, design, logo, colors and fonts, service times, pastors, photos) and watch a sample site become yours.'}
+            </span>
+          </div>
+          <i aria-hidden="true">{setupDone ? 'Open →' : 'Start →'}</i>
+        </a>
+      )}
+
+      {before && typeof before.score === 'number' && (
+        <CheckGains before={before} after={brandNow.checkAfter as CheckResult | null} rows={gains} canRecheck={Boolean(pinnedPackage() && published && process.env.NEXT_PUBLIC_SERVER_URL)} />
+      )}
+
+      {checklist.length > 0 && (
+        <PublishSite
+          published={published}
+          blockers={todo.filter((i) => PUBLISH_NEEDS.includes(i.key)).map((i) => ({ label: i.label, href: i.href, action: i.action }))}
+          reminders={todo.filter((i) => !PUBLISH_NEEDS.includes(i.key) && i.group !== 'extras').map((i) => ({ label: i.label, note: i.note, href: i.href, action: i.action }))}
+        />
+      )}
+
+      {checklist.length > 0 && todo.length > 0 && (
+        <section className="ch-todo" aria-label="Finish setting up">
+          <header>
+            <b>
+              Finish setting up: {checklist.length - todo.length} of {checklist.length} done
+            </b>
+            <span className="ch-todo__bar" aria-hidden="true">
+              <i style={{ width: `${Math.round(((checklist.length - todo.length) / checklist.length) * 100)}%` }} />
+            </span>
+          </header>
+          <ul>
+            {todo.map((i) => (
+              <li key={i.key}>
+                <div>
+                  <b>
+                    {i.label}
+                    {gaps.has(i.key) ? <em className="ch-todo__gap">Missing on your old site</em> : null}
+                  </b>
+                  <span>{i.note}</span>
+                </div>
+                <a href={i.href}>{i.action} →</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {teamCommOn() && user && (
         <div data-pk="team">

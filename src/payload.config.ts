@@ -17,6 +17,7 @@ import { Stories } from './collections/Stories'
 import { Articles } from './collections/Articles'
 import { Clips } from './collections/Clips'
 import { SiteExtras } from './globals/SiteExtras'
+import { Wording } from './globals/Wording'
 import { Leaders } from './collections/Leaders'
 import { Inbox } from './collections/Inbox'
 import { Ministries } from './collections/Ministries'
@@ -37,10 +38,14 @@ import { Notifications } from './collections/Notifications'
 import { ReadReceipts } from './collections/ReadReceipts'
 import { TeamFiles } from './collections/TeamFiles'
 import { resendAdapter } from '@payloadcms/email-resend'
+import { Brand } from './globals/Brand'
 import { ChurchInfo } from './globals/ChurchInfo'
 import { Announcement } from './globals/Announcement'
 import { firstRun } from './lib/firstRun'
 import { resetDemo } from './lib/demo'
+import { setupEndpoints } from './lib/setupEndpoints'
+import { aiWriterEndpoints } from './lib/aiWriter'
+import { AiUsage } from './collections/AiUsage'
 import { migrations } from './migrations'
 import { mailName } from './churches/pinned'
 
@@ -105,6 +110,10 @@ export default buildConfig({
         // Cathedral: team spaces (/admin/teams and /admin/teams/:id) and My notifications.
         teams: { Component: '@/components/admin/Teams#Teams', path: '/teams' },
         notifications: { Component: '@/components/admin/Notifications#Notifications', path: '/notifications' },
+        // The setup questionnaire: design, logo, colors, church details, service times.
+        setup: { Component: '@/components/admin/Setup#Setup', path: '/setup' },
+        // Every line of built-in wording on the site, by section, with history.
+        wording: { Component: '@/components/admin/Wording#WordingView', path: '/wording' },
       },
       afterLogin: ['@/components/admin/Brand#LoginHelp'],
     },
@@ -113,8 +122,8 @@ export default buildConfig({
     },
   },
   // Nav order = the order staff see in the side menu.
-  globals: [Announcement, ChurchInfo, SiteExtras].map(withSpanishGlobal),
-  collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, Translations, Users].map(withSpanish),
+  globals: [Brand, Announcement, ChurchInfo, SiteExtras, Wording].map(withSpanishGlobal),
+  collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, AiUsage, Translations, Users].map(withSpanish),
   // Reminders, confirmations and the Sunday Recap. Turns on when RESEND_API_KEY and EMAIL_FROM are set.
   email:
     process.env.RESEND_API_KEY && process.env.EMAIL_FROM
@@ -140,6 +149,8 @@ export default buildConfig({
   sharp,
   onInit: firstRun,
   endpoints: [
+    ...setupEndpoints,
+    ...aiWriterEndpoints,
     {
       // POST /api/reset-demo — Pastor / Admin only. Turn off with DEMO_RESET=off.
       path: '/reset-demo',
