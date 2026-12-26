@@ -94,6 +94,7 @@ export function Daybreak({
   t,
   lang,
   page = 'home',
+  shared,
   more = {},
   spot,
 }: {
@@ -104,6 +105,8 @@ export function Daybreak({
   t: T
   lang: Lang
   page?: DaybreakPage
+  /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */
+  shared?: React.ReactNode
   more?: SummitMore
   /** The spotlight to show when page is 'spot'. */
   spot?: ChurchSpotlight
@@ -234,7 +237,9 @@ export function Daybreak({
   )
 
   let body: React.ReactNode
-  if (page === 'sermons') {
+  if (shared) {
+    body = shared
+  } else if (page === 'sermons') {
     const playing = library.find((s) => s.id === more.pick) ?? latest
     const src = playing?.video ? embed(playing.video) : ''
     const series = Array.from(new Set(library.map((s) => s.series).filter(Boolean)))

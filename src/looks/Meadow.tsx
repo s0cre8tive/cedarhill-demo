@@ -77,7 +77,7 @@ const ICONS = [
   <path key="c" d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 15c0-3 2.500-5 7-5 0 3.500-2.500 5-7 5z" />,
 ]
 
-export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
+export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */ shared?: React.ReactNode }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
   const sample = demo && church.slug !== 'cedar'
@@ -129,6 +129,8 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
     return <div className={`peb ${cls} js-pebble`}>{p && <img className="on" src={p.url} alt={decor ? '' : p.alt} style={at(p)} />}</div>
   }
 
+  // On a shared page the in-page links go back to the home page.
+  const hp = (h: string) => (shared && h.startsWith('#') ? `/${h}` : h)
   return (
     <div className="mw">
       <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -148,7 +150,7 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
           </a>
           <nav aria-label={t('Primary')}>
             {nav.map(([h, l]) => (
-              <a key={h} href={h}>
+              <a key={h} href={hp(h)}>
                 {t(l)}
               </a>
             ))}
@@ -173,12 +175,15 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
         </div>
         <nav className="mobile" aria-label={t('Mobile')}>
           {nav.map(([h, l]) => (
-            <a key={h} href={h}>
+            <a key={h} href={hp(h)}>
               {t(l)}
             </a>
           ))}
         </nav>
       </header>
+
+      {shared ?? (
+        <>
 
       <section className="hero" id="top" aria-label={t('Welcome')} data-pool={JSON.stringify(pool.map((p) => [p.url, p.at ?? '', p.alt]))}>
         <div className="hero__g">
@@ -203,7 +208,7 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
               <a className="btn" href="/visit" data-pop="visit">
                 {t('Plan your visit')}
               </a>
-              <a className="btn btn--line" href="#sermon">
+              <a className="btn btn--line" href={hp('#sermon')}>
                 {t('Watch a message')}
               </a>
             </div>
@@ -242,7 +247,7 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
                   <path id="mw-ring" d="M66 66m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" />
                 </defs>
                 <text fontFamily="Nunito Sans,sans-serif" fontWeight="800" fontSize="10.5" fill="#1F3324">
-                  <textPath href="#mw-ring" textLength="282" lengthAdjust="spacing">
+                  <textPath href={hp('#mw-ring')} textLength="282" lengthAdjust="spacing">
                     {stamp}
                   </textPath>
                 </text>
@@ -261,7 +266,7 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
                 <a className="btn" href="/visit" data-pop="visit">
                   {t('Plan your visit')}
                 </a>
-                <a className="btn btn--line" href="#pastors">
+                <a className="btn btn--line" href={hp('#pastors')}>
                   {t('Meet our team')}
                 </a>
               </div>
@@ -494,6 +499,9 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
         </div>
       </section>
 
+        </>
+      )}
+
       <footer>
         <Hill fill="#1F3324" />
         <div className="wrap">
@@ -510,16 +518,16 @@ export function Meadow({ data, on, extras: x, t, lang }: { look: LookDef; data: 
             </div>
             <div>
               <h4>{t('Church')}</h4>
-              <a href="#about">{t('About')}</a>
-              <a href="#pastors">{t('Our team')}</a>
-              <a href={on.library ? '/watch' : '#sermon'}>{t('Sermons')}</a>
+              <a href={hp('#about')}>{t('About')}</a>
+              <a href={hp('#pastors')}>{t('Our team')}</a>
+              <a href={on.library ? '/watch' : hp('#sermon')}>{t('Sermons')}</a>
               {on.sundays && <a href="/recap">{t('Sunday Recap')}</a>}
               <a href="/admin">{t('Staff sign-in')}</a>
             </div>
             <div>
               <h4>{t('Get involved')}</h4>
-              <a href="#ministries">{t('Ministries')}</a>
-              <a href="#calendar">{t('Calendar')}</a>
+              <a href={hp('#ministries')}>{t('Ministries')}</a>
+              <a href={hp('#calendar')}>{t('Calendar')}</a>
               {on.sundays && <a href="/serve">{t('Serve on a team')}</a>}
               <a href="/member">{t('Become a member')}</a>
             </div>

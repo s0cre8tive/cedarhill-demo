@@ -8,7 +8,26 @@ import { LookTheme } from '@/looks/LookTheme'
 import { currentChurch } from '@/churches/current'
 import { namesOf } from '@/churches/churches'
 import { pinnedPackage } from '@/lib/packageView'
+import { getHomeData } from '@/lib/site'
+import { getLookExtras } from '@/looks/extras'
+import { currentLook } from '@/looks/current'
+import { lookBySlug } from '@/looks/looks'
+import { SharedBody } from '@/looks/Shared'
+import { Lantern } from '@/looks/Lantern'
+import { Meadow } from '@/looks/Meadow'
+import { Hearth } from '@/looks/Hearth'
+import { Summit } from '@/looks/Summit'
+import { Riverbend } from '@/looks/Riverbend'
+import { Daybreak } from '@/looks/Daybreak'
+import { Renew } from '@/looks/Renew'
+import { Bloom } from '@/looks/Bloom'
+import { Overflow } from '@/looks/Overflow'
+import { Anthem } from '@/looks/Anthem'
+import { Mosaic } from '@/looks/Mosaic'
 import '../forms.css'
+
+// Every design with its own layout shows the shared pages inside its own menu and footer.
+const OWN = { lantern: Lantern, meadow: Meadow, hearth: Hearth, summit: Summit, riverbend: Riverbend, daybreak: Daybreak, renew: Renew, bloom: Bloom, overflow: Overflow, anthem: Anthem, mosaic: Mosaic } as const
 
 type Props = {
   decor: 'arc' | 'glow' | 'rays'
@@ -30,6 +49,19 @@ export const BackArrow = () => (
 export async function FormShell({ decor, kicker, title, lede, extra, aside, children }: Props) {
   const [lang, spanish, church] = await Promise.all([getLang(), viewHas('spanish'), currentChurch()])
   const t = makeT(lang, namesOf(church))
+  const look = await currentLook()
+  if (look in OWN) {
+    const [data, pkg, extras] = await Promise.all([getHomeData(), viewPackage(), getLookExtras()])
+    const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library'), spanish: has(pkg, 'spanish') }
+    const Design = OWN[look as keyof typeof OWN] as React.ComponentType<Record<string, unknown>>
+    const body = (
+      <SharedBody kicker={kicker} title={title} lede={lede} extra={extra} aside={aside}>
+        {children}
+      </SharedBody>
+    )
+    // "shared" is not one of a design's own pages, so its menu treats this as an inner page.
+    return <Design look={lookBySlug(look)} data={data} on={on} extras={extras} t={makeT(lang, namesOf(data.church))} lang={lang} page="shared" shared={body} />
+  }
   return (
     <div className="fp">
       <LookTheme />

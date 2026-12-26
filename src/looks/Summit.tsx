@@ -67,6 +67,7 @@ export function Summit({
   t,
   lang,
   page = 'home',
+  shared,
   more = {},
 }: {
   look: LookDef
@@ -76,6 +77,8 @@ export function Summit({
   t: T
   lang: Lang
   page?: SummitPage
+  /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */
+  shared?: React.ReactNode
   more?: SummitMore
 }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
@@ -160,7 +163,9 @@ export function Summit({
   )
 
   let body: React.ReactNode
-  if (page === 'sermons') {
+  if (shared) {
+    body = shared
+  } else if (page === 'sermons') {
     const playing = library.find((s) => s.id === more.pick) ?? latest
     const src = playing?.video ? embed(playing.video) : ''
     const series = Array.from(new Set(library.map((s) => s.series).filter(Boolean)))

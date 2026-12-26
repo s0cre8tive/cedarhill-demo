@@ -82,6 +82,7 @@ export function Renew({
   t,
   lang,
   page = 'home',
+  shared,
   item,
   more = {},
 }: {
@@ -92,6 +93,8 @@ export function Renew({
   t: T
   lang: Lang
   page?: RenewPage
+  /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */
+  shared?: React.ReactNode
   /** Which campus (its slug) or ministry (its id) a campus or ministry page shows. */
   item?: string
   more?: RenewMore
@@ -549,7 +552,9 @@ export function Renew({
   const mapOf = (street: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(street)}`
 
   let body: React.ReactNode
-  if (page === 'home') {
+  if (shared) {
+    body = shared
+  } else if (page === 'home') {
     body = (
       <>
         <Promos />

@@ -76,6 +76,7 @@ export function Mosaic({
   t,
   lang,
   page = 'home',
+  shared,
   item,
   more = {},
 }: {
@@ -86,6 +87,8 @@ export function Mosaic({
   t: T
   lang: Lang
   page?: MosaicPage
+  /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */
+  shared?: React.ReactNode
   /** Which ministry (its id) a ministry page shows. */
   item?: string
   more?: MosaicMore
@@ -536,7 +539,9 @@ export function Mosaic({
   const ministry = mIndex >= 0 ? ministries[mIndex] : undefined
 
   let body: React.ReactNode
-  if (page === 'home') {
+  if (shared) {
+    body = shared
+  } else if (page === 'home') {
     body = (
       <>
         <section className="hero" aria-label={t('Welcome')}>

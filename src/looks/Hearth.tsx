@@ -84,7 +84,7 @@ const Em = ({ text, word }: { text: string; word: string }) => {
 }
 const lastWord = (s: string) => s.replace(/[.!?…]+$/, '').split(/\s+/).pop() ?? ''
 
-export function Hearth({ data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
+export function Hearth({ data, on, extras: x, t, lang, shared }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; /** A shared page (a form, an event, a sermon, an article) shown inside this design's own menu and footer. */ shared?: React.ReactNode }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
   // On the demo, a sample church shows the photos saved with it. A church's own site shows what staff uploaded.
   const sample = demo && church.slug !== 'cedar'
@@ -174,6 +174,40 @@ export function Hearth({ data, on, extras: x, t, lang }: { look: LookDef; data: 
     return <Em text={text} word={lang === 'es' ? lastWord(text) : (word ?? lastWord(text))} />
   }
 
+  // On a shared page the in-page links go back to the home page.
+  const hp = (h: string) => (shared && h.startsWith('#') ? `/${h}` : h)
+  const header = (
+    <header className="nav">
+      <a className="logo" href="/" aria-label={`${church.name} ${t('home')}`}>
+        {logo ? <img src={logo} alt={church.name} /> : <b className="wordmark">{church.name}</b>}
+      </a>
+      <nav aria-label={t('Primary')}>
+        {nav.map(([href, label]) => (
+          <a key={href} href={hp(href)}>
+            {t(label)}
+          </a>
+        ))}
+        {info.givingLink && (
+          <a href={info.givingLink} target="_blank" rel="noopener">
+            {t('Give')}
+          </a>
+        )}
+        {on.spanish && (
+          <a href={lang === 'es' ? '?lang=en' : '?lang=es'} lang={lang === 'es' ? 'en' : 'es'}>
+            {lang === 'es' ? 'English' : 'Español'}
+          </a>
+        )}
+        <a className="btn btn--fill" href="/visit" data-pop="visit">
+          {t('Plan a visit')}
+        </a>
+      </nav>
+      <button className="menu" type="button" aria-label={t('Menu')} aria-expanded="false">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </header>
+  )
   return (
     <div className="he">
       <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -187,38 +221,16 @@ export function Hearth({ data, on, extras: x, t, lang }: { look: LookDef; data: 
         </div>
       )}
 
+      {shared ? (
+        <>
+          <div className="sh-top">{header}</div>
+          {shared}
+        </>
+      ) : (
+        <>
       <section className="hero" id="top" aria-label={t('Welcome')}>
         {heroes[0] && <img src={heroes[0].url} alt="" style={at(heroes[0])} />}
-        <header className="nav">
-          <a className="logo" href="/" aria-label={`${church.name} ${t('home')}`}>
-            {logo ? <img src={logo} alt={church.name} /> : <b className="wordmark">{church.name}</b>}
-          </a>
-          <nav aria-label={t('Primary')}>
-            {nav.map(([href, label]) => (
-              <a key={href} href={href}>
-                {t(label)}
-              </a>
-            ))}
-            {info.givingLink && (
-              <a href={info.givingLink} target="_blank" rel="noopener">
-                {t('Give')}
-              </a>
-            )}
-            {on.spanish && (
-              <a href={lang === 'es' ? '?lang=en' : '?lang=es'} lang={lang === 'es' ? 'en' : 'es'}>
-                {lang === 'es' ? 'English' : 'Español'}
-              </a>
-            )}
-            <a className="btn btn--fill" href="/visit" data-pop="visit">
-              {t('Plan a visit')}
-            </a>
-          </nav>
-          <button className="menu" type="button" aria-label={t('Menu')} aria-expanded="false">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-          </button>
-        </header>
+        {header}
         <div className="hero__in">
           <h1>
             {lines.map((l, i) => (
@@ -254,7 +266,7 @@ export function Hearth({ data, on, extras: x, t, lang }: { look: LookDef; data: 
               ))}
               <p className="it">{t('Come as you are. The coffee is already on.')}</p>
               {leaders.length > 0 && (
-                <a className="btn" href="#pastors">
+                <a className="btn" href={hp('#pastors')}>
                   {t('Meet our pastors')}
                 </a>
               )}
@@ -462,6 +474,9 @@ export function Hearth({ data, on, extras: x, t, lang }: { look: LookDef; data: 
           <LanternVisitForm services={serviceOptions} />
         </div>
       </section>
+
+        </>
+      )}
 
       <footer>
         <div className="wrap">
