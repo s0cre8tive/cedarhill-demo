@@ -1,3 +1,4 @@
+import { beliefsButton } from '../churches/beliefs'
 import React from 'react'
 import type { HomeData, Photo } from '@/lib/site'
 import type { Look as LookDef } from './looks'
@@ -651,10 +652,10 @@ export function Summit({
                   )
                 })}
               </div>
-              {!church.fromSetup && (
-                <p style={{ marginTop: 36 }}>
+              {beliefsButton(church, leaders) && (
+                <p className="bf-more">
                   <a className="btn btn--ink" href="/beliefs">
-                    {t('Their stories and what we believe')}
+                    {t(beliefsButton(church, leaders)!)}
                   </a>
                 </p>
               )}

@@ -25,6 +25,7 @@ export const Leaders: CollectionConfig = {
     { name: 'title', label: 'Title', type: 'text', admin: { placeholder: 'e.g. Lead Pastor' } },
     { name: 'photo', label: 'Portrait', type: 'upload', relationTo: 'media' },
     { name: 'bio', label: 'Short bio', type: 'textarea', admin: { components: aiHelp('bio', 'bio'), description: 'Two or three sentences.' } },
+    { name: 'story', label: 'Longer story (optional)', type: 'textarea', admin: { rows: 6, description: 'A fuller bio for the “Our pastors and what we believe” page: where they come from, family, how they came to this church. Leave a blank line between paragraphs.' } },
     {
       name: 'order',
       label: 'Order on the page',

@@ -1,3 +1,4 @@
+import { beliefsButton } from '../churches/beliefs'
 import React from 'react'
 import type { HomeData, Photo } from '@/lib/site'
 import type { Look as LookDef } from './looks'
@@ -416,10 +417,10 @@ export function Lantern({ data, on, extras: x, t, lang, custom, shared }: { look
                 )
               })}
             </div>
-            {!church.fromSetup && (
-              <p style={{ textAlign: 'center', marginTop: 36 }}>
+            {beliefsButton(church, leaders) && (
+              <p className="bf-more">
                 <a className="btn" href="/beliefs">
-                  {t('Their stories and what we believe')}
+                  {t(beliefsButton(church, leaders)!)}
                 </a>
               </p>
             )}

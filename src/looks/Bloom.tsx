@@ -1,3 +1,4 @@
+import { beliefsButton } from '../churches/beliefs'
 import React from 'react'
 import type { HeaderMedia, HomeData, Photo } from '@/lib/site'
 import type { Look as LookDef } from './looks'
@@ -1138,6 +1139,13 @@ export function Bloom({
                   )
                 })}
               </div>
+              {beliefsButton(church, leaders) && (
+                <p className="bf-more">
+                  <a className="btn btn--line" href="/beliefs">
+                    {t(beliefsButton(church, leaders)!)}
+                  </a>
+                </p>
+              )}
             </div>
           </section>
         )}

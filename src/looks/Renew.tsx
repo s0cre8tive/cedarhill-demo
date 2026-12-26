@@ -1,3 +1,4 @@
+import { beliefsButton } from '../churches/beliefs'
 import React from 'react'
 import type { HomeData, Photo } from '@/lib/site'
 import type { Look as LookDef } from './looks'
@@ -548,6 +549,13 @@ export function Renew({
               )
             })}
           </div>
+          {beliefsButton(church, leaders) && (
+            <p className="bf-more">
+              <a className="btn btn--out" href="/beliefs">
+                {t(beliefsButton(church, leaders)!)}
+              </a>
+            </p>
+          )}
         </div>
       </section>
     ) : null

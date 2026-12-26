@@ -38,6 +38,8 @@ type Props = {
   extra?: React.ReactNode
   aside: React.ReactNode
   children: React.ReactNode
+  /** A page that fills the width itself, with no reading card and no side cards (only inside a design's own layout). */
+  wide?: 'wide' | 'cards'
 }
 
 export const BackArrow = () => (
@@ -77,7 +79,7 @@ export async function FormShell(p: Props) {
     const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library'), spanish: has(pkg, 'spanish') }
     const Design = OWN[look as keyof typeof OWN] as React.ComponentType<Record<string, unknown>>
     const body = (
-      <SharedBody kicker={kicker} title={title} lede={lede} extra={extra} aside={aside}>
+      <SharedBody kicker={kicker} title={title} lede={lede} extra={extra} aside={aside} wide={p.wide}>
         {children}
       </SharedBody>
     )

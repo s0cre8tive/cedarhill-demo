@@ -25,6 +25,7 @@ import * as migration_20261225_170000_mosaic_look from './20261225_170000_mosaic
 import * as migration_20261226_092309_published from './20261226_092309_published';
 import * as migration_20261226_100000_check_before from './20261226_100000_check_before';
 import * as migration_20261226_102457_spanish_wording from './20261226_102457_spanish_wording';
+import * as migration_20261226_112919_beliefs_and_stories from './20261226_112919_beliefs_and_stories';
 
 export const migrations = [
   {
@@ -160,6 +161,11 @@ export const migrations = [
   {
     up: migration_20261226_102457_spanish_wording.up,
     down: migration_20261226_102457_spanish_wording.down,
-    name: '20261226_102457_spanish_wording'
+    name: '20261226_102457_spanish_wording',
+  },
+  {
+    up: migration_20261226_112919_beliefs_and_stories.up,
+    down: migration_20261226_112919_beliefs_and_stories.down,
+    name: '20261226_112919_beliefs_and_stories',
   },
 ];

@@ -569,6 +569,10 @@ export interface Leader {
    */
   bio?: string | null;
   /**
+   * A fuller bio for the “Our pastors and what we believe” page: where they come from, family, how they came to this church. Leave a blank line between paragraphs.
+   */
+  story?: string | null;
+  /**
    * 1 shows first.
    */
   order?: number | null;
@@ -1191,6 +1195,7 @@ export interface LeadersSelect<T extends boolean = true> {
   title?: T;
   photo?: T;
   bio?: T;
+  story?: T;
   order?: T;
   sample?: T;
   updatedAt?: T;
@@ -1711,6 +1716,18 @@ export interface Brand {
    * One or two short paragraphs. Leave a blank line between them.
    */
   about?: string | null;
+  beliefsIntro?: string | null;
+  beliefs?:
+    | {
+        title?: string | null;
+        text: string;
+        /**
+         * Separate them with a semicolon.
+         */
+        refs?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   handle?: string | null;
   /**
    * Shown on the sign-in screen and at the top of the home page. Empty = “Website Dashboard”.
@@ -1961,6 +1978,15 @@ export interface BrandSelect<T extends boolean = true> {
   lede?: T;
   aboutTitle?: T;
   about?: T;
+  beliefsIntro?: T;
+  beliefs?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        refs?: T;
+        id?: T;
+      };
   handle?: T;
   dashName?: T;
   dashMain?: T;
