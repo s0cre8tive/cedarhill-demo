@@ -5,6 +5,8 @@ import { logGlobal } from '../lib/changeLog'
 /** Social profiles, this week's posts, the verse of the week and the neighborhoods served. */
 export const SiteExtras: GlobalConfig = {
   slug: 'site-extras',
+  // Every save is kept, so staff can compare with an earlier one and bring it back (the Versions tab).
+  versions: { max: 30 },
   label: 'Social, Verse & Neighborhoods',
   admin: {
     hideAPIURL: true,

@@ -4,7 +4,13 @@ import { LOOK_CSS, LOOK_FONTS } from './css'
 import { LookBehaviors } from './LookBehaviors'
 import type { Look as LookDef } from './looks'
 import type { LookExtras } from './extras'
+import { siteColorCss } from '@/churches/saved'
 import type { Lang, T } from '@/lib/lang'
+import { Sections } from './Sections'
+import { OwnHead, type OwnPageParts } from './Added'
+import { HeroVideo } from './HeroVideo'
+import { OwnStyle } from './OwnStyle'
+import { FooterSocial } from '@/looks/FooterSocial'
 
 /**
  * The church in one of the eight ready-made designs. Its name, logo, headline and intro come from the church's
@@ -35,6 +41,8 @@ const thumb = (url: string) => {
 }
 
 const EXTRA_CSS = `
+/* Phones: with the language switch, Give and the menu button all showing, the top bar must still fit. */
+@media(max-width:480px){.nav__in{gap:10px;padding-left:14px;padding-right:14px}.brand{min-width:0;flex:1 1 0;font-size:clamp(15px,4.6vw,20px);gap:8px}.nav__cta{gap:6px;flex:none}.nav__cta .btn--sm{padding-left:12px;padding-right:12px}.nav__cta .langsw{padding-left:9px;padding-right:9px;font-size:12px}}
 .lk .pause .i-play,.lk .pause[data-state=paused] .i-pause{display:none}
 .lk .pause[data-state=paused] .i-play{display:block}
 .lk .brand img{width:40px;height:40px;border-radius:50%;flex:none}
@@ -60,8 +68,10 @@ const EXTRA_CSS = `
 const POSTER_CSS = '.lk .hero h1{font-size:clamp(68px,16vw,250px)}'
 const POSTER_ES_CSS = '.lk .hero h1{font-size:clamp(54px,13.4vw,210px)}'
 
-export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang }) {
+export function Look({ look, data, on, extras: x, t, lang, custom }: { look: LookDef; data: HomeData; on: LookOn; extras: LookExtras; t: T; lang: Lang; custom?: OwnPageParts }) {
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
+  // A church that chose its own colors at setup: they replace the design's button and highlight colors.
+  const ownColors = siteColorCss(church.site, LOOK_CSS[look.slug].match(/--bg:(#[0-9A-Fa-f]{6})/)?.[1])
   // Menu bars that are dark, or sit over the header photo, take the logo made for dark backgrounds.
   const navLogo = ['summit', 'overflow', 'daybreak'].includes(look.slug) ? church.logo.onDark : church.logo.onLight
   const longHeadline = Math.max(...church.headline.map((l) => l.length)) > 9
@@ -122,6 +132,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
           <Img p={p} eager={i === 0} />
         </div>
       ))}
+      {photos.heroVideo && <HeroVideo src={photos.heroVideo} />}
       <div className="shade" />
     </>
   )
@@ -367,9 +378,11 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
               </div>
             </div>
           </div>
-          <div className="tick" aria-hidden="true">
-            <div>{tick.repeat(4)}</div>
-          </div>
+          {church.band !== false && (
+            <div className="tick" aria-hidden="true">
+              <div>{tick.repeat(4)}</div>
+            </div>
+          )}
         </section>
       )
     }
@@ -382,7 +395,8 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
       <link rel="stylesheet" href={LOOK_FONTS[look.slug]} precedence="default" />
-      <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS + (look.hero === 'poster' && longHeadline ? POSTER_CSS + (lang === 'es' ? POSTER_ES_CSS : '') : '') }} />
+      <style dangerouslySetInnerHTML={{ __html: LOOK_CSS[look.slug] + EXTRA_CSS + ownColors + (look.hero === 'poster' && longHeadline ? POSTER_CSS + (lang === 'es' ? POSTER_ES_CSS : '') : '') }} />
+      <OwnStyle church={church} colors={false} />
 
       {announcement && (
         <div className="ann" id="top" role="region" aria-label={t('Announcement')}>
@@ -407,6 +421,11 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
               {nav.map(([h, l]) => (
                 <a key={h} href={h}>
                   {t(l)}
+                </a>
+              ))}
+              {data.pages.map((p) => (
+                <a key={p.slug} href={`/${p.slug}`}>
+                  {p.title}
                 </a>
               ))}
             </nav>
@@ -434,11 +453,29 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
                 {t(l)}
               </a>
             ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
+              </a>
+            ))}
           </nav>
         </header>
-        {hero}
+        {custom ? null : hero}
       </div>
 
+      {custom ? (
+
+        <>
+
+          <OwnHead title={custom.title} intro={custom.intro} />
+
+          {custom.body}
+
+        </>
+
+      ) : (
+
+      <Sections plan={data.plan} pinFirst={false}>
       {social && sunday && (
         <section className="live" aria-label={t('Next live service')}>
           <div className="wrap">
@@ -819,7 +856,8 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
               {x.stories.map((s) => (
                 <blockquote key={s.id}>
                   <p>“{s.quote}”</p>
-                  <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}</footer>
+                  <footer>{[s.name, s.detail].filter(Boolean).join(' · ')}<FooterSocial />
+</footer>
                 </blockquote>
               ))}
             </div>
@@ -996,6 +1034,10 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
         </section>
       )}
 
+      </Sections>
+
+      )}
+
       <footer style={{ '--line-d': 'rgba(255,255,255,.2)' } as React.CSSProperties}>
         <div className="wrap">
           <div className="foot">
@@ -1053,7 +1095,8 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
             </p>
           )}
         </div>
-      </footer>
+      <FooterSocial />
+</footer>
       <LookBehaviors />
     </div>
   )

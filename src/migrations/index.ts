@@ -5,11 +5,25 @@ import * as migration_20261113_025151_sundays from './20261113_025151_sundays';
 import * as migration_20261116_174259_team_communication from './20261116_174259_team_communication';
 import * as migration_20261206_222849_design_looks from './20261206_222849_design_looks';
 import * as migration_20261207_100052_growth_social from './20261207_100052_growth_social';
+import * as migration_20261224_053508_brand_setup from './20261224_053508_brand_setup';
 import * as migration_20261224_074233_storage_key from './20261224_074233_storage_key';
 import * as migration_20261224_085245_ministry_interest from './20261224_085245_ministry_interest';
+import * as migration_20261224_140812_setup_notify from './20261224_140812_setup_notify';
+import * as migration_20261225_002721_wording_versions from './20261225_002721_wording_versions';
+import * as migration_20261225_071920_page_sections from './20261225_071920_page_sections';
+import * as migration_20261225_080150_brand_fonts from './20261225_080150_brand_fonts';
+import * as migration_20261225_082614_brand_more from './20261225_082614_brand_more';
+import * as migration_20261225_094440_sample_blocks from './20261225_094440_sample_blocks';
+import * as migration_20261225_100809_site_pages from './20261225_100809_site_pages';
+import * as migration_20261225_104624_ai_usage from './20261225_104624_ai_usage';
+import * as migration_20261225_120836_header_video from './20261225_120836_header_video';
+import * as migration_20261225_123518_own_defaults from './20261225_123518_own_defaults';
+import * as migration_20261225_132342_moving_band from './20261225_132342_moving_band';
 import * as migration_20261225_150000_hearth_look from './20261225_150000_hearth_look';
 import * as migration_20261225_160000_renew_look from './20261225_160000_renew_look';
 import * as migration_20261225_170000_mosaic_look from './20261225_170000_mosaic_look';
+import * as migration_20261226_092309_published from './20261226_092309_published';
+import * as migration_20261226_100000_check_before from './20261226_100000_check_before';
 
 export const migrations = [
   {
@@ -48,6 +62,11 @@ export const migrations = [
     name: '20261207_100052_growth_social',
   },
   {
+    up: migration_20261224_053508_brand_setup.up,
+    down: migration_20261224_053508_brand_setup.down,
+    name: '20261224_053508_brand_setup',
+  },
+  {
     up: migration_20261224_074233_storage_key.up,
     down: migration_20261224_074233_storage_key.down,
     name: '20261224_074233_storage_key',
@@ -58,18 +77,83 @@ export const migrations = [
     name: '20261224_085245_ministry_interest',
   },
   {
+    up: migration_20261224_140812_setup_notify.up,
+    down: migration_20261224_140812_setup_notify.down,
+    name: '20261224_140812_setup_notify',
+  },
+  {
+    up: migration_20261225_002721_wording_versions.up,
+    down: migration_20261225_002721_wording_versions.down,
+    name: '20261225_002721_wording_versions',
+  },
+  {
+    up: migration_20261225_071920_page_sections.up,
+    down: migration_20261225_071920_page_sections.down,
+    name: '20261225_071920_page_sections',
+  },
+  {
+    up: migration_20261225_080150_brand_fonts.up,
+    down: migration_20261225_080150_brand_fonts.down,
+    name: '20261225_080150_brand_fonts',
+  },
+  {
+    up: migration_20261225_082614_brand_more.up,
+    down: migration_20261225_082614_brand_more.down,
+    name: '20261225_082614_brand_more',
+  },
+  {
+    up: migration_20261225_094440_sample_blocks.up,
+    down: migration_20261225_094440_sample_blocks.down,
+    name: '20261225_094440_sample_blocks',
+  },
+  {
+    up: migration_20261225_100809_site_pages.up,
+    down: migration_20261225_100809_site_pages.down,
+    name: '20261225_100809_site_pages',
+  },
+  {
+    up: migration_20261225_104624_ai_usage.up,
+    down: migration_20261225_104624_ai_usage.down,
+    name: '20261225_104624_ai_usage',
+  },
+  {
+    up: migration_20261225_120836_header_video.up,
+    down: migration_20261225_120836_header_video.down,
+    name: '20261225_120836_header_video',
+  },
+  {
+    up: migration_20261225_123518_own_defaults.up,
+    down: migration_20261225_123518_own_defaults.down,
+    name: '20261225_123518_own_defaults',
+  },
+  {
+    up: migration_20261225_132342_moving_band.up,
+    down: migration_20261225_132342_moving_band.down,
+    name: '20261225_132342_moving_band',
+  },
+  {
     up: migration_20261225_150000_hearth_look.up,
     down: migration_20261225_150000_hearth_look.down,
-    name: '20261225_150000_hearth_look'
+    name: '20261225_150000_hearth_look',
   },
   {
     up: migration_20261225_160000_renew_look.up,
     down: migration_20261225_160000_renew_look.down,
-    name: '20261225_160000_renew_look'
+    name: '20261225_160000_renew_look',
   },
   {
     up: migration_20261225_170000_mosaic_look.up,
     down: migration_20261225_170000_mosaic_look.down,
-    name: '20261225_170000_mosaic_look'
+    name: '20261225_170000_mosaic_look',
+  },
+  {
+    up: migration_20261226_092309_published.up,
+    down: migration_20261226_092309_published.down,
+    name: '20261226_092309_published',
+  },
+  {
+    up: migration_20261226_100000_check_before.up,
+    down: migration_20261226_100000_check_before.down,
+    name: '20261226_100000_check_before'
   },
 ];

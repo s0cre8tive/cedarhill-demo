@@ -1,11 +1,15 @@
 import type { CollectionConfig } from 'payload'
+import { aiHelp } from './aiHelp'
 import { anyone, isLoggedIn, ministryOf, roleOf, staffOrOwnMinistry, isStaffField, hiddenForVolunteers } from '../access'
 import { logCollection } from '../lib/changeLog'
+import { markSample, sampleField } from './sample'
 import { teamCommOn } from '../lib/package'
 import { siteChurch } from '../churches/pinned'
 
 export const Events: CollectionConfig = {
   slug: 'events',
+  // Earlier saves of each item are kept, so a change can be undone (the Versions tab).
+  versions: { maxPerDoc: 15 },
   labels: { singular: 'Event', plural: 'Events' },
   admin: {
     hideAPIURL: true,
@@ -38,6 +42,7 @@ export const Events: CollectionConfig = {
         }
         return data
       },
+      markSample,
     ],
     ...logCollection({
       area: 'Events',
@@ -61,8 +66,17 @@ export const Events: CollectionConfig = {
         { name: 'time', label: 'Time', type: 'text', admin: { placeholder: 'e.g. 6:00 PM', width: '50%' } },
       ],
     },
-    { name: 'location', label: 'Where', type: 'text', defaultValue: siteChurch().name },
-    { name: 'details', label: 'A few words about it', type: 'textarea', admin: { description: 'One or two sentences.' } },
+    {
+      name: 'location',
+      label: 'Where',
+      type: 'text',
+      // A new event starts with the church's own name as the place. Never a sample church's once the church has set up.
+      defaultValue: async ({ req }: { req?: { payload?: { findGlobal: (a: { slug: 'brand'; depth: number }) => Promise<{ name?: string | null; setupDone?: boolean | null }> } } }) => {
+        const brand = await req?.payload?.findGlobal({ slug: 'brand', depth: 0 }).catch(() => null)
+        return brand?.setupDone && brand.name ? brand.name : siteChurch().name
+      },
+    },
+    { name: 'details', label: 'A few words about it', type: 'textarea', admin: { components: aiHelp('text', 'details'), description: 'One or two sentences.' } },
     {
       type: 'row',
       fields: [
@@ -122,5 +136,6 @@ export const Events: CollectionConfig = {
     ...(teamCommOn()
       ? [{ name: 'teamComments', type: 'ui' as const, admin: { position: 'sidebar' as const, components: { Field: '@/components/admin/CommentPanel#CommentPanel' } } }]
       : []),
+    sampleField,
   ],
 }

@@ -118,32 +118,33 @@
 
 
 /* ---------- Cedar Hill skin (Kingdom Kit palette) ---------- */
-.fp{--ink:#1C1633;--deep:#2A2350;--deep2:#5B3FD9;--paper:#FBFAFE;--card:#FFFFFF;--acc:#A996FF;--mute:#5D5876;--line:#DAD5EA;--on2:#D9D3F2;font-family:'Figtree Variable','Figtree',system-ui,sans-serif;background:#F3F0FB}
-.fp .head{background:linear-gradient(125deg,#EEE8FF 0%,#F7F2FF 45%,#FFEDE2 100%);color:var(--ink)}
-.fp .head-arc path{stroke:rgba(91,63,217,.22)}
+/* Every tint below is made from the variables, so these pages follow the design in use and the church's own colors. --kick is the warm highlight. */
+.fp{--ink:#1C1633;--deep:#2A2350;--deep2:#5B3FD9;--paper:#FBFAFE;--card:#FFFFFF;--acc:#A996FF;--kick:#C2410C;--mute:color-mix(in srgb,var(--ink) 70%,var(--paper));--line:color-mix(in srgb,var(--ink) 16%,var(--paper));--on2:#D9D3F2;font-family:'Figtree Variable','Figtree',system-ui,sans-serif;background:color-mix(in srgb,var(--paper) 94%,var(--deep2))}
+.fp .head{background:linear-gradient(125deg,color-mix(in srgb,var(--deep2) 11%,#fff) 0%,color-mix(in srgb,var(--deep2) 5%,#fff) 45%,color-mix(in srgb,var(--kick) 12%,#fff) 100%);color:var(--ink)}
+.fp .head-arc path{stroke:color-mix(in srgb,var(--deep2) 22%,transparent)}
 .fp .brand-mark{text-transform:uppercase;font-size:26px}
 .fp .emblem{width:48px;height:48px}
-.fp .back{border-color:rgba(28,22,51,.25)}
+.fp .back{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}
 .fp .back:hover{background:var(--ink);color:#fff}
-.fp .kicker{color:#C2410C;letter-spacing:0;text-transform:none;font-size:16px;font-weight:800}
+.fp .kicker{color:var(--kick);letter-spacing:0;text-transform:none;font-size:16px;font-weight:800}
 .fp .h1{text-transform:uppercase}
 .fp .h1 em{font-family:'Anton',sans-serif;font-style:normal;color:inherit}
 .fp .lede{color:var(--mute)}
 .fp .verse{font-family:'Figtree Variable','Figtree',sans-serif;font-style:italic;font-size:20px;color:var(--ink)}
-.fp .verse small,.fp .info.dark small{letter-spacing:0;text-transform:none;font-family:'Figtree Variable','Figtree',sans-serif;font-style:normal;font-size:14px;color:#C2410C}
-.fp .info.dark small{color:#FFB08A}
+.fp .verse small,.fp .info.dark small{letter-spacing:0;text-transform:none;font-family:'Figtree Variable','Figtree',sans-serif;font-style:normal;font-size:14px;color:var(--kick)}
+.fp .info.dark small{color:color-mix(in srgb,var(--kick) 40%,#fff)}
 .fp .info.dark p.v{font-family:'Figtree Variable','Figtree',sans-serif;font-size:20px}
 .fp .sec-h i{font-family:'Figtree Variable','Figtree',sans-serif;letter-spacing:0}
 .fp .sec-h{text-transform:uppercase}
-.fp .trow span{color:#FFB08A}
-.fp .glow{background:radial-gradient(circle,rgba(255,138,91,.45),transparent 70%)}
-.fp .rays{background:repeating-conic-gradient(from 0deg,rgba(91,63,217,.10) 0deg 4deg,transparent 4deg 14deg)}
+.fp .trow span{color:color-mix(in srgb,var(--kick) 40%,#fff)}
+.fp .glow{background:radial-gradient(circle,color-mix(in srgb,var(--kick) 40%,transparent),transparent 70%)}
+.fp .rays{background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--deep2) 10%,transparent) 0deg 4deg,transparent 4deg 14deg)}
 .fp .chip input:checked + span{background:var(--deep2);border-color:var(--deep2);color:#fff}
 .fp .btn-ink{background:var(--deep2);color:#fff}
 .fp .btn-ink:hover{background:var(--ink)}
 .fp .done-ic{background:#047857;color:#fff}
-.fp .steps li::before{background:#FFB08A}
-.fp .foot{background:var(--ink);color:#C3BCE0}
+.fp .steps li::before{background:color-mix(in srgb,var(--kick) 40%,#fff)}
+.fp .foot{background:var(--ink);color:color-mix(in srgb,#fff 72%,var(--deep2))}
 
 /* ---------- Sign-ups, Serve page ---------- */
 .fp .su{display:flex;flex-direction:column;gap:20px}

@@ -4,6 +4,7 @@ import { loadPortrait } from './portraits'
 import { loadStarterSundays } from './starterSundays'
 import { scanCare } from './care'
 import { teamCommOn } from './package'
+import { pinnedPackage } from './packageView'
 import { loadStarterTeam } from './starterTeam'
 
 /**
@@ -13,7 +14,8 @@ import { loadStarterTeam } from './starterTeam'
  */
 export async function firstRun(payload: Payload) {
   try {
-    await loadStarterContent(payload)
+    // A paying church's own site (its plan is fixed by KIT_PACKAGE) never gets the demo's made-up guests and members.
+    await loadStarterContent(payload, { skipPeople: Boolean(pinnedPackage()) })
     await upgradeDemo(payload)
   } catch (err) {
     payload.logger.error({ err, msg: 'First-run setup skipped' })

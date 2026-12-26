@@ -1,5 +1,5 @@
 /* Summit: its own layout. Every rule is scoped to .sm so nothing leaks into other designs. */
-.sm{color-scheme:light;--bg:#fff;--bg2:#F0F3F8;--ink:#0B0D12;--deep:#161B28;--blue:#1747E5;--blue2:#1038BD;--sky:#8FB0FF;--muted:#555C6B;--line:#0B0D1224;--lined:#ffffff2e;
+.sm{color-scheme:light;--bg:#fff;--bg2:#F0F3F8;--ink:#0B0D12;--shade:#05070c;--deep:#161B28;--blue:#1747E5;--blue2:#1038BD;--sky:#8FB0FF;--muted:#555C6B;--line:#0B0D1224;--lined:#ffffff2e;
   --fd:"Archivo Black","Arial Black",sans-serif;--fb:"Archivo",system-ui,sans-serif;--cut:clamp(28px,5vw,72px)}
 .sm *{box-sizing:border-box}
 .sm{scroll-behavior:smooth}
@@ -18,7 +18,7 @@
 .sm .kick{display:flex;align-items:center;gap:12px;font:800 13.5px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:18px}
 .sm .kick b{font:400 13.5px/1 var(--fd);background:var(--blue);color:#fff;padding:6px 8px}
 .sm .dark .kick{color:var(--sky)}
-.sm .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border:0;background:var(--blue);color:#fff;font:800 15px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+.sm .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border:0;background:var(--btn,var(--blue));color:var(--on-btn,#fff);font:800 15px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
 .sm .btn:hover{background:var(--blue2);transform:translateY(-2px)}
 .sm .btn--white{background:#fff;color:var(--ink)}
 .sm .btn--white:hover{background:var(--sky)}
@@ -56,11 +56,11 @@
   .sm .nav img{height:44px}
   .sm .nav__in{min-height:66px;padding:8px 20px}
 }
-.sm .hero{padding:0;position:relative;color:#fff;background:#05070c;display:flex;flex-direction:column;min-height:calc(100vh - var(--top,110px));min-height:calc(100svh - var(--top,110px));overflow:hidden}
+.sm .hero{padding:0;position:relative;color:#fff;background:var(--shade);display:flex;flex-direction:column;min-height:calc(100vh - var(--top,110px));min-height:calc(100svh - var(--top,110px));overflow:hidden}
 .sm .hero__bg{position:absolute;inset:0}
 .sm .hero__bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;animation:sm-drift 18s ease-in-out infinite alternate}
 .sm .hero__bg img.on{opacity:1}
-.sm .hero__bg::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#05070cf2 0%,#05070cb3 42%,#05070c40 100%),linear-gradient(0deg,#05070ce6 0%,transparent 40%)}
+.sm .hero__bg::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,color-mix(in srgb,var(--shade) 95%,transparent) 0%,color-mix(in srgb,var(--shade) 70%,transparent) 42%,color-mix(in srgb,var(--shade) 25%,transparent) 100%),linear-gradient(0deg,color-mix(in srgb,var(--shade) 90%,transparent) 0%,transparent 40%)}
 @keyframes sm-drift{from{transform:scale(1.04)}to{transform:scale(1.14) translate(-1.5%,-1%)}}
 .sm .hero__in{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1240px;width:100%;margin:0 auto;padding:clamp(16px,4vh,56px) 28px calc(var(--cut) + clamp(24px,6vh,72px))}
 .sm .hero h1{font-size:clamp(46px,min(9.2vw,13vh),124px);line-height:.88}
@@ -77,7 +77,7 @@
 .sm .hero .kick{color:var(--sky)}
 .sm .hero h1 span{display:block}
 .sm .hero h1 span+span{color:transparent;-webkit-text-stroke:clamp(1.5px,.16vw,2.5px) #fff;paint-order:stroke fill}
-.sm .hero p.lede{font-size:clamp(16px,2.4vh,20px);max-width:46ch;color:#DDE3EE;margin:clamp(12px,2.6vh,28px) 0 clamp(14px,3vh,32px)}
+.sm .hero p.lede{font-size:clamp(16px,2.4vh,20px);max-width:46ch;color:color-mix(in srgb,#fff 86%,var(--ink));margin:clamp(12px,2.6vh,28px) 0 clamp(14px,3vh,32px)}
 .sm .stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr) 1.5fr;background:var(--blue);clip-path:polygon(0 var(--cut),100% 0,100% 100%,0 100%);margin-top:calc(-1*var(--cut));padding-top:var(--cut)}
 .sm .stats div{padding:clamp(12px,2.6vh,24px) 28px;border-left:1px solid #ffffff40}
 .sm .stats div:first-child{border:0;padding-left:max(28px,calc((100vw - 1240px)/2 + 28px))}
@@ -92,7 +92,7 @@
 .sm .stats .when b{font-size:clamp(19px,2.2vw,28px);line-height:1.05}
 .sm .stats .when span{color:var(--sky)}
 @media(max-width:860px){
-  .sm .hero__bg::after{background:linear-gradient(0deg,#05070cf2 0%,#05070c99 60%,#05070c66 100%)}
+  .sm .hero__bg::after{background:linear-gradient(0deg,color-mix(in srgb,var(--shade) 95%,transparent) 0%,color-mix(in srgb,var(--shade) 60%,transparent) 60%,color-mix(in srgb,var(--shade) 40%,transparent) 100%)}
   .sm .stats{grid-template-columns:repeat(3,1fr)}
   .sm .stats .when{grid-column:1/-1;border-top:0;padding:14px 20px}
   .sm .stats div{padding:12px 10px 12px 14px}
@@ -309,7 +309,7 @@
   .sm .foot>div:first-child{grid-column:1/-1}
 }
 .sm .pop{border:0;padding:0;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);background:#fff;color:var(--ink);box-shadow:0 30px 80px #000a;border-top:8px solid var(--blue)}
-.sm .pop::backdrop{background:#05070cCC}
+.sm .pop::backdrop{background:color-mix(in srgb,var(--shade) 80%,transparent)}
 .sm .pop__in{padding:32px 32px 30px;display:grid;gap:14px;position:relative}
 .sm .pop__x{position:absolute;top:14px;right:14px;width:42px;height:42px;border:0;background:var(--ink);color:#fff;font:800 20px/1 var(--fb);cursor:pointer}
 .sm .pop h2{font-size:36px;padding-right:50px}
@@ -376,7 +376,7 @@
 .sm .pop:focus-visible,.sm .pop :focus-visible,.sm .form :focus-visible{outline-color:var(--blue)}
 .sm .seat .form :focus-visible{outline-color:var(--sky)}
 .sm .vid{border:0;padding:0;width:min(900px,calc(100% - 32px));background:var(--ink);color:#fff;box-shadow:0 30px 80px #000a;overflow:hidden}
-.sm .vid::backdrop{background:#05070cCC}
+.sm .vid::backdrop{background:color-mix(in srgb,var(--shade) 80%,transparent)}
 .sm .vid__player{position:relative;aspect-ratio:16/9;background:#000}
 .sm .vid__player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .sm .vid__tx{padding:20px 26px 24px;display:flex;justify-content:space-between;gap:20px;align-items:center}

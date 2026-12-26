@@ -1,6 +1,7 @@
 import React from 'react'
 import { getLang, getT } from '@/lib/langServer'
 import { makeT } from '@/lib/lang'
+import { wordingFor } from '@/lib/wordingServer'
 import { GATED_PAGES, has } from '@/lib/packageView'
 import { viewHas, viewPackage } from '@/lib/viewPackage'
 import type { SiteInfo } from '@/lib/site'
@@ -29,7 +30,7 @@ export const BackArrow = () => (
 
 export async function FormShell({ decor, kicker, title, lede, extra, aside, children }: Props) {
   const [lang, spanish, church] = await Promise.all([getLang(), viewHas('spanish'), currentChurch()])
-  const t = makeT(lang, namesOf(church))
+  const t = makeT(lang, namesOf(church), await wordingFor(church))
   return (
     <div className="fp">
       <LookTheme />

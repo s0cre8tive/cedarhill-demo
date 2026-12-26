@@ -114,6 +114,28 @@ export type Church = {
   stats?: Array<{ n: number; label: string }>
   logo: ChurchLogo
   colors: ChurchColors
+  /** True when this church was built from the setup answers in the back office (Brand & Church Details). */
+  fromSetup?: boolean
+  /** A set-up church's site stays a private draft until staff publish it. */
+  published?: boolean
+  /** The church's own colors for the website, when it chose any at setup. Empty = the design's own colors. */
+  site?: {
+    main: string | null
+    accent: string | null
+    /** Page background, text, and the dark sections. Empty = the design's own. */
+    bg?: string | null
+    ink?: string | null
+    dark?: string | null
+    /** Font keys from churches/fonts.ts; empty = the design's own. */
+    head?: string | null
+    body?: string | null
+  }
+  /** The dashboard's own name, colors and fonts, where the church set any. Otherwise it follows the website. */
+  dash?: { name?: string | null; head?: string | null; body?: string | null }
+  /** An online-only church: no street address; the place to go is its web address. */
+  onlineOnly?: boolean
+  /** False when the church switched off the scrolling band of words some designs have. Anything else: on. */
+  band?: boolean
 }
 
 const midweek = { name: 'Groups and Prayer', day: 'Wednesday', time: '7:00 PM' }

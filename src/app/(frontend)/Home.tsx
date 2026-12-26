@@ -4,6 +4,10 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useLang, useT } from '@/lib/LangClient'
 import { ConnectPopup } from './ConnectPopup'
 import type { HomeData, Photo } from '@/lib/site'
+import { Sections } from '@/looks/Sections'
+import { OwnHead, type OwnPageParts } from '@/looks/Added'
+import { HeroVideo } from '@/looks/HeroVideo'
+import { OwnStyle } from '@/looks/OwnStyle'
 
 const Arrow = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -79,7 +83,7 @@ function useScrollY(off: boolean) {
 type On = { guestCare: boolean; sundays: boolean; emailList: boolean; library: boolean; spanish?: boolean }
 const ALL_ON: On = { guestCare: true, sundays: true, emailList: true, library: true }
 
-export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On }) {
+export default function Home({ data, on = ALL_ON, custom, social }: { data: HomeData; on?: On; custom?: OwnPageParts; /** The church's social links for the footer, made on the server. */ social?: React.ReactNode }) {
   const t = useT()
   const lang = useLang()
   const { church, demo, info, announcement, events, sermons, leaders, ministries, photos } = data
@@ -140,6 +144,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
 
   return (
     <div className="ch">
+      <OwnStyle church={church} />
       {announcement && (
         <div className="ann" role="region" aria-label={t('Announcement')}>
           <p>{announcement.message}</p>
@@ -163,6 +168,11 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
             {nav.map(([h, l]) => (
               <a key={h} href={h}>
                 {t(l)}
+              </a>
+            ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
               </a>
             ))}
           </nav>
@@ -191,11 +201,29 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
                 {t(l)}
               </a>
             ))}
+            {data.pages.map((p) => (
+              <a key={p.slug} href={`/${p.slug}`}>
+                {p.title}
+              </a>
+            ))}
             {info.givingLink && <a href={info.givingLink}>{t('Give')}</a>}
           </nav>
         )}
       </header>
 
+      {custom ? (
+
+        <>
+
+          <OwnHead title={custom.title} intro={custom.intro} />
+
+          {custom.body}
+
+        </>
+
+      ) : (
+
+      <Sections plan={data.plan}>
       {/* HERO — full-bleed photo slideshow */}
       <section className="hero" aria-label={t('Welcome')}>
         <div className="hero__media" style={{ transform: `translate3d(0, ${Math.round(y * 0.35)}px, 0)` }}>
@@ -204,6 +232,7 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
               <Img p={p} eager={i === 0} />
             </div>
           ))}
+          {photos.heroVideo && <HeroVideo src={photos.heroVideo} />}
         </div>
         <div className="hero__shade" aria-hidden="true" />
         <div className="hero__in" style={{ opacity: reduce ? 1 : Math.max(0, 1 - y / 700) }}>
@@ -516,6 +545,10 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
         </div>
       </section>
 
+      </Sections>
+
+      )}
+
       <footer className="foot">
         <div className="wrap">
           <div className="foot__grid">
@@ -579,12 +612,18 @@ export default function Home({ data, on = ALL_ON }: { data: HomeData; on?: On })
             </a>
           </p>
         </div>
-      </footer>
+      {social}
+</footer>
       {on.emailList && (
-        <ConnectPopup
-          photo={{ url: '/demo/jacob-renee-walker.jpg', alt: '' }}
-          caption={t('Pastors Jacob & Renee Walker')}
-        />
+        church.fromSetup ? (
+          // A church's own site: its own pastor's photo if it has one, and its own name. Never the sample pastors or town.
+          (() => {
+            const lead = leaders.find((l) => l.photo && !l.photo.url.startsWith('data:'))
+            return <ConnectPopup photo={lead?.photo ?? null} caption={lead?.name} where={`at ${church.short || church.name}`} />
+          })()
+        ) : (
+          <ConnectPopup photo={{ url: '/demo/jacob-renee-walker.jpg', alt: '' }} caption={t('Pastors Jacob & Renee Walker')} />
+        )
       )}
     </div>
   )

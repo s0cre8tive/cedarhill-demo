@@ -1,3 +1,4 @@
+import { AiField as AiField_835a94bfdd1b7030ed9db1a6934d7642 } from '@/components/admin/AiField'
 import { CommentPanel as CommentPanel_48a316a83b66097a21b375b008628619 } from '@/components/admin/CommentPanel'
 import { RecapActions as RecapActions_bf74cca341d4da9d5c8463741ddf44b0 } from '@/components/admin/RecapActions'
 import { ServiceRowLabel as ServiceRowLabel_aea1494e32abb14c122cb1e5a420925a } from '@/components/admin/ServiceRowLabel'
@@ -14,11 +15,14 @@ import { CheckIn as CheckIn_29be9b1a06491916a7043b6569a178eb } from '@/component
 import { ConnectCardQR as ConnectCardQR_947ccf367c35d0bbeacd9b622fab7173 } from '@/components/admin/ConnectCardQR'
 import { Teams as Teams_cb22d943b02fdbcf6a97d7f55ea0182a } from '@/components/admin/Teams'
 import { Notifications as Notifications_640cb6dd9bc64740b3022a5c9edd45bb } from '@/components/admin/Notifications'
+import { Setup as Setup_994f01b8d3741757b6f44b535cd9675c } from '@/components/admin/Setup'
+import { WordingView as WordingView_976abe1b674c89500c60298f066cf733 } from '@/components/admin/Wording'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/components/admin/AiField#AiField": AiField_835a94bfdd1b7030ed9db1a6934d7642,
   "@/components/admin/CommentPanel#CommentPanel": CommentPanel_48a316a83b66097a21b375b008628619,
   "@/components/admin/RecapActions#RecapActions": RecapActions_bf74cca341d4da9d5c8463741ddf44b0,
   "@/components/admin/ServiceRowLabel#ServiceRowLabel": ServiceRowLabel_aea1494e32abb14c122cb1e5a420925a,
@@ -35,6 +39,8 @@ export const importMap = {
   "@/components/admin/ConnectCardQR#ConnectCardQR": ConnectCardQR_947ccf367c35d0bbeacd9b622fab7173,
   "@/components/admin/Teams#Teams": Teams_cb22d943b02fdbcf6a97d7f55ea0182a,
   "@/components/admin/Notifications#Notifications": Notifications_640cb6dd9bc64740b3022a5c9edd45bb,
+  "@/components/admin/Setup#Setup": Setup_994f01b8d3741757b6f44b535cd9675c,
+  "@/components/admin/Wording#WordingView": WordingView_976abe1b674c89500c60298f066cf733,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

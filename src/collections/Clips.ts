@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { logCollection } from '../lib/changeLog'
+import { markSample, sampleField } from './sample'
 
 export const Clips: CollectionConfig = {
   slug: 'clips',
@@ -15,7 +16,7 @@ export const Clips: CollectionConfig = {
   },
   defaultSort: '-date',
   access: { read: anyone, create: isStaff, update: isStaff, delete: isStaff },
-  hooks: logCollection({ area: 'Sermon clips', slug: 'clips', title: (d) => String(d.title ?? '') }),
+  hooks: { beforeChange: [markSample], ...logCollection({ area: 'Sermon clips', slug: 'clips', title: (d) => String(d.title ?? '') }) },
   fields: [
     { name: 'title', label: 'Title', type: 'text', required: true },
     { name: 'video', label: 'Link to the clip', type: 'text', required: true, admin: { description: 'A YouTube Shorts, Instagram Reel or TikTok link.' } },
@@ -23,5 +24,6 @@ export const Clips: CollectionConfig = {
     { name: 'length', label: 'Length', type: 'text', admin: { placeholder: 'e.g. 0:45', width: '50%' } },
     { name: 'date', label: 'Date', type: 'date', required: true, defaultValue: () => new Date().toISOString(), admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly' } } },
     { name: 'image', label: 'Cover photo', type: 'upload', relationTo: 'media', admin: { position: 'sidebar', description: 'Optional. YouTube clips show their own cover.' } },
+    sampleField,
   ],
 }

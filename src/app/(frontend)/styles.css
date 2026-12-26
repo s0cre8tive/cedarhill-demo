@@ -10,3 +10,9 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* Left blank means left out: an empty sentence or phone link takes up no room. */
+p:empty,
+a[href^='tel:']:empty {
+  display: none;
+}
