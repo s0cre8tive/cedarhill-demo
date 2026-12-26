@@ -485,7 +485,7 @@ export function Overflow({
                   <div className="ph">{p && <img src={p.url} alt={p.alt} loading="lazy" style={at(p)} />}</div>
                   <div>
                     {m.tagline && <small>{m.tagline}</small>}
-                    <h2>{m.name}</h2>
+                    <h2>{t(m.name)}</h2>
                     {m.meets && <p className="when">{m.meets}</p>}
                     {m.about && <p>{m.about}</p>}
                     <button className="btn btn--line btn--sm" type="button" data-pop={a.kind} data-what={m.name}>
@@ -930,7 +930,7 @@ export function Overflow({
                     <a className="mcard" href={to('ministries')} key={m.id}>
                       {p && <img src={p.url} alt="" loading="lazy" style={at(p)} />}
                       <span>
-                        <b>{m.name}</b>
+                        <b>{t(m.name)}</b>
                         <i>
                           <Arrow />
                         </i>

@@ -260,7 +260,7 @@ export function Lantern({ data, on, extras: x, t, lang, shared }: { look: LookDe
                 const a = ministryAction(m.name)
                 return (
                   <article key={m.id}>
-                    <h3>{m.name}</h3>
+                    <h3>{t(m.name)}</h3>
                     <p>{m.tagline}</p>
                     <small>{m.meets}</small>
                     <button className="btn btn--glow" type="button" data-pop={a.kind} data-what={m.name}>
@@ -459,7 +459,7 @@ export function Lantern({ data, on, extras: x, t, lang, shared }: { look: LookDe
               <h4>{t('Ministries')}</h4>
               {ministries.slice(0, 3).map((m) => (
                 <a key={m.id} href={hp('#ministries')}>
-                  {m.name}
+                  {t(m.name)}
                 </a>
               ))}
               {on.sundays && <a href="/serve">{t('Serve on a team')}</a>}

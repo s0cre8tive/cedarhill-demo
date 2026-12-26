@@ -1,6 +1,6 @@
 import React from 'react'
 import { getLang, getT } from '@/lib/langServer'
-import { makeT } from '@/lib/lang'
+import { makeT, type T } from '@/lib/lang'
 import { GATED_PAGES, has } from '@/lib/packageView'
 import { viewHas, viewPackage } from '@/lib/viewPackage'
 import type { SiteInfo } from '@/lib/site'
@@ -46,9 +46,29 @@ export const BackArrow = () => (
   </svg>
 )
 
-export async function FormShell({ decor, kicker, title, lede, extra, aside, children }: Props) {
+/** Puts every piece of plain text written inside a page through t(), so a page reads in the visitor's language. */
+function inLang(node: React.ReactNode, t: T): React.ReactNode {
+  if (typeof node === 'string') {
+    const core = node.trim()
+    if (!core) return node
+    const at = node.indexOf(core)
+    return node.slice(0, at) + t(core) + node.slice(at + core.length)
+  }
+  if (Array.isArray(node)) return React.Children.map(node, (n) => inLang(n, t))
+  if (React.isValidElement(node)) {
+    const kids = (node.props as { children?: React.ReactNode }).children
+    return kids === undefined ? node : React.cloneElement(node, undefined, ...React.Children.toArray(kids).map((k) => inLang(k, t)))
+  }
+  return node
+}
+
+export async function FormShell(p: Props) {
   const [lang, spanish, church] = await Promise.all([getLang(), viewHas('spanish'), currentChurch()])
   const t = makeT(lang, namesOf(church))
+  const { decor } = p
+  const kicker = t(p.kicker)
+  const lede = t(p.lede)
+  const [title, extra, aside, children] = lang === 'es' ? [p.title, p.extra, p.aside, p.children].map((n) => inLang(n, t)) : [p.title, p.extra, p.aside, p.children]
   const look = await currentLook()
   if (look in OWN) {
     const [data, pkg, extras] = await Promise.all([getHomeData(), viewPackage(), getLookExtras()])
@@ -119,7 +139,7 @@ export async function TimesCard({ info, title = 'When we gather' }: { info: Site
       <h3>{t(title)}</h3>
       {info.services.map((s) => (
         <div className="trow" key={s.name + s.time}>
-          <b>{s.name}</b>
+          <b>{t(s.name)}</b>
           <span>{s.time}</span>
         </div>
       ))}

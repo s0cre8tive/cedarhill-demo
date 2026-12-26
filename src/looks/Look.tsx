@@ -629,7 +629,7 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
                 {ministries.map((m, i) => (
                   <li key={m.id}>
                     <span className="n">{String(i + 1).padStart(2, '0')}</span>
-                    <h3>{m.name}</h3>
+                    <h3>{t(m.name)}</h3>
                     <p className="mute">{m.tagline}</p>
                     <small>{m.meets}</small>
                   </li>
@@ -641,9 +641,9 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
                 {ministries.map((m) => (
                   <div key={m.id}>
                     <div className="ph">
-                      <Img p={m.photo} alt={m.name} />
+                      <Img p={m.photo} alt={t(m.name)} />
                     </div>
-                    <h3>{m.name}</h3>
+                    <h3>{t(m.name)}</h3>
                     <p>{m.meets}</p>
                   </div>
                 ))}
@@ -653,9 +653,9 @@ export function Look({ look, data, on, extras: x, t, lang }: { look: LookDef; da
               <div className="min-grid">
                 {ministries.map((m) => (
                   <a key={m.id} href="/member">
-                    <Img p={m.photo} alt={m.name} />
+                    <Img p={m.photo} alt={t(m.name)} />
                     <div>
-                      <h3>{m.name}</h3>
+                      <h3>{t(m.name)}</h3>
                       <p>
                         {m.tagline}
                         <br />

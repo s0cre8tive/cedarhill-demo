@@ -611,7 +611,7 @@ export function Daybreak({
           {p && <img src={p.url} alt={p.alt} loading="lazy" style={at(p)} />}
           <span className="lab">
             {m.meets && <span className="tag">{m.meets}</span>}
-            <h3>{m.name}</h3>
+            <h3>{t(m.name)}</h3>
             <span className="up">{t(a.label)}</span>
           </span>
         </a>
@@ -1120,7 +1120,7 @@ export function Daybreak({
                       {kidsMinistries.slice(0, 5).map((m) => (
                         <li key={m.id}>
                           <a href={home('ministries')} data-pop="kids" data-what={m.name}>
-                            {m.name}
+                            {t(m.name)}
                           </a>
                         </li>
                       ))}
@@ -1134,7 +1134,7 @@ export function Daybreak({
                   {otherMinistries.slice(0, 6).map((m) => (
                     <li key={m.id}>
                       <a href={home('ministries')} data-pop="ministry" data-what={m.name}>
-                        {m.name}
+                        {t(m.name)}
                       </a>
                     </li>
                   ))}

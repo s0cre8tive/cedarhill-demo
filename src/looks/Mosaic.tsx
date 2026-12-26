@@ -395,7 +395,7 @@ export function Mosaic({
             return (
               <a key={m.id} href={to(`ministry-${m.id}`)}>
                 <div className="ph">{p && <img src={p.url} alt="" loading="lazy" style={at(p)} />}</div>
-                <h3>{m.name}</h3>
+                <h3>{t(m.name)}</h3>
                 {m.tagline && <p>{m.tagline}</p>}
                 {m.meets && <small>{m.meets}</small>}
               </a>
@@ -846,7 +846,7 @@ export function Mosaic({
           tone={(['acc', 'teal', 'dark'] as const)[mIndex % 3]}
           p={p}
           eyebrow={t('Ministries')}
-          title={ministry.name}
+          title={t(ministry.name)}
           btns={
             <>
               <button className="btn btn--hi" type="button" data-pop={a.kind} data-what={ministry.name}>
@@ -875,7 +875,7 @@ export function Mosaic({
           </section>
         )}
         {ministry.about && (
-          <Split h2={`${t('About')} ${ministry.name}`} p={p}>
+          <Split h2={`${t('About')} ${t(ministry.name)}`} p={p}>
             {ministry.about
               .split(/\n+/)
               .filter(Boolean)
@@ -892,7 +892,7 @@ export function Mosaic({
             { key: 'c', title: t('No pressure'), text: t('Try it once. If it isn’t the right fit, we’ll help you find one that is.') },
           ]}
         />
-        <Band eyebrow={ministry.name} h2={t('Save a spot.')} text={t('Tell us who is coming and a leader will reach out before your first week.')}>
+        <Band eyebrow={t(ministry.name)} h2={t('Save a spot.')} text={t('Tell us who is coming and a leader will reach out before your first week.')}>
           <button className="btn btn--hi" type="button" data-pop={a.kind} data-what={ministry.name}>
             {t(a.label)}
           </button>

@@ -498,7 +498,7 @@ export function Summit({
                         <button className="row" type="button" data-pop={a.kind} data-what={m.name}>
                           <span className="n">{String(i + 1).padStart(2, '0')}</span>
                           <span>
-                            <strong className="h3">{m.name}</strong>
+                            <strong className="h3">{t(m.name)}</strong>
                             <small>{[m.tagline, m.meets].filter(Boolean).join(' · ')}</small>
                           </span>
                           <span className="go">

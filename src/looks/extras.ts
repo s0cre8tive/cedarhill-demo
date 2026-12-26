@@ -1,4 +1,6 @@
 import { getPayloadClient, photo, type Photo } from '@/lib/site'
+import { localize } from '@/lib/lang'
+import { getLang } from '@/lib/langServer'
 import { STOCK, stockUrl, type StockKey } from '@/lib/starter'
 
 /** Content for the Growth and Social sections: questions, stories, articles, clips, social and neighborhoods. */
@@ -10,6 +12,9 @@ const ytThumb = (url: string): Photo | null => {
 }
 
 export async function getLookExtras() {
+  return localize(await lookExtrasRaw(), await getLang())
+}
+async function lookExtrasRaw() {
   const payload = await getPayloadClient()
   const [faqs, stories, articles, clips, sermons, x] = await Promise.all([
     payload.find({ collection: 'faqs', sort: 'order', limit: 12, depth: 0 }),
@@ -71,6 +76,9 @@ export async function getLookExtras() {
 export type LookExtras = Awaited<ReturnType<typeof getLookExtras>>
 
 export async function getArticle(id: string) {
+  return localize(await articleRaw(id), await getLang())
+}
+async function articleRaw(id: string) {
   const payload = await getPayloadClient()
   try {
     const a = await payload.findByID({ collection: 'articles', id, depth: 1 })

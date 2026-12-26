@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getPayloadClient, getSiteInfo, photo } from '@/lib/site'
 import { dayOf, fmtDay, taken } from '@/lib/signups'
 import { serviceDay } from '@/lib/crm'
+import { getLang, getT } from '@/lib/langServer'
 import { FormShell, OtherSteps } from '../../FormShell'
 import { SignUpForm } from '../../SignUpForm'
 
@@ -26,6 +27,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   if (!data) notFound()
   const { e, left, used, past } = data
   const { info } = await getSiteInfo()
+  const [lang, t] = await Promise.all([getLang(), getT()])
   const img = photo(e.flyer, 'large')
   const ministry = typeof e.ministry === 'object' && e.ministry ? e.ministry.name : ''
   const open = e.signUp && !past && left !== 0
@@ -33,27 +35,27 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   return (
     <FormShell
       decor="arc"
-      kicker={[fmtDay(e.date), ministry].filter(Boolean).join(' · ')}
-      title={e.title}
-      lede={e.details || 'Join us! Everyone is welcome.'}
+      kicker={[fmtDay(e.date, lang), t(ministry)].filter(Boolean).join(' · ')}
+      title={t(e.title)}
+      lede={t(e.details || 'Join us! Everyone is welcome.')}
       aside={
         <>
           <div className="info dark">
             <h3>When &amp; where</h3>
             <div className="trow">
               <b>Date</b>
-              <span>{fmtDay(e.date).replace(/^\w+, /, '')}</span>
+              <span>{fmtDay(e.date, lang).replace(/^[^,]+, /, '')}</span>
             </div>
             {e.time && (
               <div className="trow">
                 <b>Time</b>
-                <span>{e.time}</span>
+                <span>{t(e.time)}</span>
               </div>
             )}
             {e.location && (
               <div className="trow">
                 <b>Where</b>
-                <span>{e.location}</span>
+                <span>{t(e.location)}</span>
               </div>
             )}
           </div>

@@ -437,3 +437,9 @@
 .db .spot__why li{padding-left:30px;position:relative;font-size:17px}
 .db .spot__why li::before{content:"";position:absolute;left:0;top:.55em;width:16px;height:1px;background:var(--black)}
 .db .form textarea{font:400 16px/1.4 var(--fb);padding:12px 14px;border:1px solid #1116;background:#fff;color:var(--ink);width:100%;min-height:92px;border-radius:0;resize:vertical}
+
+/* Spanish headlines run longer: on a phone the header lines may wrap and the buttons stack. */
+@media(max-width:600px){
+  .db:lang(es) .hero h1{text-wrap:balance;white-space:normal;overflow-wrap:anywhere;font-size:clamp(32px,9vw,52px)}
+  .db .hero .btns{flex-wrap:wrap}
+}

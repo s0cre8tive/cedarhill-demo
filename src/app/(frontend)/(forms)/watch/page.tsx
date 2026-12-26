@@ -2,6 +2,8 @@ import React from 'react'
 import { getPayloadClient, getSiteInfo } from '@/lib/site'
 import { youTubeId } from '@/lib/recap'
 import { FormShell } from '../FormShell'
+import { localize } from '@/lib/lang'
+import { getLang } from '@/lib/langServer'
 import { WatchRoom, type Message } from './WatchRoom'
 
 export const dynamic = 'force-dynamic'
@@ -17,24 +19,25 @@ function liveNow() {
 
 export default async function WatchPage({ searchParams }: { searchParams: Promise<{ s?: string; t?: string }> }) {
   const sp = await searchParams
+  const lang = await getLang()
   const payload = await getPayloadClient()
   const [{ info }, res, recap] = await Promise.all([
     getSiteInfo(),
     payload.find({ collection: 'sermons', sort: '-date', limit: 60, depth: 0 }),
     payload.find({ collection: 'recaps', where: { status: { equals: 'sent' } }, sort: '-weekOf', limit: 1, depth: 0 }),
   ])
-  const messages: Message[] = res.docs.map((s) => ({
+  const messages: Message[] = localize(res.docs.map((s) => ({
     id: String(s.id),
     title: s.title,
     preacher: s.preacher ?? '',
     scripture: s.scripture ?? '',
     series: s.series ?? '',
     summary: s.summary ?? '',
-    date: new Date(s.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+    date: new Date(s.date).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
     video: s.video ?? '',
     yt: youTubeId(s.video),
     clips: (s.clips ?? []).map((c) => ({ title: c.title, at: c.at })),
-  }))
+  })), lang)
   const sunday = info.services[0]
   const live = liveNow()
 
@@ -82,7 +85,7 @@ export default async function WatchPage({ searchParams }: { searchParams: Promis
           {recap.docs[0] && (
             <a className="info dark wt-recap" href={`/recap/${recap.docs[0].id}`}>
               <small>This week’s Sunday Recap</small>
-              <h3>{recap.docs[0].subject.replace(/^Sunday Recap:\s*/, '')}</h3>
+              <h3>{localize({ s: recap.docs[0].subject.replace(/^Sunday Recap:\s*/, '') }, lang).s}</h3>
               <p>The message, this week’s events and where to serve, in one note. →</p>
             </a>
           )}

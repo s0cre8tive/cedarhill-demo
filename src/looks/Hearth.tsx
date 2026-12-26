@@ -362,7 +362,7 @@ export function Hearth({ data, on, extras: x, t, lang, shared }: { look: LookDef
                 return (
                   <article className="min" key={m.id}>
                     {p && <img src={p.url} alt={p.alt} loading="lazy" style={at(p)} />}
-                    <h3>{m.name}</h3>
+                    <h3>{t(m.name)}</h3>
                     {m.tagline && <p>{m.tagline}</p>}
                     {m.meets && <p className="when">{m.meets}</p>}
                     <button className="btn btn--sm" type="button" data-pop={a.kind} data-what={m.name}>

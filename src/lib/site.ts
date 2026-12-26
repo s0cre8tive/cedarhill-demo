@@ -7,6 +7,8 @@ import { LEAD_PASTORS } from './starter'
 import { currentChurch, usesSavedDetails } from '../churches/current'
 import { pinnedPackage } from './packageView'
 import { asLook, type LookSlug } from '../looks/looks'
+import { localize } from './lang'
+import { getLang } from './langServer'
 
 export type Photo = { url: string; alt: string; caption?: string | null }
 /** One item in a header that can play video: a photo or a short clip. */
@@ -52,7 +54,11 @@ export async function getPayloadClient() {
   return getPayload({ config })
 }
 
+/** The church's details and announcement, in the visitor's language. */
 export async function getSiteInfo(): Promise<{ info: SiteInfo; announcement: Announcement }> {
+  return localize(await siteInfoRaw(), await getLang())
+}
+async function siteInfoRaw(): Promise<{ info: SiteInfo; announcement: Announcement }> {
   const payload = await getPayloadClient()
   const [ci, an, church] = await Promise.all([
     payload.findGlobal({ slug: 'church-info' }),
@@ -105,14 +111,18 @@ const MINISTRY_STOCK: Record<string, StockKey> = {
   'Neighbors Outreach': 'outreach',
 }
 
+/** Everything the home page shows, in the visitor's language. */
 export async function getHomeData() {
+  return localize(await homeDataRaw(), await getLang())
+}
+async function homeDataRaw() {
   const payload = await getPayloadClient()
   const today = new Date()
   today.setHours(0, 0, 0, 0)
 
   const [church, { info, announcement }, events, sermons, leaders, ministries, photos] = await Promise.all([
     currentChurch(),
-    getSiteInfo(),
+    siteInfoRaw(),
     payload.find({
       collection: 'events',
       where: {

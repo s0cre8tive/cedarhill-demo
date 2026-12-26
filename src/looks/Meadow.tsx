@@ -306,7 +306,7 @@ export function Meadow({ data, on, extras: x, t, lang, shared }: { look: LookDef
               return (
                 <article key={m.id}>
                   <div className="peb">{m.photo && <img src={m.photo.url} alt={m.photo.alt} loading="lazy" />}</div>
-                  <h3>{m.name}</h3>
+                  <h3>{t(m.name)}</h3>
                   <small>{m.meets}</small>
                   <p>{m.tagline}</p>
                   <button className="btn btn--sm" type="button" data-pop={a.kind} data-what={m.name}>

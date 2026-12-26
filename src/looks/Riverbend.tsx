@@ -517,7 +517,7 @@ export function Riverbend({
                           <img src={m.photo.url} alt={m.photo.alt} loading="lazy" />
                         </div>
                       )}
-                      <h3>{m.name}</h3>
+                      <h3>{t(m.name)}</h3>
                       {m.meets && <small>{m.meets}</small>}
                       <p>{m.tagline}</p>
                       <button className="btn btn--light btn--sm" type="button" data-pop={a.kind} data-what={m.name}>

@@ -443,7 +443,7 @@ export function Bloom({
                   <div className="ph">{p && <img src={p.url} alt={p.alt} loading="lazy" style={at(p)} />}</div>
                   <div>
                     {m.tagline && <small>{m.tagline}</small>}
-                    <h2>{m.name}</h2>
+                    <h2>{t(m.name)}</h2>
                     {m.meets && <p className="when2">{m.meets}</p>}
                     {m.about && <p>{m.about}</p>}
                     <button className="btn btn--sm" type="button" data-pop={a.kind} data-what={m.name}>
@@ -981,7 +981,7 @@ export function Bloom({
                     <article className="card" key={m.id}>
                       <div className="ph">{p && <img src={p.url} alt={p.alt} loading="lazy" style={at(p)} />}</div>
                       {m.tagline && <small>{m.tagline}</small>}
-                      <h3>{m.name}</h3>
+                      <h3>{t(m.name)}</h3>
                       {m.meets && <p>{m.meets}</p>}
                       <button className="more" type="button" data-pop={a.kind} data-what={m.name}>
                         {t(a.label)}
