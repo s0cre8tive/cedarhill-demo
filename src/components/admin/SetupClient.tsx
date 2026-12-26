@@ -185,6 +185,48 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
 
   const key: StepKey = STEPS[step].key
   const set = <K extends keyof SetupStart>(k: K, v: SetupStart[K]) => setA((p) => ({ ...p, [k]: v }))
+
+  // The head start: read the church's current website and fill in whatever is still empty.
+  const [oldSite, setOldSite] = useState('')
+  const [hs, setHs] = useState<{ busy: boolean; note: string; bad?: boolean }>({ busy: false, note: '' })
+  async function headStart() {
+    if (!oldSite.trim() || hs.busy) return
+    setHs({ busy: true, note: 'Reading your website…' })
+    try {
+      const j = (await send('/api/setup-headstart', 'POST', { url: oldSite.trim() })) as { found: Record<string, unknown> & { services?: Service[]; url?: string }; logo: { dataUrl: string; name: string } | null }
+      const f = j.found
+      const got: string[] = []
+      const TEXT: Array<[keyof SetupStart, string]> = [['name', 'name'], ['town', 'town'], ['street', 'address'], ['cityLine', 'address'], ['phone', 'phone'], ['email', 'email'], ['lede', 'a welcome sentence'], ['givingLink', 'giving link'], ['liveLink', 'livestream link'], ['instagram', 'Instagram'], ['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', 'TikTok']]
+      // Worked out from the answers on screen, then applied in one go: only boxes that are still empty are filled.
+      const patch: Record<string, unknown> = {}
+      for (const [k, label] of TEXT) {
+        const v = f[k as string]
+        if (typeof v === 'string' && v && !String(a[k] ?? '').trim()) {
+          patch[k as string] = v
+          if (!got.includes(label)) got.push(label)
+        }
+      }
+      if (f.services?.length && !a.services.some((x) => x.name.trim() && x.time.trim())) {
+        patch.services = f.services.map((x) => ({ name: x.name, day: x.day, time: x.time }))
+        got.push(`${f.services.length} service ${f.services.length === 1 ? 'time' : 'times'}`)
+      }
+      setA((p) => ({ ...p, ...patch }))
+      if (j.logo && !a.logo && !logoFile) {
+        const blob = await (await fetch(j.logo.dataUrl)).blob()
+        setLogoFile(new File([blob], j.logo.name, { type: blob.type }))
+        got.push('logo')
+      }
+      setHs({
+        busy: false,
+        note: got.length ? `Found your ${got.join(', ')}. Nothing is saved yet: check each one as you go through the steps.` : 'We opened your site but could not pick out your details. No problem: the next screens ask for them.',
+        bad: !got.length,
+      })
+      // Scored in the background, so the dashboard can show what the new site improves. Not shown here, and a miss is fine.
+      void send('/api/setup-check', 'POST', { url: f.url || oldSite.trim() }).catch(() => null)
+    } catch (err) {
+      setHs({ busy: false, note: err instanceof Error ? err.message : 'We could not open that website.', bad: true })
+    }
+  }
   const look = a.looks.find((l) => l.slug === a.look) ?? a.looks[0]
   const logoUrl = useMemo(() => (logoFile ? URL.createObjectURL(logoFile) : a.logo), [logoFile, a.logo])
   const darkUrl = useMemo(() => (darkFile ? URL.createObjectURL(darkFile) : a.logoDark), [darkFile, a.logoDark])
@@ -528,6 +570,37 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
       </header>
 
       <div className="ch-setup__body">
+        {key === 'church' && !start.done && (
+          <div className="ch-setup__start">
+            <b>Already have a website? Get a head start.</b>
+            <span>Type its address and we’ll fill in what we can find: your name, address, service times, phone, links and logo. You can change anything.</span>
+            <div>
+              <input
+                type="url"
+                inputMode="url"
+                value={oldSite}
+                placeholder="yourchurch.org"
+                aria-label="Your current website address"
+                onChange={(e) => setOldSite(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    void headStart()
+                  }
+                }}
+              />
+              <button type="button" onClick={() => void headStart()} disabled={hs.busy || !oldSite.trim()}>
+                {hs.busy ? 'Reading…' : 'Fill it in for me'}
+              </button>
+            </div>
+            {hs.note && (
+              <p role="status" className={hs.bad ? 'is-bad' : ''}>
+                {hs.note}
+              </p>
+            )}
+          </div>
+        )}
+
         {key === 'church' && (
           <div className="ch-setup__grid">
             {field('Church name', 'name', { placeholder: 'Grace Community Church', autoFocus: true })}

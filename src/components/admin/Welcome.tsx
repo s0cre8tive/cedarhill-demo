@@ -10,6 +10,9 @@ import { TeamBoard } from './TeamBoard'
 import { currentChurch } from '../../churches/current'
 import { pinnedPackage } from '../../lib/packageView'
 import { PublishSite } from './PublishSite'
+import { CheckGains } from './CheckGains'
+import { gainsFor, gapKeys } from '../../lib/checkGains'
+import type { CheckResult } from '../../lib/headStart'
 import { PUBLISH_NEEDS } from '../../lib/setupEndpoints'
 
 type Props = { payload: Payload; user?: TypedUser | null }
@@ -60,7 +63,11 @@ export const Welcome = async ({ payload, user }: Props) => {
   // After setup: what is still sample content. On the demo, only for the visitor who set up their own church.
   const staff = (user as unknown as U)?.role === 'admin' || (user as unknown as U)?.role === 'editor'
   const checklist = staff && setupDone && (pinnedPackage() || church.fromSetup) ? await setupChecklist(payload, payload.config.routes.admin) : []
-  const todo = checklist.filter((i) => !i.done)
+  // The old site's score from the head start: its gaps are listed first, so the lowest scores improve first.
+  const before = (checklist.length ? brandNow.checkBefore : null) as CheckResult | null
+  const gaps = gapKeys(before)
+  const todo = checklist.filter((i) => !i.done).sort((a, b) => Number(gaps.has(b.key)) - Number(gaps.has(a.key)))
+  const gains = gainsFor(before, checklist)
   const admin = payload.config.routes.admin
   const u = user as unknown as U
   const first = String(u?.name ?? '').split(' ')[0]
@@ -366,6 +373,10 @@ export const Welcome = async ({ payload, user }: Props) => {
         </a>
       )}
 
+      {before && typeof before.score === 'number' && (
+        <CheckGains before={before} after={brandNow.checkAfter as CheckResult | null} rows={gains} canRecheck={Boolean(pinnedPackage() && published && process.env.NEXT_PUBLIC_SERVER_URL)} />
+      )}
+
       {checklist.length > 0 && (
         <PublishSite
           published={published}
@@ -388,7 +399,10 @@ export const Welcome = async ({ payload, user }: Props) => {
             {todo.map((i) => (
               <li key={i.key}>
                 <div>
-                  <b>{i.label}</b>
+                  <b>
+                    {i.label}
+                    {gaps.has(i.key) ? <em className="ch-todo__gap">Missing on your old site</em> : null}
+                  </b>
                   <span>{i.note}</span>
                 </div>
                 <a href={i.href}>{i.action} →</a>

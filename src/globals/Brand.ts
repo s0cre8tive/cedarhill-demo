@@ -53,6 +53,10 @@ export const Brand: GlobalConfig = {
       defaultValue: false,
       admin: { position: 'sidebar', description: 'Off: your site is a private draft that only signed-in staff can see; visitors get a short “coming soon” page. On: everyone can see it. The dashboard home page has a Publish button with a checklist.' },
     },
+    { name: 'oldSite', label: 'Website before Kingdom Kit', type: 'text', admin: { position: 'sidebar', readOnly: true, description: 'The address given at setup for the head start.' } },
+    // The free website check's result for the old site, and for this one once it is live. Filled in by the setup and the dashboard.
+    { name: 'checkBefore', type: 'json', admin: { hidden: true } },
+    { name: 'checkAfter', type: 'json', admin: { hidden: true } },
     { name: 'publishedAt', label: 'First published', type: 'date', admin: { position: 'sidebar', readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
     {
       type: 'row',
@@ -152,6 +156,13 @@ export const Brand: GlobalConfig = {
       type: 'checkbox',
       defaultValue: false,
       admin: { description: 'No street address is shown or asked for. Instead, add the web address where you meet under Service Times & Contact (Livestream link); “Get directions” becomes “Join us online”.' },
+    },
+    {
+      name: 'analyticsId',
+      label: 'Google Analytics ID (optional)',
+      type: 'text',
+      validate: (v: unknown) => !v || /^G-[A-Z0-9]{6,14}$/.test(String(v).trim()) || 'It starts with G- and is in your Google Analytics account under Admin, Data streams.',
+      admin: { placeholder: 'G-XXXXXXXXXX', description: 'Paste your Measurement ID to see how many people visit and which pages they read. Free from Google. Leave empty to skip it.' },
     },
     {
       name: 'notifyEmail',

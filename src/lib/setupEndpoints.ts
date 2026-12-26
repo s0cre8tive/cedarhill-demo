@@ -2,6 +2,7 @@ import crypto from 'crypto'
 import type { Endpoint } from 'payload'
 import { pinnedPackage } from './packageView'
 import { setupChecklist } from './setupChecklist'
+import { fetchLogo, headStart, publicAddress, runSiteCheck, type CheckResult } from './headStart'
 
 type U = { role?: string; name?: string; email?: string } | null
 const ROLES = ['editor', 'leader'] as const
@@ -20,6 +21,57 @@ export const setupEndpoints: Endpoint[] = [
       const u = req.user as unknown as U
       if (!u || (u.role !== 'admin' && u.role !== 'editor')) return Response.json({ error: 'Sign in as staff to see this.' }, { status: 403 })
       return Response.json({ items: await setupChecklist(req.payload, req.payload.config.routes.admin) })
+    },
+  },
+  {
+    // POST /api/setup-headstart { url } — reads the church's current website and returns what it found
+    // (name, address, service times, phone, links, logo) for the setup to fill in. Nothing is saved here.
+    path: '/setup-headstart',
+    method: 'post',
+    handler: async (req) => {
+      const u = req.user as unknown as U
+      if (!u || (u.role !== 'admin' && u.role !== 'editor')) return Response.json({ error: 'Sign in as staff to use this.' }, { status: 403 })
+      const body = (await req.json?.().catch(() => null)) as { url?: string } | null
+      try {
+        const found = await headStart(String(body?.url ?? ''))
+        const logo = found.logoUrl ? await fetchLogo(found.logoUrl) : null
+        return Response.json({ found, logo })
+      } catch (err) {
+        return Response.json({ error: err instanceof Error ? err.message : 'We could not open that website.' }, { status: 400 })
+      }
+    },
+  },
+  {
+    // POST /api/setup-check { url } scores the church's old site with Kingdom Kit's website check and keeps
+    // the result, so the dashboard can show what the new site already fixes. { which: 'after' } scores this
+    // site once it is published. Each run costs a few cents, so a result is reused for 10 minutes.
+    path: '/setup-check',
+    method: 'post',
+    handler: async (req) => {
+      const u = req.user as unknown as U
+      if (!u || (u.role !== 'admin' && u.role !== 'editor')) return Response.json({ error: 'Sign in as staff to use this.' }, { status: 403 })
+      const body = (await req.json?.().catch(() => null)) as { url?: string; which?: string } | null
+      const after = body?.which === 'after'
+      const brand = await req.payload.findGlobal({ slug: 'brand', depth: 0 })
+      const field = after ? 'checkAfter' : 'checkBefore'
+      const last = brand[field] as CheckResult | null | undefined
+      try {
+        let url: string
+        if (after) {
+          const own = process.env.NEXT_PUBLIC_SERVER_URL
+          if (!pinnedPackage() || !own) return Response.json({ error: 'This works on a church’s own site, once it has its own address.' }, { status: 400 })
+          if (!brand.published) return Response.json({ error: 'Publish your site first. The check can only read a site that visitors can see.' }, { status: 400 })
+          url = own
+        } else {
+          url = (await publicAddress(String(body?.url ?? ''))).toString()
+        }
+        if (last?.at && Date.now() - new Date(last.at).getTime() < 10 * 60 * 1000 && (after || last.url.replace(/\/$/, '') === url.replace(/\/$/, ''))) return Response.json({ result: last, reused: true })
+        const result = await runSiteCheck(url)
+        await req.payload.updateGlobal({ slug: 'brand', data: { [field]: result, ...(after ? {} : { oldSite: url }) }, req })
+        return Response.json({ result })
+      } catch (err) {
+        return Response.json({ error: err instanceof Error ? err.message : 'The website check did not answer.' }, { status: 400 })
+      }
     },
   },
   {

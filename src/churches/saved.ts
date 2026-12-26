@@ -25,6 +25,7 @@ export type SavedBrand = {
   onlineOnly?: boolean | null
   movingBand?: boolean | null
   published?: boolean | null
+  analyticsId?: string | null
   headline1?: string | null
   headline2?: string | null
   lede?: string | null

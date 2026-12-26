@@ -1571,6 +1571,28 @@ export interface Brand {
    * Off: your site is a private draft that only signed-in staff can see; visitors get a short “coming soon” page. On: everyone can see it. The dashboard home page has a Publish button with a checklist.
    */
   published?: boolean | null;
+  /**
+   * The address given at setup for the head start.
+   */
+  oldSite?: string | null;
+  checkBefore?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  checkAfter?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   publishedAt?: string | null;
   name?: string | null;
   /**
@@ -1700,6 +1722,10 @@ export interface Brand {
    * No street address is shown or asked for. Instead, add the web address where you meet under Service Times & Contact (Livestream link); “Get directions” becomes “Join us online”.
    */
   onlineOnly?: boolean | null;
+  /**
+   * Paste your Measurement ID to see how many people visit and which pages they read. Free from Google. Leave empty to skip it.
+   */
+  analyticsId?: string | null;
   /**
    * Every new visit card, prayer request and sign-up is also emailed here. They are always kept in the Inbox, with or without this.
    */
@@ -1877,6 +1903,9 @@ export interface Wording {
 export interface BrandSelect<T extends boolean = true> {
   setupDone?: T;
   published?: T;
+  oldSite?: T;
+  checkBefore?: T;
+  checkAfter?: T;
   publishedAt?: T;
   name?: T;
   short?: T;
@@ -1904,6 +1933,7 @@ export interface BrandSelect<T extends boolean = true> {
   dashFontBody?: T;
   movingBand?: T;
   onlineOnly?: T;
+  analyticsId?: T;
   notifyEmail?: T;
   updatedAt?: T;
   createdAt?: T;

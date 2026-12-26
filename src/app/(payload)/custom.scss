@@ -2350,7 +2350,7 @@ button.ch-btn:disabled { opacity: 0.55; cursor: default; }
 .ch-setup__shot { display: block; aspect-ratio: 766 / 392; border-radius: 10px; overflow: hidden; background: var(--ch-bg2); box-shadow: inset 0 0 0 1px #e7e2f5; img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; } }
 
 /* Publish switch on the dashboard home page. */
-.ch-publish { border: 2px solid var(--ch-main, #5b3fd9); border-radius: 18px; padding: 20px 22px; margin: 0 0 20px; background: var(--theme-elevation-0); display: grid; gap: 14px; }
+.ch-publish { border: 2px solid var(--ch-violet, #5b3fd9); border-radius: 18px; padding: 20px 22px; margin: 0 0 20px; background: var(--theme-elevation-0); display: grid; gap: 14px; }
 .ch-publish.is-live { border-color: #2e9d6a; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .ch-publish__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .ch-publish b { display: block; font-size: 18px; }
@@ -2366,3 +2366,38 @@ button.ch-btn:disabled { opacity: 0.55; cursor: default; }
 .ch-publish__list a { white-space: nowrap; font-weight: 700; }
 .ch-publish__sure { display: grid; gap: 12px; }
 .ch-publish__row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+/* What the new site improves over the old one (from the website check). */
+.ch-gains { border: 1px solid var(--theme-elevation-150); border-radius: 18px; padding: 20px 22px; margin: 0 0 20px; background: var(--theme-elevation-0); display: grid; gap: 14px; }
+.ch-gains header { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.ch-gains header > div:not(.ch-gains__scores) { flex: 1 1 260px; }
+.ch-gains header b { display: block; font-size: 17px; }
+.ch-gains header span { color: var(--theme-elevation-650); }
+.ch-gains__scores { display: flex; align-items: center; gap: 10px; }
+.ch-gains__scores span { display: grid; justify-items: center; min-width: 84px; padding: 8px 12px; border-radius: 14px; background: var(--theme-elevation-50); }
+.ch-gains__scores span b { font-size: 34px; line-height: 1; }
+.ch-gains__scores span small { font-size: 12px; color: var(--theme-elevation-600); }
+.ch-gains__scores span.is-new { background: #e3f5ec; color: #14573a; }
+.ch-gains__scores span.is-new small { color: #14573a; }
+.ch-gains__again { display: grid; gap: 4px; justify-items: end; }
+.ch-gains__again small { max-width: 220px; text-align: right; color: var(--theme-elevation-650); }
+.ch-gains ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.ch-gains li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--theme-elevation-100); }
+.ch-gains li i { font-style: normal; font-weight: 800; color: #b3541e; }
+.ch-gains li.is-fixed i { color: #2e9d6a; }
+.ch-gains li b { display: block; }
+.ch-gains li span { color: var(--theme-elevation-650); }
+.ch-gains li a { white-space: nowrap; font-weight: 700; }
+.ch-gains li em { font-style: normal; font-size: 13px; font-weight: 700; color: #2e9d6a; }
+.ch-todo__gap { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: #fdebd8; color: #8a3f10; font-size: 12px; font-style: normal; font-weight: 700; vertical-align: middle; }
+
+/* Setup: head start from the church's current website. */
+.ch-setup__start { display: grid; gap: 8px; padding: 18px 20px; margin: 0 0 22px; border-radius: 16px; background: var(--theme-elevation-50); border: 1px dashed var(--theme-elevation-250); }
+.ch-setup__start b { font-size: 17px; }
+.ch-setup__start span { color: var(--theme-elevation-650); }
+.ch-setup__start div { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.ch-setup__start input { flex: 1 1 240px; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--theme-elevation-250); background: var(--theme-elevation-0); color: inherit; font: inherit; }
+.ch-setup__start button { min-height: 46px; padding: 0 20px; border-radius: 99px; border: 0; background: var(--ch-violet, #5b3fd9); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.ch-setup__start button:disabled { opacity: 0.5; cursor: not-allowed; }
+.ch-setup__start p { margin: 4px 0 0; font-weight: 600; color: #14573a; }
+.ch-setup__start p.is-bad { color: #8a3f10; }
