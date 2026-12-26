@@ -22,6 +22,24 @@
 .sh.fp.fp .wt-play{background:var(--hot);color:var(--on-hot)}
 .sh.fp.fp .wt-share:hover{border-color:var(--deep2)}
 .sh.fp.fp .wt-card.is-on .wt-cimg{outline-color:var(--deep2)}
+/* A design's own rules for .steps, .fine, .sv, section and friends must not reach into a shared page. */
+.sh.fp.fp .body section{padding:0;scroll-margin-top:0;position:static;overflow:visible}
+.sh.fp.fp .steps{background:none;text-align:left;padding:0;grid-template-columns:none}
+.sh.fp.fp .steps li{display:block;text-align:left}
+.sh.fp.fp .steps li::before{background:var(--acc);color:var(--deep)}
+.sh.fp.fp .fine{border-top:0;opacity:1;margin-top:0;padding-top:0}
+.sh.fp.fp .bio .fine{margin-top:22px}
+.sh.fp.fp .sv{align-items:stretch;text-decoration:none}
+.sh.fp.fp .card{display:block}
+.sh.fp.fp .body{color-scheme:light}
+.sh.fp.fp input:is([type=checkbox],[type=radio]){appearance:auto;background:none;border:0;padding:0;min-height:0;border-radius:0}
+.sh.fp.fp .sh-extra,.sh.fp.fp .sh-extra :is(.wt-live,b,span,p){color:inherit}
+.sh.fp.fp .sh-extra .wt-live{margin-top:0}
+.sh.fp.fp .sh-extra .verse{all:unset;display:block;font-style:italic;font-size:17px;line-height:1.5;max-width:640px;color:inherit}
+.sh.fp.fp .sh-extra .verse small{all:unset;display:block;margin-top:8px;font-style:normal;font-weight:800;font-size:12.5px;letter-spacing:.06em;opacity:.85}
+.sh.fp.fp .wt-clip{color:var(--ink)}
+.sh.fp.fp .wt-clip:hover{background:var(--paper)}
+.sh.fp.fp .art p:not(.art__by){font-size:inherit;color:inherit}
 .sh.fp.fp .chip{all:unset;position:relative;display:inline-block}
 .sh.fp.fp .trow{flex-wrap:wrap}
 .sh.fp.fp .trow span{white-space:normal;text-align:right;margin-left:auto}
@@ -213,3 +231,5 @@
 .mo .sh-title em{color:#FFC233}
 .mo .sh-lede{color:#F6DCE6}
 .mo .sh-head__in{background:#9C0445;color:#fff;border-radius:22px;padding:48px 44px;max-width:1116px;margin:0 auto}@media (max-width:1180px){.mo .sh-head__in{margin:0 20px}}@media (max-width:640px){.mo .sh-head__in{padding:32px 24px;margin:0 16px}}.mo .sh.fp.fp .info:not(.dark):nth-child(2){background:#FFE49A;border-color:transparent}
+:is(.ln,.mw,.rn) .sh.fp.fp .sh-extra .verse{margin:0 auto}
+:is(.ln,.mw,.rn) .sh.fp.fp .sh-extra .wt-live{justify-content:center}
