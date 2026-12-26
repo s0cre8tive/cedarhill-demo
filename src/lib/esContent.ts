@@ -598,4 +598,6 @@ export const ES_CONTENT: Record<string, string> = {
   "Need prayer? Send a prayer request →": "¿Necesitas oración? Envía una petición →",
   "optional": "opcional",
   "Back to the site": "Volver al sitio",
+  "Volunteer Huddle & Lunch": "Reunión y almuerzo de voluntarios",
+  "Every serving team, one room, one lunch. We’ll walk through Christmas Eve together.": "Todos los equipos de servicio, un salón, un almuerzo. Repasaremos juntos la Nochebuena.",
 }
