@@ -233,7 +233,7 @@
 .bl .ftiles a::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 65%,transparent);transition:background .2s}
 .bl .ftiles a:hover::after{background:color-mix(in srgb,var(--plum) 65%,transparent)}
 .bl .ftiles span{position:relative;z-index:1}
-.bl footer small{display:block;margin-top:30px;padding-top:20px;border-top:1px solid var(--lined);color:#B9B0CC;font-size:13.5px}
+.bl footer small{display:block;margin-top:30px;padding-top:20px;border-top:1px solid var(--lined);color:#DCD6E8;font-size:13.5px}
 @media(max-width:800px){
   .bl .foot{grid-template-columns:1fr 1fr}
   .bl .foot>div:first-child{grid-column:1/-1}

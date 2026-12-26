@@ -359,7 +359,7 @@
 .rn .tiles2 a.g img{filter:grayscale(1) brightness(.62)}
 .rn .tiles2 a.warm img{filter:sepia(.5) brightness(.55)}
 .rn .tiles2 a:not(.g):not(.warm) img{filter:brightness(.6)}
-.rn .tiles2 a.teal{background:#2E8AA0}
+.rn .tiles2 a.teal{background:#237C92}
 .rn .tiles2 a.blue{background:linear-gradient(135deg,#1A8DB8,#0B5C8E)}
 .rn .tiles2 div{position:relative;padding:20px}
 .rn .tiles2 b{display:block;font:800 clamp(26px,4.2vw,58px)/.98 var(--fd);text-transform:uppercase;letter-spacing:.03em}
@@ -534,7 +534,7 @@
 .rn .ev-none{display:block}.rn .ev-none[hidden]{display:none}
 .rn .tiles2 span.tile{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;display:grid;place-items:center;text-align:center;color:#fff;background:#111}
 .rn .tiles2 span.tile img{filter:brightness(.6)}.rn .tiles2 span.g img{filter:grayscale(1) brightness(.62)}.rn .tiles2 span.warm img{filter:sepia(.5) brightness(.55)}
-.rn .tiles2 span.teal{background:#2E8AA0}.rn .tiles2 span.blue{background:linear-gradient(135deg,#1A8DB8,#0B5C8E)}
+.rn .tiles2 span.teal{background:#237C92}.rn .tiles2 span.blue{background:linear-gradient(135deg,#1A8DB8,#0B5C8E)}
 .rn .tiles2 span.warm b{font-weight:300;letter-spacing:.34em}
 .rn .facts[data-n="2"]{grid-template-columns:1fr 1fr}.rn .facts[data-n="4"]{grid-template-columns:repeat(4,1fr)}
 .rn .steps a[data-pop]{cursor:pointer}

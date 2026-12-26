@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { getHomeData, ownPages, shownBlocks, staffViewing } from '@/lib/site'
 import { blockKey } from '@/lib/blocks'
 import { has } from '@/lib/packageView'
-import { canSwitchPackage, previewLook, viewPackage } from '@/lib/viewPackage'
+import { canSwitchPackage, previewLook, viewPackage, showDemoBar } from '@/lib/viewPackage'
 import { Added, type OwnPageParts } from '@/looks/Added'
 import { lookBySlug } from '@/looks/looks'
 import { Look } from '@/looks/Look'
@@ -62,7 +62,7 @@ export default async function OwnPage({ params }: { params: Promise<{ page: stri
   const shared = { look: lookBySlug(slug), data, on, extras, t, lang, custom }
   return (
     <>
-      {canSwitchPackage() && <PackageBar pkg={pkg} look={slug === 'cedar' ? undefined : slug} mine={data.church.fromSetup ? data.church.name : undefined} />}
+      {(await showDemoBar()) && <PackageBar pkg={pkg} look={slug === 'cedar' ? undefined : slug} mine={data.church.fromSetup ? data.church.name : undefined} />}
       {slug === 'cedar' ? (
         <Home data={data} on={on} custom={custom} social={<FooterSocial />} />
       ) : slug === 'lantern' ? (

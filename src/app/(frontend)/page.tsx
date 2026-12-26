@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import { getHomeData } from '@/lib/site'
 import Home from './Home'
 import { PackageBar } from './PackageBar'
-import { canSwitchPackage, previewLook, viewPackage } from '@/lib/viewPackage'
+import { canSwitchPackage, previewLook, viewPackage, showDemoBar } from '@/lib/viewPackage'
 import { has } from '@/lib/packageView'
 import './home.css'
 
@@ -20,7 +20,7 @@ export default async function HomePage() {
   const on = { guestCare: has(pkg, 'guestCare'), sundays: has(pkg, 'sundays'), emailList: has(pkg, 'emailList'), library: has(pkg, 'library'), spanish: has(pkg, 'spanish') }
   return (
     <>
-      {canSwitchPackage() && <PackageBar pkg={pkg} mine={data.church.fromSetup ? data.church.name : undefined} />}
+      {(await showDemoBar()) && <PackageBar pkg={pkg} mine={data.church.fromSetup ? data.church.name : undefined} />}
       <Home data={data} on={on} social={<FooterSocial />} />
     </>
   )
