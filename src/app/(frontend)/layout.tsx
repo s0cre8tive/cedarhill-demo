@@ -18,6 +18,7 @@ import { churchJsonLd, siteFacts } from '@/lib/seo'
 import { ComingSoon, DraftBar } from '@/components/ComingSoon'
 import { getPayloadClient } from '@/lib/site'
 import { savedSpanish } from '@/lib/spanish'
+import { StickyTop } from '@/components/StickyTop'
 
 /** The browser tab shows Kingdom Kit's mark until the church uploads its own small icon. */
 const tabIcons = (c: { favicon?: string }) => (c.favicon ? { icon: c.favicon, apple: c.favicon } : { icon: '/kingdom-kit/favicon.png', apple: '/kingdom-kit/apple-touch-icon.png' })
@@ -77,6 +78,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         )}
         <LangProvider lang={lang} names={namesOf(church)} own={own} saved={saved}>
           {children}
+          {/* The menu follows the visitor down the page, and long pages get a Back to top button. */}
+          <StickyTop />
         </LangProvider>
         {/* Signed-in staff only: click any line to rewrite it, drag sections, replace photos. */}
         {editor && lang === 'en' && <SiteEditor {...editor} />}
