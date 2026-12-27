@@ -29,7 +29,22 @@ export const GAINS: Record<string, Gain> = {
   design: { was: 'The design was holding it back', built: 'You start from a finished design, in your colors and fonts.' },
 }
 
-export type GainRow = { id: string; was: string; state: 'fixed' | 'todo'; text: string; href?: string; action?: string }
+/** How much each thing counts on the website check. Keep in step with the weights in the check itself. */
+const WEIGHT: Record<string, number> = { times: 12, address: 6, visit: 14, give: 8, watch: 8, connect: 8, mobile: 10, secure: 4, search: 6, schema: 4, fresh: 8, email: 4, speed: 8, share: 4, social: 3, analytics: 2, sitemap: 2, events: 4, design: 20 }
+
+export type GainRow = { id: string; was: string; state: 'fixed' | 'todo'; text: string; href?: string; action?: string; task?: string; points: number }
+
+/**
+ * An estimate of the new site's score while it is being set up. The old site lost (100 - its score) points;
+ * those points are shared among the gaps the check found, by how much each one counts, and a gap's points
+ * come back when it is closed. It is an estimate: the measured score comes from checking the published site.
+ */
+export type ScoreNow = { before: number; now: number; full: number; left: number }
+export function scoreNow(before: CheckResult | null | undefined, rows: GainRow[]): ScoreNow | null {
+  if (!before || typeof before.score !== 'number' || !rows.length) return null
+  const now = Math.min(100, before.score + rows.filter((r) => r.state === 'fixed').reduce((s, r) => s + r.points, 0))
+  return { before: before.score, now, full: Math.min(100, before.score + rows.reduce((s, r) => s + r.points, 0)), left: rows.filter((r) => r.state === 'todo').length }
+}
 
 /** One row per thing the old site was missing: already fixed, or one step away. */
 export function gainsFor(before: CheckResult | null | undefined, checklist: ChecklistItem[]): GainRow[] {
@@ -39,14 +54,21 @@ export function gainsFor(before: CheckResult | null | undefined, checklist: Chec
   for (const id of ids) {
     const g = GAINS[id]
     if (!g) continue
-    if (g.built) rows.push({ id, was: g.was, state: 'fixed', text: g.built })
+    if (g.built) rows.push({ id, was: g.was, state: 'fixed', text: g.built, points: 0 })
     else {
       const item = checklist.find((i) => i.key === g.task)
-      if (!item || item.done) rows.push({ id, was: g.was, state: 'fixed', text: g.now ?? 'Done.' })
-      else rows.push({ id, was: g.was, state: 'todo', text: item.note, href: item.href, action: item.action })
+      if (!item || item.done) rows.push({ id, was: g.was, state: 'fixed', text: g.now ?? 'Done.', task: g.task, points: 0 })
+      else rows.push({ id, was: g.was, state: 'todo', text: item.note, href: item.href, action: item.action, task: g.task, points: 0 })
     }
   }
-  return rows.sort((a, b) => Number(a.state === 'fixed') - Number(b.state === 'fixed'))
+  // Share the lost points among the gaps by weight, in whole numbers that add up exactly.
+  const lost = Math.max(0, 100 - before.score)
+  const total = rows.reduce((s, r) => s + (WEIGHT[r.id] ?? 3), 0)
+  const exact = rows.map((r) => (total ? (lost * (WEIGHT[r.id] ?? 3)) / total : 0))
+  rows.forEach((r, i) => (r.points = Math.floor(exact[i])))
+  let spare = lost - rows.reduce((s, r) => s + r.points, 0)
+  for (const i of exact.map((x, i) => [x - Math.floor(x), i] as const).sort((a, b) => b[0] - a[0]).map((x) => x[1])) { if (spare-- <= 0) break; rows[i].points += 1 }
+  return rows.sort((a, b) => Number(a.state === 'fixed') - Number(b.state === 'fixed') || b.points - a.points)
 }
 
 /** Checklist keys that close a gap the old site had. The dashboard lists these first. */

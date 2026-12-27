@@ -2,13 +2,14 @@
 
 import React, { useState } from 'react'
 
-type Item = { label: string; note?: string; href: string; action: string }
+type Item = { label: string; note?: string; href: string; action: string; points?: number }
+type Score = { before: number; now: number; full: number; left: number }
 
 /**
  * The publish switch on the dashboard home page. A church's site is a private draft until someone on
  * staff presses Publish; before it goes live, this lists what a visitor would still find missing.
  */
-export function PublishSite({ published, blockers, reminders }: { published: boolean; blockers: Item[]; reminders: Item[] }) {
+export function PublishSite({ published, blockers, reminders, score }: { published: boolean; blockers: Item[]; reminders: Item[]; score?: Score | null }) {
   const [live, setLive] = useState(published)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
@@ -53,6 +54,12 @@ export function PublishSite({ published, blockers, reminders }: { published: boo
         <div>
           <b>Your website is a private draft.</b>
           <span>Only your signed-in team can see it. Visitors see a short “coming soon” page until you publish.</span>
+          {score && !sure && (
+            <span className="ch-publish__score">
+              Published as it is, it scores about <strong>{score.now} out of 100</strong>
+              {score.left > 0 ? `. ${score.left} more ${score.left === 1 ? 'step takes' : 'steps take'} it to about ${score.full}.` : '.'}
+            </span>
+          )}
         </div>
         {!sure && (
           <button type="button" className="ch-btn" disabled={blockers.length > 0} onClick={() => (reminders.length ? setSure(true) : set(true))}>
@@ -73,14 +80,24 @@ export function PublishSite({ published, blockers, reminders }: { published: boo
       )}
       {sure && (
         <div className="ch-publish__sure">
+          {score && (
+            <div className="ch-publish__est">
+              <b>{score.now}</b>
+              <p>
+                <strong>Published as it is, your site scores about {score.now} out of 100.</strong> Your old site scored {score.before}.
+                {score.left > 0 ? ` Finish the ${score.left === 1 ? 'step' : `${score.left} steps`} marked with points below and it reaches about ${score.full}.` : ' Every gap the check found is closed.'}
+              </p>
+            </div>
+          )}
           <ul className="ch-publish__list">
-            <li className="ch-publish__h">Before you publish, these are not yours yet</li>
+            <li className="ch-publish__h">{score && score.left > 0 ? 'Recommended before you publish' : 'Before you publish, these are not yours yet'}</li>
             {reminders.map((i) => (
               <li key={i.label}>
                 <span>
                   {i.label}
                   {i.note ? <small>{i.note}</small> : null}
                 </span>
+                {i.points ? <u>+{i.points} {i.points === 1 ? 'point' : 'points'}</u> : null}
                 <a href={i.href}>{i.action} →</a>
               </li>
             ))}

@@ -1,6 +1,6 @@
 import React from 'react'
 import type { CheckResult } from '../../lib/headStart'
-import type { GainRow } from '../../lib/checkGains'
+import { scoreNow, type GainRow } from '../../lib/checkGains'
 import { CheckAgain } from './CheckAgain'
 
 const host = (u: string) => {
@@ -19,6 +19,7 @@ const host = (u: string) => {
 export function CheckGains({ before, after, rows, canRecheck }: { before: CheckResult; after?: CheckResult | null; rows: GainRow[]; canRecheck: boolean }) {
   const fixed = rows.filter((r) => r.state === 'fixed')
   const todo = rows.filter((r) => r.state === 'todo')
+  const est = after ? null : scoreNow(before, rows)
   return (
     <section className="ch-gains" aria-label="What your new site improves">
       <header>
@@ -35,6 +36,25 @@ export function CheckGains({ before, after, rows, canRecheck }: { before: CheckR
                 <small>your new site</small>
               </span>
             </>
+          ) : est ? (
+            <>
+              <i aria-hidden="true">→</i>
+              <span className="is-new">
+                <b>{est.now}</b>
+                <small>your new site now</small>
+              </span>
+              {est.left > 0 && (
+                <>
+                  <i aria-hidden="true">→</i>
+                  <span className="is-goal">
+                    <b>{est.full}</b>
+                    <small>
+                      with {est.left} more {est.left === 1 ? 'step' : 'steps'}
+                    </small>
+                  </span>
+                </>
+              )}
+            </>
           ) : null}
         </div>
         <div>
@@ -43,14 +63,29 @@ export function CheckGains({ before, after, rows, canRecheck }: { before: CheckR
               ? after.score > before.score
                 ? `Up ${after.score - before.score} points on the website check.`
                 : 'Your new site has been checked.'
-              : rows.length
+              : est
+                ? `Your new site is at about ${est.now} out of 100, up from ${est.before} on your old site.`
+                : rows.length
                 ? `Your old site scored ${before.score} out of 100. ${fixed.length} of its ${rows.length} gaps ${fixed.length === 1 ? 'is' : 'are'} already closed.`
                 : `Your old site scored ${before.score} out of 100.`}
           </b>
-          <span>{todo.length ? `${todo.length} more ${todo.length === 1 ? 'step closes' : 'steps close'} the rest. They are listed first below.` : 'Every gap the check found on your old site is handled on this one.'}</span>
+          <span>
+            {est && todo.length
+              ? `${fixed.length} of ${rows.length} gaps are closed. ${todo.length} more ${todo.length === 1 ? 'step takes' : 'steps take'} it to about ${est.full}. The score goes up as you finish each one.`
+              : todo.length
+                ? `${todo.length} more ${todo.length === 1 ? 'step closes' : 'steps close'} the rest. They are listed first below.`
+                : 'Every gap the check found on your old site is handled on this one.'}
+          </span>
         </div>
         {canRecheck && <CheckAgain label={after ? 'Check again' : 'Check my new site'} />}
       </header>
+      {est && (
+        <div className="ch-gains__bar" role="img" aria-label={`Old site ${est.before}. New site now about ${est.now}. With every step done, about ${est.full}.`}>
+          <i style={{ width: `${est.before}%` }} />
+          <i className="is-new" style={{ width: `${est.now - est.before}%` }} />
+          <i className="is-goal" style={{ width: `${est.full - est.now}%` }} />
+        </div>
+      )}
       {rows.length > 0 && (
         <ul>
           {rows.map((r) => (
@@ -60,11 +95,13 @@ export function CheckGains({ before, after, rows, canRecheck }: { before: CheckR
                 <b>{r.was}</b>
                 <span>{r.text}</span>
               </div>
+              {!after && r.points > 0 && <u className={r.state === 'fixed' ? 'is-in' : ''}>{r.state === 'fixed' ? `+${r.points}` : `+${r.points} when done`}</u>}
               {r.state === 'todo' && r.href ? <a href={r.href}>{r.action} →</a> : <em>{r.state === 'fixed' ? 'Fixed' : ''}</em>}
             </li>
           ))}
         </ul>
       )}
+      {est && <p className="ch-gains__fine">These scores are an estimate, worked out from what the check found on your old site. Once you publish, check your new site here for its measured score.</p>}
     </section>
   )
 }
