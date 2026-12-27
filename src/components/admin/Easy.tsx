@@ -1,3 +1,4 @@
+import { CopyLink } from './CopyLink'
 import type { AdminViewServerProps, Payload } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { redirect } from 'next/navigation'
@@ -128,7 +129,7 @@ export async function Connections(props: AdminViewServerProps) {
     const socials = [x?.facebook, x?.instagram, x?.youtube, x?.tiktok].filter(Boolean).length
     const list = emailService()
     const growth = kitPackage() !== 'chapel'
-    const cards: Array<{ name: string; does: string; on: boolean; state: string; href?: string; action?: string; copy?: string }> = [
+    const cards: Array<{ name: string; does: string; on: boolean; state: string; href?: string; action?: string; copy?: string; how?: string }> = [
       { name: 'Online giving', does: 'Your Give button opens the giving page you already use: Tithe.ly, Pushpay, Planning Center Giving or any other.', on: Boolean(i?.givingLink), state: i?.givingLink ? 'Connected' : 'Not connected', href: `${admin}/setup?step=links`, action: i?.givingLink ? 'Change the link' : 'Paste your giving link' },
       { name: 'Livestream', does: 'Your Watch live button opens your stream on YouTube, Facebook Live or Vimeo.', on: Boolean(i?.liveLink), state: i?.liveLink ? 'Connected' : 'Not connected', href: `${admin}/setup?step=links`, action: i?.liveLink ? 'Change the link' : 'Paste your stream link' },
       { name: 'Social pages', does: 'Facebook, Instagram, YouTube and TikTok links in every footer.', on: socials > 0, state: socials ? `${socials} of 4 connected` : 'Not connected', href: `${admin}/setup?step=links`, action: socials ? 'Change your links' : 'Add your pages' },
@@ -140,8 +141,8 @@ export async function Connections(props: AdminViewServerProps) {
           ]
         : []),
       { name: 'Google reviews', does: 'A “Leave us a Google review” button on your link page, so members can review you in one tap.', on: Boolean(x?.reviewLink), state: x?.reviewLink ? 'Connected' : 'Not connected', href: `${admin}/globals/site-extras`, action: x?.reviewLink ? 'Change the link' : 'Paste your review link' },
-      { name: 'Church calendar', does: 'Your events as a calendar people can add to Google Calendar, Apple Calendar or Outlook. It updates by itself when you add an event.', on: true, state: 'Always on', href: `${site}/calendar.ics`, action: 'Open the calendar link', copy: `${site || 'your site address'}/calendar.ics` },
-      { name: 'Sermon feed', does: 'Your latest sermons as a feed. Mailchimp and Kit can use it to email each new sermon by themselves.', on: true, state: 'Always on', href: `${site}/sermons.xml`, action: 'Open the feed link', copy: `${site || 'your site address'}/sermons.xml` },
+      { name: 'Church calendar', does: 'Your events as a calendar people can add to Google Calendar, Apple Calendar or Outlook. It updates by itself when you add an event.', on: true, state: 'Always on', action: 'Copy the calendar link', copy: `${site || 'your site address'}/calendar.ics`, how: 'Share this link with your members. In Google Calendar it goes under “Other calendars”, then “From URL”.' },
+      { name: 'Sermon feed', does: 'Your latest sermons as a feed. Mailchimp and Kit can use it to email each new sermon by themselves.', on: true, state: 'Always on', action: 'Copy the feed link', copy: `${site || 'your site address'}/sermons.xml`, how: 'Paste this into Mailchimp or Kit where it asks for a feed. It is read by those tools, not by people.' },
       { name: 'Email sending', does: 'Reminders, sign-up confirmations and the Sunday Recap go out from your church’s address.', on: canEmail(), state: canEmail() ? 'Connected' : 'Set up by Kingdom Kit when your site goes live' },
     ]
     return (
@@ -159,7 +160,9 @@ export async function Connections(props: AdminViewServerProps) {
               <p className="ch-conn__state">{c.state}</p>
               <h2>{c.name}</h2>
               <p>{c.does}</p>
+              {c.how && <p className="ch-conn__how">{c.how}</p>}
               {c.copy && <code className="ch-conn__link">{c.copy}</code>}
+              {c.copy && c.action && <CopyLink link={c.copy} label={c.action} />}
               {c.href && c.action && (
                 <a className="ch-btn ch-btn--line" href={c.href}>
                   {c.action}
