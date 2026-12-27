@@ -2149,7 +2149,8 @@ button.ch-btn:disabled { opacity: 0.55; cursor: default; }
   margin: 0 auto;
   padding: 28px clamp(16px, 4vw, 40px) 60px;
   color: var(--ch-ink);
-  h1 { margin: 4px 0 18px; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
+  /* The display font is already heavy: at its own weight, with a little air between the letters. */
+  h1 { margin: 4px 0 18px; font-size: clamp(30px, 4.2vw, 44px); line-height: 1.08; font-weight: 400; letter-spacing: 0.02em; }
 }
 .ch-setup__kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ch-coral); }
 .ch-setup__steps {
