@@ -54,6 +54,13 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || ''
+// The addresses the back office accepts signed-in requests from. The demo answers at two addresses
+// (the newer kingdomkit-demo and the original cedarhill-demo), so both are let in there; a church's own
+// site lets in only its own address. EXTRA_ORIGINS adds more, comma-separated (a custom domain, say).
+const DEMO_ADDRESSES = ['https://kingdomkit-demo.vercel.app', 'https://cedarhill-demo.vercel.app']
+const origins = serverURL
+  ? [...new Set([serverURL.replace(/\/$/, ''), ...(process.env.KIT_PACKAGE ? [] : DEMO_ADDRESSES), ...(process.env.EXTRA_ORIGINS || '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter((o) => /^https?:\/\//.test(o))])]
+  : []
 const dbUrl = process.env.DATABASE_URL || ''
 // Online: Postgres (e.g. Neon). On your computer: a simple SQLite file.
 const usePostgres = /^postgres(ql)?:\/\//.test(dbUrl)
@@ -80,8 +87,8 @@ const withSpanishGlobal = (g: GlobalConfig): GlobalConfig => ({ ...g, hooks: { .
 export default buildConfig({
   serverURL,
   // Only the site itself may talk to the API from a browser.
-  cors: serverURL ? [serverURL] : [],
-  csrf: serverURL ? [serverURL] : [],
+  cors: origins,
+  csrf: origins,
   graphQL: { disable: true },
   admin: {
     user: Users.slug,
