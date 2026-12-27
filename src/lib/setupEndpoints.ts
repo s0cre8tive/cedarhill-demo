@@ -3,6 +3,7 @@ import type { Endpoint } from 'payload'
 import { pinnedPackage } from './packageView'
 import { setupChecklist } from './setupChecklist'
 import { fetchLogo, headStart, publicAddress, runSiteCheck, type CheckResult } from './headStart'
+import { ADDONS, gainsFor, holdBacks, scoreBand, scoreNow } from './checkGains'
 
 type U = { role?: string; name?: string; email?: string } | null
 const ROLES = ['editor', 'leader'] as const
@@ -98,6 +99,49 @@ export const setupEndpoints: Endpoint[] = [
       }
       await req.payload.updateGlobal({ slug: 'brand', data: { published: on, ...(on && !brand.publishedAt ? { publishedAt: new Date().toISOString() } : {}) }, req })
       return Response.json({ ok: true, published: on })
+    },
+  },
+  {
+    // GET /api/publish-summary — for the pop-up a church sees on its site straight after publishing:
+    // the score (measured if the live site has been checked, otherwise the estimate), what would raise it,
+    // and the add-on that would do each thing for them. Staff only.
+    path: '/publish-summary',
+    method: 'get',
+    handler: async (req) => {
+      const u = req.user as unknown as U
+      if (!u || (u.role !== 'admin' && u.role !== 'editor')) return Response.json({ error: 'Sign in as staff to see this.' }, { status: 403 })
+      const admin = req.payload.config.routes.admin
+      const [brand, checklist] = await Promise.all([req.payload.findGlobal({ slug: 'brand', depth: 0 }), setupChecklist(req.payload, admin)])
+      const before = (brand.checkBefore ?? null) as CheckResult | null
+      const after = (brand.checkAfter ?? null) as CheckResult | null
+      const gains = gainsFor(before, checklist)
+      const est = after ? null : scoreNow(before, gains)
+      const offers = !pinnedPackage() || process.env.ADDON_OFFERS === 'on'
+      // The add-on that would do a setup step for the church.
+      const forTask: Record<string, keyof typeof ADDONS> = { sermons: 'updates', events: 'updates', words: 'words', photos: 'photos', social: 'social' }
+      const seen = new Set<string>()
+      const offer = (key?: string) => {
+        if (!offers || !key || !ADDONS[key] || seen.has(key)) return undefined
+        seen.add(key)
+        return { name: ADDONS[key].name, does: ADDONS[key].does }
+      }
+      const score = after ? after.score : est ? est.now : null
+      const items = after
+        ? holdBacks(after, admin).map((h) => ({ title: h.saw, text: h.todo, href: h.href, action: h.action, points: 0, ours: h.ours, addon: offer(h.addon?.key) }))
+        : gains.filter((g) => g.state === 'todo').map((g) => ({ title: g.was, text: g.text, href: g.href, action: g.action, points: g.points, ours: false, addon: offer(g.task ? forTask[g.task] : undefined) }))
+      return Response.json({
+        name: brand.name || '',
+        published: Boolean(brand.published),
+        score,
+        measured: Boolean(after),
+        band: score == null ? null : scoreBand(score),
+        before: before && typeof before.score === 'number' ? before.score : null,
+        full: est ? est.full : null,
+        items,
+        // Only a church's own published site can be checked: the check reads the live address.
+        canCheck: Boolean(pinnedPackage() && brand.published && process.env.NEXT_PUBLIC_SERVER_URL && !after),
+        admin,
+      })
     },
   },
   {
