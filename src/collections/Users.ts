@@ -50,6 +50,18 @@ export const Users: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    beforeOperation: [
+      // The demo's shared logins answer to two addresses: the original @cedarhill.demo ones, which are
+      // written into older links and applications, and the same names @kingdomkit.demo. One account each.
+      ({ args, operation }) => {
+        const data = (args as { data?: { email?: unknown } }).data
+        if (operation === 'login' && process.env.DEMO_RESET !== 'off' && data && typeof data.email === 'string') {
+          const m = data.email.trim().toLowerCase().match(/^(office|youth|volunteer)@kingdomkit\.demo$/)
+          if (m) data.email = `${m[1]}@cedarhill.demo`
+        }
+        return args
+      },
+    ],
     beforeValidate: [
       ({ data }) => {
         // Strong passwords only.

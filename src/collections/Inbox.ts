@@ -1,3 +1,4 @@
+import { welcomeOnArrival } from '../lib/welcome'
 import type { Access, CollectionConfig, Where } from 'payload'
 import { isAdmin, isStaff, hiddenForLeaders } from '../access'
 import { linkResponseToPerson } from '../lib/crm'
@@ -77,6 +78,16 @@ export const Inbox: CollectionConfig = {
               href: `/admin/collections/inbox/${doc.id}`,
             })
           }
+        }
+        return doc
+      },
+      // The first welcome email, when the church has switched the series on.
+      async ({ doc, operation, req, context }) => {
+        if (operation !== 'create' || context?.noCrm) return doc
+        try {
+          await welcomeOnArrival(req.payload, doc)
+        } catch (err) {
+          req.payload.logger.error({ err, msg: 'Could not send the first welcome email' })
         }
         return doc
       },
@@ -168,6 +179,14 @@ export const Inbox: CollectionConfig = {
           ],
           admin: { readOnly: true },
         },
+      ],
+    },
+    {
+      type: 'row',
+      admin: { condition: (data) => ['visit', 'card', 'connect'].includes(String(data?.formType)) },
+      fields: [
+        { name: 'welcomeStep', label: 'Welcome emails sent', type: 'number', defaultValue: 0, admin: { readOnly: true, width: '40%' } },
+        { name: 'welcomeStop', label: 'Stop welcome emails to this person', type: 'checkbox', defaultValue: false, admin: { width: '60%' } },
       ],
     },
   ],

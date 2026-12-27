@@ -1,3 +1,4 @@
+import { SimpleMenu } from './SimpleMenu'
 import React from 'react'
 import { teamCommOn } from '../../lib/package'
 import { currentChurch } from '../../churches/current'
@@ -6,12 +7,12 @@ import { FONTS, fontHref } from '../../churches/fonts'
 import { pinnedChurch } from '../../churches/pinned'
 
 /**
- * In the demo the back office wears Kingdom Kit's own name, mark and colors, and each sample church
- * (Cedar Hill included) is simply the church being looked at. A real church's dashboard keeps that
- * church's own logo, colors and name.
+ * The back office wears Kingdom Kit's own name, mark and colors until a church adds its own in the
+ * setup. In the demo each sample church (Cedar Hill included) is simply the church being looked at.
+ * Once a church has been through setup, its dashboard shows its own logo, colors and name.
  */
 const KIT = { mark: '/kingdom-kit/mark.svg', colors: { main: '#5b3fd9', mainDeep: '#4a31c2', ink: '#16112b', accent: '#c2410c' } }
-export const kitBrand = (church: Church) => !church.fromSetup && !pinnedChurch()
+export const kitBrand = (church: Church) => !church.fromSetup
 const markStyle = { display: 'block', objectFit: 'contain', background: '#fff', borderRadius: 8, padding: 3 } as const
 
 /**
@@ -45,7 +46,7 @@ export const Logo = async () => {
         <img src={KIT.mark} alt="" width={72} height={72} style={{ ...markStyle, borderRadius: 16, padding: 8 }} />
         <div>
           <strong>Kingdom Kit</strong>
-          <span>Back Office · demo church: {church.short}</span>
+          <span>{pinnedChurch() ? 'Back Office' : `Back Office · demo church: ${church.short}`}</span>
         </div>
       </div>
     )
@@ -79,8 +80,39 @@ export const Icon = async () => {
 /** Pinned at the top of the side menu. Volunteers (Cathedral) only get the team links. */
 export const PipelineLink = ({ user }: { user?: { role?: string } | null }) => {
   const volunteer = user?.role === 'volunteer'
+  const staff = user?.role === 'admin' || user?.role === 'editor'
   return (
     <div className="ch-navlinks">
+      {staff && (
+        <>
+          {/* The weekly jobs: the short menu office staff start on. */}
+          <div className="ch-weekly">
+            <a className="ch-navpipe" href="/admin">
+              <span aria-hidden="true">⌂</span> This week
+            </a>
+            <a className="ch-navpipe ch-navpipe--alt" href="/admin/collections/inbox">
+              <span aria-hidden="true">✉</span> Inbox
+            </a>
+            <a className="ch-navpipe ch-navpipe--alt" href="/admin/collections/events">
+              <span aria-hidden="true">▤</span> Events
+            </a>
+            <a className="ch-navpipe ch-navpipe--alt" href="/admin/collections/sermons">
+              <span aria-hidden="true">▶</span> Sermons
+            </a>
+            <a className="ch-navpipe ch-navpipe--alt" href="/admin/globals/announcement">
+              <span aria-hidden="true">◧</span> Top banner
+            </a>
+            <a className="ch-navpipe ch-navpipe--alt" href="/admin/globals/church-info">
+              <span aria-hidden="true">◷</span> Service times
+            </a>
+            <a className="ch-navpipe ch-navpipe--alt" href="/admin/photos">
+              <span aria-hidden="true">▨</span> Photos
+            </a>
+          </div>
+          <SimpleMenu startSimple={user?.role === 'editor'} />
+        </>
+      )}
+      <div className="ch-navmore">
       {!volunteer && (
         <a className="ch-navpipe" href="/admin/pipeline">
           <span aria-hidden="true">▦</span> Pipeline board
@@ -111,6 +143,12 @@ export const PipelineLink = ({ user }: { user?: { role?: string } | null }) => {
           </a>
         </>
       )}
+      {staff && (
+        <a className="ch-navpipe ch-navpipe--alt" href="/admin/connections">
+          <span aria-hidden="true">⇄</span> Connections
+        </a>
+      )}
+      </div>
     </div>
   )
 }
@@ -138,18 +176,18 @@ export const LoginHelp = () => {
         <div>
           <strong>Tasha · Church office</strong>
           <span>Edits the website and approves posts</span>
-          <code>office@cedarhill.demo</code>
+          <code>office@kingdomkit.demo</code>
         </div>
         <div>
           <strong>Marcus · Youth leader</strong>
           <span>Posts youth events for approval</span>
-          <code>youth@cedarhill.demo</code>
+          <code>youth@kingdomkit.demo</code>
         </div>
         {teamCommOn() && (
           <div>
             <strong>Priya · Kids volunteer</strong>
             <span>Sees only her teams and announcements</span>
-            <code>volunteer@cedarhill.demo</code>
+            <code>volunteer@kingdomkit.demo</code>
           </div>
         )}
       </div>

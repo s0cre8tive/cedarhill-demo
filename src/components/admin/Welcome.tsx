@@ -56,6 +56,33 @@ const ago = (iso: string) => {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
+/** What is showing on the site today, in the words a visitor reads. */
+async function siteNow(payload: Payload) {
+  const today = new Date(new Date().toDateString()).toISOString()
+  const day = (iso: unknown) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(String(iso)))
+  const [banner, info, events, sermons, photos] = await Promise.all([
+    payload.findGlobal({ slug: 'announcement', depth: 0 }).catch(() => null),
+    payload.findGlobal({ slug: 'church-info', depth: 0 }).catch(() => null),
+    payload.find({ collection: 'events', where: { and: [{ date: { greater_than_equal: today } }, { approval: { equals: 'live' } }] }, sort: 'date', limit: 3, depth: 0 }).catch(() => null),
+    payload.find({ collection: 'sermons', sort: '-date', limit: 1, depth: 0 }).catch(() => null),
+    payload.count({ collection: 'media', where: { spot: { not_equals: 'library' } } }).catch(() => null),
+  ])
+  const b = banner as { show?: boolean | null; message?: string | null; hideAfter?: string | null } | null
+  const live = b?.show && b.message && (!b.hideAfter || new Date(b.hideAfter).getTime() + 864e5 > Date.now())
+  const services = ((info as { services?: Array<{ name?: string | null; day?: string | null; time?: string | null }> | null } | null)?.services ?? []).map((x) => [x.day, x.time].filter(Boolean).join(' · ') || x.name || '')
+  const s = sermons?.docs[0] as { title?: string; date?: string } | undefined
+  const days = s?.date ? Math.floor((Date.now() - new Date(s.date).getTime()) / 864e5) : null
+  return {
+    banner: live ? String(b?.message) : '',
+    service: services[0] || '',
+    moreServices: Math.max(0, services.length - 1),
+    events: (events?.docs ?? []).map((e) => `${day(e.date)} · ${e.title}`),
+    sermon: s?.title || '',
+    sermonAge: days === null ? '' : days <= 0 ? 'Posted today' : days < 8 ? `Posted ${days} day${days === 1 ? '' : 's'} ago` : `Posted ${day(s?.date)}. A new one may be due`,
+    photos: photos?.totalDocs ?? 0,
+  }
+}
+
 export const Welcome = async ({ payload, user }: Props) => {
   const church = await currentChurch()
   const brandNow = await payload.findGlobal({ slug: 'brand', depth: 0 })
@@ -71,6 +98,8 @@ export const Welcome = async ({ payload, user }: Props) => {
   const gains = gainsFor(before, checklist)
   const admin = payload.config.routes.admin
   const u = user as unknown as U
+  // "On your site right now": the five things staff change most weeks, as a visitor sees them today.
+  const now = staff ? await siteNow(payload) : null
   const first = String(u?.name ?? '').split(' ')[0]
   const isLeader = u?.role === 'leader'
 
@@ -348,7 +377,7 @@ export const Welcome = async ({ payload, user }: Props) => {
     <section className="ch-welcome">
       <div className="ch-welcome__head">
         <div>
-          <p className="ch-kicker">{isLeader ? `${myMinistry?.name ?? 'Ministry'} · Leader view` : kitBrand(church) ? `Kingdom Kit Back Office · demo church: ${church.name}` : `${church.name} · ${church.dash?.name || 'Website dashboard'}`}</p>
+          <p className="ch-kicker">{isLeader ? `${myMinistry?.name ?? 'Ministry'} · Leader view` : kitBrand(church) ? (pinnedPackage() ? 'Kingdom Kit Back Office' : `Kingdom Kit Back Office · demo church: ${church.name}`) : `${church.name} · ${church.dash?.name || 'Website dashboard'}`}</p>
           <h1>
             {greeting()}
             {first ? `, ${first}` : ''}.
@@ -359,6 +388,45 @@ export const Welcome = async ({ payload, user }: Props) => {
           View the website ↗
         </a>
       </div>
+
+      {now && (
+        <div className="ch-now">
+          <h2>On your site right now</h2>
+          <p>What a visitor sees today. Tap one to change it.</p>
+          <div className="ch-now__grid">
+            <a className={`ch-now__item${now.banner ? '' : ' is-empty'}`} href={`${admin}/globals/announcement`}>
+              <small>Top banner</small>
+              <b>{now.banner || 'No banner showing'}</b>
+              <i>{now.banner ? 'Change the banner' : 'Post a banner'}</i>
+            </a>
+            <a className={`ch-now__item${now.service ? '' : ' is-empty'}`} href={`${admin}/globals/church-info`}>
+              <small>Service times</small>
+              <b>{now.service || 'No service times yet'}</b>
+              {now.moreServices > 0 && <span>and {now.moreServices} more</span>}
+              <i>Change a time</i>
+            </a>
+            <a className={`ch-now__item${now.events.length ? '' : ' is-empty'}`} href={`${admin}/collections/events${now.events.length ? '' : '/create'}`}>
+              <small>Coming up</small>
+              <b>{now.events[0] || 'No events coming up'}</b>
+              {now.events.slice(1).map((e) => (
+                <span key={e}>{e}</span>
+              ))}
+              <i>{now.events.length ? 'Add or change an event' : 'Add an event'}</i>
+            </a>
+            <a className={`ch-now__item${now.sermon ? '' : ' is-empty'}`} href={`${admin}/collections/sermons/create`}>
+              <small>Latest sermon</small>
+              <b>{now.sermon || 'No sermon posted yet'}</b>
+              {now.sermonAge && <span>{now.sermonAge}</span>}
+              <i>Post Sunday’s sermon</i>
+            </a>
+            <a className="ch-now__item" href={`${admin}/photos`}>
+              <small>Photos</small>
+              <b>{now.photos ? `${now.photos} placed on the site` : 'No photos placed yet'}</b>
+              <i>Swap a photo</i>
+            </a>
+          </div>
+        </div>
+      )}
 
       {!isLeader && (!pinnedPackage() || !setupDone) && (
         <a className="ch-setupcard" href={`${admin}/setup`}>
@@ -434,7 +502,7 @@ export const Welcome = async ({ payload, user }: Props) => {
                   <b>Second visit</b>.
                 </li>
                 <li>
-                  <a href={`${admin}/logout`}>Sign out</a> and sign back in as Tasha (<code>office@cedarhill.demo</code>) to
+                  <a href={`${admin}/logout`}>Sign out</a> and sign back in as Tasha (<code>office@kingdomkit.demo</code>) to
                   approve your event.
                 </li>
               </>

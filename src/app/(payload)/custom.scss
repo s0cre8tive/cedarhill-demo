@@ -2431,3 +2431,44 @@ button.ch-btn:disabled { opacity: 0.55; cursor: default; }
 .ch-setup__howto p { margin: 0 0 12px; color: var(--theme-elevation-650); }
 .ch-setup__howto code { font-size: 13px; word-break: break-all; }
 .ch-setup__howto a { display: inline-block; margin: 0 0 16px; padding: 10px 18px; border-radius: 99px; background: var(--ch-violet, #5b3fd9); color: #fff; font-weight: 800; text-decoration: none; }
+
+/* ---------- The simple menu, Photos by place, Connections, and "On your site right now" ---------- */
+.ch-menuswitch { display: block; width: 100%; margin: 6px 0 2px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--theme-elevation-600); font: inherit; font-size: 13px; font-weight: 700; text-align: left; cursor: pointer; }
+.ch-menuswitch:hover { background: var(--theme-elevation-50); color: var(--ch-ink); }
+.ch-weekly { display: grid; gap: 4px; }
+html:not(.ch-simple) .ch-weekly { display: none; }
+html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
+.ch-easy h1 { margin: 0; }
+.ch-spots { display: grid; gap: 18px; }
+.ch-spot { background: #fff; border: 1px solid #e3e0ee; border-radius: 16px; padding: 22px; }
+.ch-spot header h2 { margin: 0 0 4px; font-size: 20px; }
+.ch-spot header p { margin: 0 0 16px; color: #5d5878; font-size: 15px; }
+.ch-spot__row { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 220px)); gap: 14px; }
+.ch-spot__photo { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #f1eff8; color: #16112b; text-decoration: none; }
+.ch-spot__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ch-spot__photo b { position: absolute; left: 10px; bottom: 10px; padding: 6px 12px; border-radius: 999px; background: #fff; font-size: 13px; box-shadow: 0 2px 8px rgba(22, 17, 43, 0.2); }
+.ch-spot__photo--empty { display: flex; align-items: center; justify-content: center; border: 2px dashed #c9c3df; background: #faf9fd; }
+.ch-spot__photo--empty span { font-size: 40px; color: #9a93b8; line-height: 1; }
+.ch-spot__clip { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-weight: 700; color: #5d5878; }
+.ch-spot__more { display: inline-block; margin-top: 14px; font-weight: 700; font-size: 14px; color: var(--ch-violet); }
+.ch-spot__links { display: flex; flex-wrap: wrap; gap: 10px; }
+.ch-spot__links a { padding: 10px 16px; border: 1px solid #d9d5ea; border-radius: 999px; font-weight: 700; font-size: 14px; color: #16112b; text-decoration: none; }
+.ch-spot__links a:hover { border-color: var(--ch-violet); }
+.ch-conns { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.ch-conn { display: flex; flex-direction: column; gap: 8px; background: #fff; border: 1px solid #e3e0ee; border-radius: 16px; padding: 22px; }
+.ch-conn h2 { margin: 0; font-size: 20px; }
+.ch-conn p { margin: 0; color: #5d5878; font-size: 15px; line-height: 1.5; }
+.ch-conn .ch-btn { margin-top: auto; align-self: flex-start; }
+.ch-conn__state { order: -1; align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: #f1eff8; font-size: 12.5px !important; font-weight: 800; color: #5d5878 !important; }
+.ch-conn.is-on .ch-conn__state { background: #dcf5e7; color: #14613a !important; }
+.ch-now { margin: 0 0 18px; padding: 22px; background: #fff; border: 1px solid #e3e0ee; border-radius: 18px; }
+.ch-now h2 { margin: 0 0 4px; font-size: 20px; }
+.ch-now > p { margin: 0 0 16px; color: #5d5878; font-size: 15px; }
+.ch-now__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.ch-now__item { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; background: #faf9fd; border: 1px solid #ece9f5; color: #16112b; text-decoration: none; }
+.ch-now__item:hover { border-color: var(--ch-violet); }
+.ch-now__item small { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5d5878; }
+.ch-now__item b { font-size: 16px; line-height: 1.3; }
+.ch-now__item span { font-size: 14px; color: #5d5878; }
+.ch-now__item i { margin-top: 6px; font-style: normal; font-weight: 700; font-size: 13.5px; color: var(--ch-violet); }
+.ch-now__item.is-empty b { color: #9b4a12; }

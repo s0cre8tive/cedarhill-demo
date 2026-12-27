@@ -1,3 +1,4 @@
+import { WelcomeSeries } from './globals/WelcomeSeries'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
@@ -112,6 +113,9 @@ export default buildConfig({
         notifications: { Component: '@/components/admin/Notifications#Notifications', path: '/notifications' },
         // The setup questionnaire: design, logo, colors, church details, service times.
         setup: { Component: '@/components/admin/Setup#Setup', path: '/setup' },
+        // Photos by where they show, and every outside tool on one screen.
+        photos: { Component: '@/components/admin/Easy#Photos', path: '/photos' },
+        connections: { Component: '@/components/admin/Easy#Connections', path: '/connections' },
         // Every line of built-in wording on the site, by section, with history.
         wording: { Component: '@/components/admin/Wording#WordingView', path: '/wording' },
       },
@@ -122,7 +126,7 @@ export default buildConfig({
     },
   },
   // Nav order = the order staff see in the side menu.
-  globals: [Brand, Announcement, ChurchInfo, SiteExtras, Wording].map(withSpanishGlobal),
+  globals: [Brand, Announcement, ChurchInfo, SiteExtras, Wording].map(withSpanishGlobal).concat([WelcomeSeries]),
   collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, AiUsage, Translations, Users].map(withSpanish),
   // Reminders, confirmations and the Sunday Recap. Turns on when RESEND_API_KEY and EMAIL_FROM are set.
   email:
