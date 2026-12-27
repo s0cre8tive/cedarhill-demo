@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 
-type Item = { title: string; text: string; href?: string; action?: string; points: number; ours: boolean; addon?: { name: string; does: string } }
+type Item = { title: string; text: string; href?: string; action?: string; points: number; ours: boolean; addon?: { name: string; does: string; link: string } }
 type Summary = { name: string; published: boolean; score: number | null; measured: boolean; band: { tone: 'low' | 'mid' | 'high'; word: string } | null; before: number | null; full: number | null; items: Item[]; canCheck: boolean; admin: string }
 
 /**
@@ -100,8 +100,8 @@ export function PublishedPopup() {
                   <div className="kk-live__acts">
                     {i.href && i.action && <a className="kk-live__do" href={i.href}>{i.action} →</a>}
                     {i.addon && (
-                      <a className="kk-live__add" href={`mailto:getstarted@kingdomkit.co?subject=${encodeURIComponent(`Tell me about ${i.addon.name}`)}`} title={i.addon.does}>
-                        Or have us do it: {i.addon.name}
+                      <a className="kk-live__add" href={i.addon.link} target="_blank" rel="noopener" title={i.addon.does}>
+                        Or have us do it: {i.addon.name} →
                       </a>
                     )}
                     {i.ours && <a className="kk-live__add" href={`mailto:getstarted@kingdomkit.co?subject=${encodeURIComponent(`Website check: ${i.title}`)}`}>Tell Kingdom Kit</a>}

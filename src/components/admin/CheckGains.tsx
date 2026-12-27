@@ -119,7 +119,7 @@ export function CheckGains({ before, after, rows, canRecheck, holds = [], offers
                   {offers && h.addon && (
                     <p className="ch-holds__offer">
                       <strong>Rather have us do it? {h.addon.name}.</strong> {h.addon.does}{' '}
-                      <a href={`mailto:getstarted@kingdomkit.co?subject=${encodeURIComponent(`Tell me about ${h.addon.name}`)}`}>Ask about {h.addon.name} →</a>
+                      <a href={h.addon.link} target="_blank" rel="noopener">See {h.addon.name} and request it →</a>
                     </p>
                   )}
                   {h.ours && (

@@ -3,7 +3,7 @@ import type { Endpoint } from 'payload'
 import { pinnedPackage } from './packageView'
 import { setupChecklist } from './setupChecklist'
 import { fetchLogo, headStart, publicAddress, runSiteCheck, type CheckResult } from './headStart'
-import { ADDONS, gainsFor, holdBacks, scoreBand, scoreNow } from './checkGains'
+import { ADDONS, addonLink, gainsFor, holdBacks, scoreBand, scoreNow } from './checkGains'
 
 type U = { role?: string; name?: string; email?: string } | null
 const ROLES = ['editor', 'leader'] as const
@@ -123,11 +123,11 @@ export const setupEndpoints: Endpoint[] = [
       const offer = (key?: string) => {
         if (!offers || !key || !ADDONS[key] || seen.has(key)) return undefined
         seen.add(key)
-        return { name: ADDONS[key].name, does: ADDONS[key].does }
+        return { name: ADDONS[key].name, does: ADDONS[key].does, link: addonLink(key, String(brand.name || '')) }
       }
       const score = after ? after.score : est ? est.now : null
       const items = after
-        ? holdBacks(after, admin).map((h) => ({ title: h.saw, text: h.todo, href: h.href, action: h.action, points: 0, ours: h.ours, addon: offer(h.addon?.key) }))
+        ? holdBacks(after, admin, String(brand.name || '')).map((h) => ({ title: h.saw, text: h.todo, href: h.href, action: h.action, points: 0, ours: h.ours, addon: offer(h.addon?.key) }))
         : gains.filter((g) => g.state === 'todo').map((g) => ({ title: g.was, text: g.text, href: g.href, action: g.action, points: g.points, ours: false, addon: offer(g.task ? forTask[g.task] : undefined) }))
       return Response.json({
         name: brand.name || '',

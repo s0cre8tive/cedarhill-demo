@@ -93,6 +93,12 @@ export const ADDONS: Record<string, { name: string; does: string }> = {
   google: { name: 'Google and AI Visibility', does: 'We set up and look after your Google Business Profile, ask for reviews, and keep working on how Google and AI describe you.' },
   social: { name: 'Social', does: 'Your social media done for you.' },
 }
+/** Where an add-on can be read about and requested: its place on Kingdom Kit's add-ons page. KIT_SITE changes the site's address. */
+export const addonLink = (key: string, church?: string) => {
+  const site = (process.env.KIT_SITE || 'https://kingdomkit-site.vercel.app').replace(/\/$/, '')
+  const q = new URLSearchParams({ addon: key, ...(church ? { church: church.slice(0, 160) } : {}) })
+  return `${site}/add-ons?${q.toString()}`
+}
 type Hold = { saw: string; todo: string; where?: string; action?: string; addon?: keyof typeof ADDONS; ours?: boolean }
 const HOLDS: Record<string, Hold> = {
   look: { saw: 'The first impression scored low', todo: 'This is mostly the header photo and headline. Choose a wide, bright photo with faces in it, and a headline of six words or fewer.', where: '/photos', action: 'Change the header photo', addon: 'design' },
@@ -120,15 +126,15 @@ const HOLDS: Record<string, Hold> = {
   images: { saw: 'A photo does not load', todo: 'Upload that photo again from the Photos screen.', where: '/photos', action: 'Open Photos' },
   menu: { saw: 'The menu has a lot in it', todo: 'Seven items or fewer is easier to use on a phone. Move the rest to the footer.' },
 }
-export type HoldRow = { id: string; saw: string; todo: string; href?: string; action?: string; addon?: { key: string; name: string; does: string }; ours: boolean }
-export function holdBacks(after: CheckResult | null | undefined, admin: string): HoldRow[] {
+export type HoldRow = { id: string; saw: string; todo: string; href?: string; action?: string; addon?: { key: string; name: string; does: string; link: string }; ours: boolean }
+export function holdBacks(after: CheckResult | null | undefined, admin: string, church?: string): HoldRow[] {
   if (!after || typeof after.score !== 'number' || after.score >= 100) return []
   const ids = [...after.missing, ...(typeof after.design === 'number' && after.design < 65 && !after.missing.includes('look') ? ['look'] : [])]
   const rows = ids.map((id): HoldRow => {
     const h = HOLDS[id]
     // Anything not in the list is something the site itself should handle: that is on Kingdom Kit, not the church.
     if (!h) return { id, saw: GAINS[id]?.was ?? 'Something on our side', todo: 'This one is on Kingdom Kit’s side, not yours. Tell us and we will look into it.', ours: true }
-    return { id, saw: h.saw, todo: h.todo, href: h.where ? admin + h.where : undefined, action: h.action, addon: h.addon ? { key: h.addon, ...ADDONS[h.addon] } : undefined, ours: false }
+    return { id, saw: h.saw, todo: h.todo, href: h.where ? admin + h.where : undefined, action: h.action, addon: h.addon ? { key: h.addon, ...ADDONS[h.addon], link: addonLink(h.addon, church) } : undefined, ours: false }
   })
   const w = (r: HoldRow) => (r.id === 'look' ? 20 : WEIGHT[r.id] ?? 3)
   rows.sort((a, b) => Number(a.ours) - Number(b.ours) || w(b) - w(a))
