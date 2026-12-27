@@ -119,12 +119,15 @@ export function StickyTop() {
         .slice(0, 60)
         .forEach((e) => {
           if (e.closest('.kk-top, .pkgbar, [class^="kk-ed"]') || e.offsetParent === null) return
-          const [r, g, bl, al] = parse(getComputedStyle(e).backgroundColor)
+          // Some designs color a pill inside the button rather than the button itself.
+          const filled = alpha(getComputedStyle(e).backgroundColor) > 0.9 ? e : e.querySelector<HTMLElement>(':scope > b, :scope > i, :scope > span')
+          if (!filled) return
+          const [r, g, bl, al] = parse(getComputedStyle(filled).backgroundColor)
           if (al <= 0.9) return
           const apart = Math.hypot(r - base[0], g - base[1], bl - base[2]) + 0.5 * (Math.max(r, g, bl) - Math.min(r, g, bl))
           if (apart > best) {
             best = apart
-            model = e
+            model = filled
           }
         })
       if (model) {
@@ -132,6 +135,12 @@ export function StickyTop() {
         b.style.setProperty('--kk-top-bg', c.backgroundColor)
         b.style.setProperty('--kk-top-fg', c.color)
         b.style.setProperty('--kk-top-r', parseFloat(c.borderTopLeftRadius) >= 14 ? '999px' : c.borderTopLeftRadius)
+      }
+      // No filled button on this page: borrow the menu's own colors.
+      if (!model && nav) {
+        const text = getComputedStyle(nav).color
+        b.style.setProperty('--kk-top-bg', light(text) ? '#111' : text)
+        b.style.setProperty('--kk-top-fg', '#fff')
       }
       // Stay clear of anything already resting on the bottom edge (a notice bar, the staff editing bar).
       let lift = 0
