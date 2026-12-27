@@ -19,12 +19,15 @@ import { ComingSoon, DraftBar } from '@/components/ComingSoon'
 import { getPayloadClient } from '@/lib/site'
 import { savedSpanish } from '@/lib/spanish'
 
+/** The browser tab shows Kingdom Kit's mark until the church uploads its own small icon. */
+const tabIcons = (c: { favicon?: string }) => (c.favicon ? { icon: c.favicon, apple: c.favicon } : { icon: '/kingdom-kit/favicon.png', apple: '/kingdom-kit/apple-touch-icon.png' })
+
 /** Page titles end with the church's name: a page that sets "Plan your visit" shows "Plan your visit · Lantern Street". */
 export async function generateMetadata(): Promise<Metadata> {
   const c = await currentChurch()
   const headline = c.headline.join(' ')
   // A draft site is kept out of search until it is published.
-  if (c.fromSetup && !c.published) return { title: c.name, robots: { index: false, follow: false }, icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' } }
+  if (c.fromSetup && !c.published) return { title: c.name, robots: { index: false, follow: false }, icons: tabIcons(c) }
   const { base, image } = await siteFacts()
   const title = `${c.name} · ${c.town}`
   const description = `${c.lede} ${headline}${pinnedPackage() ? '' : ' (Demo site for Kingdom Kit.)'}`
@@ -32,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(base),
     title: { default: title, template: `%s · ${c.short}` },
     description,
-    icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
+    icons: tabIcons(c),
     // What shows when someone texts or posts the link: the church's name and its header photo.
     openGraph: { type: 'website', siteName: c.name, title, description, url: base, images: image ? [{ url: image }] : undefined },
     twitter: { card: image ? 'summary_large_image' : 'summary', title, description, images: image ? [image] : undefined },

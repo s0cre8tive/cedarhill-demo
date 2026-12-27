@@ -86,7 +86,7 @@ export async function resetDemo(payload: Payload, by: string) {
   await payload.create({
     collection: 'changes',
     context: ctx,
-    data: { summary: 'Demo reset to the Cedar Hill starter content', area: 'Website', source: 'system', status: 'live', by },
+    data: { summary: 'Demo reset to the starter content', area: 'Website', source: 'system', status: 'live', by },
   })
   // Two regulars have been missing for a few Sundays, so care alerts have something to show.
   await scanCare(payload)

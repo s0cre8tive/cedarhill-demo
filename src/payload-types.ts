@@ -159,6 +159,7 @@ export interface Config {
     'church-info': ChurchInfo;
     'site-extras': SiteExtra;
     wording: Wording;
+    'welcome-series': WelcomeSery;
   };
   globalsSelect: {
     brand: BrandSelect<false> | BrandSelect<true>;
@@ -166,6 +167,7 @@ export interface Config {
     'church-info': ChurchInfoSelect<false> | ChurchInfoSelect<true>;
     'site-extras': SiteExtrasSelect<false> | SiteExtrasSelect<true>;
     wording: WordingSelect<false> | WordingSelect<true>;
+    'welcome-series': WelcomeSeriesSelect<false> | WelcomeSeriesSelect<true>;
   };
   locale: null;
   widgets: {
@@ -501,6 +503,8 @@ export interface Inbox {
     | boolean
     | null;
   visibility?: ('pastors' | 'team') | null;
+  welcomeStep?: number | null;
+  welcomeStop?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1316,6 +1320,8 @@ export interface InboxSelect<T extends boolean = true> {
   summary?: T;
   meta?: T;
   visibility?: T;
+  welcomeStep?: T;
+  welcomeStop?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1650,7 +1656,7 @@ export interface Brand {
    */
   logoDark?: (number | null) | Media;
   /**
-   * Used in tight spots, like the corner of this dashboard. Without it, your main logo is used.
+   * A small square version of your logo. It shows in the browser tab and in the corner of this dashboard. Until you add one, the tab shows Kingdom Kit’s icon.
    */
   mark?: (number | null) | Media;
   /**
@@ -1950,6 +1956,29 @@ export interface Wording {
   createdAt?: string | null;
 }
 /**
+ * Three short emails a first-time guest gets after filling in Plan a Visit, a Connect Card or Stay Connected: one right away, then two more over the next week. They go out by themselves so nobody waits to hear from you, and your team still follows up in person. Use {first} for the guest’s first name, {church} for your church’s name, {times} for your service times and {visit} for your Plan a Visit link.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "welcome-series".
+ */
+export interface WelcomeSery {
+  id: number;
+  /**
+   * Off until you switch it on. Read all three first.
+   */
+  on?: boolean | null;
+  subject1?: string | null;
+  body1?: string | null;
+  days2?: number | null;
+  subject2?: string | null;
+  body2?: string | null;
+  days3?: number | null;
+  subject3?: string | null;
+  body3?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "brand_select".
  */
@@ -2083,6 +2112,24 @@ export interface WordingSelect<T extends boolean = true> {
   blocks?: T;
   pages?: T;
   editedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "welcome-series_select".
+ */
+export interface WelcomeSeriesSelect<T extends boolean = true> {
+  on?: T;
+  subject1?: T;
+  body1?: T;
+  days2?: T;
+  subject2?: T;
+  body2?: T;
+  days3?: T;
+  subject3?: T;
+  body3?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

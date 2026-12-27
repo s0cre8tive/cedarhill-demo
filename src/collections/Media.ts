@@ -88,7 +88,11 @@ export const Media: CollectionConfig = {
       label: 'Where should this photo show?',
       type: 'select',
       required: true,
-      defaultValue: 'library',
+      // "Add a photo" on the Photos screen opens this form with the place already chosen.
+      defaultValue: ({ req }: { req?: { searchParams?: URLSearchParams; query?: Record<string, unknown> } }) => {
+        const asked = req?.searchParams?.get?.('spot') ?? (typeof req?.query?.spot === 'string' ? req.query.spot : '')
+        return PHOTO_SPOTS.some((s) => s.value === asked) ? asked : 'library'
+      },
       options: PHOTO_SPOTS.map((s) => ({ label: s.label, value: s.value })),
       admin: { isClearable: false },
     },

@@ -66,6 +66,7 @@ export async function Setup({ initPageResult, params, searchParams }: AdminViewS
     look: String(info.look || 'cedar'),
     logo: url(brand.logo),
     logoDark: url(brand.logoDark),
+    mark: url(brand.mark),
     main: brand.main || '',
     accent: brand.accent || '',
     street: fresh ? '' : info.street || '',

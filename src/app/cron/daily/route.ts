@@ -3,6 +3,7 @@ import config from '@payload-config'
 import { scanCare, sendReminders } from '@/lib/care'
 import { draftRecap } from '@/lib/recap'
 import { sendDailySummaries } from '@/lib/teamMail'
+import { runWelcome } from '@/lib/welcome'
 
 /**
  * Every morning: sign-up reminders for tomorrow, care alerts for anyone missing three Sundays,
@@ -22,6 +23,7 @@ export async function GET(req: Request) {
   for (const [name, job] of [
     ['reminders', () => sendReminders(payload)],
     ['care', () => scanCare(payload)],
+    ['welcome', () => runWelcome(payload)],
     ['teamSummary', () => sendDailySummaries(payload)],
     [
       'recap',

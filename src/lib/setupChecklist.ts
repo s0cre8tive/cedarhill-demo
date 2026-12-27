@@ -46,7 +46,7 @@ export async function setupChecklist(payload: Payload, admin = '/admin'): Promis
 
   return [
     { key: 'name', group: 'basics', label: 'Church name', done: Boolean(brand.name), note: brand.name || 'Not added yet.', href: `${setup}?step=church`, action: 'Add it' },
-    { key: 'logo', group: 'basics', label: 'Logo', done: Boolean(brand.logo), note: brand.logo ? 'Uploaded.' : 'Your name shows in text until you add one.', href: `${setup}?step=logo`, action: 'Upload it' },
+    { key: 'logo', group: 'basics', label: 'Logo and browser tab icon', done: Boolean(brand.logo), note: brand.logo ? (brand.mark ? 'Logo and tab icon uploaded.' : 'Logo uploaded. Add a small square icon for the browser tab; it shows Kingdom Kit’s until you do.') : 'Your name shows in text until you add a logo, and the browser tab shows Kingdom Kit’s icon.', href: `${setup}?step=logo`, action: 'Upload it' },
     {
       key: 'where',
       group: 'basics',

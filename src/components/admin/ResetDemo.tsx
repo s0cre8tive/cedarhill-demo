@@ -26,7 +26,7 @@ export function ResetDemo() {
       <div>
         <h2>Reset the demo</h2>
         <p>
-          Puts the website back to the Cedar Hill starter content: events, ministries, sermons, pastors, photos and service
+          Puts the website back to the starter content: events, ministries, sermons, pastors, photos and service
           times. It also clears the inbox and recent changes and resets the demo logins to the demo password.
           Accounts you added are kept.
         </p>
