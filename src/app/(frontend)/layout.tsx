@@ -16,6 +16,7 @@ import { goneAnchors } from '@/lib/site'
 import { draftState } from '@/lib/draft'
 import { churchJsonLd, siteFacts } from '@/lib/seo'
 import { ComingSoon, DraftBar } from '@/components/ComingSoon'
+import { PublishedPopup } from '@/components/PublishedPopup'
 import { getPayloadClient } from '@/lib/site'
 import { savedSpanish } from '@/lib/spanish'
 import { StickyTop } from '@/components/StickyTop'
@@ -67,6 +68,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         {goneCss && <style dangerouslySetInnerHTML={{ __html: goneCss }} />}
         {draft && <DraftBar admin="/admin" />}
+        {/* Right after publishing, staff land here and see their score and what would raise it. */}
+        {church.fromSetup && church.published && <PublishedPopup />}
         {/* Tells Google and AI tools this is a church: name, address, phone and service times. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld }} />
         {/* The church's own Google Analytics, if it added one. Never on a draft. */}

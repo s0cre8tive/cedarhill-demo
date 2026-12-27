@@ -26,7 +26,9 @@ export function PublishSite({ published, blockers, reminders, score }: { publish
       else {
         setLive(on)
         setSure(false)
-        setMsg(on ? 'Your site is live. Anyone with the address can see it now.' : 'Your site is a private draft again. Visitors see a “coming soon” page.')
+        setMsg(on ? 'Your site is live. Opening it now…' : 'Your site is a private draft again. Visitors see a “coming soon” page.')
+        // Straight to the live site, where a pop-up shows the score and what would raise it.
+        if (on) { window.location.href = '/?published=1'; return }
       }
     } catch {
       setMsg('That did not save. Check your connection and try again.')
