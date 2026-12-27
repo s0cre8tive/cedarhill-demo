@@ -2517,3 +2517,13 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-score.is-low { background: #fdecea; color: #a3261a; }
 .ch-score.is-mid { background: #fff4d6; color: #7a5200; }
 .ch-score.is-high { background: #e3f5ec; color: #14573a; }
+
+/* After the new site is checked: what is still keeping the score under 100, and what to do about it. */
+.ch-holds { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--theme-elevation-150); }
+.ch-holds > b { font-size: 17px; }
+.ch-holds > span { color: var(--theme-elevation-650); }
+.ch-holds ul { margin-top: 6px; }
+.ch-holds li { grid-template-columns: minmax(0, 1fr) auto !important; }
+.ch-holds__offer { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: #f3f0fb; color: var(--ch-ink); font-size: 14px; line-height: 1.45; }
+.ch-holds__offer a { white-space: normal !important; }
+@media (max-width: 560px) { .ch-holds li { grid-template-columns: minmax(0, 1fr) !important; } }

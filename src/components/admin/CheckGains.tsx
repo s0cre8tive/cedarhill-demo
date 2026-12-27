@@ -1,6 +1,6 @@
 import React from 'react'
 import type { CheckResult } from '../../lib/headStart'
-import { scoreBand, scoreNow, type GainRow } from '../../lib/checkGains'
+import { scoreBand, scoreNow, type GainRow, type HoldRow } from '../../lib/checkGains'
 import { CheckAgain } from './CheckAgain'
 
 const host = (u: string) => {
@@ -16,7 +16,7 @@ const host = (u: string) => {
  * from the free website check run during the head start; each one is either handled by every Kingdom
  * Kit site, or one setup step away.
  */
-export function CheckGains({ before, after, rows, canRecheck }: { before: CheckResult; after?: CheckResult | null; rows: GainRow[]; canRecheck: boolean }) {
+export function CheckGains({ before, after, rows, canRecheck, holds = [], offers = false }: { before: CheckResult; after?: CheckResult | null; rows: GainRow[]; canRecheck: boolean; holds?: HoldRow[]; offers?: boolean }) {
   const fixed = rows.filter((r) => r.state === 'fixed')
   const todo = rows.filter((r) => r.state === 'todo')
   const est = after ? null : scoreNow(before, rows)
@@ -103,6 +103,36 @@ export function CheckGains({ before, after, rows, canRecheck }: { before: CheckR
             </li>
           ))}
         </ul>
+      )}
+      {after && holds.length > 0 && (
+        <div className="ch-holds">
+          <b>
+            Your new site scored {after.score}. {holds.length === 1 ? 'One thing is' : `${holds.length} things are`} keeping it under 100.
+          </b>
+          <span>Most of what is left comes from what was added to the site, not from the site itself. Here is what the check saw and what to do about each one.</span>
+          <ul>
+            {holds.map((h) => (
+              <li key={h.id}>
+                <div>
+                  <b>{h.saw}</b>
+                  <span>{h.todo}</span>
+                  {offers && h.addon && (
+                    <p className="ch-holds__offer">
+                      <strong>Rather have us do it? {h.addon.name}.</strong> {h.addon.does}{' '}
+                      <a href={`mailto:getstarted@kingdomkit.co?subject=${encodeURIComponent(`Tell me about ${h.addon.name}`)}`}>Ask about {h.addon.name} →</a>
+                    </p>
+                  )}
+                  {h.ours && (
+                    <p className="ch-holds__offer">
+                      <a href={`mailto:getstarted@kingdomkit.co?subject=${encodeURIComponent(`Website check: ${h.saw}`)}`}>Tell Kingdom Kit →</a>
+                    </p>
+                  )}
+                </div>
+                {h.href && h.action ? <a href={h.href}>{h.action} →</a> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {est && <p className="ch-gains__fine">These scores are an estimate, worked out from what the check found on your old site. Once you publish, check your new site here for its measured score.</p>}
     </section>
