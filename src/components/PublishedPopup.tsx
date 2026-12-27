@@ -20,9 +20,14 @@ export function PublishedPopup() {
 
   useEffect(() => {
     const url = new URL(window.location.href)
-    if (url.searchParams.get('published') !== '1') return
-    url.searchParams.delete('published')
-    window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+    // The dashboard leaves a note in this browser tab when Publish is pressed; the address carries one too.
+    let noted = false
+    try { noted = window.sessionStorage.getItem('kk-published') === '1'; window.sessionStorage.removeItem('kk-published') } catch {}
+    if (!noted && url.searchParams.get('published') !== '1') return
+    if (url.searchParams.has('published')) {
+      url.searchParams.delete('published')
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+    }
     const load = () => fetch('/api/publish-summary', { credentials: 'include' }).then((r) => (r.ok ? (r.json() as Promise<Summary>) : null))
     load()
       .then(async (first) => {
