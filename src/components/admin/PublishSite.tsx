@@ -28,7 +28,13 @@ export function PublishSite({ published, blockers, reminders, score }: { publish
         setSure(false)
         setMsg(on ? 'Your site is live. Opening it now…' : 'Your site is a private draft again. Visitors see a “coming soon” page.')
         // Straight to the live site, where a pop-up shows the score and what would raise it.
-        if (on) { window.location.href = '/?published=1'; return }
+        // The note travels in this browser tab, not in the address: a church on any design but the first is
+        // forwarded from "/" to its design's address, and anything in the address is lost on the way.
+        if (on) {
+          try { window.sessionStorage.setItem('kk-published', '1') } catch {}
+          window.location.href = '/?published=1'
+          return
+        }
       }
     } catch {
       setMsg('That did not save. Check your connection and try again.')

@@ -339,7 +339,7 @@ export interface Person {
 export interface User {
   id: number;
   name: string;
-  role: 'admin' | 'editor' | 'leader';
+  role: 'admin' | 'editor' | 'leader' | 'volunteer';
   /**
    * Ministry leaders can only post events for this ministry.
    */
@@ -1820,7 +1820,7 @@ export interface Announcement {
 export interface ChurchInfo {
   id: number;
   /**
-   * Pick any of the designs. Your words, photos, events and sermons stay the same. Press Save to switch.
+   * Pick any of the designs and press Save. On this demo each design is its own sample church, so the name, logo and colors change with it.
    */
   look?:
     | (
