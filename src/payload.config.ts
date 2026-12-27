@@ -89,7 +89,8 @@ export default buildConfig({
     avatar: 'default',
     meta: {
       titleSuffix: ' · Back Office',
-      icons: [{ rel: 'icon', type: 'image/png', url: '/favicon.png' }],
+      // A small route that answers with the church's own icon once it has one, and Kingdom Kit's until then.
+      icons: [{ rel: 'icon', url: '/tab-icon' }],
       robots: 'noindex, nofollow',
     },
     components: {

@@ -1656,7 +1656,7 @@ export interface Brand {
    */
   logoDark?: (number | null) | Media;
   /**
-   * Used in tight spots, like the corner of this dashboard. Without it, your main logo is used.
+   * A small square version of your logo. It shows in the browser tab and in the corner of this dashboard. Until you add one, the tab shows Kingdom Kit’s icon.
    */
   mark?: (number | null) | Media;
   /**

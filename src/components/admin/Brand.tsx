@@ -1,3 +1,4 @@
+import { DEMO_PASSWORD_SHOWN } from '../../lib/demoLogin'
 import { SimpleMenu } from './SimpleMenu'
 import React from 'react'
 import { teamCommOn } from '../../lib/package'
@@ -192,7 +193,7 @@ export const LoginHelp = () => {
         )}
       </div>
       <p className="ch-demo-logins__pw">
-        Password for {teamCommOn() ? 'all three' : 'both'}: <code>CedarHill2026</code>
+        Password for {teamCommOn() ? 'all three' : 'both'}: <code>{DEMO_PASSWORD_SHOWN}</code>
       </p>
       <p className="ch-demo-logins__fine">The demo resets itself every night, so feel free to change anything.</p>
     </div>

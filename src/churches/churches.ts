@@ -114,6 +114,8 @@ export type Church = {
   stats?: Array<{ n: number; label: string }>
   logo: ChurchLogo
   colors: ChurchColors
+  /** The church's own browser tab icon, when it has uploaded one. Until then the tab shows Kingdom Kit's. */
+  favicon?: string
   /** True when this church was built from the setup answers in the back office (Brand & Church Details). */
   fromSetup?: boolean
   /** The church's own statement of beliefs, written in setup or in Brand & Church Details. Sample churches show the sample statement. */

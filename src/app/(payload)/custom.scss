@@ -284,12 +284,6 @@
   font-size: 15px;
   font-weight: 800;
   color: var(--ch-coral);
-  &::before {
-    content: '';
-    width: 34px;
-    height: 2px;
-    background: currentColor;
-  }
 }
 .ch-welcome__sub {
   margin: 14px 0 0;
@@ -299,9 +293,12 @@
 .ch-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 46px;
-  padding: 0 22px;
+  padding: 10px 22px;
   border-radius: 999px;
+  line-height: 1.25;
+  text-align: center;
   background: var(--ch-violet);
   color: #fff !important;
   font-weight: 800;
@@ -2458,7 +2455,8 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-conn { display: flex; flex-direction: column; gap: 8px; background: #fff; border: 1px solid #e3e0ee; border-radius: 16px; padding: 22px; }
 .ch-conn h2 { margin: 0; font-size: 20px; }
 .ch-conn p { margin: 0; color: #5d5878; font-size: 15px; line-height: 1.5; }
-.ch-conn .ch-btn { margin-top: auto; align-self: flex-start; }
+.ch-conn .ch-btn { margin-top: 10px; align-self: stretch; white-space: nowrap; }
+.ch-conn p:last-of-type { margin-bottom: auto; }
 .ch-conn__state { order: -1; align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: #f1eff8; font-size: 12.5px !important; font-weight: 800; color: #5d5878 !important; }
 .ch-conn.is-on .ch-conn__state { background: #dcf5e7; color: #14613a !important; }
 .ch-now { margin: 0 0 18px; padding: 22px; background: #fff; border: 1px solid #e3e0ee; border-radius: 18px; }
@@ -2472,3 +2470,8 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-now__item span { font-size: 14px; color: #5d5878; }
 .ch-now__item i { margin-top: 6px; font-style: normal; font-weight: 700; font-size: 13.5px; color: var(--ch-violet); }
 .ch-now__item.is-empty b { color: #9b4a12; }
+
+/* The browser tab icon box on the setup's logo screen: the icon beside the church's name, as a tab shows it. */
+.ch-setup__chip--tab { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 0 18px; }
+.ch-setup__chip--tab img { width: 28px !important; height: 28px !important; max-height: none; object-fit: contain; border-radius: 6px; }
+.ch-setup__chip--tab b { font-size: 14px; font-weight: 600; color: #16112b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

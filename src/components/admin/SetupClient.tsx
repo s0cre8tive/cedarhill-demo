@@ -28,6 +28,7 @@ export type SetupStart = {
   look: string
   logo: string
   logoDark: string
+  mark: string
   main: string
   accent: string
   street: string
@@ -220,6 +221,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const [reached, setReached] = useState(() => (start.done || start.openAt ? STEPS.length - 1 : 0))
   const [a, setA] = useState(start)
   const [logoFile, setLogoFile] = useState<File | null>(null)
+  const [markFile, setMarkFile] = useState<File | null>(null)
   /** The header video picked on the Photos screen (uploaded when the setup is saved). */
   const [video, setVideo] = useState<{ file: File; url: string } | null>(null)
   const [dropVideo, setDropVideo] = useState(false)
@@ -346,6 +348,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const look = a.looks.find((l) => l.slug === a.look) ?? a.looks[0]
   const logoUrl = useMemo(() => (logoFile ? URL.createObjectURL(logoFile) : a.logo), [logoFile, a.logo])
   const darkUrl = useMemo(() => (darkFile ? URL.createObjectURL(darkFile) : a.logoDark), [darkFile, a.logoDark])
+  const markUrl = useMemo(() => (markFile ? URL.createObjectURL(markFile) : a.mark), [markFile, a.mark])
 
   // What the site will actually use: the church's pick, or the design's own color.
   const main = ownColors && isHex(a.main) ? a.main : look.main
@@ -461,7 +464,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
       }
       // A file that won't upload shouldn't lose the rest of the answers: finish without it and say so.
       setProgress('Saving your logo…')
-      for (const [k, file, alt, what] of [['logo', logoFile, `${name} logo`, 'your logo'], ['logoDark', darkFile, `${name} logo for dark backgrounds`, 'your logo for dark backgrounds']] as const) {
+      for (const [k, file, alt, what] of [['logo', logoFile, `${name} logo`, 'your logo'], ['logoDark', darkFile, `${name} logo for dark backgrounds`, 'your logo for dark backgrounds'], ['mark', markFile, `${name} icon`, 'your browser tab icon']] as const) {
         if (!file) continue
         try {
           brand[k] = await upload(file, alt, 'library', 'logo')
@@ -779,7 +782,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         {key === 'logo' && (
           <>
             <p className="ch-setup__lead">A PNG with a clear background works best. No logo yet? Skip this and your name shows in text.</p>
-            <div className="ch-setup__grid ch-setup__grid--2">
+            <div className="ch-setup__grid ch-setup__grid--2" style={{ alignItems: 'start' }}>
               <label className="ch-setup__drop">
                 <span>Logo for light backgrounds</span>
                 <div className="ch-setup__chip" style={{ background: '#FFFFFF' }}>
@@ -800,6 +803,15 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                       ? 'This is your main logo on a dark background. If it disappears, add a white or light version here. Without one, dark areas show your name in text.'
                       : 'A white or light version of your logo.'}
                 </small>
+              </label>
+              <label className="ch-setup__drop">
+                <span>Browser tab icon (optional)</span>
+                <div className="ch-setup__chip ch-setup__chip--tab" style={{ background: '#FFFFFF' }}>
+                  <img src={markUrl || '/kingdom-kit/favicon.png'} alt={markUrl ? 'Your browser tab icon' : 'Kingdom Kit’s icon, shown until you add yours'} />
+                  <b>{a.short || a.name || 'Your church'}</b>
+                </div>
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => setMarkFile(e.target.files?.[0] ?? null)} />
+                <small>{markUrl ? 'This small icon shows in the browser tab and in the corner of your dashboard.' : 'A small square version of your logo (a favicon). It shows in the browser tab. Until you add one, the tab shows Kingdom Kit’s icon.'}</small>
               </label>
             </div>
           </>

@@ -1,3 +1,4 @@
+import { DEMO_PASSWORD_SHOWN } from '../lib/demoLogin'
 import { APIError, type Access, type CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, isAdminOrSelf, roleOf, userOf } from '../access'
 import { teamCommOn } from '../lib/package'
@@ -51,13 +52,15 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeOperation: [
-      // The demo's shared logins answer to two addresses: the original @cedarhill.demo ones, which are
+      // The demo's shared logins answer to two addresses and two passwords: the original @cedarhill.demo ones, which are
       // written into older links and applications, and the same names @kingdomkit.demo. One account each.
-      ({ args, operation }) => {
-        const data = (args as { data?: { email?: unknown } }).data
+      async ({ args, operation }) => {
+        const data = (args as { data?: { email?: unknown; password?: unknown } }).data
         if (operation === 'login' && process.env.DEMO_RESET !== 'off' && data && typeof data.email === 'string') {
           const m = data.email.trim().toLowerCase().match(/^(office|youth|volunteer)@kingdomkit\.demo$/)
           if (m) data.email = `${m[1]}@cedarhill.demo`
+          // The same accounts answer to the password shown on the sign-in screen and to the older one.
+          if (/^(office|youth|volunteer)@cedarhill\.demo$/.test(String(data.email).trim().toLowerCase()) && data.password === DEMO_PASSWORD_SHOWN) data.password = (await import('../lib/demo')).DEMO_PASSWORD
         }
         return args
       },

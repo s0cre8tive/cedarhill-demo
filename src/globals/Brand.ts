@@ -72,7 +72,7 @@ export const Brand: GlobalConfig = {
       fields: [
         { name: 'logo', label: 'Logo for light backgrounds', type: 'upload', relationTo: 'media', admin: { description: 'A PNG with a clear (transparent) background works best. Wide or stacked logos both fit.' } },
         { name: 'logoDark', label: 'Logo for dark backgrounds (optional)', type: 'upload', relationTo: 'media', admin: { description: 'A white or light version. Without it, dark areas show your small icon and name in text.' } },
-        { name: 'mark', label: 'Small square icon (optional)', type: 'upload', relationTo: 'media', admin: { description: 'Used in tight spots, like the corner of this dashboard. Without it, your main logo is used.' } },
+        { name: 'mark', label: 'Browser tab icon (optional)', type: 'upload', relationTo: 'media', admin: { description: 'A small square version of your logo. It shows in the browser tab and in the corner of this dashboard. Until you add one, the tab shows Kingdom Kit’s icon.' } },
       ],
     },
     {

@@ -100,6 +100,7 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
     },
     // The sample church's selling points, founding line, numbers and phone are facts about the sample, not this church.
     ...(named ? { reasons: undefined, kicker: undefined, stats: undefined, spotlights: undefined, campuses: undefined, online: undefined, promos: undefined, tiles: undefined, phone: '', email: '' } : {}),
+    favicon: mark?.url || undefined,
     logo: logo
       ? { mark: mark?.url || logo.url!, onLight: logo.url!, onDark: dark?.url || undefined, tall: Boolean(logo.width && logo.height && logo.height / logo.width > 0.55) }
       : b.name
