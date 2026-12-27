@@ -21,6 +21,8 @@ export default async function LinksPage() {
   const t = makeT(lang, namesOf(church), await wordingFor(church))
   // Sample churches carry their own handle; a church's own handle comes from the dashboard.
   const handle = church.slug === 'cedar' ? x.handle : church.handle
+  // A church's own review link only: the sample churches have none.
+  const reviewLink = /^https:\/\//.test(x.reviewLink) ? x.reviewLink : ''
   const next = events[0]
   const latest = sermons[0]
   const day = (iso: string) => new Date(iso).toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
@@ -54,6 +56,12 @@ export default async function LinksPage() {
           )}
           {info.givingLink && <a href={info.givingLink}>{t('Give')}</a>}
           <a href="/prayer">{t('Ask for prayer')}</a>
+          {reviewLink && (
+            <a href={reviewLink} target="_blank" rel="noopener">
+              {t('Leave us a Google review')}
+            </a>
+          )}
+          <a href="/calendar.ics">{t('Add our events to your calendar')}</a>
           <a href="/">{t('Visit the website')}</a>
         </nav>
         {x.socials.length > 0 && (

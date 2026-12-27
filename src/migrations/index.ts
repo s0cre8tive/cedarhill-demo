@@ -28,6 +28,7 @@ import * as migration_20261226_102457_spanish_wording from './20261226_102457_sp
 import * as migration_20261226_112919_beliefs_and_stories from './20261226_112919_beliefs_and_stories';
 import * as migration_20261226_123500_look_versions from './20261226_123500_look_versions';
 import * as migration_20261227_000312_welcome_emails from './20261227_000312_welcome_emails';
+import * as migration_20261227_122822_review_link from './20261227_122822_review_link';
 
 export const migrations = [
   {
@@ -178,6 +179,11 @@ export const migrations = [
   {
     up: migration_20261227_000312_welcome_emails.up,
     down: migration_20261227_000312_welcome_emails.down,
-    name: '20261227_000312_welcome_emails'
+    name: '20261227_000312_welcome_emails',
+  },
+  {
+    up: migration_20261227_122822_review_link.up,
+    down: migration_20261227_122822_review_link.down,
+    name: '20261227_122822_review_link'
   },
 ];

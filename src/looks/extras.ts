@@ -78,6 +78,7 @@ async function lookExtrasRaw() {
       video: (s as { video?: string | null }).video ?? '',
     })),
     handle: x.handle ?? '',
+    reviewLink: (x as { reviewLink?: string | null }).reviewLink ?? '',
     socials: (
       [
         ['Instagram', x.instagram],

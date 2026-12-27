@@ -2531,3 +2531,6 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-holds__offer { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: #f3f0fb; color: var(--ch-ink); font-size: 14px; line-height: 1.45; }
 .ch-holds__offer a { white-space: normal !important; }
 @media (max-width: 560px) { .ch-holds li { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* A link to copy on a Connections card (the calendar and the sermon feed). */
+.ch-conn__link { display: block; margin: 0 0 4px; padding: 8px 10px; border-radius: 10px; background: var(--theme-elevation-50); font-size: 12.5px; overflow-wrap: anywhere; user-select: all; }
