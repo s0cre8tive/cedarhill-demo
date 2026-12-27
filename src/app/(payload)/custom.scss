@@ -207,12 +207,15 @@
 }
 .ch-demo-logins__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  /* One login to a row: who it is on the left, the address on one line on the right. */
   > div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
     padding: 12px;
     border-radius: 12px;
     background: #fff;
@@ -225,15 +228,16 @@
     color: #5d5876;
     font-size: 13px;
   }
+  strong, span { grid-column: 1; }
   code {
-    margin-top: 6px;
-    align-self: flex-start;
-    max-width: 100%;
-    overflow-wrap: anywhere;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    white-space: nowrap;
     background: #f8f6fd;
   }
-  @media (max-width: 520px) {
-    grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 460px) {
+    > div { grid-template-columns: minmax(0, 1fr); }
+    code { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 6px; }
   }
 }
 .ch-demo-logins__pw {
