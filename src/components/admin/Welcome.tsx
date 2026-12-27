@@ -12,7 +12,7 @@ import { currentChurch } from '../../churches/current'
 import { pinnedPackage } from '../../lib/packageView'
 import { PublishSite } from './PublishSite'
 import { CheckGains } from './CheckGains'
-import { gainsFor, gapKeys } from '../../lib/checkGains'
+import { gainsFor, gapKeys, holdBacks, scoreNow } from '../../lib/checkGains'
 import type { CheckResult } from '../../lib/headStart'
 import { PUBLISH_NEEDS } from '../../lib/setupEndpoints'
 
@@ -96,6 +96,9 @@ export const Welcome = async ({ payload, user }: Props) => {
   const gaps = gapKeys(before)
   const todo = checklist.filter((i) => !i.done).sort((a, b) => Number(gaps.has(b.key)) - Number(gaps.has(a.key)))
   const gains = gainsFor(before, checklist)
+  // An estimate of the new site's score, shown while it is still being set up (a measured score replaces it after publishing).
+  const estimate = brandNow.checkAfter ? null : scoreNow(before, gains)
+  const pointsFor = (key: string) => gains.filter((g) => g.state === 'todo' && g.task === key).reduce((s, g) => s + g.points, 0)
   const admin = payload.config.routes.admin
   const u = user as unknown as U
   // "On your site right now": the five things staff change most weeks, as a visitor sees them today.
@@ -443,14 +446,18 @@ export const Welcome = async ({ payload, user }: Props) => {
       )}
 
       {before && typeof before.score === 'number' && (
-        <CheckGains before={before} after={brandNow.checkAfter as CheckResult | null} rows={gains} canRecheck={Boolean(pinnedPackage() && published && process.env.NEXT_PUBLIC_SERVER_URL)} />
+        <CheckGains before={before} after={brandNow.checkAfter as CheckResult | null} rows={gains} holds={holdBacks(brandNow.checkAfter as CheckResult | null, admin)} offers={!pinnedPackage() || process.env.ADDON_OFFERS === 'on'} canRecheck={Boolean(pinnedPackage() && published && process.env.NEXT_PUBLIC_SERVER_URL)} />
       )}
 
       {checklist.length > 0 && (
         <PublishSite
           published={published}
           blockers={todo.filter((i) => PUBLISH_NEEDS.includes(i.key)).map((i) => ({ label: i.label, href: i.href, action: i.action }))}
-          reminders={todo.filter((i) => !PUBLISH_NEEDS.includes(i.key) && i.group !== 'extras').map((i) => ({ label: i.label, note: i.note, href: i.href, action: i.action }))}
+          reminders={todo
+            .filter((i) => !PUBLISH_NEEDS.includes(i.key) && (i.group !== 'extras' || (estimate && pointsFor(i.key) > 0)))
+            .map((i) => ({ label: i.label, note: i.note, href: i.href, action: i.action, points: estimate ? pointsFor(i.key) : 0 }))
+            .sort((a, b) => b.points - a.points)}
+          score={estimate}
         />
       )}
 
