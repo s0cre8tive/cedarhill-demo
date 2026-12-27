@@ -222,6 +222,8 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const [a, setA] = useState(start)
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [markFile, setMarkFile] = useState<File | null>(null)
+  /** After a head start: the homepage words the church's old site did not have. Null until a head start has run. */
+  const [noWords, setNoWords] = useState<string[] | null>(null)
   /** The header video picked on the Photos screen (uploaded when the setup is saved). */
   const [video, setVideo] = useState<{ file: File; url: string } | null>(null)
   const [dropVideo, setDropVideo] = useState(false)
@@ -332,6 +334,8 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         got.push('colors')
       }
       if (f.needs) setNeeds(f.needs)
+      // Which of the homepage words the old site did not have, so that screen can say so instead of looking broken.
+      setNoWords([!f.headline1 && 'a headline', !f.lede && 'a welcome sentence', !f.about && 'an About'].filter(Boolean) as string[])
       setHs({
         busy: false,
         note: got.length ? `Found your ${got.join(', ')}. Nothing is saved yet: check each one as you go through the steps.` : 'We opened your site but could not pick out your details. No problem: the next screens ask for them.',
@@ -995,6 +999,15 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         {key === 'words' && (
           <>
             <p className="ch-setup__lead">Worth two minutes. Anything you leave empty is simply left off your site. With no headline, your church’s name shows in its place.</p>
+            {noWords && (
+              <p className="ch-setup__note">
+                {noWords.length === 0
+                  ? 'These came from your current website. Read each one and change anything that does not sound like you.'
+                  : noWords.length === 3
+                    ? 'Your current website did not have a headline, a welcome sentence or an About we could read, so these start empty. Type your own, or press Help me write.'
+                    : `We filled in what your current website had. It did not have ${noWords.join(' or ')} we could read. Type ${noWords.length === 1 ? 'it' : 'them'} here, or press Help me write.`}
+              </p>
+            )}
             <div className="ch-setup__grid ch-setup__grid--2">
               {field('Headline, first line', 'headline1', { placeholder: 'Deep roots.' })}
               {field('Headline, second line', 'headline2', { placeholder: 'Open doors.' })}

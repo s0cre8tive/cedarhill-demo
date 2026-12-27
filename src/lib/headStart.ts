@@ -97,6 +97,25 @@ const decode = (s: string) =>
     .replace(/&[a-z]+;/g, ' ')
 const clean = (s: unknown, max = 160) => decode(String(s ?? '')).replace(/\s+/g, ' ').trim().slice(0, max)
 
+/**
+ * Words typed in ALL CAPS or With Every Word Capitalized, put back into a sentence: first letter up, the
+ * rest down, with days, months, AM/PM and "God", "Jesus", "Christ", "Bible" kept as they should be.
+ * Ordinary sentences are left exactly as they were.
+ */
+const KEEP: Record<string, string> = Object.fromEntries(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'January', 'February', 'March', 'April', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'God', 'Jesus', 'Christ', 'Lord', 'Bible', 'Holy', 'Spirit', 'Easter', 'Christmas', 'He', 'His', 'Him', 'AM', 'PM', 'I'].map((w) => [w.toLowerCase(), w]))
+export function calm(s: string): string {
+  const words = s.split(' ').filter(Boolean)
+  const letters = words.filter((w) => /[A-Za-z]{2,}/.test(w))
+  if (letters.length < 3) return s
+  const shouting = letters.filter((w) => w === w.toUpperCase()).length / letters.length > 0.6
+  const titled = letters.filter((w) => /^[A-Z]/.test(w)).length / letters.length > 0.65 && letters.length >= 8
+  if (!shouting && !titled) return s
+  // "He" and "His" stay capital only where the line is about God.
+  const godly = /\b(god|jesus|christ|lord)\b/i.test(s)
+  const out = words.map((w) => w.replace(/[A-Za-z']+/g, (x) => { const k = KEEP[x.toLowerCase()]; return k && (godly || !/^(he|his|him)$/i.test(x)) ? k : x.toLowerCase() })).join(' ')
+  return out.replace(/^([^A-Za-z]*)([a-z])/, (_, a, b) => a + b.toUpperCase()).replace(/([.!?]\s+)([a-z])/g, (_, a, b) => a + b.toUpperCase())
+}
+
 const textOf = (html: string) =>
   decode(
     html
@@ -256,6 +275,30 @@ export function extract(html: string, base: string): HeadStart {
     const parts = h1.includes('|') ? h1.split('|').map((p) => p.trim()).filter(Boolean) : (h1.match(/^(.+?[.!?])\s+(.+)$/)?.slice(1) ?? [h1])
     out.headline1 = parts[0]
     if (parts[1]) out.headline2 = parts.slice(1).join(' ')
+  }
+
+  // Many church sites have no <h1> at all (page builders use smaller headings for the big line). Then the
+  // first sizeable heading on the page stands in, skipping menu labels, section labels and people's names.
+  if (!out.headline1) {
+    const skip = /^(contact( us)?|service times?:?|location|directions|follow us|connect|menu|home|about( us)?|welcome|give|giving|sow a seed|events?|ministries|sermons?|watch( live)?|subscribe|newsletter|our (pastors?|staff|team|leaders?))$/i
+    const big = [...html.replace(/<(script|style|noscript|svg|template|nav|footer)\b[\s\S]*?<\/\1>/gi, ' ').matchAll(/<h([2-4])\b[^>]*>([\s\S]*?)<\/h\1>/gi)]
+      .map((m) => clean(m[2].replace(/<br\s*\/?>/gi, ' | ').replace(/<[^>]+>/g, ' '), 120))
+      .find((t) => t.length >= 12 && t.length <= 70 && t.split(' ').length >= 3 && t.toLowerCase() !== (out.name ?? '').toLowerCase() && !skip.test(t) && !/\b(dr|rev|pastor|bishop|apostle|elder)\b\.?/i.test(t) && !/copyright|©|\d{3}[-.) ]\d{3}/i.test(t))
+    if (big) {
+      const parts = big.includes('|') ? big.split('|').map((p) => p.trim()).filter(Boolean) : [big]
+      out.headline1 = calm(parts[0])
+      if (parts[1]) out.headline2 = calm(parts.slice(1).join(' '))
+    }
+  }
+  if (out.headline1) out.headline1 = calm(out.headline1)
+  if (out.headline2) out.headline2 = calm(out.headline2)
+
+  // No description for Google: the first short paragraph on the page that reads like a welcome stands in.
+  if (!out.lede) {
+    const line = [...html.replace(/<(script|style|noscript|svg|template|nav|footer|form)\b[\s\S]*?<\/\1>/gi, ' ').matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
+      .map((m) => clean(m[1].replace(/<[^>]+>/g, ' '), 260))
+      .find((t) => t.length >= 40 && t.split(' ').length >= 7 && !/copyright|©|all rights reserved|cookie|subscribe|\d{3}[-.) ]\d{3}[-. ]\d{4}|\b\d{5}\b|\b\d{1,2}(:\d{2})? ?(am|pm)\b/i.test(t))
+    if (line) out.lede = calm(line)
   }
 
   const nav = html.match(/<nav\b[\s\S]*?<\/nav>/i)?.[0] ?? html.match(/<header\b[\s\S]*?<\/header>/i)?.[0] ?? ''
