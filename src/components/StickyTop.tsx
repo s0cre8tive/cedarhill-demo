@@ -12,16 +12,21 @@ import { useLang } from '@/lib/LangClient'
  * 2. Long pages get a "Back to top" button, colored like that design's own buttons.
  */
 
-const alpha = (c: string) => {
+/** Reads a browser color ("rgb(…)", "rgba(…)" or "color(srgb …)") as red, green, blue (0 to 255) and how solid it is. */
+const parse = (c: string): [number, number, number, number] => {
+  const srgb = c.match(/color\(srgb\s+([^)]+)\)/)
+  if (srgb) {
+    const p = srgb[1].split(/[\s/]+/).filter(Boolean).map(Number)
+    return [p[0] * 255, p[1] * 255, p[2] * 255, p.length > 3 ? p[3] : 1]
+  }
   const m = c.match(/rgba?\(([^)]+)\)/)
-  if (!m) return c === 'transparent' ? 0 : 1
-  const p = m[1].split(/[,/\s]+/).filter(Boolean)
-  return p.length > 3 ? parseFloat(p[3]) : 1
+  if (!m) return [0, 0, 0, c === 'transparent' ? 0 : 1]
+  const p = m[1].split(/[,/\s]+/).filter(Boolean).map(Number)
+  return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]
 }
+const alpha = (c: string) => parse(c)[3]
 const light = (c: string) => {
-  const m = c.match(/rgba?\(([^)]+)\)/)
-  if (!m) return false
-  const [r, g, b] = m[1].split(/[,/\s]+/).filter(Boolean).map(Number)
+  const [r, g, b] = parse(c)
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.6
 }
 
@@ -104,11 +109,24 @@ export function StickyTop() {
     const style = () => {
       const b = btn.current
       if (!b) return
-      const model = Array.from(document.querySelectorAll<HTMLElement>('.btn, a[class*="btn"], button[class*="btn"]')).find((e) => {
-        if (e.closest('.kk-top, .pkgbar, [class^="kk-ed"]')) return false
-        const c = getComputedStyle(e)
-        return e.offsetParent !== null && alpha(c.backgroundColor) > 0.9
-      })
+      // Of the buttons on the page, the filled one that stands out most from the page is the design's main button.
+      const tallest = Array.from(document.body.children).reduce<Element>((t, e) => ((e as HTMLElement).offsetHeight > (t as HTMLElement).offsetHeight ? e : t), document.body)
+      const page = parse(getComputedStyle(tallest).backgroundColor)
+      const base = page[3] > 0.9 ? page : [255, 255, 255, 1]
+      let model: HTMLElement | undefined
+      let best = 60
+      Array.from(document.querySelectorAll<HTMLElement>('.btn, a[class*="btn"], button[class*="btn"]'))
+        .slice(0, 60)
+        .forEach((e) => {
+          if (e.closest('.kk-top, .pkgbar, [class^="kk-ed"]') || e.offsetParent === null) return
+          const [r, g, bl, al] = parse(getComputedStyle(e).backgroundColor)
+          if (al <= 0.9) return
+          const apart = Math.hypot(r - base[0], g - base[1], bl - base[2]) + 0.5 * (Math.max(r, g, bl) - Math.min(r, g, bl))
+          if (apart > best) {
+            best = apart
+            model = e
+          }
+        })
       if (model) {
         const c = getComputedStyle(model)
         b.style.setProperty('--kk-top-bg', c.backgroundColor)
