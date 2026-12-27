@@ -8,6 +8,8 @@ export const ES: Record<string, string> = {
   "I said yes to Jesus": "Le dije sí a Jesús",
   "Tell us about your decision so we can celebrate and help with what comes next.": "Cuéntanos tu decisión para celebrar contigo y ayudarte con lo que sigue.",
   "Ask for prayer": "Pide oración",
+  "Leave us a Google review": "Déjanos una reseña en Google",
+  "Add our events to your calendar": "Agrega nuestros eventos a tu calendario",
   "Share what’s on your heart. Our prayer team reads every request.": "Comparte lo que hay en tu corazón. Nuestro equipo de oración lee cada petición.",
   "Plan your visit": "Planifica tu visita",
   "Deep roots.": "Raíces profundas.",

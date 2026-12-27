@@ -1876,6 +1876,10 @@ export interface SiteExtra {
   youtube?: string | null;
   tiktok?: string | null;
   /**
+   * In your Google Business Profile, press “Ask for reviews” and paste that link here. Your link page then shows “Leave us a Google review.”
+   */
+  reviewLink?: string | null;
+  /**
    * Up to four posts to feature on the homepage. Add the photo, a short caption and the link to the post.
    */
   posts?:
@@ -2079,6 +2083,7 @@ export interface SiteExtrasSelect<T extends boolean = true> {
   facebook?: T;
   youtube?: T;
   tiktok?: T;
+  reviewLink?: T;
   posts?:
     | T
     | {

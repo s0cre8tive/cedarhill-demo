@@ -31,6 +31,7 @@ export const SiteExtras: GlobalConfig = {
             { name: 'tiktok', label: 'TikTok link', type: 'text', admin: { width: '50%' } },
           ],
         },
+        { name: 'reviewLink', label: 'Google review link (optional)', type: 'text', admin: { placeholder: 'https://g.page/r/…/review', description: 'In your Google Business Profile, press “Ask for reviews” and paste that link here. Your link page then shows “Leave us a Google review.”' } },
       ],
     },
     {
