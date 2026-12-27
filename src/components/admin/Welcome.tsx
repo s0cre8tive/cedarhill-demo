@@ -446,7 +446,7 @@ export const Welcome = async ({ payload, user }: Props) => {
       )}
 
       {before && typeof before.score === 'number' && (
-        <CheckGains before={before} after={brandNow.checkAfter as CheckResult | null} rows={gains} holds={holdBacks(brandNow.checkAfter as CheckResult | null, admin)} offers={!pinnedPackage() || process.env.ADDON_OFFERS === 'on'} canRecheck={Boolean(pinnedPackage() && published && process.env.NEXT_PUBLIC_SERVER_URL)} />
+        <CheckGains before={before} after={brandNow.checkAfter as CheckResult | null} rows={gains} holds={holdBacks(brandNow.checkAfter as CheckResult | null, admin, String(brandNow.name || ''))} offers={!pinnedPackage() || process.env.ADDON_OFFERS === 'on'} canRecheck={Boolean(pinnedPackage() && published && process.env.NEXT_PUBLIC_SERVER_URL)} />
       )}
 
       {checklist.length > 0 && (
