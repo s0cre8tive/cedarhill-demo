@@ -2495,3 +2495,25 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-publish__list li { align-items: center; }
 .ch-publish__list li > span { flex: 1; }
 @media (max-width: 560px) { .ch-gains li { grid-template-columns: 22px minmax(0, 1fr); } .ch-gains li u, .ch-gains li a, .ch-gains li em { grid-column: 2; justify-self: start; } }
+
+/* Scores in red, yellow and green, each with a word beside the color. */
+.ch-gains__scores span.is-low, .ch-publish__est.is-low { background: #fdecea; color: #a3261a; }
+.ch-gains__scores span.is-mid, .ch-publish__est.is-mid { background: #fff4d6; color: #7a5200; }
+.ch-gains__scores span.is-high, .ch-publish__est.is-high { background: #e3f5ec; color: #14573a; }
+.ch-gains__scores span.is-low small, .ch-gains__scores span.is-mid small, .ch-gains__scores span.is-high small { color: inherit; }
+.ch-gains__scores span em { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.ch-gains__scores span.is-goal { background: transparent; }
+.ch-gains__scores span.is-goal.is-low { box-shadow: inset 0 0 0 2px #f3b8b1; }
+.ch-gains__scores span.is-goal.is-mid { box-shadow: inset 0 0 0 2px #f0d488; }
+.ch-gains__scores span.is-goal.is-high { box-shadow: inset 0 0 0 2px #bfe6d1; }
+.ch-gains__bar i.is-low { background: #d64533; }
+.ch-gains__bar i.is-mid { background: #e0a800; }
+.ch-gains__bar i.is-high { background: #2e9d6a; }
+.ch-gains__bar i.is-gain { opacity: 0.8; }
+.ch-publish__est.is-low > b, .ch-publish__est.is-low p { color: #a3261a; }
+.ch-publish__est.is-mid > b, .ch-publish__est.is-mid p { color: #7a5200; }
+.ch-publish__est.is-high > b, .ch-publish__est.is-high p { color: #14573a; }
+.ch-score { padding: 1px 8px; border-radius: 99px; }
+.ch-score.is-low { background: #fdecea; color: #a3261a; }
+.ch-score.is-mid { background: #fff4d6; color: #7a5200; }
+.ch-score.is-high { background: #e3f5ec; color: #14573a; }

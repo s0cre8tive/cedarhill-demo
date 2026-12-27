@@ -39,6 +39,10 @@ export type GainRow = { id: string; was: string; state: 'fixed' | 'todo'; text: 
  * those points are shared among the gaps the check found, by how much each one counts, and a gap's points
  * come back when it is closed. It is an estimate: the measured score comes from checking the published site.
  */
+/** Red, yellow or green for a score, with a word so the color is never the only signal. Same cut-offs as the website check. */
+export const scoreBand = (score: number): { tone: 'low' | 'mid' | 'high'; word: string } =>
+  score >= 85 ? { tone: 'high', word: 'Strong' } : score >= 65 ? { tone: 'mid', word: 'Fair' } : { tone: 'low', word: 'Needs work' }
+
 export type ScoreNow = { before: number; now: number; full: number; left: number }
 export function scoreNow(before: CheckResult | null | undefined, rows: GainRow[]): ScoreNow | null {
   if (!before || typeof before.score !== 'number' || !rows.length) return null

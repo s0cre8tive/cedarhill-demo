@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 
 type Item = { label: string; note?: string; href: string; action: string; points?: number }
 type Score = { before: number; now: number; full: number; left: number }
+const band = (n: number) => (n >= 85 ? { tone: 'high', word: 'Strong' } : n >= 65 ? { tone: 'mid', word: 'Fair' } : { tone: 'low', word: 'Needs work' })
 
 /**
  * The publish switch on the dashboard home page. A church's site is a private draft until someone on
@@ -56,7 +57,7 @@ export function PublishSite({ published, blockers, reminders, score }: { publish
           <span>Only your signed-in team can see it. Visitors see a short “coming soon” page until you publish.</span>
           {score && !sure && (
             <span className="ch-publish__score">
-              Published as it is, it scores about <strong>{score.now} out of 100</strong>
+              Published as it is, it scores about <strong className={`ch-score is-${band(score.now).tone}`}>{score.now} out of 100</strong>
               {score.left > 0 ? `. ${score.left} more ${score.left === 1 ? 'step takes' : 'steps take'} it to about ${score.full}.` : '.'}
             </span>
           )}
@@ -81,10 +82,12 @@ export function PublishSite({ published, blockers, reminders, score }: { publish
       {sure && (
         <div className="ch-publish__sure">
           {score && (
-            <div className="ch-publish__est">
+            <div className={`ch-publish__est is-${band(score.now).tone}`}>
               <b>{score.now}</b>
               <p>
-                <strong>Published as it is, your site scores about {score.now} out of 100.</strong> Your old site scored {score.before}.
+                <strong>
+                  Published as it is, your site scores about {score.now} out of 100 ({band(score.now).word.toLowerCase()}).
+                </strong> Your old site scored {score.before}.
                 {score.left > 0 ? ` Finish the ${score.left === 1 ? 'step' : `${score.left} steps`} marked with points below and it reaches about ${score.full}.` : ' Every gap the check found is closed.'}
               </p>
             </div>

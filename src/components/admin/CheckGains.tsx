@@ -1,6 +1,6 @@
 import React from 'react'
 import type { CheckResult } from '../../lib/headStart'
-import { scoreNow, type GainRow } from '../../lib/checkGains'
+import { scoreBand, scoreNow, type GainRow } from '../../lib/checkGains'
 import { CheckAgain } from './CheckAgain'
 
 const host = (u: string) => {
@@ -24,29 +24,32 @@ export function CheckGains({ before, after, rows, canRecheck }: { before: CheckR
     <section className="ch-gains" aria-label="What your new site improves">
       <header>
         <div className="ch-gains__scores">
-          <span>
+          <span className={`is-${scoreBand(before.score).tone}`}>
             <b>{before.score}</b>
             <small>{host(before.url)}</small>
+            <em>{scoreBand(before.score).word}</em>
           </span>
           {after ? (
             <>
               <i aria-hidden="true">→</i>
-              <span className="is-new">
+              <span className={`is-${scoreBand(after.score).tone}`}>
                 <b>{after.score}</b>
                 <small>your new site</small>
+                <em>{scoreBand(after.score).word}</em>
               </span>
             </>
           ) : est ? (
             <>
               <i aria-hidden="true">→</i>
-              <span className="is-new">
+              <span className={`is-${scoreBand(est.now).tone}`}>
                 <b>{est.now}</b>
                 <small>your new site now</small>
+                <em>{scoreBand(est.now).word}</em>
               </span>
               {est.left > 0 && (
                 <>
                   <i aria-hidden="true">→</i>
-                  <span className="is-goal">
+                  <span className={`is-goal is-${scoreBand(est.full).tone}`}>
                     <b>{est.full}</b>
                     <small>
                       with {est.left} more {est.left === 1 ? 'step' : 'steps'}
@@ -81,8 +84,8 @@ export function CheckGains({ before, after, rows, canRecheck }: { before: CheckR
       </header>
       {est && (
         <div className="ch-gains__bar" role="img" aria-label={`Old site ${est.before}. New site now about ${est.now}. With every step done, about ${est.full}.`}>
-          <i style={{ width: `${est.before}%` }} />
-          <i className="is-new" style={{ width: `${est.now - est.before}%` }} />
+          <i className={`is-${scoreBand(est.before).tone}`} style={{ width: `${est.before}%` }} />
+          <i className={`is-${scoreBand(est.now).tone} is-gain`} style={{ width: `${est.now - est.before}%` }} />
           <i className="is-goal" style={{ width: `${est.full - est.now}%` }} />
         </div>
       )}
