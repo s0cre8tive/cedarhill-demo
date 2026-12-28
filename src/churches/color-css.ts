@@ -162,6 +162,8 @@ const isDark = (hex: string) => luminance(hex) < 0.4
  */
 /** The page background a design is drawn on. */
 export const designBackground = (slug: string) => (ROLES[slug] ?? sharedRoles(slug)).bg
+/** The text color a design is drawn with. */
+export const designText = (slug: string) => (ROLES[slug] ?? sharedRoles(slug)).ink
 export const backgroundFits = (slug: string, bg: string) => isDark(bg) === isDark((ROLES[slug] ?? sharedRoles(slug)).bg)
 
 export function roleColorCss(slug: string, site: Church['site']) {
