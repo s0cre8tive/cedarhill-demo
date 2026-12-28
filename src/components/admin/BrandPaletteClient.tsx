@@ -4,7 +4,7 @@ import React from 'react'
 import { useField, useFormFields } from '@payloadcms/ui'
 import type { DesignDefaults } from '../../looks/designDefaults'
 
-type Font = { label: string; css: string; google: string }
+type Font = { label: string; css: string; google: string; kind?: string }
 type Props = { defaults: DesignDefaults; fonts: Record<string, Font>; offered: { head: string[]; body: string[] } }
 type ColorKey = keyof DesignDefaults['colors']
 
@@ -55,6 +55,53 @@ function Swatch({ path, label, use, fallback, design }: { path: ColorKey; label:
   )
 }
 
+/** One font: a large sample of the font in use, then every font the design offers, each drawn in its own typeface. */
+function FontPicker({ path, title, sample, current, own, choices, fonts, design, designFace }: {
+  path: 'fontHead' | 'fontBody'
+  title: string
+  sample: string
+  current: { label: string; css: string }
+  own: string | null
+  choices: string[]
+  fonts: Record<string, Font>
+  design: string
+  designFace: { label: string; css: string }
+}) {
+  const { setValue } = useField<string | null>({ path })
+  const chip = (on: boolean, css: string) =>
+    ({
+      fontFamily: css,
+      fontSize: 16,
+      lineHeight: 1.2,
+      padding: '8px 12px',
+      borderRadius: 10,
+      border: 0,
+      cursor: 'pointer',
+      color: '#16112B',
+      background: on ? '#EEEAFE' : '#fff',
+      boxShadow: on ? 'inset 0 0 0 2px #5B3FD9' : 'inset 0 0 0 1px rgba(22,17,43,.2)',
+    }) as const
+  return (
+    <div style={{ borderRadius: 12, boxShadow: 'inset 0 0 0 1px rgba(22,17,43,.12)', padding: 16, background: '#fff', display: 'grid', gap: 10, alignContent: 'start' }}>
+      <div>
+        <span style={small}>{title} · {own ? 'your choice' : `from the ${design} design`}</span>
+        <div aria-live="polite" style={{ fontFamily: current.css, fontSize: 30, lineHeight: 1.1, margin: '6px 0 4px', color: '#16112B' }}>{current.label}</div>
+        <div style={{ fontFamily: current.css, fontSize: path === 'fontHead' ? 18 : 16, color: '#16112B' }}>{sample}</div>
+      </div>
+      <div role="group" aria-label={`Choose the ${title.toLowerCase()}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <button type="button" aria-pressed={!own} onClick={() => setValue(null)} style={chip(!own, designFace.css)}>
+          {designFace.label} <span style={{ ...small, fontFamily: 'inherit' }}>({design}’s own)</span>
+        </button>
+        {choices.map((k) => (
+          <button key={k} type="button" aria-pressed={own === k} onClick={() => setValue(k)} style={chip(own === k, fonts[k].css)}>
+            {fonts[k].label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function BrandPaletteClient({ defaults, fonts, offered }: Props) {
   const form = useFormFields(([f]) => ({
     main: f?.main?.value,
@@ -72,16 +119,18 @@ export function BrandPaletteClient({ defaults, fonts, offered }: Props) {
   // A font the design does not offer is set aside on the website, so the sample shows the design's own.
   const pick = (v: unknown, list: string[]) => (typeof v === 'string' && fonts[v] && list.includes(v) ? v : null)
   const headKey = pick(form.head, offered.head)
-  const bodyKey = pick(form.body, offered.body)
+  // The pairing rule: under a serif heading, the only serif text font offered is that same one.
+  const bodies = offered.body.filter((k) => !(headKey && fonts[headKey].kind === 'serif' && fonts[k]?.kind === 'serif' && k !== headKey))
+  const bodyKey = pick(form.body, bodies)
   const head = headKey ? fonts[headKey] : defaults.fonts.head
   const body = bodyKey ? fonts[bodyKey] : defaults.fonts.body
   const setAside = [form.head, form.body].filter((v, i) => typeof v === 'string' && v && !(i ? bodyKey : headKey)).map((v) => fonts[String(v)]?.label ?? String(v))
-  const picked = [headKey, bodyKey].filter((k): k is string => Boolean(k))
-  const href = picked.length ? `https://fonts.googleapis.com/css2?${[...new Set(picked)].map((k) => `family=${fonts[k].google}`).join('&')}&display=swap` : ''
+  // Every font on offer is loaded, so each choice can be shown in its own typeface before it is picked.
+  const offeredAll = [...new Set([...offered.head, ...offered.body])].filter((k) => fonts[k])
+  const href = offeredAll.length ? `https://fonts.googleapis.com/css2?${offeredAll.map((k) => `family=${fonts[k].google}`).join('&')}&display=swap` : ''
   const church = typeof form.name === 'string' && form.name ? form.name : 'your church'
   const headline = typeof form.headline === 'string' && form.headline ? form.headline : `Welcome to ${church}`
 
-  const card = { borderRadius: 12, boxShadow: 'inset 0 0 0 1px rgba(22,17,43,.12)', padding: 16, background: '#fff' } as const
   return (
     <div style={{ display: 'grid', gap: 18, marginBottom: 22 }}>
       {defaults.fonts.href && <link rel="stylesheet" href={defaults.fonts.href} />}
@@ -99,17 +148,10 @@ export function BrandPaletteClient({ defaults, fonts, offered }: Props) {
 
       <div>
         <strong style={{ fontSize: 15 }}>Your fonts</strong>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14, marginTop: 10 }}>
-          <div style={card}>
-            <span style={small}>Heading font · {headKey ? 'your choice' : `from the ${defaults.design} design`}</span>
-            <div style={{ fontFamily: head.css, fontSize: 30, lineHeight: 1.1, margin: '6px 0 4px', color: '#16112B' }}>{head.label}</div>
-            <div style={{ fontFamily: head.css, fontSize: 18, color: '#16112B' }}>ABCDEFG abcdefg 123</div>
-          </div>
-          <div style={card}>
-            <span style={small}>Text font · {bodyKey ? 'your choice' : `from the ${defaults.design} design`}</span>
-            <div style={{ fontFamily: body.css, fontSize: 30, lineHeight: 1.1, margin: '6px 0 4px', color: '#16112B' }}>{body.label}</div>
-            <div style={{ fontFamily: body.css, fontSize: 16, color: '#16112B' }}>Paragraphs, menus and buttons look like this.</div>
-          </div>
+        <p style={{ ...small, margin: '2px 0 0' }}>Each choice is shown in its own typeface. Click one to try it; the samples here change right away, and the website changes when you press Save.</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14, marginTop: 10 }}>
+          <FontPicker path="fontHead" title="Heading font" sample="ABCDEFG abcdefg 123" current={head} own={headKey} choices={offered.head} fonts={fonts} design={defaults.design} designFace={defaults.fonts.head} />
+          <FontPicker path="fontBody" title="Text font" sample="Paragraphs, menus and buttons look like this." current={body} own={bodyKey} choices={bodies} fonts={fonts} design={defaults.design} designFace={defaults.fonts.body} />
         </div>
         {setAside.length > 0 && (
           <p style={{ ...small, margin: '8px 0 0' }}>

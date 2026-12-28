@@ -12,6 +12,6 @@ import { BrandPaletteClient } from './BrandPaletteClient'
 export async function BrandPalette() {
   const slug = await staffLook()
   const offered = fontsFor(slug)
-  const fonts = Object.fromEntries(Object.entries(FONTS).map(([k, f]) => [k, { label: f.label, css: f.css, google: f.google }]))
+  const fonts = Object.fromEntries(Object.entries(FONTS).map(([k, f]) => [k, { label: f.label, css: f.css, google: f.google, kind: f.kind }]))
   return <BrandPaletteClient defaults={designDefaults(slug)} fonts={fonts} offered={{ head: offered.head, body: offered.body }} />
 }
