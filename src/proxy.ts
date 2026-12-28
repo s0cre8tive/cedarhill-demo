@@ -5,22 +5,12 @@ import { asLang, LANG_COOKIE } from './lib/lang'
 import { asPackage, FEATURES, GATED_ADMIN_PAGES, GATED_COLLECTIONS, GATED_PAGES, has, PACKAGE_COOKIE, pinnedPackage, type Feature } from './lib/packageView'
 
 /**
+ * The English / Español switch runs on every site: it remembers the visitor's language.
  * Demo "view as": keeps each visitor's package choice and keeps pages outside that package closed.
- * On a real church site (KIT_PACKAGE set in Vercel) nothing here runs.
+ * On a real church site (KIT_PACKAGE set in Vercel) nothing past the language switch runs.
  */
 export function proxy(req: NextRequest) {
-  if (pinnedPackage()) return NextResponse.next()
   const url = req.nextUrl
-
-  // /anything?package=sanctuary → remember it for this visitor, then show the same page without the tag.
-  const pick = asPackage(url.searchParams.get('package'))
-  if (pick) {
-    const to = url.clone()
-    to.searchParams.delete('package')
-    const res = NextResponse.redirect(to)
-    res.cookies.set(PACKAGE_COOKIE, pick, { path: '/', maxAge: 60 * 60 * 24 * 30, sameSite: 'lax' })
-    return res
-  }
 
   // /anything?lang=es → remember the language, then show the same page.
   const lang = asLang(url.searchParams.get('lang'))
@@ -29,6 +19,18 @@ export function proxy(req: NextRequest) {
     to.searchParams.delete('lang')
     const res = NextResponse.redirect(to)
     res.cookies.set(LANG_COOKIE, lang, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
+    return res
+  }
+
+  if (pinnedPackage()) return NextResponse.next()
+
+  // /anything?package=sanctuary → remember it for this visitor, then show the same page without the tag.
+  const pick = asPackage(url.searchParams.get('package'))
+  if (pick) {
+    const to = url.clone()
+    to.searchParams.delete('package')
+    const res = NextResponse.redirect(to)
+    res.cookies.set(PACKAGE_COOKIE, pick, { path: '/', maxAge: 60 * 60 * 24 * 30, sameSite: 'lax' })
     return res
   }
 
