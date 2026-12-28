@@ -80,6 +80,9 @@ export const Brand: GlobalConfig = {
       label: 'Colors and fonts',
       admin: { description: 'Leave any of these empty to keep what comes with your design. Colors that would be hard to read are adjusted automatically so text stays legible.' },
       fields: [
+        // The palette and fonts the website is using right now, shown as swatches and type samples. It follows the
+        // boxes below as they are typed in, and a swatch can be clicked to pick a color.
+        { name: 'palette', type: 'ui', admin: { components: { Field: '@/components/admin/BrandPalette#BrandPalette' } } },
         {
           type: 'row',
           fields: [
