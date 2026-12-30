@@ -90,6 +90,8 @@ export async function Setup({ initPageResult, params, searchParams }: AdminViewS
     dashFontHead: brand.dashFontHead || '',
     dashFontBody: brand.dashFontBody || '',
     onlineOnly: Boolean(brand.onlineOnly),
+    // Until the setup has been finished, no tradition is chosen yet: the church picks on the first screen.
+    tradition: brand.setupDone || (brand.tradition && brand.tradition !== 'nondenom') ? String(brand.tradition || 'nondenom') : '',
     fontBody: brand.fontBody || '',
     fonts: { head: HEADING_FONTS.map((k) => ({ key: k, label: FONTS[k].label, css: FONTS[k].css, google: FONTS[k].google })), body: BODY_FONTS.map((k) => ({ key: k, label: FONTS[k].label, css: FONTS[k].css, google: FONTS[k].google })) },
     handle: fresh ? '' : extras.handle || brand.handle || '',

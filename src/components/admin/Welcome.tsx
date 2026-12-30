@@ -1,4 +1,5 @@
 import { kitBrand } from './Brand'
+import { officeWords } from '../../lib/traditionServer'
 import type { Payload, TypedUser, Where } from 'payload'
 import React from 'react'
 import { ResetDemo } from './ResetDemo'
@@ -85,6 +86,8 @@ async function siteNow(payload: Payload) {
 
 export const Welcome = async ({ payload, user }: Props) => {
   const church = await currentChurch()
+  // The home screen speaks the church's tradition: Sabbath check-in, homily, priests.
+  const { say } = await officeWords()
   const brandNow = await payload.findGlobal({ slug: 'brand', depth: 0 })
   const setupDone = Boolean(brandNow.setupDone)
   const published = Boolean(brandNow.published)
@@ -250,15 +253,15 @@ export const Welcome = async ({ payload, user }: Props) => {
   const sundayTiles: Tile[] = [
     {
       href: `${admin}/check-in`,
-      title: 'Sunday check-in',
-      text: hereCount ? `${hereCount} checked in last Sunday` : 'Tap people in as they arrive',
+      title: say('Sunday check-in'),
+      text: hereCount ? say(`${hereCount} checked in last Sunday`) : 'Tap people in as they arrive',
       icon: ICONS.check,
       tone: 'green',
     },
     {
       href: `${admin}/check-in`,
       title: 'Care alerts',
-      text: careCount ? `${careCount} ${careCount === 1 ? 'person has' : 'people have'} missed 3 Sundays` : 'Everyone’s been around lately',
+      text: careCount ? say(`${careCount} ${careCount === 1 ? 'person has' : 'people have'} missed 3 Sundays`) : 'Everyone’s been around lately',
       icon: ICONS.people,
       badge: careCount,
       tone: careCount ? 'coral' : undefined,
@@ -272,7 +275,7 @@ export const Welcome = async ({ payload, user }: Props) => {
     },
     {
       href: recap ? `${admin}/collections/recaps/${recap.id}` : `${admin}/collections/recaps`,
-      title: 'Sunday Recap',
+      title: say('Sunday Recap'),
       text: recap?.status === 'draft' ? 'This week’s draft is ready to send' : recap ? 'Sent · next draft Monday' : 'Drafted every Monday',
       icon: ICONS.megaphone,
       badge: recap?.status === 'draft' ? 1 : 0,
@@ -346,7 +349,7 @@ export const Welcome = async ({ payload, user }: Props) => {
         },
         {
           href: `${admin}/collections/sermons/create`,
-          title: 'Post a sermon',
+          title: say('Post a sermon'),
           text: 'Paste the YouTube link',
           icon: ICONS.mic,
         },
@@ -392,10 +395,73 @@ export const Welcome = async ({ payload, user }: Props) => {
         </a>
       </div>
 
+      {/* The home screen answers two questions first: what is waiting on me, and what can I do. Everything else folds away below. */}
+      <section className="ch-need" aria-label="Needs your attention">
+        <h2>Needs your attention</h2>
+        <div className="ch-need__list">
+          {[...tiles, ...(isLeader ? [] : crmTiles), ...(isLeader ? [] : sundayTiles)]
+            .filter((t) => (t.badge ?? 0) > 0)
+            .map((t) => (
+              <a key={`need-${t.title}`} href={t.href} {...(sundayTiles.includes(t) ? { 'data-pk': 'sundays' } : {})}>
+                <b className="ch-need__n">{t.badge}</b>
+                <span>
+                  <strong>{t.title}</strong>
+                  <small>{t.text}</small>
+                </span>
+                <i aria-hidden="true">Open →</i>
+              </a>
+            ))}
+        </div>
+        <p className="ch-need__none">Nothing is waiting on you. You’re all caught up.</p>
+      </section>
+
+      <section className="ch-quick" aria-label="What do you want to do?">
+        <h2>What do you want to do?</h2>
+        <div className="ch-quick__grid">
+          {!isLeader && (
+            <a className="is-main" href={`${admin}/website`}>
+              <b>Edit the website</b>
+              <small>Words, photos and pages</small>
+            </a>
+          )}
+          <a href={`${admin}/collections/events/create`}>
+            <b>Add an event</b>
+            <small>Shows under Coming up</small>
+          </a>
+          {!isLeader && (
+            <a href={`${admin}/collections/sermons/create`}>
+              <b>{say('Post a sermon')}</b>
+              <small>Paste the video link</small>
+            </a>
+          )}
+          {!isLeader && (
+            <a href={`${admin}/photos`}>
+              <b>Change a photo</b>
+              <small>Pick the spot, swap it</small>
+            </a>
+          )}
+          {!isLeader && (
+            <a href={`${admin}/collections/inbox`}>
+              <b>Read messages</b>
+              <small>Forms from your website</small>
+            </a>
+          )}
+          <a href={`${admin}/calendar`}>
+            <b>See the calendar</b>
+            <small>Events and services</small>
+          </a>
+        </div>
+        <a className="ch-quick__all" href={`${admin}/help`}>
+          Looking for something else? See everything you can do →
+        </a>
+      </section>
+
       {now && (
         <div className="ch-now">
           <h2>On your site right now</h2>
-          <p>What a visitor sees today. Tap one to change it.</p>
+          <p>
+            What a visitor sees today. Tap one to change it, or <a className="ch-now__all" href={`${admin}/website`}>see every page of your website</a>.
+          </p>
           <div className="ch-now__grid">
             <a className={`ch-now__item${now.banner ? '' : ' is-empty'}`} href={`${admin}/globals/announcement`}>
               <small>Top banner</small>
@@ -417,10 +483,10 @@ export const Welcome = async ({ payload, user }: Props) => {
               <i>{now.events.length ? 'Add or change an event' : 'Add an event'}</i>
             </a>
             <a className={`ch-now__item${now.sermon ? '' : ' is-empty'}`} href={`${admin}/collections/sermons/create`}>
-              <small>Latest sermon</small>
-              <b>{now.sermon || 'No sermon posted yet'}</b>
+              <small>{say('Latest sermon')}</small>
+              <b>{now.sermon || say('No sermon posted yet')}</b>
               {now.sermonAge && <span>{now.sermonAge}</span>}
-              <i>Post Sunday’s sermon</i>
+              <i>{say('Post Sunday’s sermon')}</i>
             </a>
             <a className="ch-now__item" href={`${admin}/photos`}>
               <small>Photos</small>
@@ -438,7 +504,7 @@ export const Welcome = async ({ payload, user }: Props) => {
             <span>
               {pinnedPackage()
                 ? 'Add your name, logo, colors and service times. Every page, form and this dashboard fill in from your answers.'
-                : 'Answer ten short screens (name, design, logo, colors and fonts, service times, pastors, photos) and watch a sample site become yours.'}
+                : say('Answer ten short screens (name, design, logo, colors and fonts, service times, pastors, photos) and watch a sample site become yours.')}
             </span>
           </div>
           <i aria-hidden="true">{setupDone ? 'Open →' : 'Start →'}</i>
@@ -489,12 +555,19 @@ export const Welcome = async ({ payload, user }: Props) => {
       )}
 
       {teamCommOn() && user && (
-        <div data-pk="team">
-          <TeamBoard payload={payload} user={user} />
-        </div>
+        <details className="ch-fold" data-pk="team">
+          <summary>Team announcements and notifications</summary>
+          <div className="ch-fold__body">
+            <TeamBoard payload={payload} user={user} />
+          </div>
+        </details>
       )}
 
+
       {process.env.DEMO_RESET !== 'off' && u?.role !== 'admin' && (
+        <details className="ch-fold">
+          <summary>Demo tour: three things to try</summary>
+          <div className="ch-fold__body">
         <div className="ch-tour">
           <p className="ch-tour__title">Demo tour · try these three things</p>
           <ol>
@@ -539,8 +612,15 @@ export const Welcome = async ({ payload, user }: Props) => {
           </ol>
           <p className="ch-tour__fine">This is a shared demo. Everything resets every night.</p>
         </div>
+          </div>
+        </details>
       )}
 
+      <details className="ch-fold">
+        <summary>
+          All shortcuts <small>every job as a button</small>
+        </summary>
+        <div className="ch-fold__body">
       <div className="ch-tiles">
         {[...tiles.slice(0, 1), ...crmTiles, ...tiles.slice(1)].map((t) => (
           <a key={t.title} href={t.href} className={`ch-tile${t.tone ? ` ch-tile--${t.tone}` : ''}`}>
@@ -556,7 +636,7 @@ export const Welcome = async ({ payload, user }: Props) => {
 
       {!isLeader && (
         <>
-          <h2 className="ch-tiles__h" data-pk="sundays">Sundays &amp; care</h2>
+          <h2 className="ch-tiles__h" data-pk="sundays">{say('Sundays')} &amp; care</h2>
           <div className="ch-tiles" data-pk="sundays">
             {sundayTiles.map((t) => (
               <a key={t.title} href={t.href} className={`ch-tile${t.tone ? ` ch-tile--${t.tone}` : ''}`}>
@@ -571,8 +651,15 @@ export const Welcome = async ({ payload, user }: Props) => {
           </div>
         </>
       )}
+        </div>
+      </details>
 
       {myTasks.length > 0 && (
+        <details className="ch-fold" data-pk="guestCare">
+          <summary>
+            Your follow-ups <small>{myTasks.length} open</small>
+          </summary>
+          <div className="ch-fold__body">
         <div className="ch-feed ch-tasks" data-pk="guestCare">
           <div className="ch-feed__top">
             <h2>Your follow-ups</h2>
@@ -597,9 +684,14 @@ export const Welcome = async ({ payload, user }: Props) => {
             </a>
           ))}
         </div>
+          </div>
+        </details>
       )}
 
       {!isLeader && (
+        <details className="ch-fold">
+          <summary>Recent changes</summary>
+          <div className="ch-fold__body">
         <div className="ch-feed">
           <div className="ch-feed__top">
             <h2>Recent changes</h2>
@@ -630,6 +722,8 @@ export const Welcome = async ({ payload, user }: Props) => {
             <p className="ch-feed__empty">Changes you make will show up here.</p>
           )}
         </div>
+          </div>
+        </details>
       )}
 
       {!isLeader && (

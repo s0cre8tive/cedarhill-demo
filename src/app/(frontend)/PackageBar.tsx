@@ -2,6 +2,7 @@ import React from 'react'
 import { PACKAGES, type KitPackage } from '@/lib/packageView'
 import { LOOKS, type LookSlug } from '@/looks/looks'
 import { CHURCHES } from '@/churches/churches'
+import { KeepPlace } from '@/components/KeepPlace'
 import './pkgbar.css'
 
 /** Demo-only strip above the website: which package and sample church (design) you're viewing, with a switch for each. */
@@ -11,6 +12,7 @@ export function PackageBar({ pkg, look = 'cedar', mine }: { pkg: KitPackage; loo
   const here = look === 'cedar' ? '/' : `/look/${look}`
   return (
     <aside className="pkgbar" aria-label="Kingdom Kit demo">
+      <KeepPlace links=".pkgbar a" stay=".pkgbar__switch a" />
       <p className="pkgbar__what">
         <b>Kingdom Kit demo.</b>{' '}
         <span>

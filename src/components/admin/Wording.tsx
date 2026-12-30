@@ -1,4 +1,5 @@
 import type { AdminViewServerProps } from 'payload'
+import { traditionWording } from '../../lib/wordingServer'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { redirect } from 'next/navigation'
 import React from 'react'
@@ -80,7 +81,7 @@ export async function WordingView({ initPageResult, params, searchParams }: Admi
       viewActions={payload.config.admin?.components?.actions}
     >
       <div className="ch-setup ch-words">
-        <WordingClient sections={sections} saved={saved} names={namesOf(church)} design={look.name} admin={admin} />
+        <WordingClient sections={sections} saved={saved} base={traditionWording(church.tradition)} names={namesOf(church)} design={look.name} admin={admin} />
       </div>
     </DefaultTemplate>
   )

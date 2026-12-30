@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { officeWords } from './traditionServer'
 import { sendBroadcast, canEmail, emailService } from './emailList'
 import { teamLabel } from '../collections/ServeSlots'
 import { siteChurch } from '../churches/pinned'
@@ -61,8 +62,9 @@ export async function draftRecap(payload: Payload, opts: { force?: boolean } = {
     payload.findGlobal({ slug: 'announcement' }),
   ])
   const s = sermon.docs[0]
+  const { say } = await officeWords()
   const data = {
-    subject: s ? `Sunday Recap: ${s.title.replace(/^.*?:\s*/, '')}` : 'Your Sunday Recap',
+    subject: say(s ? `Sunday Recap: ${s.title.replace(/^.*?:\s*/, '')}` : 'Your Sunday Recap'),
     pastorNote:
       'Thank you for worshiping with us this Sunday. Whether you were in the room or watching from home, you’re part of this family. Here’s what you need for the week ahead. See you Wednesday night!\n\nPastors Jacob & Renee',
     sermon: s?.id,

@@ -1778,6 +1778,36 @@ export interface Brand {
    */
   movingBand?: boolean | null;
   /**
+   * Sets the words your website and this dashboard start with: your worship day (Sunday, Sabbath), what the service and your leaders are called, and which church-year dates the calendar marks. Anything you have reworded yourself stays as you wrote it.
+   */
+  tradition?:
+    | (
+        | 'nondenom'
+        | 'calvary'
+        | 'evangelical'
+        | 'baptist'
+        | 'methodist'
+        | 'ame'
+        | 'holiness'
+        | 'pentecostal'
+        | 'cogic'
+        | 'lutheran'
+        | 'presbyterian'
+        | 'congregational'
+        | 'episcopal'
+        | 'catholic'
+        | 'orthodox'
+        | 'adventist'
+        | 'seventhday'
+        | 'churchofchrist'
+        | 'disciples'
+        | 'anabaptist'
+        | 'friends'
+        | 'salvation'
+        | 'other'
+      )
+    | null;
+  /**
    * No street address is shown or asked for. Instead, add the web address where you meet under Service Times & Contact (Livestream link); “Get directions” becomes “Join us online”.
    */
   onlineOnly?: boolean | null;
@@ -2027,6 +2057,7 @@ export interface BrandSelect<T extends boolean = true> {
   dashFontHead?: T;
   dashFontBody?: T;
   movingBand?: T;
+  tradition?: T;
   onlineOnly?: T;
   analyticsId?: T;
   notifyEmail?: T;
