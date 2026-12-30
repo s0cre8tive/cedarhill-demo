@@ -1803,7 +1803,6 @@ export interface Brand {
         | 'anabaptist'
         | 'friends'
         | 'salvation'
-        | 'messianic'
         | 'other'
       )
     | null;

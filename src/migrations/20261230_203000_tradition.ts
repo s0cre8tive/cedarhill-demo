@@ -2,6 +2,9 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 
 const KEYS = `'nondenom', 'evangelical', 'baptist', 'methodist', 'ame', 'holiness', 'pentecostal', 'cogic', 'lutheran', 'presbyterian', 'congregational', 'episcopal', 'catholic', 'orthodox', 'adventist', 'seventhday', 'churchofchrist', 'disciples', 'anabaptist', 'friends', 'salvation', 'messianic', 'other'`
 
+/**
+ * ('messianic' stays in the stored list of values so this file matches databases it already ran on; it is no longer offered.)
+ */
 /** The church's tradition (Brand & Church Details): sets its worship day and the words its site and back office start with. */
 export async function up({ db }: MigrateUpArgs): Promise<void> {
   await db.execute(sql.raw(`

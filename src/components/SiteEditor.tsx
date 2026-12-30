@@ -686,7 +686,7 @@ html.kk-editing [data-kk-line].kk-pointed{outline:3px solid #ff8a5b!important;ou
                 setOn(true)
               }}
             >
-              <span aria-hidden="true">☰</span> Edit words in a list
+              <span aria-hidden="true">☰</span> Text editor
             </button>
           )}
           {ready ? (
@@ -882,7 +882,7 @@ html.kk-editing [data-kk-line].kk-pointed{outline:3px solid #ff8a5b!important;ou
           </button>
         )}
         <button type="button" className="kk-ed-btn" aria-pressed={panel} onClick={() => openPanel(!panel)} title="Every line on this page as a list of boxes down the side">
-          {panel ? 'Close the word list' : 'Edit words in a list'}
+          {panel ? 'Close the text editor' : 'Text editor'}
         </button>
         <a className="kk-ed-btn" href={`${admin}/wording`}>
           History
@@ -1595,7 +1595,7 @@ export function DashboardLink({ admin }: { admin: string }) {
 }
 
 /**
- * "Edit words in a list": every line on this page, top to bottom, as a box you can type in.
+ * "Text editor": every line on this page, top to bottom, as a box you can type in.
  * It is the same edit as clicking the line on the page: the page changes as you type, the change counts toward
  * Save, and Discard puts it back. For people who want to change the words without clicking around the page.
  */
@@ -1662,13 +1662,13 @@ function WordsPanel({ onClose, nameOf }: { onClose: () => void; nameOf: (key: st
   const groups = [...new Set(shown.map((r) => r.group))]
 
   return (
-    <aside className="kk-ed-words" aria-label="Edit words in a list">
+    <aside className="kk-ed-words" aria-label="Text editor">
       <header>
         <div>
-          <h2>Edit words in a list</h2>
+          <h2>Text editor</h2>
           <p>Every line on this page, top to bottom. Type in a box and the page changes as you type. Press Save at the bottom when you are done.</p>
         </div>
-        <button type="button" className="kk-ed-x" onClick={onClose} aria-label="Close the word list">
+        <button type="button" className="kk-ed-x" onClick={onClose} aria-label="Close the text editor">
           ×
         </button>
       </header>

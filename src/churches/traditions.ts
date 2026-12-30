@@ -14,7 +14,7 @@ export type TraditionKey =
   | 'nondenom' | 'evangelical' | 'baptist' | 'methodist' | 'ame' | 'holiness' | 'pentecostal' | 'cogic'
   | 'lutheran' | 'presbyterian' | 'congregational' | 'episcopal' | 'catholic' | 'orthodox'
   | 'adventist' | 'seventhday' | 'churchofchrist' | 'disciples' | 'anabaptist' | 'friends'
-  | 'salvation' | 'messianic' | 'other'
+  | 'salvation' | 'other'
 
 /** Which church-year dates the back office calendar marks. */
 export type YearKind = 'full' | 'main' | 'orthodox' | 'none'
@@ -31,7 +31,7 @@ export type Tradition = {
   group: string
   /** The weekday of the main gathering. */
   day: 'Sunday' | 'Saturday'
-  /** What that day is called: Sunday, Sabbath, Shabbat. */
+  /** What that day is called: Sunday or Sabbath. */
   dayName: string
   /** Names for the main gathering, most common first. */
   serviceNames: string[]
@@ -433,26 +433,6 @@ export const TRADITIONS: Tradition[] = [
   },
   {
     ...base,
-    key: 'messianic',
-    label: 'Messianic',
-    includes: 'Messianic Jewish congregation, Messianic fellowship',
-    group: 'Sabbath-keeping (Saturday)',
-    day: 'Saturday',
-    dayName: 'Shabbat',
-    serviceNames: ['Shabbat Service'],
-    school: 'Shabbat School',
-    leader: 'Rabbi',
-    leaders: 'rabbi and elders',
-    home: 'congregation',
-    communion: '',
-    services: [{ name: 'Erev Shabbat', day: 'Friday' }, { name: 'Shabbat Service', day: 'Saturday' }],
-    ministries: [idea('Shabbat School', 'Teaching for children', 'Shabbat mornings'), idea('Torah Study', 'Studying the weekly portion')],
-    starter: false,
-    year: 'none',
-    facts: ['Worship day: Saturday, called Shabbat everywhere on your site and in your back office.', 'Starts with Erev Shabbat on Friday and a Shabbat Service on Saturday.', 'Words used: rabbi, elders, congregation.', 'The calendar highlights Shabbat. The biblical feasts are not added yet; add them as events.'],
-  },
-  {
-    ...base,
     key: 'other',
     label: 'Something else, or we’d rather not say',
     includes: 'Not listed, other, none',
@@ -580,7 +560,6 @@ export function guessTradition(name: string): TraditionKey | null {
   const rules: Array<[RegExp, TraditionKey]> = [
     [/seventh[- ]day adventist|\bsda\b|adventist/, 'adventist'],
     [/seventh[- ]day baptist|church of god \(?seventh/, 'seventhday'],
-    [/messianic|\bbeth\b.*yeshua|yeshua/, 'messianic'],
     [/church of god in christ|cogic/, 'cogic'],
     [/united church of christ|\bucc\b|congregational/, 'congregational'],
     [/church of christ/, 'churchofchrist'],
@@ -613,7 +592,6 @@ export function leaderExample(t: Tradition): { name: string; title: string; firs
     disciples: ['Jordan Ellis', 'Minister', 'your minister'],
     friends: ['Jordan Ellis', 'Clerk of the Meeting', 'your clerk'],
     salvation: ['Captain Jordan Ellis', 'Corps Officer', 'your corps officers'],
-    messianic: ['Rabbi Jordan Ellis', 'Rabbi', 'your rabbi'],
   }
   const [name, title, first] = by[t.key] ?? ['Pastor Jordan Ellis', 'Lead Pastor', 'your lead pastor']
   return { name, title, first }
