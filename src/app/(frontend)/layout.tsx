@@ -8,7 +8,7 @@ import { getLang } from '@/lib/langServer'
 import { LangProvider } from '@/lib/LangClient'
 import { wordingFor } from '@/lib/wordingServer'
 import { siteEditor } from '@/lib/siteEditorServer'
-import { SiteEditor } from '@/components/SiteEditor'
+import { DashboardLink, SiteEditor } from '@/components/SiteEditor'
 import { currentChurch } from '@/churches/current'
 import { namesOf } from '@/churches/churches'
 import { pinnedPackage } from '@/lib/packageView'
@@ -86,6 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </LangProvider>
         {/* Signed-in staff only: click any line to rewrite it, drag sections, replace photos. */}
         {editor && lang === 'en' && <SiteEditor {...editor} />}
+        {editor && lang !== 'en' && <DashboardLink admin={editor.admin} />}
       </body>
     </html>
   )

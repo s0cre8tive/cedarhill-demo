@@ -531,6 +531,14 @@ export function SiteEditor({ ready, look, lines, plan, blocks: homeBlocks, pages
 .kk-ed-pill{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;border:2px solid #fff;background:#5b3fd9;color:#fff;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer;box-shadow:0 0 0 3px rgba(28,22,51,.55),0 12px 32px rgba(0,0,0,.4);transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease;animation:kk-ed-in .5s cubic-bezier(.2,.8,.2,1) both}
 .kk-ed-pill:hover{background:#4a31c4;transform:translateY(-2px);box-shadow:0 0 0 3px rgba(28,22,51,.55),0 16px 36px rgba(0,0,0,.45)}
 .kk-ed-pill:focus-visible{outline:3px solid #ffb08a;outline-offset:3px}
+/* The edit button and the way back to the dashboard sit together, bottom left, on every page of the site. */
+.kk-ed-dock{position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;display:flex;flex-wrap:wrap-reverse;align-items:center;gap:10px;pointer-events:none}
+.kk-ed-dock>*{pointer-events:auto}
+.kk-ed-dock .kk-ed-pill{position:static}
+.kk-ed-back{display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:999px;border:2px solid #1c1633;background:#fff;color:#1c1633;font-size:16px;font-weight:800;text-decoration:none;box-shadow:0 0 0 3px rgba(255,255,255,.7),0 12px 32px rgba(0,0,0,.4);transition:background-color .18s ease,transform .18s ease;animation:kk-ed-in .5s cubic-bezier(.2,.8,.2,1) .06s both}
+.kk-ed-back:hover{background:#f1eeff;transform:translateY(-2px)}
+.kk-ed-back:focus-visible{outline:3px solid #ffb08a;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.kk-ed-back{animation:none;transition:none}.kk-ed-back:hover{transform:none}}
 @keyframes kk-ed-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.kk-ed-pill{animation:none;transition:none}.kk-ed-pill:hover{transform:none}}
 .kk-ed-bar{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 18px;background:#1c1633;color:#fff;font-size:14.5px;box-shadow:0 -8px 28px rgba(0,0,0,.25)}
@@ -626,15 +634,20 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
     return (
       <div className="kk-ed">
         <style dangerouslySetInnerHTML={{ __html: css }} />
-        {ready ? (
-          <button type="button" className="kk-ed-pill" onClick={() => setOn(true)}>
-            <span aria-hidden="true">✎</span> Edit this page
-          </button>
-        ) : (
-          <a className="kk-ed-pill" href={`${admin}/setup`}>
-            <span aria-hidden="true">✎</span> Set up your church to edit this site
+        <div className="kk-ed-dock">
+          <a className="kk-ed-back" href={admin}>
+            <span aria-hidden="true">←</span> Back to dashboard
           </a>
-        )}
+          {ready ? (
+            <button type="button" className="kk-ed-pill" onClick={() => setOn(true)}>
+              <span aria-hidden="true">✎</span> Edit this page
+            </button>
+          ) : (
+            <a className="kk-ed-pill" href={`${admin}/setup`}>
+              <span aria-hidden="true">✎</span> Set up your church to edit this site
+            </a>
+          )}
+        </div>
       </div>
     )
 
@@ -787,6 +800,9 @@ html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
       <input ref={fileBox} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => (replacePhoto(e.target.files?.[0]), (e.target.value = ''))} />
 
       <div className="kk-ed-bar" role="region" aria-label="Page editor">
+        <a className="kk-ed-btn" href={admin} title="Leave the editor and go back to your dashboard">
+          <span aria-hidden="true">←</span> Back to dashboard
+        </a>
         <b>Editing</b>
         <span className="kk-ed-grow">
           {count
@@ -1508,5 +1524,17 @@ function BannerPanel({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
         </>
       )}
     </div>
+  )
+}
+
+/** Signed-in staff looking at a page the editor is switched off for (the Spanish view): just the way back. */
+export function DashboardLink({ admin }: { admin: string }) {
+  return (
+    <a
+      href={admin}
+      style={{ position: 'fixed', left: 16, bottom: 16, zIndex: 2147483000, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '14px 20px', borderRadius: 999, border: '2px solid #1c1633', background: '#fff', color: '#1c1633', fontSize: 16, fontWeight: 800, textDecoration: 'none', boxShadow: '0 0 0 3px rgba(255,255,255,.7), 0 12px 32px rgba(0,0,0,.4)' }}
+    >
+      <span aria-hidden="true">←</span> Back to dashboard
+    </a>
   )
 }
