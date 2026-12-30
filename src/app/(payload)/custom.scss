@@ -2667,3 +2667,60 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-help__count { margin: 10px 2px 0; font-size: 14px; color: var(--theme-elevation-650); }
 .ch-help__group { margin-top: 22px; }
 .ch-help__group h2 { margin: 0 0 10px; font-family: var(--font-body); font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #4a31c4; }
+
+/* ---------- Menu groups that open and close, and the shorter dashboard home (Dec 30, 2026) ---------- */
+.ch-menu__group { gap: 0; margin-top: 6px; padding-top: 6px; }
+.ch-menu__group h3 { margin: 0; padding: 0; opacity: 1; letter-spacing: 0; text-transform: none; }
+.ch-menu__group h3 button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 15.5px; font-weight: 800; text-align: left; cursor: pointer; transition: background-color 0.18s ease; }
+.ch-menu__group h3 button:hover { background: rgba(124, 92, 255, 0.16); }
+.ch-menu__group h3 button:focus-visible { outline: 3px solid #a996ff; outline-offset: 2px; }
+.ch-menu__group h3 button span { flex: 1; }
+.ch-menu__group h3 svg { flex: none; opacity: 0.85; }
+.ch-menu__group h3 button i { flex: none; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); transition: transform 0.25s ease; opacity: 0.8; }
+.ch-menu__group.is-open h3 button i { transform: rotate(-135deg) translate(-2px, -2px); }
+.ch-menu__group.has-here:not(.is-open) h3 button { background: rgba(124, 92, 255, 0.28); }
+.ch-menu__fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s ease; }
+.ch-menu__group.is-open .ch-menu__fold { grid-template-rows: 1fr; }
+.ch-menu__fold > div { overflow: hidden; display: grid; gap: 2px; min-height: 0; }
+.ch-menu__group.is-open .ch-menu__fold > div { padding: 2px 0 8px; }
+.ch-menu__fold a { margin-left: 32px; padding: 8px 12px; font-size: 14.5px; visibility: hidden; }
+.ch-menu__group.is-open .ch-menu__fold a { visibility: visible; }
+.ch-menu__fold a.is-more { margin-top: 8px; position: relative; }
+.ch-menu__fold a.is-more::before { content: ''; position: absolute; left: 0; right: 0; top: -5px; border-top: 1px solid rgba(124, 92, 255, 0.28); }
+.ch-menu__note { display: none; }
+@media (prefers-reduced-motion: reduce) { .ch-menu__fold, .ch-menu__group h3 button i { transition: none; } }
+
+.ch-need, .ch-quick { margin: 0 0 18px; padding: 22px; border-radius: 18px; background: #fff; border: 1px solid #e3e0ee; }
+.ch-need h2, .ch-quick h2 { margin: 0 0 12px; font-family: var(--font-body); font-size: 22px; font-weight: 800; letter-spacing: -0.01em; text-transform: none; color: var(--ch-ink); }
+.ch-need__list { display: grid; gap: 8px; }
+.ch-need__list a { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: #fff6ef; border: 1px solid #ffd9c2; color: var(--ch-ink) !important; text-decoration: none; transition: background-color 0.18s ease, transform 0.18s ease; }
+.ch-need__list a:hover { background: #ffeadb; transform: translateX(2px); }
+.ch-need__n { flex: none; display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 999px; background: #c2410c; color: #fff; font-weight: 800; font-size: 15px; }
+.ch-need__list span { flex: 1; min-width: 0; }
+.ch-need__list strong { display: block; font-size: 16px; font-weight: 800; }
+.ch-need__list small { display: block; font-size: 14px; color: #4d4866; }
+.ch-need__list i { flex: none; font-style: normal; font-weight: 800; font-size: 14px; color: #9a3412; }
+.ch-need__none { margin: 0; padding: 14px 16px; border-radius: 12px; background: #ecfdf3; border: 1px solid #b7ebcd; color: #14532d; font-weight: 700; }
+.ch-need__list:has(a) + .ch-need__none { display: none; }
+.ch-quick__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { .ch-quick__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .ch-quick__grid { grid-template-columns: 1fr; } }
+.ch-quick__grid a { display: grid; gap: 4px; padding: 18px; border-radius: 14px; border: 1.5px solid #ddd6f5; background: #faf8ff; color: var(--ch-ink) !important; text-decoration: none; transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease; }
+.ch-quick__grid a:hover { background: #f1eeff; border-color: var(--ch-violet); transform: translateY(-2px); box-shadow: 0 10px 22px rgba(91, 63, 217, 0.14); }
+.ch-quick__grid a:focus-visible, .ch-need__list a:focus-visible, .ch-fold > summary:focus-visible { outline: 3px solid #a996ff; outline-offset: 2px; }
+.ch-quick__grid b { font-size: 17px; font-weight: 800; }
+.ch-quick__grid small { font-size: 14px; color: #4d4866; }
+.ch-quick__grid a.is-main { background: var(--ch-violet); border-color: var(--ch-violet); color: #fff !important; }
+.ch-quick__grid a.is-main small { color: #ece8ff; }
+.ch-quick__grid a.is-main:hover { background: var(--ch-violet-2); }
+.ch-quick__all { display: inline-block; margin-top: 14px; color: #4a31c4; font-weight: 700; text-underline-offset: 3px; }
+
+.ch-fold { margin: 0 0 12px; border-radius: 16px; background: #fff; border: 1px solid #e3e0ee; }
+.ch-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-radius: 16px; cursor: pointer; list-style: none; font-size: 17px; font-weight: 800; color: var(--ch-ink); transition: background-color 0.18s ease; }
+.ch-fold > summary::-webkit-details-marker { display: none; }
+.ch-fold > summary:hover { background: #f6f3ff; }
+.ch-fold > summary::after { content: ''; flex: none; width: 10px; height: 10px; border-right: 2.5px solid #4a31c4; border-bottom: 2.5px solid #4a31c4; transform: rotate(45deg) translate(-2px, -2px); transition: transform 0.25s ease; }
+.ch-fold[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.ch-fold > summary small { font-size: 14px; font-weight: 600; color: #5d5876; margin: 0 auto 0 4px; }
+.ch-fold__body { padding: 4px 20px 20px; }
+.ch-fold__body > :last-child { margin-bottom: 0; }

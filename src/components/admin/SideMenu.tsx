@@ -126,5 +126,5 @@ export const SideMenu = async ({ user }: { user?: { role?: string } | null }) =>
     if (items.length) groups.push({ id: g.id, title: g.title, note: g.note, items: items.map(({ label, href, weekly }) => ({ label, href, weekly: !!weekly })) })
   }
   const staff = role === 'admin' || role === 'editor'
-  return <SideMenuClient groups={groups} home={staff} help={role !== 'volunteer' && !!role} startSimple={role === 'editor'} />
+  return <SideMenuClient groups={groups} home={staff} help={role !== 'volunteer' && !!role} />
 }

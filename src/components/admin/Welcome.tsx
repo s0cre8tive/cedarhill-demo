@@ -392,6 +392,67 @@ export const Welcome = async ({ payload, user }: Props) => {
         </a>
       </div>
 
+      {/* The home screen answers two questions first: what is waiting on me, and what can I do. Everything else folds away below. */}
+      <section className="ch-need" aria-label="Needs your attention">
+        <h2>Needs your attention</h2>
+        <div className="ch-need__list">
+          {[...tiles, ...(isLeader ? [] : crmTiles), ...(isLeader ? [] : sundayTiles)]
+            .filter((t) => (t.badge ?? 0) > 0)
+            .map((t) => (
+              <a key={`need-${t.title}`} href={t.href} {...(sundayTiles.includes(t) ? { 'data-pk': 'sundays' } : {})}>
+                <b className="ch-need__n">{t.badge}</b>
+                <span>
+                  <strong>{t.title}</strong>
+                  <small>{t.text}</small>
+                </span>
+                <i aria-hidden="true">Open →</i>
+              </a>
+            ))}
+        </div>
+        <p className="ch-need__none">Nothing is waiting on you. You’re all caught up.</p>
+      </section>
+
+      <section className="ch-quick" aria-label="What do you want to do?">
+        <h2>What do you want to do?</h2>
+        <div className="ch-quick__grid">
+          {!isLeader && (
+            <a className="is-main" href={`${admin}/website`}>
+              <b>Edit the website</b>
+              <small>Words, photos and pages</small>
+            </a>
+          )}
+          <a href={`${admin}/collections/events/create`}>
+            <b>Add an event</b>
+            <small>Shows under Coming up</small>
+          </a>
+          {!isLeader && (
+            <a href={`${admin}/collections/sermons/create`}>
+              <b>Post a sermon</b>
+              <small>Paste the video link</small>
+            </a>
+          )}
+          {!isLeader && (
+            <a href={`${admin}/photos`}>
+              <b>Change a photo</b>
+              <small>Pick the spot, swap it</small>
+            </a>
+          )}
+          {!isLeader && (
+            <a href={`${admin}/collections/inbox`}>
+              <b>Read messages</b>
+              <small>Forms from your website</small>
+            </a>
+          )}
+          <a href={`${admin}/calendar`}>
+            <b>See the calendar</b>
+            <small>Events and services</small>
+          </a>
+        </div>
+        <a className="ch-quick__all" href={`${admin}/help`}>
+          Looking for something else? See everything you can do →
+        </a>
+      </section>
+
       {now && (
         <div className="ch-now">
           <h2>On your site right now</h2>
@@ -491,12 +552,19 @@ export const Welcome = async ({ payload, user }: Props) => {
       )}
 
       {teamCommOn() && user && (
-        <div data-pk="team">
-          <TeamBoard payload={payload} user={user} />
-        </div>
+        <details className="ch-fold" data-pk="team">
+          <summary>Team announcements and notifications</summary>
+          <div className="ch-fold__body">
+            <TeamBoard payload={payload} user={user} />
+          </div>
+        </details>
       )}
 
+
       {process.env.DEMO_RESET !== 'off' && u?.role !== 'admin' && (
+        <details className="ch-fold">
+          <summary>Demo tour: three things to try</summary>
+          <div className="ch-fold__body">
         <div className="ch-tour">
           <p className="ch-tour__title">Demo tour · try these three things</p>
           <ol>
@@ -541,8 +609,15 @@ export const Welcome = async ({ payload, user }: Props) => {
           </ol>
           <p className="ch-tour__fine">This is a shared demo. Everything resets every night.</p>
         </div>
+          </div>
+        </details>
       )}
 
+      <details className="ch-fold">
+        <summary>
+          All shortcuts <small>every job as a button</small>
+        </summary>
+        <div className="ch-fold__body">
       <div className="ch-tiles">
         {[...tiles.slice(0, 1), ...crmTiles, ...tiles.slice(1)].map((t) => (
           <a key={t.title} href={t.href} className={`ch-tile${t.tone ? ` ch-tile--${t.tone}` : ''}`}>
@@ -573,8 +648,15 @@ export const Welcome = async ({ payload, user }: Props) => {
           </div>
         </>
       )}
+        </div>
+      </details>
 
       {myTasks.length > 0 && (
+        <details className="ch-fold" data-pk="guestCare">
+          <summary>
+            Your follow-ups <small>{myTasks.length} open</small>
+          </summary>
+          <div className="ch-fold__body">
         <div className="ch-feed ch-tasks" data-pk="guestCare">
           <div className="ch-feed__top">
             <h2>Your follow-ups</h2>
@@ -599,9 +681,14 @@ export const Welcome = async ({ payload, user }: Props) => {
             </a>
           ))}
         </div>
+          </div>
+        </details>
       )}
 
       {!isLeader && (
+        <details className="ch-fold">
+          <summary>Recent changes</summary>
+          <div className="ch-fold__body">
         <div className="ch-feed">
           <div className="ch-feed__top">
             <h2>Recent changes</h2>
@@ -632,6 +719,8 @@ export const Welcome = async ({ payload, user }: Props) => {
             <p className="ch-feed__empty">Changes you make will show up here.</p>
           )}
         </div>
+          </div>
+        </details>
       )}
 
       {!isLeader && (
