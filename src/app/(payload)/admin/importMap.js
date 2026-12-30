@@ -1,5 +1,6 @@
 import { AiField as AiField_835a94bfdd1b7030ed9db1a6934d7642 } from '@/components/admin/AiField'
 import { CommentPanel as CommentPanel_48a316a83b66097a21b375b008628619 } from '@/components/admin/CommentPanel'
+import { ListHelp as ListHelp_0b976f99efed0e8ebf410a062d249405 } from '@/components/admin/ListHelp'
 import { RecapActions as RecapActions_bf74cca341d4da9d5c8463741ddf44b0 } from '@/components/admin/RecapActions'
 import { BrandPalette as BrandPalette_3bf98e56aa15ee1296a5b41d99325634 } from '@/components/admin/BrandPalette'
 import { BeliefRowLabel as BeliefRowLabel_7aedbc7ec783a76db60d7f665fd012f7 } from '@/components/admin/BeliefRowLabel'
@@ -22,6 +23,8 @@ import { Photos as Photos_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/
 import { Connections as Connections_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/admin/Easy'
 import { WordingView as WordingView_976abe1b674c89500c60298f066cf733 } from '@/components/admin/Wording'
 import { WebsitePages as WebsitePages_332b9ed41d5ea56abcb94102e426ae82 } from '@/components/admin/WebsitePages'
+import { Calendar as Calendar_ad811e94098ca6ebcf1dc7c5d2d80bdb } from '@/components/admin/Guide'
+import { Help as Help_ad811e94098ca6ebcf1dc7c5d2d80bdb } from '@/components/admin/Guide'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
@@ -29,6 +32,7 @@ import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e
 export const importMap = {
   "@/components/admin/AiField#AiField": AiField_835a94bfdd1b7030ed9db1a6934d7642,
   "@/components/admin/CommentPanel#CommentPanel": CommentPanel_48a316a83b66097a21b375b008628619,
+  "@/components/admin/ListHelp#ListHelp": ListHelp_0b976f99efed0e8ebf410a062d249405,
   "@/components/admin/RecapActions#RecapActions": RecapActions_bf74cca341d4da9d5c8463741ddf44b0,
   "@/components/admin/BrandPalette#BrandPalette": BrandPalette_3bf98e56aa15ee1296a5b41d99325634,
   "@/components/admin/BeliefRowLabel#BeliefRowLabel": BeliefRowLabel_7aedbc7ec783a76db60d7f665fd012f7,
@@ -51,6 +55,8 @@ export const importMap = {
   "@/components/admin/Easy#Connections": Connections_4cfe7f9fe1d7f9b4e9e38c34e90b0724,
   "@/components/admin/Wording#WordingView": WordingView_976abe1b674c89500c60298f066cf733,
   "@/components/admin/WebsitePages#WebsitePages": WebsitePages_332b9ed41d5ea56abcb94102e426ae82,
+  "@/components/admin/Guide#Calendar": Calendar_ad811e94098ca6ebcf1dc7c5d2d80bdb,
+  "@/components/admin/Guide#Help": Help_ad811e94098ca6ebcf1dc7c5d2d80bdb,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

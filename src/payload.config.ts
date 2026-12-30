@@ -84,12 +84,20 @@ const withSpanish = (c: CollectionConfig): CollectionConfig =>
   SPANISH_FOR.has(c.slug) ? { ...c, hooks: { ...c.hooks, afterChange: [...(c.hooks?.afterChange ?? []), async ({ doc, req }) => void (await writeSpanish(doc, req.payload))] } } : c
 const withSpanishGlobal = (g: GlobalConfig): GlobalConfig => ({ ...g, hooks: { ...g.hooks, afterChange: [...(g.hooks?.afterChange ?? []), async ({ doc, req }) => void (await writeSpanish(doc, req.payload))] } })
 
+/** Every list in the back office gets a short "how this works" strip above it. */
+const withListHelp = <T extends { admin?: { hidden?: unknown; components?: { beforeList?: unknown[] } & Record<string, unknown> } & Record<string, unknown> }>(c: T): T =>
+  c.admin?.hidden === true
+    ? c
+    : ({ ...c, admin: { ...c.admin, components: { ...c.admin?.components, beforeList: [...(c.admin?.components?.beforeList ?? []), '@/components/admin/ListHelp#ListHelp'] } } } as T)
+
 export default buildConfig({
   serverURL,
   // Only the site itself may talk to the API from a browser.
   cors: origins,
   csrf: origins,
   graphQL: { disable: true },
+  // Plainer words on the built-in buttons.
+  i18n: { translations: { en: { general: { createNew: 'Add new', untitled: 'New' } } } },
   admin: {
     user: Users.slug,
     theme: 'light',
@@ -129,6 +137,9 @@ export default buildConfig({
         wording: { Component: '@/components/admin/Wording#WordingView', path: '/wording' },
         // The website, page by page: what is on each page and where each thing is changed.
         website: { Component: '@/components/admin/WebsitePages#WebsitePages', path: '/website' },
+        // A month calendar of events, and "How do I…?": every common job with one button to the right screen.
+        calendar: { Component: '@/components/admin/Guide#Calendar', path: '/calendar' },
+        help: { Component: '@/components/admin/Guide#Help', path: '/help' },
       },
       afterLogin: ['@/components/admin/Brand#LoginHelp'],
     },
@@ -138,7 +149,7 @@ export default buildConfig({
   },
   // Nav order = the order staff see in the side menu.
   globals: [Brand, Announcement, ChurchInfo, SiteExtras, Wording].map(withSpanishGlobal).concat([WelcomeSeries]),
-  collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, AiUsage, Translations, Users].map(withSpanish),
+  collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, AiUsage, Translations, Users].map(withSpanish).map(withListHelp),
   // Reminders, confirmations and the Sunday Recap. Turns on when RESEND_API_KEY and EMAIL_FROM are set.
   email:
     process.env.RESEND_API_KEY && process.env.EMAIL_FROM

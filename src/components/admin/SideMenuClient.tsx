@@ -20,7 +20,7 @@ const scroller = (el: HTMLElement | null) => {
   }
   return null
 }
-export function SideMenuClient({ groups, home, startSimple }: { groups: MenuGroup[]; home: boolean; startSimple: boolean }) {
+export function SideMenuClient({ groups, home, help, startSimple }: { groups: MenuGroup[]; home: boolean; help: boolean; startSimple: boolean }) {
   const path = usePathname() || ''
   const [simple, setSimple] = useState(startSimple)
   useEffect(() => {
@@ -76,12 +76,18 @@ export function SideMenuClient({ groups, home, startSimple }: { groups: MenuGrou
           This week
         </Link>
       )}
+      {help && (
+        <Link prefetch={false} className={`ch-menu__help${here('/help') ? ' is-here' : ''}`} href={`${admin}/help`} aria-current={here('/help') ? 'page' : undefined}>
+          <span aria-hidden="true">?</span> How do I…?
+        </Link>
+      )}
       {groups.map((g) => {
         const items = shown(g)
         if (!items.length) return null
         return (
           <section key={g.id} className="ch-menu__group" aria-label={g.title}>
-            <h3 title={g.note}>{g.title}</h3>
+            <h3>{g.title}</h3>
+            <p className="ch-menu__note">{g.note}</p>
             {items.map((i) => (
               <Link prefetch={false} key={i.href} href={admin + i.href} className={here(i.href) ? 'is-here' : undefined} aria-current={here(i.href) ? 'page' : undefined}>
                 {i.label}

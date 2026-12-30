@@ -25,6 +25,7 @@ const MENU: Array<{ id: string; title: string; note: string; items: Item[] }> = 
     items: [
       { label: 'Edit your website', href: page('website'), who: 'staff', weekly: true },
       { label: 'Events', href: col('events'), who: 'leader', weekly: true },
+      { label: 'Calendar', href: page('calendar'), who: 'leader', weekly: true },
       { label: 'Sermons', href: col('sermons'), who: 'staff', weekly: true },
       { label: 'Photos', href: page('photos'), who: 'staff', weekly: true },
       { label: 'Top banner', href: '/globals/announcement', who: 'staff', weekly: true },
@@ -125,5 +126,5 @@ export const SideMenu = async ({ user }: { user?: { role?: string } | null }) =>
     if (items.length) groups.push({ id: g.id, title: g.title, note: g.note, items: items.map(({ label, href, weekly }) => ({ label, href, weekly: !!weekly })) })
   }
   const staff = role === 'admin' || role === 'editor'
-  return <SideMenuClient groups={groups} home={staff} startSimple={role === 'editor'} />
+  return <SideMenuClient groups={groups} home={staff} help={role !== 'volunteer' && !!role} startSimple={role === 'editor'} />
 }
