@@ -1,5 +1,4 @@
 import { DEMO_PASSWORD_SHOWN } from '../../lib/demoLogin'
-import { SimpleMenu } from './SimpleMenu'
 import React from 'react'
 import { teamCommOn } from '../../lib/package'
 import { currentChurch } from '../../churches/current'
@@ -75,82 +74,6 @@ export const Icon = async () => {
         <img src={church.logo.mark} alt={church.short} width={30} height={30} style={{ display: 'block', objectFit: 'contain' }} />
       )}
     </>
-  )
-}
-
-/** Pinned at the top of the side menu. Volunteers (Cathedral) only get the team links. */
-export const PipelineLink = ({ user }: { user?: { role?: string } | null }) => {
-  const volunteer = user?.role === 'volunteer'
-  const staff = user?.role === 'admin' || user?.role === 'editor'
-  return (
-    <div className="ch-navlinks">
-      {staff && (
-        <>
-          {/* The weekly jobs: the short menu office staff start on. */}
-          <div className="ch-weekly">
-            <a className="ch-navpipe" href="/admin">
-              <span aria-hidden="true">⌂</span> This week
-            </a>
-            <a className="ch-navpipe ch-navpipe--alt" href="/admin/collections/inbox">
-              <span aria-hidden="true">✉</span> Inbox
-            </a>
-            <a className="ch-navpipe ch-navpipe--alt" href="/admin/collections/events">
-              <span aria-hidden="true">▤</span> Events
-            </a>
-            <a className="ch-navpipe ch-navpipe--alt" href="/admin/collections/sermons">
-              <span aria-hidden="true">▶</span> Sermons
-            </a>
-            <a className="ch-navpipe ch-navpipe--alt" href="/admin/globals/announcement">
-              <span aria-hidden="true">◧</span> Top banner
-            </a>
-            <a className="ch-navpipe ch-navpipe--alt" href="/admin/globals/church-info">
-              <span aria-hidden="true">◷</span> Service times
-            </a>
-            <a className="ch-navpipe ch-navpipe--alt" href="/admin/photos">
-              <span aria-hidden="true">▨</span> Photos
-            </a>
-          </div>
-          <SimpleMenu startSimple={user?.role === 'editor'} />
-        </>
-      )}
-      <div className="ch-navmore">
-      {!volunteer && (
-        <a className="ch-navpipe" href="/admin/pipeline">
-          <span aria-hidden="true">▦</span> Pipeline board
-        </a>
-      )}
-      {teamCommOn() && (
-        <>
-          <a className={`ch-navpipe${volunteer ? '' : ' ch-navpipe--alt'}`} href="/admin/teams">
-            <span aria-hidden="true">◎</span> Teams
-          </a>
-          <a className="ch-navpipe ch-navpipe--alt" href="/admin/notifications">
-            <span aria-hidden="true">◔</span> My notifications
-          </a>
-        </>
-      )}
-      {(user?.role === 'admin' || user?.role === 'editor') && (
-        <a className="ch-navpipe ch-navpipe--alt" href="/admin/wording">
-          <span aria-hidden="true">✎</span> Website wording
-        </a>
-      )}
-      {!volunteer && (
-        <>
-          <a className="ch-navpipe ch-navpipe--alt" href="/admin/check-in">
-            <span aria-hidden="true">✓</span> Sunday check-in
-          </a>
-          <a className="ch-navpipe ch-navpipe--alt" href="/admin/connect-card">
-            <span aria-hidden="true">▣</span> Connect card QR
-          </a>
-        </>
-      )}
-      {staff && (
-        <a className="ch-navpipe ch-navpipe--alt" href="/admin/connections">
-          <span aria-hidden="true">⇄</span> Connections
-        </a>
-      )}
-      </div>
-    </div>
   )
 }
 

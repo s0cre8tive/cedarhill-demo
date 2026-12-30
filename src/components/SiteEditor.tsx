@@ -528,8 +528,11 @@ export function SiteEditor({ ready, look, lines, plan, blocks: homeBlocks, pages
     () => `
 .kk-ed,.kk-ed *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;line-height:1.3}
 .kk-ed button,.kk-ed a{font:inherit;cursor:pointer}
-.kk-ed-pill{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;border:0;background:#1c1633;color:#fff;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 8px 28px rgba(0,0,0,.28)}
-.kk-ed-pill:hover{background:#2c2350}
+.kk-ed-pill{position:fixed;left:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;border:2px solid #fff;background:#5b3fd9;color:#fff;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer;box-shadow:0 0 0 3px rgba(28,22,51,.55),0 12px 32px rgba(0,0,0,.4);transition:background-color .18s ease,transform .18s ease,box-shadow .18s ease;animation:kk-ed-in .5s cubic-bezier(.2,.8,.2,1) both}
+.kk-ed-pill:hover{background:#4a31c4;transform:translateY(-2px);box-shadow:0 0 0 3px rgba(28,22,51,.55),0 16px 36px rgba(0,0,0,.45)}
+.kk-ed-pill:focus-visible{outline:3px solid #ffb08a;outline-offset:3px}
+@keyframes kk-ed-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.kk-ed-pill{animation:none;transition:none}.kk-ed-pill:hover{transform:none}}
 .kk-ed-bar{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 18px;background:#1c1633;color:#fff;font-size:14.5px;box-shadow:0 -8px 28px rgba(0,0,0,.25)}
 .kk-ed-bar b{font-size:15px}
 .kk-ed-bar .kk-ed-grow{flex:1 1 260px;min-width:0;color:#d9d3ee}
@@ -603,6 +606,18 @@ html.kk-editing [data-kk-line].kk-changed{outline-color:#1f9d61}
 html.kk-editing img{cursor:pointer}
 html.kk-editing img:hover{outline:3px solid #7c5cff;outline-offset:-3px}
 @media (max-width:640px){.kk-ed-tool span{display:none}.kk-ed-bar{padding:10px 12px}.kk-ed-bar .kk-ed-grow{flex-basis:100%}}
+/* The editor moves into place so it is clear what just opened: the bar rises, side panels slide in, menus ease in. */
+.kk-ed-bar{animation:kk-ed-rise .32s cubic-bezier(.2,.8,.2,1) both}
+.kk-ed-form{animation:kk-ed-slide .34s cubic-bezier(.2,.8,.2,1) both}
+.kk-ed-shade{animation:kk-ed-fade .25s ease both}
+.kk-ed-pic,.kk-ed-tool{animation:kk-ed-fade .2s ease both}
+.kk-ed-btn,.kk-ed-chip,.kk-ed-tool button,.kk-ed-menu button,.kk-ed-form .kk-ed-x,.kk-ed-form .kk-ed-cancel{transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+.kk-ed-btn:hover:not(:disabled){transform:translateY(-1px)}
+.kk-ed-btn:active:not(:disabled){transform:scale(.97)}
+@keyframes kk-ed-rise{from{transform:translateY(100%)}to{transform:none}}
+@keyframes kk-ed-slide{from{transform:translateX(100%)}to{transform:none}}
+@keyframes kk-ed-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.kk-ed-bar,.kk-ed-form,.kk-ed-shade,.kk-ed-pic,.kk-ed-tool{animation:none}.kk-ed-btn,.kk-ed-chip,.kk-ed-tool button,.kk-ed-menu button{transition:none}.kk-ed-btn:hover:not(:disabled),.kk-ed-btn:active:not(:disabled){transform:none}}
 `,
     [],
   )

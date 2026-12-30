@@ -110,7 +110,8 @@ export default buildConfig({
       beforeDashboard: ['@/components/admin/Welcome#Welcome'],
       // Cathedral: the bell with the unread count, on every page.
       actions: ['@/components/admin/Bell#Bell'],
-      beforeNavLinks: ['@/components/admin/Brand#PipelineLink'],
+      // The side menu, sorted by job: website, people and follow-up, marketing, Sundays, team, settings.
+      beforeNavLinks: ['@/components/admin/SideMenu#SideMenu'],
       afterNavLinks: ['@/components/admin/Brand#ViewSiteLink'],
       views: {
         pipeline: { Component: '@/components/admin/Pipeline#Pipeline', path: '/pipeline' },
@@ -126,6 +127,8 @@ export default buildConfig({
         connections: { Component: '@/components/admin/Easy#Connections', path: '/connections' },
         // Every line of built-in wording on the site, by section, with history.
         wording: { Component: '@/components/admin/Wording#WordingView', path: '/wording' },
+        // The website, page by page: what is on each page and where each thing is changed.
+        website: { Component: '@/components/admin/WebsitePages#WebsitePages', path: '/website' },
       },
       afterLogin: ['@/components/admin/Brand#LoginHelp'],
     },

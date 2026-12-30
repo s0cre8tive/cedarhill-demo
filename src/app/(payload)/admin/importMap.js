@@ -11,7 +11,7 @@ import { Bell as Bell_0b9d1ea10048a1766bb622ffee3299ac } from '@/components/admi
 import { LoginHelp as LoginHelp_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
 import { ViewSiteLink as ViewSiteLink_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
 import { Welcome as Welcome_3a9cca97fda07c2c15aaac4087f744f7 } from '@/components/admin/Welcome'
-import { PipelineLink as PipelineLink_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
+import { SideMenu as SideMenu_a3a89cf3db7b569c3e6c8ed3196a0649 } from '@/components/admin/SideMenu'
 import { Pipeline as Pipeline_eaafbf7c85d4b82fd841fb306dcac6b3 } from '@/components/admin/Pipeline'
 import { CheckIn as CheckIn_29be9b1a06491916a7043b6569a178eb } from '@/components/admin/CheckIn'
 import { ConnectCardQR as ConnectCardQR_947ccf367c35d0bbeacd9b622fab7173 } from '@/components/admin/ConnectCardQR'
@@ -21,6 +21,7 @@ import { Setup as Setup_994f01b8d3741757b6f44b535cd9675c } from '@/components/ad
 import { Photos as Photos_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/admin/Easy'
 import { Connections as Connections_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/admin/Easy'
 import { WordingView as WordingView_976abe1b674c89500c60298f066cf733 } from '@/components/admin/Wording'
+import { WebsitePages as WebsitePages_332b9ed41d5ea56abcb94102e426ae82 } from '@/components/admin/WebsitePages'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
@@ -39,7 +40,7 @@ export const importMap = {
   "@/components/admin/Brand#LoginHelp": LoginHelp_066c562e10ad4e70ff0de1a39f9b91f6,
   "@/components/admin/Brand#ViewSiteLink": ViewSiteLink_066c562e10ad4e70ff0de1a39f9b91f6,
   "@/components/admin/Welcome#Welcome": Welcome_3a9cca97fda07c2c15aaac4087f744f7,
-  "@/components/admin/Brand#PipelineLink": PipelineLink_066c562e10ad4e70ff0de1a39f9b91f6,
+  "@/components/admin/SideMenu#SideMenu": SideMenu_a3a89cf3db7b569c3e6c8ed3196a0649,
   "@/components/admin/Pipeline#Pipeline": Pipeline_eaafbf7c85d4b82fd841fb306dcac6b3,
   "@/components/admin/CheckIn#CheckIn": CheckIn_29be9b1a06491916a7043b6569a178eb,
   "@/components/admin/ConnectCardQR#ConnectCardQR": ConnectCardQR_947ccf367c35d0bbeacd9b622fab7173,
@@ -49,6 +50,7 @@ export const importMap = {
   "@/components/admin/Easy#Photos": Photos_4cfe7f9fe1d7f9b4e9e38c34e90b0724,
   "@/components/admin/Easy#Connections": Connections_4cfe7f9fe1d7f9b4e9e38c34e90b0724,
   "@/components/admin/Wording#WordingView": WordingView_976abe1b674c89500c60298f066cf733,
+  "@/components/admin/WebsitePages#WebsitePages": WebsitePages_332b9ed41d5ea56abcb94102e426ae82,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

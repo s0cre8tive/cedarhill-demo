@@ -2538,3 +2538,50 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-conn__how { font-size: 13px; color: var(--theme-elevation-600); }
 .ch-conn__said { min-height: 18px; font-size: 13px; font-weight: 700; color: #14573a; }
 .ch-conn button.ch-btn { margin-top: 10px; align-self: stretch; white-space: nowrap; cursor: pointer; font: inherit; font-weight: 800; }
+
+/* ---------- Side menu by category, and "Edit your website" page by page (Dec 30, 2026) ---------- */
+/* The built-in groups are replaced by the menu below, so one list is all anyone sees. */
+.nav .nav-group { display: none !important; }
+.ch-menu { display: grid; gap: 4px; margin: 0 0 18px; }
+.ch-menu a { display: block; padding: 9px 12px; border-radius: 10px; color: inherit !important; text-decoration: none; font-size: 15px; font-weight: 600; line-height: 1.3; transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease; }
+.ch-menu a:hover { background: rgba(124, 92, 255, 0.16); transform: translateX(2px); }
+.ch-menu a:focus-visible { outline: 3px solid #a996ff; outline-offset: 2px; }
+.ch-menu a.is-here { background: var(--ch-violet); color: #fff !important; }
+.ch-menu__home { font-weight: 800 !important; }
+.ch-menu__group { display: grid; gap: 2px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(124, 92, 255, 0.28); }
+.ch-menu__group h3 { margin: 0 0 4px; padding: 0 12px; font-family: var(--font-body); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: inherit; opacity: 0.72; }
+.ch-menu__more { margin-top: 14px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid rgba(124, 92, 255, 0.55); background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; transition: background-color 0.18s ease, border-color 0.18s ease; }
+.ch-menu__more:hover { background: rgba(124, 92, 255, 0.16); border-color: #7c5cff; }
+
+.ch-pages .ch-pipe__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.ch-pages h1 { margin: 0; }
+.ch-pages__lede { margin: 8px 0 0; max-width: 56ch; color: var(--theme-elevation-650); font-size: 17px; }
+.ch-pages__live { display: inline-block; padding: 13px 22px; border-radius: 999px; background: var(--ch-violet); color: #fff !important; font-weight: 800; text-decoration: none; transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease; }
+.ch-pages__live:hover { background: var(--ch-violet-2); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(91, 63, 217, 0.28); }
+.ch-pages__grid { columns: 3 300px; column-gap: 18px; }
+.ch-pagecard { break-inside: avoid; margin: 0 0 18px; background: #fff; border: 1px solid #e3e0ee; border-radius: 16px; padding: 20px 20px 10px; transition: box-shadow 0.2s ease, border-color 0.2s ease; }
+.ch-pagecard:hover, .ch-pagecard:focus-within { border-color: #c9c0f0; box-shadow: 0 12px 30px rgba(28, 22, 51, 0.08); }
+.ch-pagecard header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.ch-pagecard h2 { margin: 0; font-family: var(--font-body); font-size: 20px; font-weight: 800; letter-spacing: -0.01em; text-transform: none; color: var(--ch-ink); }
+.ch-pagecard header p { margin: 4px 0 0; font-size: 14px; color: var(--theme-elevation-650); }
+.ch-pagecard__open { flex: none; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #cfc8e8; color: var(--ch-ink) !important; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background-color 0.18s ease, border-color 0.18s ease; }
+.ch-pagecard__open:hover { background: #f1eeff; border-color: var(--ch-violet); }
+.ch-pagecard ul { list-style: none; margin: 0; padding: 0; }
+.ch-pagecard li + li { border-top: 1px solid #efecf7; }
+.ch-pagecard li a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 8px; margin: 0 -8px; border-radius: 10px; color: var(--ch-ink) !important; text-decoration: none; transition: background-color 0.18s ease; }
+.ch-pagecard li a:hover { background: #f6f3ff; }
+.ch-pagecard li a:focus-visible, .ch-pagecard__open:focus-visible, .ch-pages__live:focus-visible { outline: 3px solid #a996ff; outline-offset: 2px; }
+.ch-pagecard li b { display: block; font-weight: 700; font-size: 15px; }
+.ch-pagecard li small { display: block; font-size: 13px; color: var(--theme-elevation-600); }
+.ch-pagecard li i { flex: none; font-style: normal; font-size: 13px; font-weight: 800; color: var(--ch-violet); transition: transform 0.18s ease; }
+.ch-pagecard li a:hover i { transform: translateX(3px); }
+.ch-pagecard--added { background: #faf8ff; border-style: dashed; }
+
+/* Smoother buttons across the back office: a short ease on colour, lift and shadow. */
+.btn, .ch-btn, .ch-navpipe, .ch-viewsite, .ch-pkgbar__switch a, .ch-welcome a, .ch-spot a, .ch-setup button, .ch-setup a { transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease; }
+.btn--style-primary:hover, .ch-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(91, 63, 217, 0.22); }
+.btn--style-primary:active, .ch-btn:active, .ch-pages__live:active { transform: translateY(0) scale(0.98); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ch-menu a, .ch-menu__more, .ch-pages__live, .ch-pagecard, .ch-pagecard li a, .ch-pagecard li i, .btn, .ch-btn, .ch-navpipe, .ch-viewsite { transition: none !important; transform: none !important; }
+}
+.ch-now__all { color: var(--ch-violet); font-weight: 700; text-underline-offset: 3px; }

@@ -395,7 +395,9 @@ export const Welcome = async ({ payload, user }: Props) => {
       {now && (
         <div className="ch-now">
           <h2>On your site right now</h2>
-          <p>What a visitor sees today. Tap one to change it.</p>
+          <p>
+            What a visitor sees today. Tap one to change it, or <a className="ch-now__all" href={`${admin}/website`}>see every page of your website</a>.
+          </p>
           <div className="ch-now__grid">
             <a className={`ch-now__item${now.banner ? '' : ' is-empty'}`} href={`${admin}/globals/announcement`}>
               <small>Top banner</small>
