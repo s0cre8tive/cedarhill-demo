@@ -30,6 +30,7 @@ import * as migration_20261226_123500_look_versions from './20261226_123500_look
 import * as migration_20261227_000312_welcome_emails from './20261227_000312_welcome_emails';
 import * as migration_20261227_122822_review_link from './20261227_122822_review_link';
 import * as migration_20261230_203000_tradition from './20261230_203000_tradition';
+import * as migration_20261230_213000_tradition_calvary from './20261230_213000_tradition_calvary';
 
 export const migrations = [
   {
@@ -191,5 +192,10 @@ export const migrations = [
     up: migration_20261230_203000_tradition.up,
     down: migration_20261230_203000_tradition.down,
     name: '20261230_203000_tradition',
+  },
+  {
+    up: migration_20261230_213000_tradition_calvary.up,
+    down: migration_20261230_213000_tradition_calvary.down,
+    name: '20261230_213000_tradition_calvary',
   },
 ];

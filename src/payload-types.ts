@@ -1783,6 +1783,7 @@ export interface Brand {
   tradition?:
     | (
         | 'nondenom'
+        | 'calvary'
         | 'evangelical'
         | 'baptist'
         | 'methodist'

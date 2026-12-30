@@ -11,7 +11,7 @@
  */
 
 export type TraditionKey =
-  | 'nondenom' | 'evangelical' | 'baptist' | 'methodist' | 'ame' | 'holiness' | 'pentecostal' | 'cogic'
+  | 'nondenom' | 'calvary' | 'evangelical' | 'baptist' | 'methodist' | 'ame' | 'holiness' | 'pentecostal' | 'cogic'
   | 'lutheran' | 'presbyterian' | 'congregational' | 'episcopal' | 'catholic' | 'orthodox'
   | 'adventist' | 'seventhday' | 'churchofchrist' | 'disciples' | 'anabaptist' | 'friends'
   | 'salvation' | 'other'
@@ -94,9 +94,21 @@ export const TRADITIONS: Tradition[] = [
     ...base,
     key: 'nondenom',
     label: 'Non-denominational',
-    includes: 'Independent, Bible church, community church, Calvary Chapel, Vineyard',
+    includes: 'Independent, Bible church, community church, Vineyard',
     group: 'Non-denominational and evangelical',
     facts: ['Worship day: Sunday.', 'Words used: pastor, service, message, small groups.', 'Calendar marks Palm Sunday, Good Friday, Easter, Pentecost and Christmas.'],
+  },
+  {
+    ...base,
+    key: 'calvary',
+    label: 'Calvary Chapel',
+    includes: 'Calvary Chapel fellowships',
+    group: 'Non-denominational and evangelical',
+    serviceNames: ['Sunday Service', 'Sunday Worship'],
+    services: [sunday('Sunday Service'), midweek('Midweek Bible Study')],
+    ministries: [idea('Midweek Bible Study', 'Verse by verse through the Bible', 'Wednesdays'), idea('Children’s Ministry', 'Birth through 5th grade', 'Sundays · during service'), idea('Home Fellowships', 'Study and prayer in homes', 'Weeknights'), idea('Missions', 'Praying, giving and going')],
+    statement: { name: 'your Calvary Chapel statement of faith', intro: 'These are the beliefs at the center of our church. If you would like to talk about any of them, ask a pastor.' },
+    facts: ['Worship day: Sunday, with a midweek Bible study.', 'Words used: pastor, service, message, home fellowships.', 'Ministry ideas include a verse-by-verse Midweek Bible Study and Home Fellowships.', 'Calendar marks Palm Sunday, Good Friday, Easter, Pentecost and Christmas.'],
   },
   {
     ...base,
@@ -560,6 +572,7 @@ export function guessTradition(name: string): TraditionKey | null {
   const rules: Array<[RegExp, TraditionKey]> = [
     [/seventh[- ]day adventist|\bsda\b|adventist/, 'adventist'],
     [/seventh[- ]day baptist|church of god \(?seventh/, 'seventhday'],
+    [/calvary chapel/, 'calvary'],
     [/church of god in christ|cogic/, 'cogic'],
     [/united church of christ|\bucc\b|congregational/, 'congregational'],
     [/church of christ/, 'churchofchrist'],
