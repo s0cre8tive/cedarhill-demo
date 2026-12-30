@@ -1,3 +1,4 @@
+import { officeWords } from '../../lib/traditionServer'
 import React from 'react'
 
 /**
@@ -34,10 +35,11 @@ const GUIDES: Record<string, Guide> = {
   translations: { steps: ['Each row is one line of your site in Spanish.', 'Open one to correct the Spanish.', 'Press Save. The Spanish view uses your wording.'] },
 }
 
-export const ListHelp = (props: { collectionSlug?: string; collectionConfig?: { slug?: string } }) => {
+export const ListHelp = async (props: { collectionSlug?: string; collectionConfig?: { slug?: string } }) => {
   const slug = props.collectionSlug ?? props.collectionConfig?.slug ?? ''
   const g = GUIDES[slug]
   if (!g) return null
+  const { say } = await officeWords()
   return (
     <aside className="ch-listhelp" aria-label="How this screen works">
       <b className="ch-listhelp__title">How this works</b>
@@ -45,7 +47,7 @@ export const ListHelp = (props: { collectionSlug?: string; collectionConfig?: { 
         {g.steps.map((s, i) => (
           <li key={i}>
             <i aria-hidden="true">{i + 1}</i>
-            <span>{s}</span>
+            <span>{say(s)}</span>
           </li>
         ))}
       </ol>

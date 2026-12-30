@@ -1,4 +1,5 @@
 import React from 'react'
+import { officeWords } from '../../lib/traditionServer'
 import { GATED_ADMIN_PAGES, GATED_COLLECTIONS, type Feature } from '../../lib/packageView'
 import { kitPackage, teamCommOn } from '../../lib/package'
 import { viewHas } from '../../lib/viewPackage'
@@ -113,6 +114,8 @@ export const SideMenu = async ({ user }: { user?: { role?: string } | null }) =>
   const feats = ['guestCare', 'sundays', 'team', 'spanish'] as const
   const on = Object.fromEntries(await Promise.all(feats.map(async (f) => [f, await viewHas(f)] as const))) as Record<(typeof feats)[number], boolean>
   const team = teamCommOn() && on.team
+  // Labels follow the church's tradition: Sabbaths for Sundays, Priests and leaders, Homilies.
+  const { say } = await officeWords()
   const groups: MenuGroup[] = []
   for (const g of MENU) {
     if (g.id === 'team' && !team) continue
@@ -123,7 +126,7 @@ export const SideMenu = async ({ user }: { user?: { role?: string } | null }) =>
       if (i.href === '/globals/welcome-series' && kitPackage() === 'chapel') return false
       return true
     })
-    if (items.length) groups.push({ id: g.id, title: g.title, note: g.note, items: items.map(({ label, href, weekly }) => ({ label, href, weekly: !!weekly })) })
+    if (items.length) groups.push({ id: g.id, title: say(g.title), note: g.note, items: items.map(({ label, href, weekly }) => ({ label: say(label), href, weekly: !!weekly })) })
   }
   const staff = role === 'admin' || role === 'editor'
   return <SideMenuClient groups={groups} home={staff} help={role !== 'volunteer' && !!role} />

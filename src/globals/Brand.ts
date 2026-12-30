@@ -1,4 +1,5 @@
 import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
+import { DEFAULT_TRADITION, TRADITIONS } from '../churches/traditions'
 import { aiHelp } from '../collections/aiHelp'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
 import { isHex } from '../churches/color'
@@ -173,6 +174,17 @@ export const Brand: GlobalConfig = {
       type: 'checkbox',
       defaultValue: true,
       admin: { description: 'Some designs (Lantern, Summit, Riverbend and Anthem) have a band of words that scrolls across the page. Turn this off for a still page; the design closes the gap on its own. It can also be switched from “Edit this page”.' },
+    },
+    {
+      name: 'tradition',
+      label: 'Your church’s tradition',
+      type: 'select',
+      defaultValue: DEFAULT_TRADITION,
+      options: TRADITIONS.map((t) => ({ label: t.includes && t.key !== 'other' ? `${t.label} · ${t.includes}` : t.label, value: t.key })),
+      admin: {
+        isClearable: false,
+        description: 'Sets the words your website and this dashboard start with: your worship day (Sunday, Sabbath), what the service and your leaders are called, and which church-year dates the calendar marks. Anything you have reworded yourself stays as you wrote it.',
+      },
     },
     {
       name: 'onlineOnly',

@@ -23,7 +23,7 @@ async function call(url: string, method: string, data?: unknown) {
   return j
 }
 
-export function WordingClient({ sections, saved, names, design, admin }: { sections: WordingSection[]; saved: Record<string, string>; names: Names; design: string; admin: string }) {
+export function WordingClient({ sections, saved, base, names, design, admin }: { sections: WordingSection[]; saved: Record<string, string>; base?: Record<string, string>; names: Names; design: string; admin: string }) {
   // `kept` is what is saved; `own` is what is on screen. A line is "changed" when it differs from the design's original.
   const [kept, setKept] = useState(saved)
   const [own, setOwn] = useState(saved)
@@ -36,12 +36,14 @@ export function WordingClient({ sections, saved, names, design, admin }: { secti
   const [history, setHistory] = useState<Version[] | null>(null)
 
   const known = useMemo(() => new Set(sections.flatMap((s) => s.items.map((i) => i.text))), [sections])
-  const value = (text: string) => own[text] ?? text
-  const changed = (text: string) => own[text] != null && own[text] !== text
+  // What a line says before the church touches it: its tradition's wording where that differs, otherwise the design's.
+  const start = (text: string) => base?.[text] ?? text
+  const value = (text: string) => own[text] ?? start(text)
+  const changed = (text: string) => own[text] != null && own[text] !== start(text)
   const mine = useMemo(() => [...known].filter(changed).length, [known, own]) // eslint-disable-line react-hooks/exhaustive-deps
   const unsaved = useMemo(() => {
     const keys = new Set([...Object.keys(kept), ...Object.keys(own)])
-    return [...keys].filter((k) => (kept[k] ?? k) !== (own[k] ?? k)).length
+    return [...keys].filter((k) => (kept[k] ?? start(k)) !== (own[k] ?? start(k))).length
   }, [kept, own])
 
   const edit = (text: string, v: string) => {
@@ -49,7 +51,7 @@ export function WordingClient({ sections, saved, names, design, admin }: { secti
     setOwn((p) => {
       const next = { ...p }
       // Typing the original back, or clearing the box, puts the line back to the design's wording.
-      if (v === text) delete next[text]
+      if (v === start(text)) delete next[text]
       else next[text] = v
       return next
     })
@@ -223,13 +225,13 @@ export function WordingClient({ sections, saved, names, design, admin }: { secti
                         <div className="ch-words__meta">
                           {changed(i.text) ? (
                             <>
-                              <span>Original: {i.text}</span>
-                              <button type="button" onClick={() => edit(i.text, i.text)}>
+                              <span>Original: {start(i.text)}</span>
+                              <button type="button" onClick={() => edit(i.text, start(i.text))}>
                                 Put the original back
                               </button>
                             </>
                           ) : (
-                            <span>{i.quiet ? 'Read aloud by screen readers; not shown on the page.' : usesNames(i.text) ? `Shows as: ${fill(i.text, names)}` : ''}</span>
+                            <span>{i.quiet ? 'Read aloud by screen readers; not shown on the page.' : usesNames(start(i.text)) ? `Shows as: ${fill(start(i.text), names)}` : ''}</span>
                           )}
                           {changed(i.text) && usesNames(v) && <span>Shows as: {fill(v, names)}</span>}
                         </div>

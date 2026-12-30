@@ -1,6 +1,7 @@
 'use client'
 
 import { BELIEFS_INTRO, SAMPLE_BELIEFS } from '../../churches/beliefs'
+import { TRADITIONS, guessTradition, leaderExample, reword, starterBeliefs, traditionOf } from '../../churches/traditions'
 import React, { useEffect, useMemo, useState } from 'react'
 import type { FoundColors } from '../../lib/siteColors'
 import { suggestLook, type CheckNeeds, type SiteNeeds } from '../../lib/suggestLook'
@@ -53,6 +54,8 @@ export type SetupStart = {
   dashFontHead: string
   dashFontBody: string
   onlineOnly: boolean
+  /** The church's tradition (churches/traditions.ts). Empty until one is picked. */
+  tradition: string
   fonts: { head: FontPick[]; body: FontPick[] }
   handle: string
   instagram: string
@@ -250,6 +253,25 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
   const [list, setList] = useState<ChecklistItem[] | null>(null)
 
   const key: StepKey = STEPS[step].key
+  // The church's tradition shapes the rest of the setup: the worship day, what things are called, the ideas offered.
+  const trad = traditionOf(a.tradition)
+  const say = (line: string) => reword(trad, line, true)
+  const leaderEx = leaderExample(trad)
+  const [tradFind, setTradFind] = useState('')
+  const guess = guessTradition(a.name)
+  const pickTradition = (k: string) => {
+    const t = traditionOf(k)
+    setA((p) => {
+      // The starting list of services follows the tradition until the church has typed a time of its own.
+      const untouched = p.services.every((x) => !x.time.trim())
+      return { ...p, tradition: t.key, services: untouched ? t.services.map((x) => ({ name: x.name, day: x.day, time: '' })) : p.services }
+    })
+  }
+  const ideas = useMemo(() => {
+    const own = trad.ministries.map((m) => ({ name: m.name, tagline: m.tagline, meets: m.meets }))
+    const taken = new Set(own.map((m) => m.name.toLowerCase()))
+    return [...own, ...MINISTRY_IDEAS.filter((m) => !taken.has(m.name.toLowerCase())).map((m) => ({ ...m, meets: reword(trad, m.meets, true) }))]
+  }, [trad])
   const set = <K extends keyof SetupStart>(k: K, v: SetupStart[K]) => setA((p) => ({ ...p, [k]: v }))
 
   // The head start: read the church's current website and fill in whatever is still empty.
@@ -463,6 +485,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         dashFontHead: (ownDash && a.dashFontHead) || null,
         dashFontBody: (ownDash && a.dashFontBody) || null,
         onlineOnly: a.onlineOnly,
+        tradition: trad.key,
         beliefsIntro: beliefsIntro.trim(),
         beliefs: beliefs.filter((b) => b.text.trim()).map((b) => ({ title: b.title.trim(), text: b.text.trim(), refs: b.refs.trim() })),
       }
@@ -685,12 +708,12 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         <p className="ch-setup__kicker">
           Step {step + 1} of {STEPS.length}
         </p>
-        <h1>{STEPS[step].title}</h1>
+        <h1>{key === 'pastors' ? `Who leads your ${trad.home}` : key === 'beliefs' && trad.home !== 'church' ? `What your ${trad.home} believes` : STEPS[step].title}</h1>
         <ol className="ch-setup__steps" aria-label="Setup steps">
           {STEPS.map((s, i) => (
             <li key={s.key} className={i === step ? 'is-on' : i <= reached ? 'is-done' : ''}>
               <button type="button" onClick={() => i <= reached && i !== step && go(i)} disabled={i > reached} aria-current={i === step ? 'step' : undefined}>
-                {s.tab}
+                {s.key === 'pastors' && trad.leaders !== 'pastors' ? trad.leaders.split(' and ')[0].replace(/^./, (c) => c.toUpperCase()) : s.tab}
               </button>
             </li>
           ))}
@@ -734,6 +757,50 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
             {field('Church name', 'name', { placeholder: 'Grace Community Church', autoFocus: true })}
             {field('Short name', 'short', { placeholder: 'Grace Community' }, 'How people say it. Leave empty and we’ll shorten the full name.')}
             {field('Town or city', 'town', { placeholder: 'Annapolis' })}
+          </div>
+        )}
+
+        {key === 'church' && (
+          <div className="ch-trad">
+            <h2 className="ch-setup__h2">What kind of church are you?</h2>
+            <p className="ch-setup__lead">Kingdom Kit is for every Christian tradition. Pick yours and the rest of the setup, your website and your back office use your words: your worship day, what you call your service and your leaders, and the ministries you are likely to have. You can change it later, and you can reword anything.</p>
+            {guess && guess !== a.tradition && (
+              <div className="ch-setup__found">
+                <b>From your name, this looks like: {traditionOf(guess).label}</b>
+                <div>
+                  <button type="button" onClick={() => pickTradition(guess)}>
+                    Use {traditionOf(guess).label}
+                  </button>
+                </div>
+              </div>
+            )}
+            <label className="ch-setup__field">
+              <span>Find yours</span>
+              <input type="text" value={tradFind} placeholder="Type a name: Baptist, AME, Adventist, Catholic, COGIC…" onChange={(e) => setTradFind(e.target.value)} />
+            </label>
+            <div className="ch-trad__list" role="radiogroup" aria-label="Your church’s tradition">
+              {(() => {
+                const q = tradFind.trim().toLowerCase()
+                const shown = TRADITIONS.filter((t) => !q || `${t.label} ${t.includes} ${t.group}`.toLowerCase().includes(q))
+                if (!shown.length) return <p className="ch-trad__none">Nothing matches that. Pick “Something else” and reword anything as you go.</p>
+                return shown.map((t) => (
+                  <button key={t.key} type="button" role="radio" aria-checked={a.tradition === t.key} className={`ch-trad__opt${a.tradition === t.key ? ' is-on' : ''}`} onClick={() => pickTradition(t.key)}>
+                    <b>{a.tradition === t.key ? '✓ ' : ''}{t.label}</b>
+                    {t.key !== 'other' && <small>{t.includes}</small>}
+                  </button>
+                ))
+              })()}
+            </div>
+            {a.tradition && (
+              <div className="ch-trad__facts" role="status">
+                <b>What we set up for a {trad.key === 'other' ? 'church like yours' : `${trad.label} ${trad.home}`}</b>
+                <ul>
+                  {trad.facts.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
 
@@ -883,8 +950,8 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
             )}
             <div className="ch-setup__preview" style={{ background: pageBg, color: textColor }}>
               <span style={{ background: main, color: textOn(main) }}>Plan your visit</span>
-              <span style={{ background: accent, color: textOn(accent) }}>This Sunday</span>
-              <u style={{ color: linkColor }}>Meet our pastors</u>
+              <span style={{ background: accent, color: textOn(accent) }}>{say('This Sunday')}</span>
+              <u style={{ color: linkColor }}>{say('Meet our pastors')}</u>
               {ownColors && (isHex(a.bg) || isHex(a.ink)) && <em style={{ fontStyle: 'normal', flexBasis: '100%' }}>Paragraphs look like this on your background.</em>}
               {ownColors && isHex(a.dark) && <span style={{ background: readable(a.dark, '#FFFFFF', 7), color: '#fff' }}>Dark section</span>}
             </div>
@@ -913,7 +980,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                 <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${[headFont, bodyFont].filter((f): f is FontPick => Boolean(f)).map((f) => `family=${f.google}`).join('&')}&display=swap`} />
                 <div className="ch-setup__fontpre" style={{ background: look.bg }}>
                   <b style={{ fontFamily: headFont?.css }}>{a.headline1.trim() || 'Come as you are.'}</b>
-                  <span style={{ fontFamily: bodyFont?.css }}>Join us this Sunday. There’s a seat saved for you, coffee in the lobby, and a place for your kids.</span>
+                  <span style={{ fontFamily: bodyFont?.css }}>{say('Join us this Sunday.')} There’s a seat saved for you, coffee in the lobby, and a place for your kids.</span>
                   {(!headFont || !bodyFont) && <small>The {headFont ? 'text' : 'heading'} here is not shown in your design’s own font; see it on the sample site.</small>}
                 </div>
               </>
@@ -971,7 +1038,25 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               {field('Phone', 'phone', { placeholder: '(410) 555-0100', inputMode: 'tel' })}
               {field('Office email', 'email', { placeholder: 'office@yourchurch.org', inputMode: 'email' }, 'Shown on your site so people can reach you.')}
             </div>
-            <h2 className="ch-setup__h2">Service times</h2>
+            <h2 className="ch-setup__h2">{say('Service times')}</h2>
+            {trad.day === 'Saturday' && <p className="ch-setup__note">Your services start on Saturday because you keep the {trad.dayName}. Your site and back office say “{trad.dayName}” wherever a Sunday church would say “Sunday”.</p>}
+            {trad.serviceNames.length > 1 && (
+              <p className="ch-trad__alts">
+                Call your main gathering something else?
+                {trad.serviceNames.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => {
+                      const at = a.services.findIndex((x) => trad.serviceNames.includes(x.name.trim()))
+                      set('services', a.services.map((x, j) => (j === (at < 0 ? 0 : at) ? { ...x, name: n } : x)))
+                    }}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </p>
+            )}
             {a.services.map((s, i) => (
               <div key={i} className="ch-setup__svc">
                 {(['name', 'day', 'time'] as const).map((k) => (
@@ -979,7 +1064,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                     key={k}
                     type="text"
                     aria-label={`Service ${i + 1} ${k}`}
-                    placeholder={{ name: 'Sunday Worship', day: 'Sunday', time: '10:00 AM' }[k]}
+                    placeholder={{ name: trad.serviceNames[0], day: trad.day, time: '10:00 AM' }[k]}
                     value={s[k]}
                     onChange={(e) => set('services', a.services.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))}
                   />
@@ -1040,7 +1125,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         {key === 'pastors' && (
           <>
             <p className="ch-setup__lead">
-              Visitors want to see who they’ll meet. Start with your lead pastor; add more staff now or later.
+              Visitors want to see who they’ll meet. Start with {leaderEx.first}; add more staff now or later.
               {a.replaceLeaders.length > 0 && ' Your list replaces the sample pastors on the site.'}
             </p>
             {leaders.map((l, i) => {
@@ -1056,11 +1141,11 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                     <div className="ch-setup__grid ch-setup__grid--2">
                       <label className="ch-setup__field">
                         <span>Name</span>
-                        <input type="text" value={l.name} placeholder="Pastor Jordan Ellis" onChange={(e) => setLeader(i, { name: e.target.value })} />
+                        <input type="text" value={l.name} placeholder={leaderEx.name} onChange={(e) => setLeader(i, { name: e.target.value })} />
                       </label>
                       <label className="ch-setup__field">
                         <span>Title</span>
-                        <input type="text" value={l.title} placeholder="Lead Pastor" onChange={(e) => setLeader(i, { title: e.target.value })} />
+                        <input type="text" value={l.title} placeholder={leaderEx.title} onChange={(e) => setLeader(i, { title: e.target.value })} />
                       </label>
                     </div>
                     <label className="ch-setup__field">
@@ -1096,23 +1181,41 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               People deciding whether to visit look for this page, and so do people choosing a church home. List what your church believes and teaches, one belief at a time. It appears on your “Our pastors and what we believe” page, under your pastors’ stories.
             </p>
             {beliefsFrom === 'site' && <p className="ch-setup__note">We found this statement on your current website. Read each one and fix anything that did not come across cleanly. Nothing is saved until you finish.</p>}
-            {beliefsFrom === 'starter' && <p className="ch-setup__note">This is a common starting statement, not yours yet. Read every line with your pastor and change, remove or add to it so it says what your church teaches.</p>}
+            {beliefsFrom === 'starter' && <p className="ch-setup__note">{say('This is a common starting statement, not yours yet. Read every line with your pastor and change, remove or add to it so it says what your church teaches.')}</p>}
+            {trad.statement && !beliefs.length && (
+              <p className="ch-setup__note">
+                In your tradition ({trad.label}), most point to {trad.statement.name}. {trad.starter ? 'You can start from a common statement adjusted for your tradition, or write your own.' : 'We do not offer a ready-made statement for your tradition, because yours is already written down. Start with one line that names it, then add what you would like visitors to read.'}
+              </p>
+            )}
             {!beliefs.length && (
               <div className="ch-setup__grid ch-setup__grid--2">
                 <button type="button" className="ch-setup__add" onClick={() => setBeliefs([{ title: '', text: '', refs: '' }])}>
                   + Write our own
                 </button>
-                <button
-                  type="button"
-                  className="ch-setup__add"
-                  onClick={() => {
-                    setBeliefs(SAMPLE_BELIEFS.map((b) => ({ title: b.title, text: b.text, refs: b.refs.join('; ') })))
-                    if (!beliefsIntro.trim()) setBeliefsIntro(BELIEFS_INTRO)
-                    setBeliefsFrom('starter')
-                  }}
-                >
-                  Start from a common statement and edit it
-                </button>
+                {trad.starter ? (
+                  <button
+                    type="button"
+                    className="ch-setup__add"
+                    onClick={() => {
+                      setBeliefs(starterBeliefs(trad, SAMPLE_BELIEFS.map((b) => ({ title: b.title, text: b.text, refs: b.refs.join('; ') }))) ?? [])
+                      if (!beliefsIntro.trim()) setBeliefsIntro(trad.statement?.intro ?? BELIEFS_INTRO)
+                      setBeliefsFrom('starter')
+                    }}
+                  >
+                    Start from a common statement and edit it
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="ch-setup__add"
+                    onClick={() => {
+                      // The first belief is the line that names their statement, so the page has something to show from the start.
+                      setBeliefs([{ title: trad.statement ? 'What we believe' : '', text: trad.statement?.intro ?? '', refs: '' }])
+                    }}
+                  >
+                    Start with a line naming {trad.statement ? trad.statement.name.replace(/ \(.*$/, '') : 'what we hold'}
+                  </button>
+                )}
               </div>
             )}
             {beliefs.length > 0 && (
@@ -1158,7 +1261,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               {a.replaceMinistries.length > 0 && ' Your list replaces the sample ministries on the site.'}
             </p>
             <div className="ch-setup__chips">
-              {MINISTRY_IDEAS.map((m) => (
+              {ideas.map((m) => (
                 <button
                   key={m.name}
                   type="button"
@@ -1296,7 +1399,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               {field('YouTube', 'youtube', { placeholder: 'https://youtube.com/@yourchurch', inputMode: 'url' })}
               {field('TikTok', 'tiktok', { placeholder: 'https://tiktok.com/@yourchurch', inputMode: 'url' })}
               {field('Social handle', 'handle', { placeholder: '@yourchurch' }, 'Shown beside your posts and on your link page.')}
-              {!a.onlineOnly && field('Livestream link', 'liveLink', { placeholder: 'https://', inputMode: 'url' }, 'Where people watch live on Sunday. It becomes the Watch Live button.')}
+              {!a.onlineOnly && field('Livestream link', 'liveLink', { placeholder: 'https://', inputMode: 'url' }, say('Where people watch live on Sunday. It becomes the Watch Live button.'))}
             </div>
             <div className="ch-setup__grid ch-setup__grid--2">
               {field('Google Analytics ID', 'analyticsId', { placeholder: 'G-XXXXXXXXXX' }, 'Free from Google. Shows how many people visit your site and which pages they read.')}

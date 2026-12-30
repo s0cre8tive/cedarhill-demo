@@ -27,8 +27,8 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
   return (
     <FormShell
       decor="arc"
-      kicker={draft ? 'Sunday Recap · Draft preview' : 'Sunday Recap'}
-      title={t(r.subject.replace(/^Sunday Recap:\s*/, ''))}
+      kicker={draft ? `${t('Sunday Recap')} · Draft preview` : t('Sunday Recap')}
+      title={t(r.subject.replace(/^(Sunday|Sabbath|Shabbat) Recap:\s*/, ''))}
       lede={t('The week of {week}. Everything from Sunday and everything coming up, in one place.').replace('{week}', week)}
       aside={
         <>
@@ -41,7 +41,7 @@ export default async function RecapPage({ params }: { params: Promise<{ id: stri
           <div className="info">
             <h3>Get it every Monday</h3>
             <p>
-              The Sunday Recap goes out by email each week. Sign up with the “Stay connected” box on{' '}
+              {t('The Sunday Recap goes out by email each week.')} Sign up with the “Stay connected” box on{' '}
               <a href="/">our homepage</a>.
             </p>
           </div>

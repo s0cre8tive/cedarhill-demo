@@ -1,3 +1,4 @@
+import { reword, traditionOf } from '../churches/traditions'
 /**
  * English / Español for the public site. Spanish comes with the Cathedral package.
  * English text is the key: t('Plan your visit') returns the Spanish from lib/es.ts, or the English if there is none yet.
@@ -49,10 +50,15 @@ const inSpanish = (s: string, own?: Record<string, string> | null) => {
   const mine = own?.[s]
   return mine !== undefined ? esText(mine) : s
 }
-export const makeT =
-  (lang: Lang, names: ChurchNames = DEFAULT_NAMES, own?: Record<string, string> | null): T =>
-  (s) =>
-    fillNames(lang === 'es' ? inSpanish(s, own) : (own?.[s] ?? s), names)
+/**
+ * `own` may also carry the church's tradition under TRADITION_KEY. A built-in line the church has not reworded
+ * is then said in that tradition's words (Sabbath for Sunday, Mass for service), wherever the line is written.
+ */
+export const TRADITION_KEY = '__tradition'
+export const makeT = (lang: Lang, names: ChurchNames = DEFAULT_NAMES, own?: Record<string, string> | null): T => {
+  const tradition = own?.[TRADITION_KEY] ? traditionOf(own[TRADITION_KEY]) : null
+  return (s) => fillNames(lang === 'es' ? inSpanish(s, own) : (own?.[s] ?? (tradition ? reword(tradition, s) : s)), names)
+}
 
 /** Fields that are names, addresses or keys the pages look things up by. They are never reworded. */
 const KEEP = new Set(['id', 'slug', 'name', 'preacher', 'leaderName', 'author', 'speaker', 'areas', 'socials', 'address', 'day', 'url', 'src', 'href', 'link', 'video', 'email', 'phone', 'kind', 'type', 'look', 'date', 'handle', 'spot', 'what', 'short', 'town', 'street', 'cityLine', 'initials', 'logo', 'colors', 'at', 'place', 'tone', 'file', 'layout', 'align', 'variant', 'icon', 'style', 'mode', 'size', 'color', 'bg', 'theme', 'photo', 'photos', 'hidden', 'order', 'key'])

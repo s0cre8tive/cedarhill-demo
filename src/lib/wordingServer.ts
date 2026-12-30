@@ -3,6 +3,9 @@ import { pinnedPackage } from './packageView'
 import { currentChurch } from '../churches/current'
 import { NO_PLAN, type SitePlan } from '../looks/Sections'
 import { cleanBlocks, cleanPages, type Block, type SitePage } from './blocks'
+import manifest from '../wording/manifest.json'
+import { reword, traditionOf } from '../churches/traditions'
+import { TRADITION_KEY } from './lang'
 
 export type OwnWording = Record<string, string>
 
@@ -30,9 +33,39 @@ const saved = async () => (await doc()).overrides
  */
 /** Built-in lines that read differently for a church with no building. The church can still reword them. */
 const ONLINE: OwnWording = { 'Get directions': 'Join us online', 'Find us': 'Join us', 'Where we meet': 'Where we meet online' }
-export const wordingFor = async (church: { fromSetup?: boolean; onlineOnly?: boolean }): Promise<OwnWording> => {
+/** Every built-in line of every design, read once: the list the tradition wording is worked out from. */
+let LINES: string[] | null = null
+const builtInLines = (): string[] => {
+  if (LINES) return LINES
+  const found = new Set<string>()
+  const walk = (o: unknown): void => {
+    if (Array.isArray(o)) return o.forEach(walk)
+    if (!isObj(o)) return
+    if (typeof o.text === 'string') found.add(o.text)
+    Object.values(o).forEach(walk)
+  }
+  walk(manifest)
+  return (LINES = [...found])
+}
+const BY_TRADITION = new Map<string, OwnWording>()
+/** Built-in lines in the church's tradition's words: Sabbath for Sunday, Mass times for Service times, and so on. */
+export const traditionWording = (key: unknown): OwnWording => {
+  const t = traditionOf(key)
+  const had = BY_TRADITION.get(t.key)
+  if (had) return had
+  const out: OwnWording = {}
+  for (const line of builtInLines()) {
+    const said = reword(t, line)
+    if (said !== line) out[line] = said
+  }
+  BY_TRADITION.set(t.key, out)
+  return out
+}
+
+export const wordingFor = async (church: { fromSetup?: boolean; onlineOnly?: boolean; tradition?: string }): Promise<OwnWording> => {
   if (!(pinnedPackage() || church.fromSetup)) return {}
-  return church.onlineOnly ? { ...ONLINE, ...(await saved()) } : saved()
+  // The church's own rewording always wins; under it, its tradition's words; under those, the design's.
+  return { ...traditionWording(church.tradition), ...(church.onlineOnly ? ONLINE : {}), ...(await saved()), ...(church.tradition ? { [TRADITION_KEY]: church.tradition } : {}) }
 }
 export const ownWording = cache(async (): Promise<OwnWording> => wordingFor(await currentChurch()))
 

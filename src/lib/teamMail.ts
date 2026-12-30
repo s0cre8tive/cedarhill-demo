@@ -3,6 +3,7 @@ import { canEmail } from './emailList'
 import { teamCommOn } from './package'
 import { announcementWhereFor, idOf, snippet, type Id, type NotifyType } from './team'
 import { mailName } from '../churches/pinned'
+import { officeWords } from './traditionServer'
 
 /**
  * Team Communication emails (Cathedral): mentions and announcements right away,
@@ -135,17 +136,18 @@ export async function sendDailySummaries(payload: Payload, opts: { force?: boole
   return { sent }
 }
 
-/** The coming Sunday (today, if it's Sunday) in Eastern time, as YYYY-MM-DD. */
-export function comingSunday() {
+/** The coming worship day (today, if it is one) in Eastern time, as YYYY-MM-DD. `weekday` is 0 for Sunday, 6 for a Sabbath-keeping church. */
+export function comingSunday(weekday = 0) {
   const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
   const d = new Date(`${ymd}T12:00:00.000Z`)
-  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7))
+  d.setUTCDate(d.getUTCDate() + ((weekday - d.getUTCDay() + 7) % 7))
   return d.toISOString().slice(0, 10)
 }
 
 /** What one person's Thursday rundown says. Also used to preview it in the dashboard. */
 export async function rundownFor(payload: Payload, u: Person) {
-  const sunday = comingSunday()
+  const { t: tradition, say } = await officeWords()
+  const sunday = comingSunday(tradition.day === 'Saturday' ? 6 : 0)
   const [events, where, receipts, waiting] = await Promise.all([
     payload.find({
       collection: 'events',
@@ -195,7 +197,7 @@ export async function rundownFor(payload: Payload, u: Person) {
         ).docs
   const sections: Section[] = [
     {
-      heading: 'This Sunday',
+      heading: say('This Sunday'),
       items: events.docs.map((e) => ({ text: e.title, small: [e.time, e.location].filter(Boolean).join(' · ') || undefined })),
     },
     {
@@ -227,6 +229,7 @@ export async function sendWeeklyRundown(payload: Payload, opts: { force?: boolea
     if (lead != null) onTeam.add(String(lead))
     for (const m of (t.members ?? []) as unknown[]) onTeam.add(String(idOf(m as never)))
   }
+  const { say } = await officeWords()
   let sent = 0
   let ready = 0
   for (const u of users.docs as unknown as Person[]) {
@@ -238,9 +241,9 @@ export async function sendWeeklyRundown(payload: Payload, opts: { force?: boolea
     try {
       await send(payload, {
         to: String(u.email),
-        subject: 'Your rundown for this Sunday',
+        subject: say('Your rundown for this Sunday'),
         hello: `Hi ${first(u)}, here’s your week.`,
-        intro: 'Everything in one place before Sunday.',
+        intro: say('Everything in one place before Sunday.'),
         sections,
         button: { label: 'Open the dashboard', link: '/admin' },
       })

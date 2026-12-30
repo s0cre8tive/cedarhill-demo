@@ -2,6 +2,7 @@ import { cache } from 'react'
 import { darken, isHex, readable } from './color'
 import type { Church } from './churches'
 import { FONTS, fittingFonts } from './fonts'
+import { asTradition } from './traditions'
 
 /** The Brand & Church Details answers, as stored in the back office. */
 export type SavedBrand = {
@@ -23,6 +24,7 @@ export type SavedBrand = {
   dashFontHead?: string | null
   dashFontBody?: string | null
   onlineOnly?: boolean | null
+  tradition?: string | null
   movingBand?: boolean | null
   published?: boolean | null
   analyticsId?: string | null
@@ -115,6 +117,7 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
     })(),
     dash: { name: b.dashName?.trim() || null, head: font(b.dashFontHead) ?? head, body: font(b.dashFontBody) ?? body },
     onlineOnly: Boolean(b.onlineOnly),
+    tradition: asTradition(b.tradition),
     band: b.movingBand !== false,
     fromSetup: true,
     beliefs: (() => {

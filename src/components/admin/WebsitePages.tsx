@@ -1,4 +1,5 @@
 import type { AdminViewServerProps } from 'payload'
+import { officeWords } from '../../lib/traditionServer'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { redirect } from 'next/navigation'
 import React from 'react'
@@ -18,6 +19,7 @@ type Row = { what: string; note?: string; href: string; out?: boolean }
 type Card = { id: string; title: string; about: string; open?: string; rows: Row[] }
 
 export async function WebsitePages(props: AdminViewServerProps) {
+  const { say } = await officeWords()
   const { initPageResult, params, searchParams } = props
   const { req, permissions, visibleEntities, locale } = initPageResult
   const { payload, user } = req
@@ -156,8 +158,8 @@ export async function WebsitePages(props: AdminViewServerProps) {
             <section key={c.id} className="ch-pagecard" aria-labelledby={`pg-${c.id}`}>
               <header>
                 <div>
-                  <h2 id={`pg-${c.id}`}>{c.title}</h2>
-                  <p>{c.about}</p>
+                  <h2 id={`pg-${c.id}`}>{say(c.title)}</h2>
+                  <p>{say(c.about)}</p>
                 </div>
                 {c.open && (
                   <a className="ch-pagecard__open" href={c.open} target="_blank" rel="noopener" aria-label={`Open ${c.title} on your site`}>
@@ -170,8 +172,8 @@ export async function WebsitePages(props: AdminViewServerProps) {
                   <li key={r.what}>
                     <a href={r.href}>
                       <span>
-                        <b>{r.what}</b>
-                        {r.note && <small>{r.note}</small>}
+                        <b>{say(r.what)}</b>
+                        {r.note && <small>{say(r.note)}</small>}
                       </span>
                       <i aria-hidden="true">Change →</i>
                     </a>

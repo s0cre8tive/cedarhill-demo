@@ -138,6 +138,8 @@ export type Church = {
   dash?: { name?: string | null; head?: string | null; body?: string | null }
   /** An online-only church: no street address; the place to go is its web address. */
   onlineOnly?: boolean
+  /** The church's tradition (churches/traditions.ts). Sample churches have none and read as designed. */
+  tradition?: string
   /** False when the church switched off the scrolling band of words some designs have. Anything else: on. */
   band?: boolean
 }

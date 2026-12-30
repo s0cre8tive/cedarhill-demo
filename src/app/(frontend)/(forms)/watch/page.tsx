@@ -6,23 +6,25 @@ import { getPayloadClient, getSiteInfo, inLanguage } from '@/lib/site'
 import { youTubeId } from '@/lib/recap'
 import { FormShell } from '../FormShell'
 import { localize } from '@/lib/lang'
-import { getLang } from '@/lib/langServer'
+import { getLang, getT } from '@/lib/langServer'
+import { traditionOf } from '@/churches/traditions'
 import { WatchRoom, type Message } from './WatchRoom'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Watch & catch up' }
 
-/** "Is it Sunday morning service time right now?" in Eastern time. */
-function liveNow() {
+/** "Is it the morning service right now?" in Eastern time. A Sabbath-keeping church is live on Saturday. */
+function liveNow(day: 'Sun' | 'Sat' = 'Sun') {
   const parts = new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false, timeZone: 'America/New_York' }).formatToParts(new Date())
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? ''
   const mins = Number(get('hour')) * 60 + Number(get('minute'))
-  return get('weekday') === 'Sun' && mins >= 10 * 60 + 15 && mins <= 12 * 60 + 15
+  return get('weekday') === day && mins >= 10 * 60 + 15 && mins <= 12 * 60 + 15
 }
 
 export default async function WatchPage({ searchParams }: { searchParams: Promise<{ s?: string; t?: string }> }) {
   const sp = await searchParams
-  const lang = await getLang()
+  const [lang, t, church] = await Promise.all([getLang(), getT(), currentChurch()])
+  const liveDay = traditionOf(church.tradition).day === 'Saturday' ? 'Sat' : 'Sun'
   const payload = await getPayloadClient()
   const [{ info }, res, recap] = await Promise.all([
     getSiteInfo(),
@@ -43,7 +45,7 @@ export default async function WatchPage({ searchParams }: { searchParams: Promis
     clips: (s.clips ?? []).map((c) => ({ title: c.title, at: c.at })),
   })))
   const sunday = info.services[0]
-  const live = liveNow()
+  const live = liveNow(liveDay)
 
   return (
     <FormShell
@@ -88,8 +90,8 @@ export default async function WatchPage({ searchParams }: { searchParams: Promis
         <>
           {recap.docs[0] && (
             <a className="info dark wt-recap" href={`/recap/${recap.docs[0].id}`}>
-              <small>This week’s Sunday Recap</small>
-              <h3>{localize({ s: recap.docs[0].subject.replace(/^Sunday Recap:\s*/, '') }, lang).s}</h3>
+              <small>{t('This week’s Sunday Recap')}</small>
+              <h3>{localize({ s: recap.docs[0].subject.replace(/^(Sunday|Sabbath|Shabbat) Recap:\s*/, '') }, lang).s}</h3>
               <p>The message, this week’s events and where to serve, in one note. →</p>
             </a>
           )}

@@ -5,12 +5,13 @@ import React from 'react'
 import { missingPeople } from '../../lib/care'
 import { stageLabel } from '../../lib/stages'
 import { CheckInBoard, type Row } from './CheckInBoard'
+import { officeWords } from '../../lib/traditionServer'
 
-/** The most recent Sunday (today, if it's Sunday) in Eastern time, as YYYY-MM-DD. */
-function lastSunday() {
+/** The most recent worship day (today, if it is one) in Eastern time, as YYYY-MM-DD. `weekday` is 0 for Sunday, 6 for Saturday. */
+function lastWorshipDay(weekday: number) {
   const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
   const d = new Date(`${ymd}T12:00:00.000Z`)
-  d.setUTCDate(d.getUTCDate() - d.getUTCDay())
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() - weekday + 7) % 7))
   return d.toISOString().slice(0, 10)
 }
 const shift = (ymd: string, days: number) => {
@@ -29,7 +30,9 @@ export async function CheckIn({ initPageResult, params, searchParams }: AdminVie
   if ((user as unknown as { role?: string }).role === 'volunteer') redirect(admin)
 
   const raw = String((searchParams as Record<string, string | undefined>)?.d ?? '')
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : lastSunday()
+  // A Sabbath-keeping church checks people in on Saturday, and the screen says Sabbath.
+  const { t: tradition, say } = await officeWords()
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : lastWorshipDay(tradition.day === 'Saturday' ? 6 : 0)
   const iso = `${day}T12:00:00.000Z`
 
   const [people, here, missing] = await Promise.all([
@@ -62,19 +65,18 @@ export async function CheckIn({ initPageResult, params, searchParams }: AdminVie
       <div className="ch-pipe ch-ci">
         <div className="ch-pipe__head">
           <div>
-            <p className="ch-kicker">Sundays · Check-in</p>
+            <p className="ch-kicker">{say('Sundays · Check-in')}</p>
             <h1>Who’s here today?</h1>
             <p className="ch-welcome__sub">
-              Tap a name as people arrive. Connect cards check people in on their own. If someone who usually comes misses
-              three Sundays, they show up in Care alerts with a follow-up.
+              {say('Tap a name as people arrive. Connect cards check people in on their own. If someone who usually comes misses three Sundays, they show up in Care alerts with a follow-up.')}
             </p>
           </div>
           <div className="ch-ci__day">
-            <a className="ch-ci__nav" href={`${admin}/check-in?d=${shift(day, -7)}`} aria-label="Previous Sunday">
+            <a className="ch-ci__nav" href={`${admin}/check-in?d=${shift(day, -7)}`} aria-label={say('Previous Sunday')}>
               ←
             </a>
             <b>{label}</b>
-            <a className="ch-ci__nav" href={`${admin}/check-in?d=${shift(day, 7)}`} aria-label="Next Sunday">
+            <a className="ch-ci__nav" href={`${admin}/check-in?d=${shift(day, 7)}`} aria-label={say('Next Sunday')}>
               →
             </a>
           </div>
@@ -86,7 +88,7 @@ export async function CheckIn({ initPageResult, params, searchParams }: AdminVie
               <h2>
                 Care alerts <span>{missing.length}</span>
               </h2>
-              <p>Usually here, but missing for three Sundays or more. A quick “we miss you” goes a long way.</p>
+              <p>{say('Usually here, but missing for three Sundays or more. A quick “we miss you” goes a long way.')}</p>
             </div>
             <div className="ch-care__list">
               {missing.map((m) => (

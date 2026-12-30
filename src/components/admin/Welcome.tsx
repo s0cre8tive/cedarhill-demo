@@ -1,4 +1,5 @@
 import { kitBrand } from './Brand'
+import { officeWords } from '../../lib/traditionServer'
 import type { Payload, TypedUser, Where } from 'payload'
 import React from 'react'
 import { ResetDemo } from './ResetDemo'
@@ -85,6 +86,8 @@ async function siteNow(payload: Payload) {
 
 export const Welcome = async ({ payload, user }: Props) => {
   const church = await currentChurch()
+  // The home screen speaks the church's tradition: Sabbath check-in, homily, priests.
+  const { say } = await officeWords()
   const brandNow = await payload.findGlobal({ slug: 'brand', depth: 0 })
   const setupDone = Boolean(brandNow.setupDone)
   const published = Boolean(brandNow.published)
@@ -250,15 +253,15 @@ export const Welcome = async ({ payload, user }: Props) => {
   const sundayTiles: Tile[] = [
     {
       href: `${admin}/check-in`,
-      title: 'Sunday check-in',
-      text: hereCount ? `${hereCount} checked in last Sunday` : 'Tap people in as they arrive',
+      title: say('Sunday check-in'),
+      text: hereCount ? say(`${hereCount} checked in last Sunday`) : 'Tap people in as they arrive',
       icon: ICONS.check,
       tone: 'green',
     },
     {
       href: `${admin}/check-in`,
       title: 'Care alerts',
-      text: careCount ? `${careCount} ${careCount === 1 ? 'person has' : 'people have'} missed 3 Sundays` : 'Everyone’s been around lately',
+      text: careCount ? say(`${careCount} ${careCount === 1 ? 'person has' : 'people have'} missed 3 Sundays`) : 'Everyone’s been around lately',
       icon: ICONS.people,
       badge: careCount,
       tone: careCount ? 'coral' : undefined,
@@ -272,7 +275,7 @@ export const Welcome = async ({ payload, user }: Props) => {
     },
     {
       href: recap ? `${admin}/collections/recaps/${recap.id}` : `${admin}/collections/recaps`,
-      title: 'Sunday Recap',
+      title: say('Sunday Recap'),
       text: recap?.status === 'draft' ? 'This week’s draft is ready to send' : recap ? 'Sent · next draft Monday' : 'Drafted every Monday',
       icon: ICONS.megaphone,
       badge: recap?.status === 'draft' ? 1 : 0,
@@ -346,7 +349,7 @@ export const Welcome = async ({ payload, user }: Props) => {
         },
         {
           href: `${admin}/collections/sermons/create`,
-          title: 'Post a sermon',
+          title: say('Post a sermon'),
           text: 'Paste the YouTube link',
           icon: ICONS.mic,
         },
@@ -427,7 +430,7 @@ export const Welcome = async ({ payload, user }: Props) => {
           </a>
           {!isLeader && (
             <a href={`${admin}/collections/sermons/create`}>
-              <b>Post a sermon</b>
+              <b>{say('Post a sermon')}</b>
               <small>Paste the video link</small>
             </a>
           )}
@@ -480,10 +483,10 @@ export const Welcome = async ({ payload, user }: Props) => {
               <i>{now.events.length ? 'Add or change an event' : 'Add an event'}</i>
             </a>
             <a className={`ch-now__item${now.sermon ? '' : ' is-empty'}`} href={`${admin}/collections/sermons/create`}>
-              <small>Latest sermon</small>
-              <b>{now.sermon || 'No sermon posted yet'}</b>
+              <small>{say('Latest sermon')}</small>
+              <b>{now.sermon || say('No sermon posted yet')}</b>
               {now.sermonAge && <span>{now.sermonAge}</span>}
-              <i>Post Sunday’s sermon</i>
+              <i>{say('Post Sunday’s sermon')}</i>
             </a>
             <a className="ch-now__item" href={`${admin}/photos`}>
               <small>Photos</small>
@@ -501,7 +504,7 @@ export const Welcome = async ({ payload, user }: Props) => {
             <span>
               {pinnedPackage()
                 ? 'Add your name, logo, colors and service times. Every page, form and this dashboard fill in from your answers.'
-                : 'Answer ten short screens (name, design, logo, colors and fonts, service times, pastors, photos) and watch a sample site become yours.'}
+                : say('Answer ten short screens (name, design, logo, colors and fonts, service times, pastors, photos) and watch a sample site become yours.')}
             </span>
           </div>
           <i aria-hidden="true">{setupDone ? 'Open →' : 'Start →'}</i>
@@ -633,7 +636,7 @@ export const Welcome = async ({ payload, user }: Props) => {
 
       {!isLeader && (
         <>
-          <h2 className="ch-tiles__h" data-pk="sundays">Sundays &amp; care</h2>
+          <h2 className="ch-tiles__h" data-pk="sundays">{say('Sundays')} &amp; care</h2>
           <div className="ch-tiles" data-pk="sundays">
             {sundayTiles.map((t) => (
               <a key={t.title} href={t.href} className={`ch-tile${t.tone ? ` ch-tile--${t.tone}` : ''}`}>

@@ -1,4 +1,6 @@
 import type { AdminViewServerProps, Payload } from 'payload'
+import { officeWords } from '../../lib/traditionServer'
+import { churchYear } from '../../churches/traditions'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -43,6 +45,20 @@ async function frame(props: AdminViewServerProps, path: string, cls: string, bod
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const pad = (n: number) => String(n).padStart(2, '0')
+/** Does a service's day ("Sunday", "Saturday and Sunday", "Monday to Friday", "Daily") fall on this weekday? */
+const onDay = (day: string | null | undefined, d: number) => {
+  const said = String(day ?? '').toLowerCase()
+  if (!said) return false
+  if (/\b(daily|every day)\b/.test(said)) return true
+  if (/\bweekdays?\b/.test(said)) return d >= 1 && d <= 5
+  const at = (name: string) => DAYS.findIndex((x) => name.startsWith(x.toLowerCase().slice(0, 3)))
+  const range = /([a-z]+)\s*(?:to|through|thru|-|–|—)\s*([a-z]+)/.exec(said)
+  if (range) {
+    const [from, to] = [at(range[1]), at(range[2])]
+    if (from >= 0 && to >= 0) return from <= to ? d >= from && d <= to : d >= from || d <= to
+  }
+  return said.includes(DAYS[d].toLowerCase()) || new RegExp(`\\b${DAYS[d].slice(0, 3).toLowerCase()}s?\\b`).test(said)
+}
 const ym = (y: number, m: number) => `${y}-${pad(m + 1)}`
 
 type Ev = { id: string | number; title?: string | null; date?: string | null; time?: string | null; location?: string | null; approval?: string | null }
@@ -62,6 +78,10 @@ export async function Calendar(props: AdminViewServerProps) {
     const cells = Math.ceil((lead + days) / 7) * 7
     const to = new Date(from.getTime() + cells * 86400000)
 
+    const { t: tradition, say } = await officeWords()
+    const sabbath = tradition.day === 'Saturday'
+    // The named days of the church year for this tradition (none for churches that do not keep one).
+    const named = new Map([...churchYear(tradition, year - 1), ...churchYear(tradition, year), ...churchYear(tradition, year + 1)].map((d) => [d.date, d.name]))
     const [found, info] = await Promise.all([
       payload.find({ collection: 'events', where: { and: [{ date: { greater_than_equal: from.toISOString() } }, { date: { less_than: to.toISOString() } }] }, sort: 'date', limit: 300, depth: 0, overrideAccess: false, user: props.initPageResult.req.user }),
       payload.findGlobal({ slug: 'church-info', depth: 0 }).catch(() => null),
@@ -108,8 +128,8 @@ export async function Calendar(props: AdminViewServerProps) {
         <div className="ch-cal__grid" role="table" aria-label={`${MONTHS[month]} ${year}`}>
           <div className="ch-cal__row ch-cal__row--head" role="row">
             {DAYS.map((d) => (
-              <div key={d} role="columnheader" aria-label={d}>
-                <span className="ch-cal__long">{d}</span>
+              <div key={d} role="columnheader" aria-label={d} className={sabbath && d === 'Saturday' ? 'is-sabbath' : undefined}>
+                <span className="ch-cal__long">{sabbath && d === 'Saturday' ? `${d} · ${tradition.dayName}` : d}</span>
                 <span className="ch-cal__short" aria-hidden="true">
                   {d.slice(0, 3)}
                 </span>
@@ -123,10 +143,12 @@ export async function Calendar(props: AdminViewServerProps) {
                 const key = day.toISOString().slice(0, 10)
                 const mine = byDay.get(key) ?? []
                 const out = day.getUTCMonth() !== month
-                const weekly = services.filter((s) => s.day === DAYS[d])
+                const weekly = services.filter((s) => onDay(s.day, d))
+                const feast = named.get(key)
                 return (
-                  <div key={key} role="cell" className={`ch-cal__day${out ? ' is-out' : ''}${key === today ? ' is-today' : ''}${mine.length ? ' has-events' : ''}`}>
+                  <div key={key} role="cell" className={`ch-cal__day${out ? ' is-out' : ''}${key === today ? ' is-today' : ''}${mine.length ? ' has-events' : ''}${sabbath && d === 6 ? ' is-sabbath' : ''}`}>
                     <span className="ch-cal__num">{key === today ? `Today, ${day.getUTCDate()}` : day.getUTCDate()}</span>
+                    {feast && <span className="ch-cal__feast">{feast}</span>}
                     {!out &&
                       weekly.map((s, i) => (
                         <span key={i} className="ch-cal__svc" title="A weekly service, from Service times">
@@ -154,9 +176,19 @@ export async function Calendar(props: AdminViewServerProps) {
           <span>
             <i className="ch-cal__dot ch-cal__dot--wait" /> Waiting for the office to approve.
           </span>
+          {named.size > 0 && (
+            <span>
+              <i className="ch-cal__dot ch-cal__dot--feast" /> A day of the church year, added for you.
+            </span>
+          )}
+          {sabbath && (
+            <span>
+              <i className="ch-cal__dot ch-cal__dot--sabbath" /> {tradition.dayName}, from Friday sunset to Saturday sunset.
+            </span>
+          )}
           {services.length > 0 && (
             <span>
-              <i className="ch-cal__dot ch-cal__dot--svc" /> A weekly service. Change these in{' '}
+              <i className="ch-cal__dot ch-cal__dot--svc" /> {say('A weekly service.')} Change these in{' '}
               <Link prefetch={false} href={`${admin}/globals/church-info`}>
                 Service times
               </Link>
@@ -238,7 +270,8 @@ export async function Help(props: AdminViewServerProps) {
       { group: 'Settings', q: 'Give someone a login', how: 'Add their name and email, and choose what they are allowed to do.', to: a('/collections/users'), show: role === 'admin', words: 'staff user password access role' },
       { group: 'Settings', q: 'Go through the setup questions again', how: 'Ten short screens: name, design, logo, colors, times, pastors, photos.', to: a('/setup'), show: staff, words: 'setup start wizard design theme' },
     ]
-    const tasks: HelpTask[] = all.filter((t) => t.show !== false).map(({ show: _show, ...t }) => t)
+    const { say } = await officeWords()
+    const tasks: HelpTask[] = all.filter((t) => t.show !== false).map(({ show: _show, ...t }) => ({ ...t, group: say(t.group), q: say(t.q), how: say(t.how) }))
     return (
       <>
         <div className="ch-pipe__head">
