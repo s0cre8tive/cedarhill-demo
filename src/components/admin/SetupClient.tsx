@@ -306,7 +306,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
     setHs({ busy: true, note: 'Reading your website…' })
     try {
       const j = (await send('/api/setup-headstart', 'POST', { url: oldSite.trim() })) as {
-        found: Record<string, unknown> & { services?: Service[]; url?: string; colors?: FoundColors; needs?: SiteNeeds; beliefs?: { intro?: string; items: BeliefRow[] } }
+        found: Record<string, unknown> & { services?: Service[]; timesInPicture?: boolean; url?: string; colors?: FoundColors; needs?: SiteNeeds; beliefs?: { intro?: string; items: BeliefRow[] } }
         logo: { dataUrl: string; name: string } | null
         people?: Array<{ name: string; title: string; bio?: string; photo: { dataUrl: string; name: string } | null }>
       }
@@ -360,7 +360,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
       setNoWords([!f.headline1 && 'a headline', !f.lede && 'a welcome sentence', !f.about && 'an About'].filter(Boolean) as string[])
       setHs({
         busy: false,
-        note: got.length ? `Found your ${got.join(', ')}. Nothing is saved yet: check each one as you go through the steps.` : 'We opened your site but could not pick out your details. No problem: the next screens ask for them.',
+        note: (got.length ? `Found your ${got.join(', ')}. Nothing is saved yet: check each one as you go through the steps.` : 'We opened your site but could not pick out your details. No problem: the next screens ask for them.') + (f.timesInPicture ? ' Your weekend service times look to be inside a picture on your current site, so we could not read them. Google cannot read them there either. You will type them in on a later step.' : !f.services?.length && got.length ? ' We could not find your service times, so you will type them in on a later step.' : ''),
         bad: !got.length,
       })
       // Scored in the background, so the dashboard can show what the new site improves. Not shown here, and a miss is fine.
@@ -1296,8 +1296,8 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
                 )}
               </div>
             ))}
-            <button type="button" className="ch-setup__add" onClick={() => setMinistries((p) => [...p, { name: '', tagline: '', meets: '', leaderName: '' }])}>
-              + Add one that isn’t listed
+            <button type="button" className="ch-setup__add ch-setup__add--big" onClick={() => setMinistries((p) => [...p, { name: '', tagline: '', meets: '', leaderName: '' }])}>
+              + Add another ministry (one that isn’t listed)
             </button>
             <p className="ch-setup__fine">A photo is optional. A ministry without one shows its name in your colors, so nothing looks missing. A longer description can be added later under Website → Ministries.</p>
           </>
@@ -1485,6 +1485,11 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
           {error}
         </p>
       )}
+      <p className="ch-setup__help">
+        <strong>{({ where: 'Not sure of a time?', pastors: 'No photo or bio handy?', beliefs: 'Not sure what to write?', ministries: 'Not sure what to list?', photos: 'No photos yet?' } as Record<string, string>)[key] ?? 'Stuck on this step?'}</strong>{' '}
+        {({ where: 'Put in what you know and fix it later from your dashboard.', pastors: 'Add the name now. The rest can wait.', beliefs: 'Start with what your pastor would say to a first-time guest.', ministries: 'Start with the ones a visitor would ask about first.', photos: 'You can skip this and add them later.' } as Record<string, string>)[key] ?? 'You can skip it and come back.'}{' '}
+        <a href="/admin/tutorials" target="_blank" rel="noreferrer">Watch the short how-to videos</a> or <a href="/admin/help" target="_blank" rel="noreferrer">open “How do I…?”</a>. Both open in a new tab, so nothing you typed is lost.
+      </p>
       <footer className="ch-setup__foot">
         {step > 0 ? (
           <button type="button" className="ch-btn ch-btn--line" onClick={() => go(step - 1)} disabled={busy}>

@@ -25,6 +25,8 @@ export type HeadStart = {
   youtube?: string
   tiktok?: string
   services?: Array<{ name: string; day: string; time: string }>
+  /** True when the old site seems to show its service times only inside a picture, which cannot be read. */
+  timesInPicture?: boolean
   /** Where the logo file lives on the old site. */
   logoUrl?: string
   /** The big line at the top of the old home page, split for the two headline boxes. */
@@ -154,7 +156,8 @@ function ldNodes(html: string): Ld[] {
 }
 
 const to12 = (h: number, min: string, ap: string) => `${h}:${min || '00'} ${ap.toUpperCase().replace(/\./g, '')}`
-const DAY = '(Sundays?|Saturdays?|Wednesdays?|Fridays?|Thursdays?|Tuesdays?|Mondays?)'
+// "Sabbath" is Saturday for churches that keep it, and "Divine Worship" is their main Saturday service.
+const DAY = '(Sundays?|Saturdays?|Wednesdays?|Fridays?|Thursdays?|Tuesdays?|Mondays?|Sabbaths?|Divine (?:Worship|Service|Hour))'
 
 function servicesIn(text: string): HeadStart['services'] {
   const found: NonNullable<HeadStart['services']> = []
@@ -162,9 +165,15 @@ function servicesIn(text: string): HeadStart['services'] {
   // "Sundays at 9:00 & 11:00 AM", "Sunday 10am", "Wednesday Bible Study 7:00 PM"
   const re = new RegExp(`${DAY}\\b([^\\n.]{0,60}?)((?:\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?)?\\s*(?:,|&|and|\\+)\\s*)*\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\.?|p\\.?m\\.?))`, 'gi')
   for (const m of text.matchAll(re)) {
-    const day = m[1].replace(/s$/i, '')
+    const divine = /^divine/i.test(m[1])
+    // "Divine Worship 11:00" counts only on a page that also speaks of the Sabbath or of Adventists.
+    if (divine && !/sabbath|adventist/i.test(text)) continue
+    const sabbath = divine || /^sabbath/i.test(m[1])
+    const day = sabbath ? 'Saturday' : m[1].replace(/s$/i, '')
     const dayName = day[0].toUpperCase() + day.slice(1).toLowerCase()
-    const label = clean(m[2].replace(/\b(at|@|services?|times?|every|mornings?|evenings?|nights?)\b|[:\-–—|•·]/gi, ' '), 40)
+    let label = clean(m[2].replace(/\b(at|@|services?|times?|every|mornings?|evenings?|nights?)\b|[:\-–—|•·]/gi, ' '), 40)
+    if (divine) label = 'Divine Worship'
+    else if (sabbath) label = label && label.length > 2 && !/^\d/.test(label) ? (/^sabbath/i.test(label) ? label : `Sabbath ${label}`) : 'Sabbath Worship'
     const lastAp = m[3].match(/(a\.?m\.?|p\.?m\.?)\s*$/i)?.[1] ?? 'am'
     for (const t of m[3].matchAll(/(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?/gi)) {
       const h = Number(t[1])
@@ -259,6 +268,11 @@ export function extract(html: string, base: string): HeadStart {
   if (live && abs(live.href)) out.liveLink = abs(live.href)
 
   out.services = servicesIn(text)
+  // No weekend time in the words, but a picture that looks like a schedule: say so, because Google cannot read it either.
+  if (!out.services?.some((x) => x.day === 'Sunday' || x.day === 'Saturday')) {
+    const pics = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0])
+    if (pics.some((t) => /(service|worship|sabbath|sunday|saturday|weekly)[^"'>]{0,30}(times?|schedule|hours)|(times?|schedule)[^"'>]{0,30}(service|worship)/i.test((t.match(/\salt=["']([^"']*)["']/i)?.[1] ?? '') + ' ' + (t.match(/\ssrc=["']([^"']*)["']/i)?.[1] ?? '').split('/').pop()))) out.timesInPicture = true
+  }
 
   const about = meta(html, 'description') || meta(html, 'og:description')
   if (about && about.length > 30) out.lede = about.slice(0, 260)
