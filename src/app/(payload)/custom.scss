@@ -2854,3 +2854,5 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-tut__about li i { flex: none; min-width: 38px; font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; color: #4a31c4; }
 .ch-tuts__more { margin: 6px 0 0; font-size: 15px; color: var(--theme-elevation-650); }
 @media (max-width: 1000px) { .ch-tut { grid-template-columns: 1fr; } }
+/* Room between the opening words and the button under them, on the tutorials and How do I…? screens. */
+.ch-tuts .ch-pipe__head > .ch-btn, .ch-help .ch-pipe__head > .ch-btn { margin-top: 22px; }
