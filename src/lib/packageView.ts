@@ -31,6 +31,7 @@ export const FEATURES = {
   pages: 'sanctuary', // pages a church adds itself (Growth: up to 10, Embark: no limit)
   headerVideo: 'sanctuary', // a video behind the header, on the designs it suits
   aiWriter: 'cathedral', // help rewriting text in the page editor
+  social: 'cathedral', // the social post planner (which plan gets it is still to be decided)
 } as const satisfies Record<string, KitPackage>
 export type Feature = keyof typeof FEATURES
 
@@ -45,6 +46,7 @@ export const FEATURE_NAMES: Record<Feature, string> = {
   pages: 'Adding your own pages',
   headerVideo: 'A video header',
   aiWriter: 'The writing helper',
+  social: 'The social post planner',
 }
 
 /** How many pages a church may add itself. Care sites are one page; Growth has ten; Embark has no limit (Veronica, Dec 25, 2026). */
@@ -61,6 +63,7 @@ export const pinnedPackage = (): KitPackage | null => asPackage(process.env.KIT_
 /** Dashboard collections, by the feature they belong to. */
 export const GATED_COLLECTIONS: Record<string, Feature> = {
   people: 'guestCare',
+  'social-posts': 'social',
   'follow-ups': 'guestCare',
   tags: 'guestCare',
   attendance: 'sundays',
@@ -79,6 +82,7 @@ export const GATED_COLLECTIONS: Record<string, Feature> = {
 /** Dashboard pages that aren't collections. */
 export const GATED_ADMIN_PAGES: Record<string, Feature> = {
   pipeline: 'guestCare',
+  planner: 'social',
   'connect-card': 'guestCare',
   'check-in': 'sundays',
   teams: 'team',

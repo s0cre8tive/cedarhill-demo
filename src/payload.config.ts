@@ -17,6 +17,7 @@ import { Faqs } from './collections/Faqs'
 import { Stories } from './collections/Stories'
 import { Articles } from './collections/Articles'
 import { Clips } from './collections/Clips'
+import { SocialPosts } from './collections/SocialPosts'
 import { SiteExtras } from './globals/SiteExtras'
 import { Wording } from './globals/Wording'
 import { Leaders } from './collections/Leaders'
@@ -135,6 +136,8 @@ export default buildConfig({
         connections: { Component: '@/components/admin/Easy#Connections', path: '/connections' },
         // Every line of built-in wording on the site, by section, with history.
         wording: { Component: '@/components/admin/Wording#WordingView', path: '/wording' },
+        // Marketing: the social post planner.
+        planner: { Component: '@/components/admin/Guide#Planner', path: '/planner' },
         // The website, page by page: what is on each page and where each thing is changed.
         website: { Component: '@/components/admin/WebsitePages#WebsitePages', path: '/website' },
         // A month calendar of events, and "How do I…?": every common job with one button to the right screen.
@@ -149,7 +152,7 @@ export default buildConfig({
   },
   // Nav order = the order staff see in the side menu.
   globals: [Brand, Announcement, ChurchInfo, SiteExtras, Wording].map(withSpanishGlobal).concat([WelcomeSeries]),
-  collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, AiUsage, Translations, Users].map(withSpanish).map(withListHelp),
+  collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, SocialPosts, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, AiUsage, Translations, Users].map(withSpanish).map(withListHelp),
   // Reminders, confirmations and the Sunday Recap. Turns on when RESEND_API_KEY and EMAIL_FROM are set.
   email:
     process.env.RESEND_API_KEY && process.env.EMAIL_FROM

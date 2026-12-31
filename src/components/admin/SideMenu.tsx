@@ -58,6 +58,7 @@ const MENU: Array<{ id: string; title: string; note: string; items: Item[] }> = 
     title: 'Marketing',
     note: 'How people hear from you',
     items: [
+      { label: 'Social post planner', href: page('planner'), who: 'leader', weekly: true },
       { label: 'Welcome emails', href: '/globals/welcome-series', who: 'staff', weekly: true },
       { label: 'Social links', href: '/globals/site-extras', who: 'staff', weekly: true },
       { label: 'Connect card QR code', href: page('connect-card'), who: 'leader' },
@@ -111,7 +112,7 @@ const featureOf = (href: string): Feature | undefined => {
 
 export const SideMenu = async ({ user }: { user?: { role?: string } | null }) => {
   const role = user?.role
-  const feats = ['guestCare', 'sundays', 'team', 'spanish'] as const
+  const feats = ['guestCare', 'sundays', 'team', 'spanish', 'social'] as const
   const on = Object.fromEntries(await Promise.all(feats.map(async (f) => [f, await viewHas(f)] as const))) as Record<(typeof feats)[number], boolean>
   const team = teamCommOn() && on.team
   // Labels follow the church's tradition: Sabbaths for Sundays, Priests and leaders, Homilies.

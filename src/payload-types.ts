@@ -76,6 +76,7 @@ export interface Config {
     stories: Story;
     articles: Article;
     clips: Clip;
+    'social-posts': SocialPost;
     people: Person;
     'follow-ups': FollowUp;
     tags: Tag;
@@ -124,6 +125,7 @@ export interface Config {
     stories: StoriesSelect<false> | StoriesSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     clips: ClipsSelect<false> | ClipsSelect<true>;
+    'social-posts': SocialPostsSelect<false> | SocialPostsSelect<true>;
     people: PeopleSelect<false> | PeopleSelect<true>;
     'follow-ups': FollowUpsSelect<false> | FollowUpsSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -676,6 +678,33 @@ export interface Clip {
   createdAt: string;
 }
 /**
+ * Plan what you will post, where and when. Posts written by ministry leaders wait for the office to approve them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-posts".
+ */
+export interface SocialPost {
+  id: number;
+  /**
+   * Write it the way it should appear. You will copy this when it is time to post.
+   */
+  caption: string;
+  image?: (number | null) | Media;
+  date: string;
+  onFacebook?: boolean | null;
+  onInstagram?: boolean | null;
+  onTikTok?: boolean | null;
+  onYouTube?: boolean | null;
+  /**
+   * Ministry leaders’ posts wait here until the office approves them.
+   */
+  status: 'draft' | 'pending' | 'approved' | 'posted';
+  link?: string | null;
+  writtenBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * A draft is ready every Monday morning. Add a note, press Preview, then Send.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -960,6 +989,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'clips';
         value: number | Clip;
+      } | null)
+    | ({
+        relationTo: 'social-posts';
+        value: number | SocialPost;
       } | null)
     | ({
         relationTo: 'people';
@@ -1257,6 +1290,24 @@ export interface ClipsSelect<T extends boolean = true> {
   date?: T;
   image?: T;
   sample?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-posts_select".
+ */
+export interface SocialPostsSelect<T extends boolean = true> {
+  caption?: T;
+  image?: T;
+  date?: T;
+  onFacebook?: T;
+  onInstagram?: T;
+  onTikTok?: T;
+  onYouTube?: T;
+  status?: T;
+  link?: T;
+  writtenBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
