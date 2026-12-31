@@ -11,8 +11,7 @@ import { redirect } from 'next/navigation'
 import React from 'react'
 import { viewHas } from '../../lib/viewPackage'
 import { HelpSearch, type HelpTask } from './HelpSearch'
-import { TutorialPlayer } from './TutorialPlayer'
-import { TUTORIAL_SECTIONS } from '../../lib/tutorials'
+import { TutorialSections } from './TutorialSections'
 
 /**
  * Two screens that make the back office easy to find your way around (Veronica, Dec 30, 2026: "super easy to
@@ -401,7 +400,6 @@ export async function Help(props: AdminViewServerProps) {
 /** The how-to videos. Every plan and every staff login sees all of them; nothing here is switched by package. */
 export async function Tutorials(props: AdminViewServerProps) {
   return frame(props, '/tutorials', 'ch-tuts', async (_payload, admin) => {
-    const sections = TUTORIAL_SECTIONS.filter((s) => s.tutorials.length > 0)
     return (
       <>
         <div className="ch-pipe__head">
@@ -414,26 +412,7 @@ export async function Tutorials(props: AdminViewServerProps) {
             How do I…?
           </Link>
         </div>
-        {sections.length > 1 && (
-          <nav className="ch-tuts__nav" aria-label="Tutorial sections">
-            {sections.map((s) => (
-              <a key={s.id} href={`#section-${s.id}`}>
-                {s.title}
-              </a>
-            ))}
-          </nav>
-        )}
-        {sections.map((s) => (
-          <section key={s.id} className="ch-tuts__section" id={`section-${s.id}`} aria-label={s.title}>
-            <header>
-              <h2>{s.title}</h2>
-              <p>{s.about}</p>
-            </header>
-            {s.tutorials.map((t) => (
-              <TutorialPlayer key={t.slug} t={t} />
-            ))}
-          </section>
-        ))}
+        <TutorialSections />
         <p className="ch-tuts__more">More tutorials are on the way. Looking for one job right now? <Link prefetch={false} href={`${admin}/help`}>Open “How do I…?”</Link></p>
       </>
     )
