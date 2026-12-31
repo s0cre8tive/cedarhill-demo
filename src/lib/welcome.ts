@@ -2,7 +2,7 @@ import type { Payload } from 'payload'
 import { canEmail } from './emailList'
 import { pinnedPackage } from './packageView'
 import { kitPackage } from './package'
-import { WELCOME_DEFAULTS } from '../globals/WelcomeSeries'
+import { VISIT_DEFAULTS, WELCOME_DEFAULTS } from '../globals/WelcomeSeries'
 
 /**
  * The welcome email series: three short emails to a first-time guest.
@@ -15,7 +15,7 @@ import { WELCOME_DEFAULTS } from '../globals/WelcomeSeries'
 export const WELCOME_FORMS = ['visit', 'card', 'connect']
 
 type Series = Record<string, unknown> & { on?: boolean | null }
-type Response = { id: string | number; name?: string | null; email?: string | null; formType?: string | null; createdAt?: string; welcomeStep?: number | null; welcomeStop?: boolean | null }
+type Response = { id: string | number; name?: string | null; email?: string | null; formType?: string | null; createdAt?: string; welcomeStep?: number | null; welcomeStop?: boolean | null; meta?: unknown }
 export type WelcomeStep = { days: number; subject: string; body: string }
 
 export function welcomeSteps(series: Series | null): WelcomeStep[] {
@@ -29,6 +29,40 @@ export function welcomeSteps(series: Series | null): WelcomeStep[] {
 /** Swaps the {first}, {church}, {times} and {visit} markers for the real thing. Pure. */
 export function fillWelcome(text: string, v: { first: string; church: string; times: string; visit: string }) {
   return text.replace(/\{(first|church|times|visit)\}/g, (_, k: keyof typeof v) => v[k])
+}
+
+export type VisitAnswers = { service?: string; date?: string; children?: boolean }
+
+/**
+ * The email a guest gets after Plan a Visit: the service they picked, then what to expect.
+ * A church with a welcome team sends guests to its desk; one without tells them to come on in. Pure.
+ */
+export function visitConfirmation(series: Series | null, v: { first: string; church: string; address: string; times: string }, a: VisitAnswers) {
+  const say = (k: string, fallback = '') => (series && k in series ? String(series[k] ?? '').trim() : fallback)
+  const picked = a.service && !/^not sure/i.test(a.service) ? a.service : ''
+  let when = ''
+  if (a.date && /^\d{4}-\d{2}-\d{2}$/.test(a.date)) {
+    const d = new Date(`${a.date}T12:00:00Z`)
+    if (!Number.isNaN(d.getTime())) when = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
+  }
+  const lines = [say('visitArrive', VISIT_DEFAULTS.arrive)]
+  const parking = say('visitParking')
+  if (parking) lines.push(`Parking: ${parking}`)
+  lines.push(
+    series?.hasWelcomeTeam
+      ? `When you arrive, check in at ${say('visitDesk', VISIT_DEFAULTS.desk) || VISIT_DEFAULTS.desk}. Someone from our welcome team will greet you and show you around.`
+      : 'When you arrive, come on in and sit anywhere you like. Tell someone it is your first time. We would love to say hello.',
+  )
+  const kids = say('visitKids', VISIT_DEFAULTS.kids)
+  if (a.children && kids) lines.push(`Since you are bringing children: ${kids}`)
+  const body = [
+    `Hi ${v.first},`,
+    `Thank you for planning a visit to ${v.church}. ${picked ? `We have you down for ${picked}${when ? ` on ${when}` : ''}.` : `Here is when we gather:\n${v.times}`}`,
+    `What to expect:\n${lines.filter(Boolean).map((l) => `- ${l}`).join('\n')}`,
+    v.address ? `You will find us at ${v.address}.` : '',
+    'If your plans change or you have a question, reply to this email and a real person will answer.',
+  ].filter(Boolean).join('\n\n')
+  return { subject: (say('visitSubject', VISIT_DEFAULTS.subject) || VISIT_DEFAULTS.subject).replace(/\{church\}/g, v.church).replace(/\{first\}/g, v.first), body }
 }
 
 /** True when this site may send the series at all: a real church on a plan with Guest Care, with email set up. */
@@ -71,6 +105,15 @@ export async function welcomeOnArrival(payload: Payload, r: Response) {
   // One series per address: a guest who fills in two forms is not started twice.
   const earlier = await payload.find({ collection: 'inbox', where: { and: [{ email: { equals: r.email } }, { welcomeStep: { greater_than: 0 } }] }, limit: 1, depth: 0 })
   if (earlier.totalDocs) return false
+  // Plan a Visit gets a confirmation built from the guest's own answers, in place of Email 1.
+  if (r.formType === 'visit' && ctx.series.visitOn !== false) {
+    const first = String(r.name || 'there').trim().split(/\s+/)[0]
+    const mail = visitConfirmation(ctx.series, { first, church: ctx.church, address: ctx.address, times: ctx.times }, (r.meta ?? {}) as VisitAnswers)
+    const foot = `\n\n${ctx.church}${ctx.address ? `\n${ctx.address}` : ''}\n\nYou are getting this because you filled in a form on our website. Reply to this email if you would rather not hear from us again.`
+    await payload.sendEmail({ to: r.email, subject: mail.subject, text: mail.body + foot })
+    await payload.update({ collection: 'inbox', id: r.id, data: { welcomeStep: 1 } as never, context: { skipLog: true, noCrm: true } })
+    return true
+  }
   return sendStep(payload, r, 0, ctx)
 }
 

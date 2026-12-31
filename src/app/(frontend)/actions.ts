@@ -158,7 +158,14 @@ export async function submitForm(type: FormType, formData: FormData): Promise<Su
           wants: formData.getAll('wants').map((v) => clean(v, 20)).filter((v) => v in WANTS),
           serviceDate: clean(formData.get('service_date'), 10) || undefined,
         }
-      : undefined
+      : type === 'visit'
+        ? {
+            // What the visit confirmation email is built from.
+            service: clean(formData.get('visit_service'), 120) || undefined,
+            date: clean(formData.get('visit_date'), 10) || undefined,
+            children: formData.get('children') === 'yes',
+          }
+        : undefined
 
   const visibility = type === 'prayer' && formData.get('visibility') === 'pastors' ? 'pastors' : 'team'
 

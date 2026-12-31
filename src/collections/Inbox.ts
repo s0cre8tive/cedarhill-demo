@@ -1,4 +1,4 @@
-import { welcomeOnArrival } from '../lib/welcome'
+import { welcomeCanSend, welcomeOnArrival } from '../lib/welcome'
 import type { Access, CollectionConfig, Where } from 'payload'
 import { isAdmin, isStaff, hiddenForLeaders } from '../access'
 import { linkResponseToPerson } from '../lib/crm'
@@ -185,7 +185,7 @@ export const Inbox: CollectionConfig = {
       type: 'row',
       admin: { condition: (data) => ['visit', 'card', 'connect'].includes(String(data?.formType)) },
       fields: [
-        { name: 'welcomeStep', label: 'Welcome emails sent', type: 'number', defaultValue: 0, admin: { readOnly: true, width: '40%' } },
+        { name: 'welcomeStep', label: 'Welcome emails sent', type: 'number', defaultValue: 0, admin: { readOnly: true, width: '40%', description: welcomeCanSend() ? undefined : 'Stays at 0 on this shared demo, which never sends email. On your own church site it counts up.' } },
         { name: 'welcomeStop', label: 'Stop welcome emails to this person', type: 'checkbox', defaultValue: false, admin: { width: '60%' } },
       ],
     },
