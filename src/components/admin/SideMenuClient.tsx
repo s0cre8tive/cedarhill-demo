@@ -108,6 +108,11 @@ export function SideMenuClient({ groups, home, help }: { groups: MenuGroup[]; ho
           <span aria-hidden="true">?</span> How do I…?
         </Link>
       )}
+      {help && (
+        <Link prefetch={false} className={`ch-menu__help ch-menu__tuts${here('/tutorials') ? ' is-here' : ''}`} href={`${admin}/tutorials`} aria-current={here('/tutorials') ? 'page' : undefined}>
+          <span aria-hidden="true">▶</span> Tutorials
+        </Link>
+      )}
       {groups.map((g) => {
         const isOpen = open.includes(g.id)
         const split = g.items.findIndex((i) => !i.weekly)

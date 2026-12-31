@@ -11,12 +11,15 @@ import { redirect } from 'next/navigation'
 import React from 'react'
 import { viewHas } from '../../lib/viewPackage'
 import { HelpSearch, type HelpTask } from './HelpSearch'
+import { TutorialPlayer } from './TutorialPlayer'
+import { TUTORIAL_SECTIONS } from '../../lib/tutorials'
 
 /**
  * Two screens that make the back office easy to find your way around (Veronica, Dec 30, 2026: "super easy to
  * understand and navigate, every piece ... dummy proof"):
  *   /admin/calendar   the church's events on a month calendar, with the weekly services marked
  *   /admin/help       "How do I…?": every common job in plain words, each with one button to the right screen
+ *   /admin/tutorials  Kingdom Kit tutorials: the how-to videos, in sections, on every plan
  */
 
 async function frame(props: AdminViewServerProps, path: string, cls: string, body: (payload: Payload, admin: string, role: string) => Promise<React.ReactNode>) {
@@ -369,6 +372,7 @@ export async function Help(props: AdminViewServerProps) {
       { group: 'Marketing', q: 'Plan a social media post', how: 'Write the post, pick where and when it goes out, and save. The planner shows what is due.', to: a('/planner'), show: await viewHas('social'), words: 'facebook instagram tiktok youtube schedule caption' },
       { group: 'Team', q: 'Send a message to a team', how: 'Open the team and post. Everyone on it is told.', to: a('/teams'), show: team, words: 'announce post volunteers' },
       // Settings
+      { group: 'Getting started', q: 'Watch a Kingdom Kit tutorial', how: 'Short videos that walk you through your back office, one job at a time.', to: a('/tutorials'), words: 'video tutorial watch learn training how to getting started brett' },
       { group: 'Settings', q: 'Give someone a login', how: 'Add their name and email, and choose what they are allowed to do.', to: a('/collections/users'), show: role === 'admin', words: 'staff user password access role' },
       { group: 'Settings', q: 'Go through the setup questions again', how: 'Ten short screens: name, design, logo, colors, times, pastors, photos.', to: a('/setup'), show: staff, words: 'setup start wizard design theme' },
     ]
@@ -382,8 +386,55 @@ export async function Help(props: AdminViewServerProps) {
             <h1>How do I…?</h1>
             <p className="ch-pages__lede">Find the job you came to do. Each one opens the right screen.</p>
           </div>
+          <Link prefetch={false} className="ch-btn ch-btn--line" href={`${admin}/tutorials`}>
+            ▶ Watch the tutorials
+          </Link>
         </div>
         <HelpSearch tasks={tasks} />
+      </>
+    )
+  })
+}
+
+/* ---------------------------------------------------------------- Kingdom Kit tutorials */
+
+/** The how-to videos. Every plan and every staff login sees all of them; nothing here is switched by package. */
+export async function Tutorials(props: AdminViewServerProps) {
+  return frame(props, '/tutorials', 'ch-tuts', async (_payload, admin) => {
+    const sections = TUTORIAL_SECTIONS.filter((s) => s.tutorials.length > 0)
+    return (
+      <>
+        <div className="ch-pipe__head">
+          <div>
+            <p className="ch-kicker">Help</p>
+            <h1>Kingdom Kit tutorials</h1>
+            <p className="ch-pages__lede">Short videos that walk you through your back office, one job at a time. Watch along and pause whenever you like.</p>
+          </div>
+          <Link prefetch={false} className="ch-btn ch-btn--line" href={`${admin}/help`}>
+            How do I…?
+          </Link>
+        </div>
+        {sections.length > 1 && (
+          <nav className="ch-tuts__nav" aria-label="Tutorial sections">
+            {sections.map((s) => (
+              <a key={s.id} href={`#section-${s.id}`}>
+                {s.title}
+              </a>
+            ))}
+          </nav>
+        )}
+        {sections.map((s) => (
+          <section key={s.id} className="ch-tuts__section" id={`section-${s.id}`} aria-label={s.title}>
+            <header>
+              <h2>{s.title}</h2>
+              <p>{s.about}</p>
+            </header>
+            {s.tutorials.map((t) => (
+              <TutorialPlayer key={t.slug} t={t} />
+            ))}
+          </section>
+        ))}
+        <p className="ch-tuts__more">More tutorials are on the way. Looking for one job right now? <Link prefetch={false} href={`${admin}/help`}>Open “How do I…?”</Link></p>
       </>
     )
   })

@@ -2827,3 +2827,32 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-plan__field small { font-size: 13px; color: #6c6885; overflow-wrap: anywhere; }
 .ch-plan__meta i.ch-plan__kind { background: #1c1633; color: #fff; }
 @media (max-width: 860px) { .ch-plan__kinds { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- Kingdom Kit tutorials (Dec 31, 2026): the how-to videos, in sections ---------- */
+.ch-menu a.ch-menu__tuts { margin-top: 6px; }
+.ch-menu__tuts span { background: var(--ch-violet, #5b3fd6); color: #fff; font-size: 10px; padding-left: 2px; }
+.ch-tuts__nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.ch-tuts__nav a { padding: 8px 16px; border-radius: 999px; background: #f1edff; color: #4a31c4 !important; font-weight: 700; font-size: 14px; text-decoration: none; }
+.ch-tuts__nav a:hover { background: #e4dcff; }
+.ch-tuts__section { margin: 0 0 34px; }
+.ch-tuts__section > header { margin: 0 0 14px; }
+.ch-tuts__section > header h2 { margin: 0; font-size: 26px; font-weight: 800; color: var(--ch-ink); }
+.ch-tuts__section > header p { margin: 4px 0 0; font-size: 16px; color: var(--theme-elevation-650); }
+.ch-tut { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: 26px; align-items: start; padding: 20px; border-radius: 20px; background: #fff; border: 1px solid #e3e0ee; box-shadow: 0 10px 30px rgba(28, 22, 51, 0.05); }
+.ch-tut + .ch-tut { margin-top: 18px; }
+.ch-tut__video { border-radius: 14px; overflow: hidden; background: #1c1633; aspect-ratio: 16 / 9; }
+.ch-tut__video video { display: block; width: 100%; height: 100%; object-fit: contain; background: #1c1633; }
+.ch-tut__num { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #c2410c; }
+.ch-tut__num span { margin-left: 10px; padding: 3px 10px; border-radius: 999px; background: #f1edff; color: #4a31c4; letter-spacing: 0.04em; }
+.ch-tut__about h3 { margin: 6px 0 8px; font-size: 26px; font-weight: 800; line-height: 1.15; color: var(--ch-ink); }
+.ch-tut__about > p:not(.ch-tut__num) { margin: 0; font-size: 16px; line-height: 1.5; color: var(--theme-elevation-700); }
+.ch-tut__about h4 { margin: 18px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--theme-elevation-600); }
+.ch-tut__about ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ch-tut__about li button { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; text-align: left; font: inherit; font-size: 15px; color: var(--ch-ink); cursor: pointer; transition: background-color 0.18s ease; }
+.ch-tut__about li button:hover, .ch-tut__about li button.is-now { background: #f6f3ff; }
+.ch-tut__about li button.is-now span { font-weight: 800; }
+.ch-tut__about li i { flex: none; min-width: 38px; font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; color: #4a31c4; }
+.ch-tuts__more { margin: 6px 0 0; font-size: 15px; color: var(--theme-elevation-650); }
+@media (max-width: 1000px) { .ch-tut { grid-template-columns: 1fr; } }
+/* Room between the opening words and the button under them, on the tutorials and How do I…? screens. */
+.ch-tuts .ch-pipe__head > .ch-btn, .ch-help .ch-pipe__head > .ch-btn { margin-top: 22px; }
