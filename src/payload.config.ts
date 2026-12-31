@@ -145,6 +145,8 @@ export default buildConfig({
         // A month calendar of events, and "How do I…?": every common job with one button to the right screen.
         calendar: { Component: '@/components/admin/Guide#Calendar', path: '/calendar' },
         help: { Component: '@/components/admin/Guide#Help', path: '/help' },
+        // Kingdom Kit tutorials: the how-to videos, on every plan.
+        tutorials: { Component: '@/components/admin/Guide#Tutorials', path: '/tutorials' },
       },
       afterLogin: ['@/components/admin/Brand#LoginHelp'],
     },
