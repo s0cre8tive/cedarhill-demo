@@ -2751,3 +2751,7 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-trad__alts button { border: 1px solid #d9d4ea; background: #fff; border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 13px; cursor: pointer; }
 .ch-trad__alts button:hover { border-color: #5b3fd9; color: #5b3fd9; }
 @media (prefers-reduced-motion: reduce) { .ch-trad__opt { transition: none; } .ch-trad__opt:hover { transform: none; } }
+
+/* Demo: the Denomination picker in the demo bars. */
+.kk-denom { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: inherit; margin-right: 10px; }
+.kk-denom select { font: inherit; font-weight: 600; color: #1c1633; background: #fff; border: 0; border-radius: 999px; padding: 5px 10px; max-width: 210px; }

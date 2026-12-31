@@ -177,7 +177,7 @@ export const Brand: GlobalConfig = {
     },
     {
       name: 'tradition',
-      label: 'Your church’s tradition',
+      label: 'Your church’s denomination',
       type: 'select',
       defaultValue: DEFAULT_TRADITION,
       options: TRADITIONS.map((t) => ({ label: t.includes && t.key !== 'other' ? `${t.label} · ${t.includes}` : t.label, value: t.key })),

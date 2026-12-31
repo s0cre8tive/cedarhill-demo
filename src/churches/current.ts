@@ -6,6 +6,8 @@ import { currentLook } from '../looks/current'
 import { pinnedPackage } from '../lib/packageView'
 import { CHURCHES, namesOf, type Church } from './churches'
 import { pinnedChurch } from './pinned'
+import { asTradition } from './traditions'
+import { inDenominationWords } from '../lib/lang'
 
 export { pinnedChurch }
 
@@ -20,10 +22,26 @@ export const currentChurch = cache(async (): Promise<Church> => {
   if (pinned) return fromBrand(pinned, await savedBrand())
   // Demo: the sample church for the design in view, unless this visitor has run the setup and is looking at their own.
   const sample = CHURCHES[await currentLook()]
-  if (!(await viewingOwn())) return sample
+  // Demo: the "Denomination" picker shows the sample church the way a church of that denomination would see it.
+  if (!(await viewingOwn())) return asDenomination(sample, await demoDenomination())
   const brand = await savedBrand()
   return brand?.setupDone ? fromBrand(sample, brand) : sample
 })
+
+/** The cookie the demo's Denomination picker sets. */
+export const DENOMINATION_COOKIE = 'kk_denom'
+/** Demo only: the denomination this visitor asked to see the samples as, if any. */
+export async function demoDenomination(): Promise<string | undefined> {
+  if (pinnedPackage()) return undefined
+  try {
+    const v = (await cookies()).get(DENOMINATION_COOKIE)?.value
+    return v && v !== 'nondenom' && asTradition(v) === v ? v : undefined
+  } catch {
+    return undefined
+  }
+}
+/** A sample church in a denomination's words. */
+export const asDenomination = (sample: Church, key?: string): Church => (key ? { ...inDenominationWords(sample, key), slug: sample.slug, tradition: key } : sample)
 
 /** Demo only: has this visitor finished the setup and not gone back to the sample churches? */
 export async function viewingOwn() {

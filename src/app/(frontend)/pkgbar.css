@@ -36,3 +36,7 @@
 .pkgbar { position: relative; z-index: 60; }
 @media (max-width: 640px) { .pkgbar__menu { right: auto; left: 50%; transform: translateX(-50%); } .pkgbar__right { justify-content: center; } }
 .pkgbar__what a { color: #ffb08a; font-weight: 700; }
+
+/* Demo: the Denomination picker in the demo bars. */
+.kk-denom { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: inherit; margin-right: 10px; }
+.kk-denom select { font: inherit; font-weight: 600; color: #1c1633; background: #fff; border: 0; border-radius: 999px; padding: 5px 10px; max-width: 210px; }

@@ -763,7 +763,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
         {key === 'church' && (
           <div className="ch-trad">
             <h2 className="ch-setup__h2">What kind of church are you?</h2>
-            <p className="ch-setup__lead">Kingdom Kit is for every Christian tradition. Pick yours and the rest of the setup, your website and your back office use your words: your worship day, what you call your service and your leaders, and the ministries you are likely to have. You can change it later, and you can reword anything.</p>
+            <p className="ch-setup__lead">Kingdom Kit is for every Christian denomination. Pick yours and the rest of the setup, your website and your back office use your words: your worship day, what you call your service and your leaders, and the ministries you are likely to have. You can change it later, and you can reword anything.</p>
             {guess && guess !== a.tradition && (
               <div className="ch-setup__found">
                 <b>From your name, this looks like: {traditionOf(guess).label}</b>
@@ -778,7 +778,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
               <span>Find yours</span>
               <input type="text" value={tradFind} placeholder="Type a name: Baptist, AME, Adventist, Catholic, COGIC…" onChange={(e) => setTradFind(e.target.value)} />
             </label>
-            <div className="ch-trad__list" role="radiogroup" aria-label="Your church’s tradition">
+            <div className="ch-trad__list" role="radiogroup" aria-label="Your church’s denomination">
               {(() => {
                 const q = tradFind.trim().toLowerCase()
                 const shown = TRADITIONS.filter((t) => !q || `${t.label} ${t.includes} ${t.group}`.toLowerCase().includes(q))
@@ -1184,7 +1184,7 @@ export function SetupClient({ start, admin }: { start: SetupStart; admin: string
             {beliefsFrom === 'starter' && <p className="ch-setup__note">{say('This is a common starting statement, not yours yet. Read every line with your pastor and change, remove or add to it so it says what your church teaches.')}</p>}
             {trad.statement && !beliefs.length && (
               <p className="ch-setup__note">
-                In your tradition ({trad.label}), most point to {trad.statement.name}. {trad.starter ? 'You can start from a common statement adjusted for your tradition, or write your own.' : 'We do not offer a ready-made statement for your tradition, because yours is already written down. Start with one line that names it, then add what you would like visitors to read.'}
+                In your denomination ({trad.label}), most point to {trad.statement.name}. {trad.starter ? 'You can start from a common statement adjusted for your denomination, or write your own.' : 'We do not offer a ready-made statement for your denomination, because yours is already written down. Start with one line that names it, then add what you would like visitors to read.'}
               </p>
             )}
             {!beliefs.length && (

@@ -60,6 +60,29 @@ export const makeT = (lang: Lang, names: ChurchNames = DEFAULT_NAMES, own?: Reco
   return (s) => fillNames(lang === 'es' ? inSpanish(s, own) : (own?.[s] ?? (tradition ? reword(tradition, s) : s)), names)
 }
 
+/**
+ * Sample content in a denomination's words (the demo's "Denomination" picker): every piece of wording in `v` is
+ * said that denomination's way, and a Sunday service day becomes Saturday for churches that keep the Sabbath.
+ * Only ever used on sample content. A church's own words are never rewritten for it.
+ */
+export function inDenominationWords<V>(v: V, key: unknown): V {
+  const t = traditionOf(key)
+  const walk = (x: unknown, k: string): unknown => {
+    if (typeof x === 'string') {
+      if (k === 'day') return t.day === 'Saturday' ? x.replace(/\bSunday(s?)\b/g, 'Saturday$1') : x
+      return isWording(x, k) || k === 'name' ? reword(t, x) : x
+    }
+    if (Array.isArray(x)) return x.map((y) => walk(y, k))
+    if (x && typeof x === 'object' && (Object.getPrototypeOf(x) === Object.prototype || Object.getPrototypeOf(x) === null)) {
+      const o: Record<string, unknown> = {}
+      for (const [kk, val] of Object.entries(x)) o[kk] = KEEP.has(kk) && kk !== 'day' && kk !== 'name' ? val : walk(val, kk)
+      return o
+    }
+    return x
+  }
+  return walk(v, '') as V
+}
+
 /** Fields that are names, addresses or keys the pages look things up by. They are never reworded. */
 const KEEP = new Set(['id', 'slug', 'name', 'preacher', 'leaderName', 'author', 'speaker', 'areas', 'socials', 'address', 'day', 'url', 'src', 'href', 'link', 'video', 'email', 'phone', 'kind', 'type', 'look', 'date', 'handle', 'spot', 'what', 'short', 'town', 'street', 'cityLine', 'initials', 'logo', 'colors', 'at', 'place', 'tone', 'file', 'layout', 'align', 'variant', 'icon', 'style', 'mode', 'size', 'color', 'bg', 'theme', 'photo', 'photos', 'hidden', 'order', 'key'])
 /** Fields that hold wording even when it is a single word ("Baptism" as an event's title). */

@@ -2,6 +2,8 @@ import React from 'react'
 import { FEATURE_NAMES, FEATURES, GATED_ADMIN_PAGES, GATED_COLLECTIONS, has, PACKAGES, type Feature } from '../../lib/packageView'
 import { canSwitchPackage, viewPackage } from '../../lib/viewPackage'
 import { KeepPlace } from '../KeepPlace'
+import { DenominationPick } from '../DenominationPick'
+import { DENOMINATION_COOKIE, demoDenomination, viewingOwn } from '../../churches/current'
 
 /**
  * Demo-only strip across the top of the dashboard: which package you're viewing, and a switch.
@@ -35,6 +37,7 @@ export const PackageBar = async () => {
       <p>
         <b>Demo.</b> Viewing the {current.label} package{off.length ? ` (hidden: ${off.map((f) => FEATURE_NAMES[f].toLowerCase()).join('; ')})` : ' (everything is on)'}.
       </p>
+      {!(await viewingOwn()) && <DenominationPick value={await demoDenomination()} cookie={DENOMINATION_COOKIE} />}
       <div className="ch-pkgbar__switch" role="group" aria-label="View as">
         {PACKAGES.map((p) => (
           <a key={p.id} href={`/admin?package=${p.id}`} aria-current={p.id === pkg ? 'true' : undefined} title={`${p.size}. ${p.adds}.`}>

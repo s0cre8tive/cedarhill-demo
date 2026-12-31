@@ -63,7 +63,8 @@ export const traditionWording = (key: unknown): OwnWording => {
 }
 
 export const wordingFor = async (church: { fromSetup?: boolean; onlineOnly?: boolean; tradition?: string }): Promise<OwnWording> => {
-  if (!(pinnedPackage() || church.fromSetup)) return {}
+  // Demo: a sample church seen as a denomination reads in that denomination's words (never with anyone's edits).
+  if (!(pinnedPackage() || church.fromSetup)) return church.tradition ? { ...traditionWording(church.tradition), [TRADITION_KEY]: church.tradition } : {}
   // The church's own rewording always wins; under it, its tradition's words; under those, the design's.
   return { ...traditionWording(church.tradition), ...(church.onlineOnly ? ONLINE : {}), ...(await saved()), ...(church.tradition ? { [TRADITION_KEY]: church.tradition } : {}) }
 }
