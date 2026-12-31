@@ -32,6 +32,7 @@ import * as migration_20261227_122822_review_link from './20261227_122822_review
 import * as migration_20261230_203000_tradition from './20261230_203000_tradition';
 import * as migration_20261230_213000_tradition_calvary from './20261230_213000_tradition_calvary';
 import * as migration_20261231_012254_social_posts from './20261231_012254_social_posts';
+import * as migration_20261231_020000_social_posts_auto from './20261231_020000_social_posts_auto';
 
 export const migrations = [
   {
@@ -203,5 +204,10 @@ export const migrations = [
     up: migration_20261231_012254_social_posts.up,
     down: migration_20261231_012254_social_posts.down,
     name: '20261231_012254_social_posts'
+  },
+  {
+    up: migration_20261231_020000_social_posts_auto.up,
+    down: migration_20261231_020000_social_posts_auto.down,
+    name: '20261231_020000_social_posts_auto',
   },
 ];

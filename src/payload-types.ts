@@ -698,8 +698,13 @@ export interface SocialPost {
   /**
    * Ministry leaders’ posts wait here until the office approves them.
    */
-  status: 'draft' | 'pending' | 'approved' | 'posted';
+  status: 'draft' | 'pending' | 'approved' | 'scheduled' | 'posted';
   link?: string | null;
+  /**
+   * What the posting service was asked to do with this post.
+   */
+  serviceNote?: string | null;
+  serviceId?: string | null;
   writtenBy?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1307,6 +1312,8 @@ export interface SocialPostsSelect<T extends boolean = true> {
   onYouTube?: T;
   status?: T;
   link?: T;
+  serviceNote?: T;
+  serviceId?: T;
   writtenBy?: T;
   updatedAt?: T;
   createdAt?: T;

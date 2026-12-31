@@ -2,6 +2,8 @@ import type { AdminViewServerProps, Payload } from 'payload'
 import { officeWords } from '../../lib/traditionServer'
 import { churchYear } from '../../churches/traditions'
 import { PlannerActions } from './PlannerActions'
+import { PlannerCompose } from './PlannerCompose'
+import { posterReady } from '../../lib/socialPoster'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -234,35 +236,41 @@ export async function Calendar(props: AdminViewServerProps) {
 
 /* ---------------------------------------------------------------- social post planner */
 
-type Post = { id: string | number; caption?: string | null; date?: string | null; status?: string | null; writtenBy?: string | null; onFacebook?: boolean | null; onInstagram?: boolean | null; onTikTok?: boolean | null; onYouTube?: boolean | null; link?: string | null }
-const STATUS: Record<string, string> = { draft: 'Draft', pending: 'Waiting for approval', approved: 'Approved, ready to post', posted: 'Posted' }
+type Post = { serviceNote?: string | null; image?: unknown; id: string | number; caption?: string | null; date?: string | null; status?: string | null; writtenBy?: string | null; onFacebook?: boolean | null; onInstagram?: boolean | null; onTikTok?: boolean | null; onYouTube?: boolean | null; link?: string | null }
+const STATUS: Record<string, string> = { draft: 'Draft', pending: 'Waiting for approval', approved: 'Approved, ready to post', scheduled: 'Scheduled to post by itself', posted: 'Posted' }
 
 /** /admin/planner: the social posts the church has planned, by day, with what needs doing on each. */
 export async function Planner(props: AdminViewServerProps) {
   return frame(props, '/planner', 'ch-plan', async (payload, admin, role) => {
     const staff = role === 'admin' || role === 'editor'
     const from = new Date(Date.now() - 14 * 864e5)
-    const found = await payload.find({ collection: 'social-posts' as never, where: { date: { greater_than_equal: from.toISOString() } }, sort: 'date', limit: 200, depth: 0, overrideAccess: false, user: props.initPageResult.req.user })
+    const found = await payload.find({ collection: 'social-posts' as never, where: { date: { greater_than_equal: from.toISOString() } }, sort: 'date', limit: 200, depth: 1, overrideAccess: false, user: props.initPageResult.req.user })
     const posts = found.docs as unknown as Post[]
-    const today = new Date().toISOString().slice(0, 10)
+    const auto = posterReady()
+    const now = Date.now()
     const waiting = posts.filter((p) => p.status === 'pending')
-    const due = posts.filter((p) => p.status === 'approved' && String(p.date).slice(0, 10) <= today)
-    const ahead = posts.filter((p) => p.status !== 'posted' && !due.includes(p))
-    const done = posts.filter((p) => p.status === 'posted').reverse().slice(0, 8)
+    const due = posts.filter((p) => p.status === 'approved' && new Date(String(p.date)).getTime() <= now)
+    // A post handed to the posting service counts as out once its time has passed.
+    const gone = (p: Post) => p.status === 'posted' || (p.status === 'scheduled' && new Date(String(p.date)).getTime() <= now)
+    const ahead = posts.filter((p) => !gone(p) && !due.includes(p))
+    const done = posts.filter(gone).reverse().slice(0, 8)
     const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '')
     const where = (p: Post) => [p.onFacebook && 'Facebook', p.onInstagram && 'Instagram', p.onTikTok && 'TikTok', p.onYouTube && 'YouTube'].filter(Boolean) as string[]
+    const pic = (p: Post) => { const m = p.image as { url?: string | null; sizes?: { thumbnail?: { url?: string | null } } } | null; return (m && typeof m === 'object' && (m.sizes?.thumbnail?.url || m.url)) || '' }
     const card = (p: Post) => (
       <li key={p.id} className={`ch-plan__post is-${p.status}`}>
         <div className="ch-plan__top">
           <b>{when(p.date)}</b>
-          <span className="ch-plan__status">{STATUS[String(p.status)] ?? p.status}</span>
+          <span className="ch-plan__status">{p.status === 'scheduled' && gone(p) ? 'Posted by itself' : (STATUS[String(p.status)] ?? p.status)}</span>
         </div>
+        {pic(p) && <img className="ch-plan__pic" src={pic(p)} alt="" loading="lazy" />}
         <p>{p.caption}</p>
         <div className="ch-plan__meta">
           {where(p).map((w) => (
             <i key={w}>{w}</i>
           ))}
           {p.writtenBy && <small>Written by {p.writtenBy}</small>}
+          {p.serviceNote && <small className="ch-plan__svc">{p.serviceNote}</small>}
           {p.link && (
             <a href={p.link} target="_blank" rel="noopener">
               See the post ↗
@@ -292,20 +300,27 @@ export async function Planner(props: AdminViewServerProps) {
           <div>
             <p className="ch-kicker">Marketing</p>
             <h1>Social post planner</h1>
-            <p className="ch-pages__lede">Plan what your church will post, where and when. When it is time, copy the words, post them, and mark the post as posted.</p>
+            <p className="ch-pages__lede">Write it once, pick the day and time, and you are done.</p>
           </div>
           <div className="ch-cal__nav">
             <Link prefetch={false} className="ch-cal__add" href={`${admin}/collections/social-posts/create`}>
-              + Plan a post
+              Open the full form
             </Link>
           </div>
         </div>
-        <p className="ch-plan__how">
-          <b>How this works.</b> Kingdom Kit keeps your plan and your approvals in one place. It does not publish to Facebook, Instagram, TikTok or YouTube for you yet, so the last step is yours: copy, post, mark as posted.
-        </p>
+        {auto ? (
+          <p className="ch-plan__how is-on">
+            <b>Kingdom Kit posts for you.</b> Write the post and pick its time. Once it is approved, it goes out by itself on Facebook and Instagram. TikTok and YouTube need a video, so those are still posted by hand.
+          </p>
+        ) : (
+          <p className="ch-plan__how">
+            <b>How this works.</b> Write the post and pick its time. When that time comes it shows under “Post these now”: copy the words, post them, and mark it as posted. Posting by itself switches on when a posting service is connected to this site.
+          </p>
+        )}
+        <PlannerCompose staff={staff} auto={auto} />
         {block('Post these now', 'Approved, and their time has come.', due, 'Nothing is due right now.')}
         {staff && block('Waiting for your approval', 'Written by a ministry leader. Read each one, then approve it or open it to change it.', waiting, 'Nothing is waiting on you.')}
-        {block('Coming up', 'Drafts and approved posts, in the order they go out.', ahead.filter((p) => staff ? p.status !== 'pending' : true), 'Nothing is planned yet. Press “Plan a post” to start.')}
+        {block('Coming up', auto ? 'Scheduled posts and drafts, in the order they go out.' : 'Drafts and approved posts, in the order they go out.', ahead.filter((p) => staff ? p.status !== 'pending' : true), 'Nothing is planned yet. Write your first post above.')}
         {block('Posted lately', 'The last few that went out.', done, 'Nothing has been marked as posted yet.')}
       </>
     )

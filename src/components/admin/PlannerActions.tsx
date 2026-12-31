@@ -35,6 +35,11 @@ export function PlannerActions({ id, caption, status, canApprove }: { id: string
           Approve
         </button>
       )}
+      {status === 'scheduled' && (
+        <button type="button" disabled={busy} onClick={() => set('draft')}>
+          Don’t post it
+        </button>
+      )}
       {status === 'approved' && (
         <button type="button" className="is-main" disabled={busy} onClick={() => set('posted')}>
           Mark as posted
