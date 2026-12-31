@@ -2858,3 +2858,38 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 @media (max-width: 1000px) { .ch-tut { grid-template-columns: 1fr; } }
 /* Room between the opening words and the button under them, on the tutorials and How do I…? screens. */
 .ch-tuts .ch-pipe__head > .ch-btn, .ch-help .ch-pipe__head > .ch-btn { margin-top: 22px; }
+
+/* ---------- Your web address (Dec 31, 2026) ---------- */
+.ch-dom { display: grid; gap: 16px; max-width: 860px; }
+.ch-dom__now, .ch-dom__card { background: #fff; border: 1px solid #e3e0ee; border-radius: 16px; padding: 22px; }
+.ch-dom__now { display: flex; flex-direction: column; gap: 6px; }
+.ch-dom__now h2 { margin: 0; font-size: 24px; overflow-wrap: anywhere; }
+.ch-dom__now p, .ch-dom__card p { margin: 0; color: #5d5878; font-size: 15px; line-height: 1.5; }
+.ch-dom__now .ch-conn__state { align-self: flex-start; padding: 4px 12px; border-radius: 999px; background: #f1eff8; font-size: 12.5px; font-weight: 800; }
+.ch-dom__now.is-live .ch-conn__state { background: #dcf5e7; color: #14613a; }
+.ch-dom__card h2 { margin: 0 0 8px; font-size: 20px; overflow-wrap: anywhere; }
+.ch-dom__card form { display: grid; gap: 12px; }
+.ch-dom__card label { font-weight: 800; font-size: 15px; }
+.ch-dom__demo { margin: 0; padding: 14px 16px; border-radius: 12px; background: #fff6e5; color: #5c4300; font-size: 15px; line-height: 1.5; }
+.ch-dom__tabs { display: flex; gap: 8px; margin: 0 0 16px; flex-wrap: wrap; }
+.ch-dom__tabs button { font: inherit; font-weight: 800; font-size: 15px; padding: 10px 16px; border-radius: 999px; border: 1.5px solid #d9d4ea; background: #fff; color: #2b1f5e; cursor: pointer; }
+.ch-dom__tabs button.is-on { background: #2b1f5e; border-color: #2b1f5e; color: #fff; }
+.ch-dom__line { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ch-dom__line input { flex: 1 1 240px; min-width: 0; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 12px; border: 1.5px solid #d9d4ea; background: #fff; color: #1c1633; }
+.ch-dom__look { font-weight: 800; font-size: 14px; color: #5d5878; }
+.ch-dom__look.is-yes, .ch-dom__row .is-yes { color: #14613a; }
+.ch-dom__act { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.ch-dom__act button.ch-btn, .ch-dom__line button.ch-btn { cursor: pointer; font: inherit; font-weight: 800; white-space: nowrap; }
+.ch-dom button:disabled { opacity: 0.55; cursor: default; }
+.ch-dom__fine { font-size: 13.5px !important; }
+.ch-dom__ok { padding: 12px 14px; border-radius: 12px; background: #dcf5e7; color: #14613a !important; font-weight: 700; }
+.ch-dom__note { margin: 0; padding: 14px 16px; border-radius: 12px; background: #f1eff8; color: #2b1f5e; font-size: 15px; font-weight: 700; }
+.ch-dom__table { display: grid; gap: 0; margin: 14px 0 10px; border: 1px solid #e3e0ee; border-radius: 12px; overflow: hidden; }
+.ch-dom__row { display: grid; grid-template-columns: 90px 110px minmax(0, 1fr) 100px; gap: 10px; padding: 12px 14px; border-top: 1px solid #e3e0ee; font-size: 15px; align-items: center; }
+.ch-dom__row:first-child { border-top: 0; }
+.ch-dom__row--head { background: #f7f5fc; font-weight: 800; font-size: 13px; color: #5d5878; }
+.ch-dom__row code { font-size: 14px; overflow-wrap: anywhere; background: #f1eff8; padding: 2px 6px; border-radius: 6px; }
+@media (max-width: 640px) {
+  .ch-dom__row { grid-template-columns: 1fr 1fr; }
+  .ch-dom__row--head { display: none; }
+}

@@ -507,6 +507,9 @@ export interface Inbox {
     | boolean
     | null;
   visibility?: ('pastors' | 'team') | null;
+  /**
+   * Stays at 0 on this shared demo, which never sends email. On your own church site it counts up.
+   */
   welcomeStep?: number | null;
   welcomeStop?: boolean | null;
   updatedAt: string;
@@ -1925,7 +1928,7 @@ export interface Announcement {
 export interface ChurchInfo {
   id: number;
   /**
-   * Pick any of the designs. Your words, photos, events and sermons stay the same. Press Save to switch.
+   * Pick any of the designs and press Save. On this demo each design is its own sample church, so the name, logo and colors change with it.
    */
   look?:
     | (
@@ -1957,6 +1960,10 @@ export interface ChurchInfo {
   phone?: string | null;
   email?: string | null;
   givingLink?: string | null;
+  /**
+   * On: your Give buttons open a Give page on your own site. With Tithe.ly or Planning Center Giving, the giving form opens over that page and people never leave your site. With Pushpay, Givelify or any other provider, the page has one button that opens it. Off: Give buttons go straight to your giving provider.
+   */
+  givingOnSite?: boolean | null;
   /**
    * Adds a "Watch Live" button to the top of the homepage.
    */
@@ -2065,7 +2072,7 @@ export interface Wording {
   createdAt?: string | null;
 }
 /**
- * Three short emails a first-time guest gets after filling in Plan a Visit, a Connect Card or Stay Connected: one right away, then two more over the next week. They go out by themselves so nobody waits to hear from you, and your team still follows up in person. Use {first} for the guest’s first name, {church} for your church’s name, {times} for your service times and {visit} for your Plan a Visit link.
+ * Three short emails a first-time guest gets after filling in Plan a Visit, a Connect Card or Stay Connected: one right away, then two more over the next week. They go out by themselves so nobody waits to hear from you, and your team still follows up in person. Use {first} for the guest’s first name, {church} for your church’s name, {times} for your service times and {visit} for your Plan a Visit link. This shared demo never sends email, so a test form here shows 0 sent. On your own church site the emails go out.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "welcome-series".
@@ -2076,6 +2083,22 @@ export interface WelcomeSery {
    * Off until you switch it on. Read all three first.
    */
   on?: boolean | null;
+  /**
+   * Sends only while “Send welcome emails” above is on.
+   */
+  visitOn?: boolean | null;
+  visitSubject?: string | null;
+  visitArrive?: string | null;
+  visitParking?: string | null;
+  /**
+   * On: the email tells guests where to check in and that someone will greet them. Off: it tells them to come in and sit anywhere. Only switch this on if someone is at the desk every week.
+   */
+  hasWelcomeTeam?: boolean | null;
+  visitDesk?: string | null;
+  /**
+   * Only goes to guests who say they are bringing children.
+   */
+  visitKids?: string | null;
   subject1?: string | null;
   body1?: string | null;
   days2?: number | null;
@@ -2185,6 +2208,7 @@ export interface ChurchInfoSelect<T extends boolean = true> {
   phone?: T;
   email?: T;
   givingLink?: T;
+  givingOnSite?: T;
   liveLink?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2244,6 +2268,13 @@ export interface WordingSelect<T extends boolean = true> {
  */
 export interface WelcomeSeriesSelect<T extends boolean = true> {
   on?: T;
+  visitOn?: T;
+  visitSubject?: T;
+  visitArrive?: T;
+  visitParking?: T;
+  hasWelcomeTeam?: T;
+  visitDesk?: T;
+  visitKids?: T;
   subject1?: T;
   body1?: T;
   days2?: T;
