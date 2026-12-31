@@ -1,3 +1,4 @@
+import { kitPackage } from '../lib/package'
 import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
 import { LOOKS } from '../looks/looks'
 import { anyone, isStaff, hiddenForLeaders } from '../access'
@@ -86,6 +87,17 @@ export const ChurchInfo: GlobalConfig = {
           ],
         },
         { name: 'givingLink', label: 'Online giving link', type: 'text' },
+        {
+          name: 'givingOnSite',
+          label: 'Keep giving on our website',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            // An Embark and Cathedral feature.
+            condition: () => kitPackage() === 'cathedral',
+            description: 'On: your Give buttons open a Give page on your own site. With Tithe.ly or Planning Center Giving, the giving form opens over that page and people never leave your site. With Pushpay, Givelify or any other provider, the page has one button that opens it. Off: Give buttons go straight to your giving provider.',
+          },
+        },
         { name: 'liveLink', label: 'Watch live link (optional)', type: 'text', admin: { description: 'Adds a "Watch Live" button to the top of the homepage.' } },
       ],
     },

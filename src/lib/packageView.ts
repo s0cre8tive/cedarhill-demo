@@ -32,6 +32,7 @@ export const FEATURES = {
   headerVideo: 'sanctuary', // a video behind the header, on the designs it suits
   aiWriter: 'cathedral', // help rewriting text in the page editor
   social: 'cathedral', // the social post planner (which plan gets it is still to be decided)
+  givingPage: 'cathedral', // a Give page on the church's own site, with the provider's form opening over it
 } as const satisfies Record<string, KitPackage>
 export type Feature = keyof typeof FEATURES
 
@@ -47,6 +48,7 @@ export const FEATURE_NAMES: Record<Feature, string> = {
   headerVideo: 'A video header',
   aiWriter: 'The writing helper',
   social: 'The social post planner',
+  givingPage: 'Giving on your own site',
 }
 
 /** How many pages a church may add itself. Care sites are one page; Growth has ten; Embark has no limit (Veronica, Dec 25, 2026). */
