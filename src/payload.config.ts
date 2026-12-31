@@ -50,6 +50,8 @@ import { aiWriterEndpoints } from './lib/aiWriter'
 import { AiUsage } from './collections/AiUsage'
 import { migrations } from './migrations'
 import { mailName } from './churches/pinned'
+import { SocialConnection } from './globals/SocialConnection'
+import { connectLink } from './lib/socialPoster'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -151,7 +153,7 @@ export default buildConfig({
     },
   },
   // Nav order = the order staff see in the side menu.
-  globals: [Brand, Announcement, ChurchInfo, SiteExtras, Wording].map(withSpanishGlobal).concat([WelcomeSeries]),
+  globals: [Brand, Announcement, ChurchInfo, SiteExtras, Wording].map(withSpanishGlobal).concat([WelcomeSeries, SocialConnection]),
   collections: [Events, Ministries, Sermons, Media, Leaders, Faqs, Stories, Articles, Clips, SocialPosts, People, FollowUps, Tags, Inbox, Attendance, ServeSlots, Signups, Recaps, TeamAnnouncements, Teams, Campuses, TeamPosts, Comments, Notifications, ReadReceipts, TeamFiles, Changes, AiUsage, Translations, Users].map(withSpanish).map(withListHelp),
   // Reminders, confirmations and the Sunday Recap. Turns on when RESEND_API_KEY and EMAIL_FROM are set.
   email:
@@ -180,6 +182,18 @@ export default buildConfig({
   endpoints: [
     ...setupEndpoints,
     ...aiWriterEndpoints,
+    {
+      // POST /api/social-connect — office only. Answers with the page where the church links Facebook and Instagram.
+      path: '/social-connect',
+      method: 'post',
+      handler: async (req) => {
+        const u = req.user as unknown as { role?: string } | null
+        if (!u || (u.role !== 'admin' && u.role !== 'editor')) return Response.json({ error: 'Only the church office can connect accounts.' }, { status: 403 })
+        const brand = (await req.payload.findGlobal({ slug: 'brand', depth: 0 }).catch(() => null)) as { name?: string } | null
+        const r = await connectLink(req.payload, String(brand?.name ?? 'Church'))
+        return Response.json(r, { status: r.url ? 200 : 409 })
+      },
+    },
     {
       // POST /api/reset-demo — Pastor / Admin only. Turn off with DEMO_RESET=off.
       path: '/reset-demo',

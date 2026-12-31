@@ -42,7 +42,7 @@ export const SocialPosts: CollectionConfig = {
         const wants = next.status === 'approved' || next.status === 'scheduled'
         // Anything already handed over is taken back first when the post changed or is no longer approved.
         if (held && (changed || !wants) && next.status !== 'posted') {
-          await takeBack(held)
+          await takeBack(req.payload, held)
           data.serviceId = null
           if (!wants) data.serviceNote = null
         }
@@ -60,9 +60,9 @@ export const SocialPosts: CollectionConfig = {
     ...LOG,
     afterDelete: [
       ...(LOG.afterDelete ?? []),
-      async ({ doc }) => {
+      async ({ doc, req }) => {
         const held = (doc as { serviceId?: string | null; status?: string } | null)?.serviceId
-        if (held && posterReady() && (doc as { status?: string }).status === 'scheduled') await takeBack(held)
+        if (held && posterReady() && (doc as { status?: string }).status === 'scheduled') await takeBack(req.payload, held)
       },
     ],
   },

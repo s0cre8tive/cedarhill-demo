@@ -162,6 +162,7 @@ export interface Config {
     'site-extras': SiteExtra;
     wording: Wording;
     'welcome-series': WelcomeSery;
+    'social-connection': SocialConnection;
   };
   globalsSelect: {
     brand: BrandSelect<false> | BrandSelect<true>;
@@ -170,6 +171,7 @@ export interface Config {
     'site-extras': SiteExtrasSelect<false> | SiteExtrasSelect<true>;
     wording: WordingSelect<false> | WordingSelect<true>;
     'welcome-series': WelcomeSeriesSelect<false> | WelcomeSeriesSelect<true>;
+    'social-connection': SocialConnectionSelect<false> | SocialConnectionSelect<true>;
   };
   locale: null;
   widgets: {
@@ -2072,6 +2074,17 @@ export interface WelcomeSery {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-connection".
+ */
+export interface SocialConnection {
+  id: number;
+  profileKey?: string | null;
+  title?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "brand_select".
  */
 export interface BrandSelect<T extends boolean = true> {
@@ -2224,6 +2237,17 @@ export interface WelcomeSeriesSelect<T extends boolean = true> {
   days3?: T;
   subject3?: T;
   body3?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-connection_select".
+ */
+export interface SocialConnectionSelect<T extends boolean = true> {
+  profileKey?: T;
+  title?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

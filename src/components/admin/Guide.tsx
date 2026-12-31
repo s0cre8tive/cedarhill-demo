@@ -3,7 +3,8 @@ import { officeWords } from '../../lib/traditionServer'
 import { churchYear } from '../../churches/traditions'
 import { PlannerActions } from './PlannerActions'
 import { PlannerCompose } from './PlannerCompose'
-import { posterReady } from '../../lib/socialPoster'
+import { linkedAccounts } from '../../lib/socialPoster'
+import { PlannerConnect } from './PlannerConnect'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -246,7 +247,8 @@ export async function Planner(props: AdminViewServerProps) {
     const from = new Date(Date.now() - 14 * 864e5)
     const found = await payload.find({ collection: 'social-posts' as never, where: { date: { greater_than_equal: from.toISOString() } }, sort: 'date', limit: 200, depth: 1, overrideAccess: false, user: props.initPageResult.req.user })
     const posts = found.docs as unknown as Post[]
-    const auto = posterReady()
+    const linked = await linkedAccounts(payload)
+    const auto = linked.on && linked.hasProfile
     const now = Date.now()
     const waiting = posts.filter((p) => p.status === 'pending')
     const due = posts.filter((p) => p.status === 'approved' && new Date(String(p.date)).getTime() <= now)
@@ -308,13 +310,14 @@ export async function Planner(props: AdminViewServerProps) {
             </Link>
           </div>
         </div>
+        <PlannerConnect linked={linked} staff={staff} />
         {auto ? (
           <p className="ch-plan__how is-on">
             <b>Kingdom Kit posts for you.</b> Write the post and pick its time. Once it is approved, it goes out by itself on Facebook and Instagram. TikTok and YouTube need a video, so those are still posted by hand.
           </p>
         ) : (
           <p className="ch-plan__how">
-            <b>How this works.</b> Write the post and pick its time. When that time comes it shows under “Post these now”: copy the words, post them, and mark it as posted. Posting by itself switches on when a posting service is connected to this site.
+            <b>How this works.</b> Write the post and pick its time. When that time comes it shows under “Post these now”: copy the words, post them, and mark it as posted. Posting by itself starts once Facebook and Instagram are connected above.
           </p>
         )}
         <PlannerCompose staff={staff} auto={auto} />
