@@ -38,7 +38,7 @@ const MENU: Array<{ id: string; title: string; note: string; items: Item[] }> = 
       { label: 'Articles', href: col('articles'), who: 'staff' },
       { label: 'Sermon clips', href: col('clips'), who: 'staff' },
       { label: 'Headings and button words', href: page('wording'), who: 'staff' },
-      { label: 'Your web address', href: page('domain'), who: 'staff' },
+      { label: 'Your website address', href: page('domain'), who: 'staff' },
       { label: 'Spanish wording', href: col('translations'), who: 'staff', feature: 'spanish' },
     ],
   },

@@ -6,7 +6,7 @@ import React from 'react'
 import { canEmail, emailService } from '../../lib/emailList'
 import { kitPackage } from '../../lib/package'
 import { pinnedPackage } from '../../lib/packageView'
-import { domainState, KK_MAIL } from '../../lib/domain'
+import { domainState, KK_MAIL, siteAddress } from '../../lib/domain'
 import { DomainClient } from './DomainClient'
 import { welcomeCanSend } from '../../lib/welcome'
 
@@ -117,22 +117,21 @@ export async function Photos(props: AdminViewServerProps) {
   })
 }
 
-/** Your web address: connect the domain a church owns, or ask Kingdom Kit for a new one. */
+/** Your website address: connect the domain a church owns, or ask Kingdom Kit for a new one. */
 export async function Domain(props: AdminViewServerProps) {
-  return frame(props, '/domain', async () => {
+  return frame(props, '/domain', async (payload) => {
     const role = (props.initPageResult.req.user as unknown as { role?: string } | null)?.role
-    const start = await domainState()
-    const address = (process.env.NEXT_PUBLIC_SERVER_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')).replace(/^https?:\/\//, '').replace(/\/$/, '')
+    const start = await domainState(payload)
     return (
       <>
         <div className="ch-pipe__head">
           <div>
-            <p className="ch-kicker">Website · Your web address</p>
-            <h1>Your web address</h1>
+            <p className="ch-kicker">Website · Your website address</p>
+            <h1>Your website address</h1>
             <p className="ch-welcome__sub">The address people type to find you, like yourchurch.org. Use one you already own, or ask us for a new one.</p>
           </div>
         </div>
-        {role === 'admin' ? <DomainClient start={start} address={address} mail={KK_MAIL} /> : <p className="ch-dom__demo">Only a Pastor / Admin login can change the web address. Ask your pastor or site admin.</p>}
+        {role === 'admin' ? <DomainClient start={start} address={siteAddress()} mail={KK_MAIL} /> : <p className="ch-dom__demo">Only a Pastor / Admin login can change the website address. Ask your pastor or site admin.</p>}
       </>
     )
   })
@@ -150,6 +149,7 @@ export async function Connections(props: AdminViewServerProps) {
     const x = extras as { instagram?: string | null; facebook?: string | null; youtube?: string | null; tiktok?: string | null; reviewLink?: string | null } | null
     const site = (process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
     const b = brand as { analyticsId?: string | null } | null
+    const dom = brand as { siteDomain?: string | null; siteDomainLive?: boolean | null } | null
     const socials = [x?.facebook, x?.instagram, x?.youtube, x?.tiktok].filter(Boolean).length
     const list = emailService()
     const growth = kitPackage() !== 'chapel'
@@ -177,7 +177,7 @@ export async function Connections(props: AdminViewServerProps) {
             },
           ]
         : []),
-      { name: 'Your web address', does: 'Use your own address, like yourchurch.org. Connect one you own or ask us for a new one.', on: false, state: 'Set it up', href: `${admin}/domain`, action: 'Open your web address' },
+      { name: 'Your website address', does: 'Use your own address, like yourchurch.org. Connect one you own or ask us for a new one.', on: Boolean(dom?.siteDomainLive), state: dom?.siteDomainLive ? `Connected: ${dom.siteDomain}` : dom?.siteDomain ? 'Waiting for your change to show up' : 'Not connected', href: `${admin}/domain`, action: 'Open your website address' },
       { name: 'Google reviews', does: 'A “Leave us a Google review” button on your link page, so members can review you in one tap.', on: Boolean(x?.reviewLink), state: x?.reviewLink ? 'Connected' : 'Not connected', href: `${admin}/globals/site-extras`, action: x?.reviewLink ? 'Change the link' : 'Paste your review link' },
       { name: 'Church calendar', does: 'Your events as a calendar people can add to Google Calendar, Apple Calendar or Outlook. It updates by itself when you add an event.', on: true, state: 'Always on', action: 'Copy the calendar link', copy: `${site || 'your site address'}/calendar.ics`, how: 'Share this link with your members. In Google Calendar it goes under “Other calendars”, then “From URL”.' },
       { name: 'Sermon feed', does: 'Your latest sermons as a feed. Mailchimp and Kit can use it to email each new sermon by themselves.', on: true, state: 'Always on', action: 'Copy the feed link', copy: `${site || 'your site address'}/sermons.xml`, how: 'Paste this into Mailchimp or Kit where it asks for a feed. It is read by those tools, not by people.' },

@@ -12,6 +12,7 @@ import { TeamBoard } from './TeamBoard'
 import { currentChurch } from '../../churches/current'
 import { pinnedPackage } from '../../lib/packageView'
 import { PublishSite } from './PublishSite'
+import { siteAddress } from '../../lib/domain'
 import { CheckGains } from './CheckGains'
 import { gainsFor, gapKeys, holdBacks, scoreNow } from '../../lib/checkGains'
 import type { CheckResult } from '../../lib/headStart'
@@ -525,6 +526,28 @@ export const Welcome = async ({ payload, user }: Props) => {
             .sort((a, b) => b.points - a.points)}
           score={estimate}
         />
+      )}
+
+      {staff && (published || !pinnedPackage()) && (
+        <section className="ch-dom__home" aria-label="Your website address">
+          <div>
+            <h2>Your website address</h2>
+            <p>
+              {(brandNow as { siteDomain?: string | null }).siteDomain ? (
+                <>
+                  <b>{String((brandNow as { siteDomain?: string | null }).siteDomain)}</b> · {(brandNow as { siteDomainLive?: boolean | null }).siteDomainLive ? 'Connected' : 'Waiting for your change to show up'}
+                </>
+              ) : (
+                <>
+                  Your site is on <b>{siteAddress() || 'its Kingdom Kit address'}</b>. Put it on your own name, like yourchurch.org.
+                </>
+              )}
+            </p>
+          </div>
+          <a className="ch-btn" href={`${admin}/domain`}>
+            {(brandNow as { siteDomain?: string | null }).siteDomain ? 'Open your website address' : 'Connect your own address'}
+          </a>
+        </section>
       )}
 
       {checklist.length > 0 && todo.length > 0 && (

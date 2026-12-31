@@ -2893,3 +2893,25 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
   .ch-dom__row { grid-template-columns: 1fr 1fr; }
   .ch-dom__row--head { display: none; }
 }
+
+.ch-dom__now.is-connected .ch-conn__state, .ch-dom__now.is-secure .ch-conn__state { background: #dcf5e7; color: #14613a; }
+.ch-dom__now.is-waiting .ch-conn__state { background: #fff1d6; color: #6b4a00; }
+.ch-dom__steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.ch-dom__steps li { padding: 6px 12px; border-radius: 999px; border: 1.5px solid #e3e0ee; font-size: 13.5px; font-weight: 700; color: #6b6685; }
+.ch-dom__steps li.is-now { border-color: #5b3fd9; color: #2b1f5e; background: #f1eff8; }
+.ch-dom__steps li.is-done { border-color: #bfe6d0; background: #dcf5e7; color: #14613a; }
+.ch-dom__steps li.is-done::before { content: '✓ '; }
+.ch-dom__mail { font-weight: 800; color: #14613a !important; }
+.ch-dom__copy { margin-left: 8px; font: inherit; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1.5px solid #d9d4ea; background: #fff; color: #2b1f5e; cursor: pointer; }
+.ch-dom__where { margin: 4px 0 0; }
+.ch-dom__where summary { cursor: pointer; font-weight: 800; font-size: 15px; color: #2b1f5e; }
+.ch-dom__where ul { margin: 10px 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; color: #5d5878; line-height: 1.5; }
+.ch-dom__warn { padding: 16px; border-radius: 12px; background: #fff1d6; display: grid; gap: 10px; }
+.ch-dom__warn p { color: #4d3600 !important; }
+.ch-dom__home { margin: 0 0 18px; padding: 20px 22px; background: #fff; border: 1px solid #e3e0ee; border-radius: 18px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.ch-dom__home h2 { margin: 0 0 4px; font-size: 20px; }
+.ch-dom__home p { margin: 0; color: #5d5878; font-size: 15px; overflow-wrap: anywhere; }
+.ch-dom__home b { color: #1c1633; }
+@media (max-width: 640px) {
+  .ch-dom__row [data-label]::before { content: attr(data-label) ': '; font-size: 12.5px; font-weight: 800; color: #6b6685; }
+}

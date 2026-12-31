@@ -137,7 +137,7 @@ export default buildConfig({
         // Photos by where they show, and every outside tool on one screen.
         photos: { Component: '@/components/admin/Easy#Photos', path: '/photos' },
         connections: { Component: '@/components/admin/Easy#Connections', path: '/connections' },
-        // The church's own web address: connect one it owns, or ask Kingdom Kit for a new one.
+        // The church's own website address: connect one it owns, or ask Kingdom Kit for a new one.
         domain: { Component: '@/components/admin/Easy#Domain', path: '/domain' },
         // Every line of built-in wording on the site, by section, with history.
         wording: { Component: '@/components/admin/Wording#WordingView', path: '/wording' },

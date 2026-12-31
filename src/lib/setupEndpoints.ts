@@ -64,7 +64,8 @@ export const setupEndpoints: Endpoint[] = [
       try {
         let url: string
         if (after) {
-          const own = process.env.NEXT_PUBLIC_SERVER_URL
+          // Its own name once that is connected and live; otherwise the address it was given.
+          const own = brand.siteDomainLive && brand.siteDomain ? `https://${brand.siteDomain}` : process.env.NEXT_PUBLIC_SERVER_URL
           if (!pinnedPackage() || !own) return Response.json({ error: 'This works on a church’s own site, once it has its own address.' }, { status: 400 })
           if (!brand.published) return Response.json({ error: 'Publish your site first. The check can only read a site that visitors can see.' }, { status: 400 })
           url = own
@@ -139,7 +140,7 @@ export const setupEndpoints: Endpoint[] = [
         full: est ? est.full : null,
         items,
         // Only a church's own published site can be checked: the check reads the live address.
-        canCheck: Boolean(pinnedPackage() && brand.published && process.env.NEXT_PUBLIC_SERVER_URL && !after),
+        canCheck: Boolean(pinnedPackage() && brand.published && ((brand.siteDomainLive && brand.siteDomain) || process.env.NEXT_PUBLIC_SERVER_URL) && !after),
         admin,
       })
     },

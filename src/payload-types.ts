@@ -1696,6 +1696,8 @@ export interface Brand {
    * Off: your site is a private draft that only signed-in staff can see; visitors get a short “coming soon” page. On: everyone can see it. The dashboard home page has a Publish button with a checklist.
    */
   published?: boolean | null;
+  siteDomain?: string | null;
+  siteDomainLive?: boolean | null;
   /**
    * The address given at setup for the head start.
    */
@@ -2128,6 +2130,8 @@ export interface SocialConnection {
 export interface BrandSelect<T extends boolean = true> {
   setupDone?: T;
   published?: T;
+  siteDomain?: T;
+  siteDomainLive?: T;
   oldSite?: T;
   checkBefore?: T;
   checkAfter?: T;
