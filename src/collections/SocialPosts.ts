@@ -37,7 +37,7 @@ export const SocialPosts: CollectionConfig = {
         // With a posting service connected, an approved post is handed to it and goes out by itself at its time.
         if (!posterReady()) return data
         const next = { ...(originalDoc ?? {}), ...data } as PlannedPost & { status?: string; serviceId?: string | null }
-        const changed = operation === 'update' && (['caption', 'date', 'image', 'onFacebook', 'onInstagram'] as const).some((k) => k in data && JSON.stringify((data as Record<string, unknown>)[k]) !== JSON.stringify((originalDoc as Record<string, unknown> | undefined)?.[k]))
+        const changed = operation === 'update' && (['caption', 'date', 'kind', 'image', 'images', 'video', 'onFacebook', 'onInstagram'] as const).some((k) => k in data && JSON.stringify((data as Record<string, unknown>)[k]) !== JSON.stringify((originalDoc as Record<string, unknown> | undefined)?.[k]))
         const held = originalDoc?.serviceId as string | undefined
         const wants = next.status === 'approved' || next.status === 'scheduled'
         // Anything already handed over is taken back first when the post changed or is no longer approved.
@@ -68,7 +68,23 @@ export const SocialPosts: CollectionConfig = {
   },
   fields: [
     { name: 'caption', label: 'What the post says', type: 'textarea', required: true, maxLength: 2200, admin: { description: 'Write it the way it should appear. You will copy this when it is time to post.' } },
-    { name: 'image', label: 'Photo or graphic (optional)', type: 'upload', relationTo: 'media' },
+    {
+      name: 'kind',
+      label: 'What kind of post?',
+      type: 'select',
+      defaultValue: 'post',
+      required: true,
+      options: [
+        { label: 'Post (words, with one photo if you like)', value: 'post' },
+        { label: 'Carousel (2 to 10 photos people swipe through)', value: 'carousel' },
+        { label: 'Reel (one short video)', value: 'reel' },
+        { label: 'Story (one photo or video, gone after 24 hours)', value: 'story' },
+      ],
+      admin: { description: 'A story does not show the words above; put any words in the picture itself.' },
+    },
+    { name: 'image', label: 'Photo or graphic', type: 'upload', relationTo: 'media', admin: { condition: (d) => !d?.kind || d.kind === 'post' || d.kind === 'story', description: 'Optional for a post. A story needs a photo here or a video below.' } },
+    { name: 'images', label: 'Photos for the carousel, in order', type: 'upload', relationTo: 'media', hasMany: true, maxRows: 10, admin: { condition: (d) => d?.kind === 'carousel', description: 'Two to ten photos.' } },
+    { name: 'video', label: 'Video (MP4)', type: 'upload', relationTo: 'media', admin: { condition: (d) => d?.kind === 'reel' || d?.kind === 'story' } },
     { name: 'date', label: 'When to post it', type: 'date', required: true, defaultValue: () => new Date(Date.now() + 864e5).toISOString(), admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } } },
     {
       type: 'row',

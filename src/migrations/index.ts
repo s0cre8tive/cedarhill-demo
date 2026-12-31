@@ -34,6 +34,8 @@ import * as migration_20261230_213000_tradition_calvary from './20261230_213000_
 import * as migration_20261231_012254_social_posts from './20261231_012254_social_posts';
 import * as migration_20261231_020000_social_posts_auto from './20261231_020000_social_posts_auto';
 import * as migration_20261231_033000_social_connection from './20261231_033000_social_connection';
+import * as migration_20261231_042612_social_post_kinds from './20261231_042612_social_post_kinds';
+import * as migration_20261231_043500_media_spot_social from './20261231_043500_media_spot_social';
 
 export const migrations = [
   {
@@ -214,6 +216,16 @@ export const migrations = [
   {
     up: migration_20261231_033000_social_connection.up,
     down: migration_20261231_033000_social_connection.down,
-    name: '20261231_033000_social_connection'
+    name: '20261231_033000_social_connection',
+  },
+  {
+    up: migration_20261231_042612_social_post_kinds.up,
+    down: migration_20261231_042612_social_post_kinds.down,
+    name: '20261231_042612_social_post_kinds'
+  },
+  {
+    up: migration_20261231_043500_media_spot_social.up,
+    down: migration_20261231_043500_media_spot_social.down,
+    name: '20261231_043500_media_spot_social',
   },
 ];

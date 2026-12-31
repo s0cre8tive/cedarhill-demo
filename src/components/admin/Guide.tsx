@@ -237,7 +237,7 @@ export async function Calendar(props: AdminViewServerProps) {
 
 /* ---------------------------------------------------------------- social post planner */
 
-type Post = { serviceNote?: string | null; image?: unknown; id: string | number; caption?: string | null; date?: string | null; status?: string | null; writtenBy?: string | null; onFacebook?: boolean | null; onInstagram?: boolean | null; onTikTok?: boolean | null; onYouTube?: boolean | null; link?: string | null }
+type Post = { serviceNote?: string | null; image?: unknown; images?: unknown; video?: unknown; kind?: string | null; id: string | number; caption?: string | null; date?: string | null; status?: string | null; writtenBy?: string | null; onFacebook?: boolean | null; onInstagram?: boolean | null; onTikTok?: boolean | null; onYouTube?: boolean | null; link?: string | null }
 const STATUS: Record<string, string> = { draft: 'Draft', pending: 'Waiting for approval', approved: 'Approved, ready to post', scheduled: 'Scheduled to post by itself', posted: 'Posted' }
 
 /** /admin/planner: the social posts the church has planned, by day, with what needs doing on each. */
@@ -258,7 +258,8 @@ export async function Planner(props: AdminViewServerProps) {
     const done = posts.filter(gone).reverse().slice(0, 8)
     const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '')
     const where = (p: Post) => [p.onFacebook && 'Facebook', p.onInstagram && 'Instagram', p.onTikTok && 'TikTok', p.onYouTube && 'YouTube'].filter(Boolean) as string[]
-    const pic = (p: Post) => { const m = p.image as { url?: string | null; sizes?: { thumbnail?: { url?: string | null } } } | null; return (m && typeof m === 'object' && (m.sizes?.thumbnail?.url || m.url)) || '' }
+    const kindOf = (p: Post) => { const n = Array.isArray(p.images) ? p.images.length : 0; return p.kind === 'carousel' ? `Carousel · ${n} photo${n === 1 ? '' : 's'}` : p.kind === 'reel' ? 'Reel · video' : p.kind === 'story' ? `Story · ${p.video ? 'video' : 'photo'}` : '' }
+    const pic = (p: Post) => { const m = (p.kind === 'carousel' && Array.isArray(p.images) ? p.images[0] : p.image) as { url?: string | null; sizes?: { thumbnail?: { url?: string | null } } } | null; return (m && typeof m === 'object' && (m.sizes?.thumbnail?.url || m.url)) || '' }
     const card = (p: Post) => (
       <li key={p.id} className={`ch-plan__post is-${p.status}`}>
         <div className="ch-plan__top">
@@ -268,6 +269,7 @@ export async function Planner(props: AdminViewServerProps) {
         {pic(p) && <img className="ch-plan__pic" src={pic(p)} alt="" loading="lazy" />}
         <p>{p.caption}</p>
         <div className="ch-plan__meta">
+          {kindOf(p) && <i className="ch-plan__kind">{kindOf(p)}</i>}
           {where(p).map((w) => (
             <i key={w}>{w}</i>
           ))}
@@ -313,7 +315,7 @@ export async function Planner(props: AdminViewServerProps) {
         <PlannerConnect linked={linked} staff={staff} />
         {auto ? (
           <p className="ch-plan__how is-on">
-            <b>Kingdom Kit posts for you.</b> Write the post and pick its time. Once it is approved, it goes out by itself on Facebook and Instagram. TikTok and YouTube need a video, so those are still posted by hand.
+            <b>Kingdom Kit posts for you.</b> Write the post and pick its time. Once it is approved, it goes out by itself on Facebook and Instagram: a post, a carousel, a reel or a story. TikTok and YouTube are still posted by hand.
           </p>
         ) : (
           <p className="ch-plan__how">

@@ -9,8 +9,9 @@ import { pinnedPackage } from './packageView'
  * presses Connect Facebook and Instagram on the planner, which makes its profile at the service and opens the
  * service's page for linking its accounts. With no key, the planner stays copy-and-post by hand.
  *
- * An approved post is handed to the service with its time, and the service publishes it then. Facebook and
- * Instagram are sent; Instagram only with a photo. TikTok and YouTube need a video and are left to post by hand.
+ * An approved post is handed to the service with its time, and the service publishes it then, on Facebook and
+ * Instagram: a post, a carousel (2 to 10 photos), a reel (one video) or a story (one photo or video, no words).
+ * TikTok and YouTube are left to post by hand.
  */
 const ROOT = 'https://api.ayrshare.com/api'
 const API = `${ROOT}/post`
@@ -96,30 +97,50 @@ export async function connectLink(payload: Payload, churchName: string): Promise
   }
 }
 
-export type PlannedPost = { id?: string | number; caption?: string | null; date?: string | null; image?: unknown; onFacebook?: boolean | null; onInstagram?: boolean | null; onTikTok?: boolean | null; onYouTube?: boolean | null }
+export type PlannedPost = { id?: string | number; kind?: string | null; caption?: string | null; date?: string | null; image?: unknown; images?: unknown; video?: unknown; onFacebook?: boolean | null; onInstagram?: boolean | null; onTikTok?: boolean | null; onYouTube?: boolean | null }
 export type Handed = { ok: boolean; id?: string; note: string }
 
-async function imageUrl(payload: Payload, image: unknown): Promise<string> {
-  if (!image) return ''
+/** The public https address of a photo or video in the library ('' when it has none the service can fetch). */
+async function mediaUrl(payload: Payload, item: unknown): Promise<string> {
+  if (!item) return ''
   try {
-    const m = (typeof image === 'object' ? image : await payload.findByID({ collection: 'media', id: image as string, depth: 0 })) as { url?: string | null } | null
+    const m = (typeof item === 'object' ? item : await payload.findByID({ collection: 'media', id: item as string, depth: 0 })) as { url?: string | null } | null
     const u = m?.url || ''
     if (!u) return ''
-    return /^https:\/\//.test(u) ? u : `${(process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')}${u}`
+    const full = /^https?:\/\//.test(u) ? u : `${(process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')}${u}`
+    return full.startsWith('https://') || mock() ? full : ''
   } catch {
     return ''
   }
 }
 
+const KIND_WORD: Record<string, string> = { post: '', carousel: ' as a carousel', reel: ' as a reel', story: ' as a story' }
+
 /** Hands a post to the service, to go out at its time (or now, if its time has come). Says in plain words what will and won't go. */
 export async function handToService(payload: Payload, post: PlannedPost): Promise<Handed> {
-  const photo = await imageUrl(payload, post.image)
+  const kind = ['carousel', 'reel', 'story'].includes(String(post.kind)) ? String(post.kind) : 'post'
+  const photo = await mediaUrl(payload, post.image)
+  const video = await mediaUrl(payload, post.video)
+  const photos = kind === 'carousel' ? (await Promise.all((Array.isArray(post.images) ? post.images : []).slice(0, 10).map((x) => mediaUrl(payload, x)))).filter(Boolean) : []
+  // What goes with the post, by kind.
+  let media: string[] = []
+  if (kind === 'post') media = photo ? [photo] : []
+  else if (kind === 'carousel') {
+    if (photos.length < 2) return { ok: false, note: 'A carousel needs at least two photos. Add them, then approve this again.' }
+    media = photos
+  } else if (kind === 'reel') {
+    if (!video) return { ok: false, note: 'A reel needs a video. Add an MP4, then approve this again.' }
+    media = [video]
+  } else {
+    if (!video && !photo) return { ok: false, note: 'A story needs one photo or one video. Add it, then approve this again.' }
+    media = [video || photo]
+  }
   const platforms: string[] = []
   const skipped: string[] = []
   if (post.onFacebook) platforms.push('facebook')
-  if (post.onInstagram) (photo.startsWith('https://') ? platforms.push('instagram') : skipped.push('Instagram needs a photo'))
-  if (post.onTikTok) skipped.push('TikTok needs a video, so post it there by hand')
-  if (post.onYouTube) skipped.push('YouTube needs a video, so post it there by hand')
+  if (post.onInstagram) (media.length ? platforms.push('instagram') : skipped.push('Instagram needs a photo'))
+  if (post.onTikTok) skipped.push('TikTok is posted by hand')
+  if (post.onYouTube) skipped.push('YouTube is posted by hand')
   const names = platforms.map((p) => p[0].toUpperCase() + p.slice(1)).join(' and ')
   const tail = skipped.length ? ` ${skipped.join('. ')}.` : ''
   if (!platforms.length) return { ok: false, note: `Nothing to post by itself.${tail}` }
@@ -127,16 +148,26 @@ export async function handToService(payload: Payload, post: PlannedPost): Promis
   if (!key) return { ok: false, note: 'Connect Facebook and Instagram first (the button at the top of the planner). Then approve this again.' }
   const when = post.date ? new Date(post.date) : new Date()
   const later = when.getTime() - Date.now() > 3 * 60 * 1000
-  const body: Record<string, unknown> = { post: String(post.caption ?? ''), platforms, idempotencyKey: `kk-${post.id ?? 'new'}-${when.getTime()}-${String(post.caption ?? '').length}` }
-  if (photo.startsWith('https://')) body.mediaUrls = [photo]
+  // A story shows no words, so none are sent.
+  const body: Record<string, unknown> = { post: kind === 'story' ? '' : String(post.caption ?? ''), platforms, idempotencyKey: `kk-${post.id ?? 'new'}-${when.getTime()}-${kind}-${String(post.caption ?? '').length}-${media.length}` }
+  if (media.length) body.mediaUrls = media
+  if (kind === 'reel') {
+    body.instagramOptions = { shareReelsFeed: true }
+    body.faceBookOptions = { reels: true }
+  }
+  if (kind === 'story') {
+    body.instagramOptions = { stories: true }
+    body.faceBookOptions = { stories: true }
+  }
   if (later) body.scheduleDate = when.toISOString().replace(/\.\d{3}Z$/, 'Z')
-  if (mock()) return { ok: true, id: `mock-${Date.now()}`, note: `${later ? 'Scheduled' : 'Sent'} to ${names}.${tail}` }
+  const done = `${later ? 'Scheduled' : 'Sent'} to ${names}${KIND_WORD[kind]}.${tail}`
+  if (mock()) return { ok: true, id: `mock-${Date.now()}`, note: done }
   try {
     const res = await fetch(API, { method: 'POST', headers: headers(key), body: JSON.stringify(body), signal: AbortSignal.timeout(20000) })
     const j = (await res.json().catch(() => null)) as { status?: string; id?: string; posts?: Array<{ status?: string; id?: string; errors?: Array<{ message?: string }> }>; errors?: Array<{ message?: string }>; message?: string } | null
     const one = j?.posts?.[0] ?? j
     const id = one?.id || j?.id
-    if (res.ok && id && one?.status !== 'error') return { ok: true, id, note: `${later ? 'Scheduled' : 'Sent'} to ${names}.${tail}` }
+    if (res.ok && id && one?.status !== 'error') return { ok: true, id, note: done }
     const why = one?.errors?.[0]?.message || j?.errors?.[0]?.message || j?.message || `the posting service answered ${res.status}`
     return { ok: false, note: `It could not be scheduled: ${String(why).slice(0, 180)}. Post it by hand, or fix it and approve again.` }
   } catch {

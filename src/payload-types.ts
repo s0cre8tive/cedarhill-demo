@@ -406,7 +406,7 @@ export interface Media {
    * One short sentence, e.g. "Volunteers packing groceries at the Saturday pantry." This helps people who use screen readers.
    */
   alt: string;
-  spot: 'library' | 'hero' | 'gallery' | 'visit' | 'sermon' | 'heroVideo';
+  spot: 'library' | 'hero' | 'gallery' | 'visit' | 'sermon' | 'heroVideo' | 'social';
   /**
    * Shown on photo strip photos.
    */
@@ -691,7 +691,19 @@ export interface SocialPost {
    * Write it the way it should appear. You will copy this when it is time to post.
    */
   caption: string;
+  /**
+   * A story does not show the words above; put any words in the picture itself.
+   */
+  kind: 'post' | 'carousel' | 'reel' | 'story';
+  /**
+   * Optional for a post. A story needs a photo here or a video below.
+   */
   image?: (number | null) | Media;
+  /**
+   * Two to ten photos.
+   */
+  images?: (number | Media)[] | null;
+  video?: (number | null) | Media;
   date: string;
   onFacebook?: boolean | null;
   onInstagram?: boolean | null;
@@ -1306,7 +1318,10 @@ export interface ClipsSelect<T extends boolean = true> {
  */
 export interface SocialPostsSelect<T extends boolean = true> {
   caption?: T;
+  kind?: T;
   image?: T;
+  images?: T;
+  video?: T;
   date?: T;
   onFacebook?: T;
   onInstagram?: T;
