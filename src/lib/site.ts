@@ -1,3 +1,4 @@
+import { kitPackage } from './package'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import type { Media } from '@/payload-types'
@@ -36,6 +37,8 @@ export type SiteInfo = {
   phoneHref: string
   email: string
   givingLink: string
+  /** The church's own giving provider link, when its Give buttons open the Give page on its own site. */
+  givingProvider: string
   liveLink: string
   mapLink: string
   /** The design staff picked in the dashboard. */
@@ -109,6 +112,8 @@ async function siteInfoRaw(): Promise<{ info: SiteInfo; announcement: Announceme
   // names its web address, and "Get directions" (reworded in wordingServer) goes there.
   const liveLink = ci.liveLink || ''
   const typedGive = ci.givingLink && !/example\.com/i.test(ci.givingLink) ? ci.givingLink : ''
+  // Embark and Cathedral: Give buttons open the church's own Give page, and the provider's form opens from there.
+  const giveHere = Boolean(church.fromSetup && typedGive && (ci as { givingOnSite?: boolean | null }).givingOnSite && kitPackage() === 'cathedral')
   const online = Boolean(church.onlineOnly && liveLink)
   const host = online ? liveLink.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '') : ''
   const street = online ? 'We meet online' : (!saved && ci.street) || (church.onlineOnly ? '' : church.street)
@@ -125,7 +130,8 @@ async function siteInfoRaw(): Promise<{ info: SiteInfo; announcement: Announceme
     phoneHref: `tel:+${digits.length === 10 ? '1' + digits : digits}`,
     email: saved ? church.email : (ci as { email?: string | null }).email || '',
     // A sample church's Give button opens the demo's sample giving page. A real church's opens its own link, or nothing.
-    givingLink: church.fromSetup ? typedGive : (!saved && typedGive) || '/give',
+    givingLink: church.fromSetup ? (giveHere ? '/give' : typedGive) : (!saved && typedGive) || '/give',
+    givingProvider: giveHere ? typedGive : '',
     liveLink,
     mapLink: online ? liveLink : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street} ${cityLine}`)}`,
     look: asLook((ci as { look?: string | null }).look) ?? 'cedar',

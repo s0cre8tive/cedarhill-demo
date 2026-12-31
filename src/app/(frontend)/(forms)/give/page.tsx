@@ -3,6 +3,9 @@ import { redirect } from 'next/navigation'
 import { getSiteInfo } from '@/lib/site'
 import { currentChurch } from '@/churches/current'
 import { FormShell } from '../FormShell'
+import { giveWay } from '@/lib/giving'
+import { viewHas } from '@/lib/viewPackage'
+import { GiveButton } from '@/components/GiveButton'
 import { Field, Section } from '../fields'
 
 export const dynamic = 'force-dynamic'
@@ -15,7 +18,37 @@ export const metadata = { title: 'Give' }
  */
 export default async function GivePage({ searchParams }: { searchParams: Promise<{ amount?: string; fund?: string }> }) {
   const [church, { info }, q] = await Promise.all([currentChurch(), getSiteInfo(), searchParams])
-  if (church.fromSetup) redirect(info.givingLink && info.givingLink !== '/give' ? info.givingLink : '/')
+  if (church.fromSetup) {
+    // Embark and Cathedral, with "Keep giving on our website" on: the church's own Give page.
+    const way = info.givingProvider ? giveWay(info.givingProvider) : null
+    if (!way) redirect(info.givingLink && info.givingLink !== '/give' ? info.givingLink : '/')
+    const over = way.kind !== 'link'
+    return (
+      <FormShell
+        decor="glow"
+        kicker="Give"
+        title={<>Give to {church.short}</>}
+        lede="Thank you for giving. Every gift helps us serve our neighbors."
+        aside={
+          <div className="info dark">
+            <h3>Your gift is secure</h3>
+            <p>
+              Giving is handled by {way.name}, our giving provider. {over ? 'Its secure form opens right here, over this page.' : 'The button opens its secure page in a new tab.'} We never see or store your card or bank details.
+            </p>
+          </div>
+        }
+      >
+        <div className="info">
+          <h3>{over ? 'Give without leaving this page' : `Give through ${way.name}`}</h3>
+          <p>{over ? 'Press the button and choose an amount. You can give once or set up a regular gift.' : 'Press the button, choose an amount, and you are done in a minute.'}</p>
+          <p>
+            <GiveButton way={way} label="Give now" />
+          </p>
+        </div>
+      </FormShell>
+    )
+  }
+  const onSite = await viewHas('givingPage')
   const amount = /^\d{1,5}$/.test(q.amount ?? '') ? q.amount : ''
   return (
     <FormShell
@@ -26,7 +59,12 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
       aside={
         <div className="info dark">
           <h3>On a real church’s site</h3>
-          <p>The Give button opens the church’s own giving provider, such as Tithe.ly, Pushpay, Planning Center Giving or Givelify. The church pastes its giving link once and every Give button follows it.</p>
+          <p>The church pastes its giving link once and every Give button follows it. It works with Tithe.ly, Pushpay, Planning Center Giving, Givelify and any other provider.</p>
+          <p>
+            {onSite
+              ? 'On Embark and Cathedral, a church can keep giving on its own website: Give buttons open a Give page like this one, and with Tithe.ly or Planning Center Giving the secure form opens right over it.'
+              : 'On this package the Give button opens the church’s giving provider. Embark and Cathedral can keep giving on the church’s own website, on a page like this one.'}
+          </p>
         </div>
       }
     >

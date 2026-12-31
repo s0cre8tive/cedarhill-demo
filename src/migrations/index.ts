@@ -37,6 +37,7 @@ import * as migration_20261231_033000_social_connection from './20261231_033000_
 import * as migration_20261231_042612_social_post_kinds from './20261231_042612_social_post_kinds';
 import * as migration_20261231_043500_media_spot_social from './20261231_043500_media_spot_social';
 import * as migration_20261231_093000_visit_confirmation from './20261231_093000_visit_confirmation';
+import * as migration_20261231_100000_giving_on_site from './20261231_100000_giving_on_site';
 
 export const migrations = [
   {
@@ -233,5 +234,10 @@ export const migrations = [
     up: migration_20261231_093000_visit_confirmation.up,
     down: migration_20261231_093000_visit_confirmation.down,
     name: '20261231_093000_visit_confirmation',
+  },
+  {
+    up: migration_20261231_100000_giving_on_site.up,
+    down: migration_20261231_100000_giving_on_site.down,
+    name: '20261231_100000_giving_on_site',
   },
 ];
