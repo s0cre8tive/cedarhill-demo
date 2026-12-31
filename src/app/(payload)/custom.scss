@@ -2833,13 +2833,28 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 /* ---------- Kingdom Kit tutorials (Dec 31, 2026): the how-to videos, in sections ---------- */
 .ch-menu a.ch-menu__tuts { margin-top: 6px; }
 .ch-menu__tuts span { background: var(--ch-violet, #5b3fd6); color: #fff; font-size: 10px; padding-left: 2px; }
-.ch-tuts__nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
-.ch-tuts__nav a { padding: 8px 16px; border-radius: 999px; background: #f1edff; color: #4a31c4 !important; font-weight: 700; font-size: 14px; text-decoration: none; }
-.ch-tuts__nav a:hover { background: #e4dcff; }
-.ch-tuts__section { margin: 0 0 34px; }
-.ch-tuts__section > header { margin: 0 0 14px; }
-.ch-tuts__section > header h2 { margin: 0; font-size: 26px; font-weight: 800; color: var(--ch-ink); }
-.ch-tuts__section > header p { margin: 4px 0 0; font-size: 16px; color: var(--theme-elevation-650); }
+.ch-tuts__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 0 0 20px; }
+.ch-tuts__nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.ch-tuts__nav button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 16px; border: 0; border-radius: 999px; background: #f1edff; color: #4a31c4; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.ch-tuts__nav button:hover { background: #e4dcff; }
+.ch-tuts__nav button span { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: #fff; font-size: 12px; text-align: center; }
+.ch-tuts__all { padding: 8px 4px; border: 0; background: none; color: #4a31c4; font: inherit; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ch-tuts__section { margin: 0 0 16px; border: 1px solid #dcd6f2; border-radius: 22px; background: #faf9ff; scroll-margin-top: 16px; overflow: hidden; }
+.ch-tuts__section.is-open { background: #f6f3ff; }
+.ch-tuts__section > h2 { margin: 0; font: inherit; }
+.ch-tuts__section > h2 button { display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 22px; border: 0; border-left: 6px solid #6c47ff; background: none; text-align: left; font: inherit; color: var(--ch-ink); cursor: pointer; }
+.ch-tuts__section > h2 button:hover { background: rgba(108, 71, 255, 0.06); }
+.ch-tuts__section > h2 button:focus-visible { outline: 3px solid #6c47ff; outline-offset: -3px; }
+.ch-tuts__title { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.ch-tuts__title b { font-size: 24px; font-weight: 800; line-height: 1.15; }
+.ch-tuts__title small { font-size: 15px; font-weight: 400; color: var(--theme-elevation-650); }
+.ch-tuts__count { flex: none; padding: 5px 12px; border-radius: 999px; background: #fff; border: 1px solid #dcd6f2; font-size: 13px; font-weight: 700; color: #4a31c4; white-space: nowrap; }
+.ch-tuts__section > h2 i { flex: none; width: 12px; height: 12px; margin: 0 6px 4px 2px; border-right: 3px solid #4a31c4; border-bottom: 3px solid #4a31c4; transform: rotate(45deg); transition: transform 0.2s ease; }
+.ch-tuts__section.is-open > h2 i { transform: rotate(-135deg); margin-bottom: -4px; }
+.ch-tuts__section > div { padding: 4px 18px 18px; }
+.ch-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 640px) { .ch-tuts__section > h2 button { padding: 16px 14px; gap: 10px; } .ch-tuts__title b { font-size: 20px; } .ch-tuts__count { display: none; } .ch-tuts__section > div { padding: 2px 10px 12px; } }
+@media (prefers-reduced-motion: reduce) { .ch-tuts__section > h2 i { transition: none; } }
 .ch-tut { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr); gap: 26px; align-items: start; padding: 20px; border-radius: 20px; background: #fff; border: 1px solid #e3e0ee; box-shadow: 0 10px 30px rgba(28, 22, 51, 0.05); }
 .ch-tut + .ch-tut { margin-top: 18px; }
 .ch-tut__video { border-radius: 14px; overflow: hidden; background: #1c1633; aspect-ratio: 16 / 9; }
