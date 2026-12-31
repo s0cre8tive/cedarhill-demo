@@ -10,7 +10,7 @@ import { LEAD_PASTORS } from './starter'
 import { currentChurch, usesSavedDetails } from '../churches/current'
 import { pinnedPackage } from './packageView'
 import { asLook, type LookSlug } from '../looks/looks'
-import { esText, localize } from './lang'
+import { esText, inDenominationWords, localize } from './lang'
 import { ensureSpanishLater, primeSpanish } from './spanish'
 import { getLang } from './langServer'
 import { cache } from 'react'
@@ -71,7 +71,10 @@ export async function getPayloadClient() {
  * Page data in the visitor's language. Wording with no Spanish yet is shown as written, and the site writes its
  * Spanish once the page has been sent (lib/spanish.ts). `names` lists names the pages show through t().
  */
-export async function inLanguage<V>(data: V, names?: (d: V) => string[]): Promise<V> {
+export async function inLanguage<V>(data0: V, names?: (d: V) => string[]): Promise<V> {
+  // Demo: sample content is shown in the denomination the visitor picked. A church's own content is left alone.
+  const seen = await currentChurch()
+  const data = seen.tradition && !seen.fromSetup && !pinnedPackage() ? inDenominationWords(data0, seen.tradition) : data0
   const lang = await getLang()
   if (lang !== 'es') return data
   const payload = await getPayloadClient()

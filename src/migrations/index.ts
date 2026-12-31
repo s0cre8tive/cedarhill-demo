@@ -31,6 +31,11 @@ import * as migration_20261227_000312_welcome_emails from './20261227_000312_wel
 import * as migration_20261227_122822_review_link from './20261227_122822_review_link';
 import * as migration_20261230_203000_tradition from './20261230_203000_tradition';
 import * as migration_20261230_213000_tradition_calvary from './20261230_213000_tradition_calvary';
+import * as migration_20261231_012254_social_posts from './20261231_012254_social_posts';
+import * as migration_20261231_020000_social_posts_auto from './20261231_020000_social_posts_auto';
+import * as migration_20261231_033000_social_connection from './20261231_033000_social_connection';
+import * as migration_20261231_042612_social_post_kinds from './20261231_042612_social_post_kinds';
+import * as migration_20261231_043500_media_spot_social from './20261231_043500_media_spot_social';
 
 export const migrations = [
   {
@@ -186,7 +191,7 @@ export const migrations = [
   {
     up: migration_20261227_122822_review_link.up,
     down: migration_20261227_122822_review_link.down,
-    name: '20261227_122822_review_link'
+    name: '20261227_122822_review_link',
   },
   {
     up: migration_20261230_203000_tradition.up,
@@ -197,5 +202,30 @@ export const migrations = [
     up: migration_20261230_213000_tradition_calvary.up,
     down: migration_20261230_213000_tradition_calvary.down,
     name: '20261230_213000_tradition_calvary',
+  },
+  {
+    up: migration_20261231_012254_social_posts.up,
+    down: migration_20261231_012254_social_posts.down,
+    name: '20261231_012254_social_posts',
+  },
+  {
+    up: migration_20261231_020000_social_posts_auto.up,
+    down: migration_20261231_020000_social_posts_auto.down,
+    name: '20261231_020000_social_posts_auto',
+  },
+  {
+    up: migration_20261231_033000_social_connection.up,
+    down: migration_20261231_033000_social_connection.down,
+    name: '20261231_033000_social_connection',
+  },
+  {
+    up: migration_20261231_042612_social_post_kinds.up,
+    down: migration_20261231_042612_social_post_kinds.down,
+    name: '20261231_042612_social_post_kinds'
+  },
+  {
+    up: migration_20261231_043500_media_spot_social.up,
+    down: migration_20261231_043500_media_spot_social.down,
+    name: '20261231_043500_media_spot_social',
   },
 ];

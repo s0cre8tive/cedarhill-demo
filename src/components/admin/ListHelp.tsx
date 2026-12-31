@@ -27,6 +27,7 @@ const GUIDES: Record<string, Guide> = {
   'serve-slots': { steps: add('the date, the team and the role', 'Press Save. Volunteers can sign up for it.') },
   signups: { steps: ['Each row is one person who signed up for an event or a serving spot.', 'Open one to see their details.', 'Use Filters to see one event.'] },
   recaps: { steps: add('this Sunday’s numbers and notes', 'Press Save. Your team gets the recap.') },
+  'social-posts': { steps: add('what the post says, where it goes and when', 'Press Save. It shows in the planner on its day.'), shows: 'Easier: use the Social post planner in the menu, which shows what is due.' },
   'team-announcements': { steps: add('the message and who it is for', 'Press Save. Those people are told.') },
   teams: { steps: add('the team’s name and its people', 'Press Save. The team gets its own space.') },
   campuses: { steps: add('the campus name and address', 'Press Save. It shows on your locations.') },

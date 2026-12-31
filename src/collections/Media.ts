@@ -10,6 +10,7 @@ export const PHOTO_SPOTS = [
   { label: '“Plan your visit” section', value: 'visit' },
   { label: 'Sermon artwork (when there’s no video thumbnail)', value: 'sermon' },
   { label: 'Homepage header video (Growth and Embark; newest one plays)', value: 'heroVideo' },
+  { label: 'A social post (added from the social post planner)', value: 'social' },
 ] as const
 
 /** The largest header video a church can upload through the setup: about 30 seconds of ordinary footage. */
@@ -55,6 +56,11 @@ export const Media: CollectionConfig = {
         const size = Number(data?.filesize ?? originalDoc?.filesize ?? 0)
         if (where === 'heroVideo') {
           if (size > HEADER_VIDEO_MAX) throw new APIError('That video is over 30 MB. Use a shorter clip (about 30 seconds) or export it smaller.', 400, undefined, true)
+          return data
+        }
+        // A reel or a story video for the social post planner. It never shows on the website.
+        if (where === 'social') {
+          if (size > 100 * 1024 * 1024) throw new APIError('That video is over 100 MB. Use a shorter clip or export it smaller.', 400, undefined, true)
           return data
         }
         if (where !== 'hero') throw new APIError('Videos can only be used in the homepage header. Choose “Homepage header” or “Homepage header video” for this clip. For other videos, paste a YouTube or Vimeo link.', 400, undefined, true)

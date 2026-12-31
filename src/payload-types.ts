@@ -76,6 +76,7 @@ export interface Config {
     stories: Story;
     articles: Article;
     clips: Clip;
+    'social-posts': SocialPost;
     people: Person;
     'follow-ups': FollowUp;
     tags: Tag;
@@ -124,6 +125,7 @@ export interface Config {
     stories: StoriesSelect<false> | StoriesSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
     clips: ClipsSelect<false> | ClipsSelect<true>;
+    'social-posts': SocialPostsSelect<false> | SocialPostsSelect<true>;
     people: PeopleSelect<false> | PeopleSelect<true>;
     'follow-ups': FollowUpsSelect<false> | FollowUpsSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -160,6 +162,7 @@ export interface Config {
     'site-extras': SiteExtra;
     wording: Wording;
     'welcome-series': WelcomeSery;
+    'social-connection': SocialConnection;
   };
   globalsSelect: {
     brand: BrandSelect<false> | BrandSelect<true>;
@@ -168,6 +171,7 @@ export interface Config {
     'site-extras': SiteExtrasSelect<false> | SiteExtrasSelect<true>;
     wording: WordingSelect<false> | WordingSelect<true>;
     'welcome-series': WelcomeSeriesSelect<false> | WelcomeSeriesSelect<true>;
+    'social-connection': SocialConnectionSelect<false> | SocialConnectionSelect<true>;
   };
   locale: null;
   widgets: {
@@ -402,7 +406,7 @@ export interface Media {
    * One short sentence, e.g. "Volunteers packing groceries at the Saturday pantry." This helps people who use screen readers.
    */
   alt: string;
-  spot: 'library' | 'hero' | 'gallery' | 'visit' | 'sermon' | 'heroVideo';
+  spot: 'library' | 'hero' | 'gallery' | 'visit' | 'sermon' | 'heroVideo' | 'social';
   /**
    * Shown on photo strip photos.
    */
@@ -672,6 +676,50 @@ export interface Clip {
    */
   image?: (number | null) | Media;
   sample?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Plan what you will post, where and when. Posts written by ministry leaders wait for the office to approve them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-posts".
+ */
+export interface SocialPost {
+  id: number;
+  /**
+   * Write it the way it should appear. You will copy this when it is time to post.
+   */
+  caption: string;
+  /**
+   * A story does not show the words above; put any words in the picture itself.
+   */
+  kind: 'post' | 'carousel' | 'reel' | 'story';
+  /**
+   * Optional for a post. A story needs a photo here or a video below.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Two to ten photos.
+   */
+  images?: (number | Media)[] | null;
+  video?: (number | null) | Media;
+  date: string;
+  onFacebook?: boolean | null;
+  onInstagram?: boolean | null;
+  onTikTok?: boolean | null;
+  onYouTube?: boolean | null;
+  /**
+   * Ministry leaders’ posts wait here until the office approves them.
+   */
+  status: 'draft' | 'pending' | 'approved' | 'scheduled' | 'posted';
+  link?: string | null;
+  /**
+   * What the posting service was asked to do with this post.
+   */
+  serviceNote?: string | null;
+  serviceId?: string | null;
+  writtenBy?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -960,6 +1008,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'clips';
         value: number | Clip;
+      } | null)
+    | ({
+        relationTo: 'social-posts';
+        value: number | SocialPost;
       } | null)
     | ({
         relationTo: 'people';
@@ -1257,6 +1309,29 @@ export interface ClipsSelect<T extends boolean = true> {
   date?: T;
   image?: T;
   sample?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-posts_select".
+ */
+export interface SocialPostsSelect<T extends boolean = true> {
+  caption?: T;
+  kind?: T;
+  image?: T;
+  images?: T;
+  video?: T;
+  date?: T;
+  onFacebook?: T;
+  onInstagram?: T;
+  onTikTok?: T;
+  onYouTube?: T;
+  status?: T;
+  link?: T;
+  serviceNote?: T;
+  serviceId?: T;
+  writtenBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2014,6 +2089,17 @@ export interface WelcomeSery {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-connection".
+ */
+export interface SocialConnection {
+  id: number;
+  profileKey?: string | null;
+  title?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "brand_select".
  */
 export interface BrandSelect<T extends boolean = true> {
@@ -2166,6 +2252,17 @@ export interface WelcomeSeriesSelect<T extends boolean = true> {
   days3?: T;
   subject3?: T;
   body3?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "social-connection_select".
+ */
+export interface SocialConnectionSelect<T extends boolean = true> {
+  profileKey?: T;
+  title?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

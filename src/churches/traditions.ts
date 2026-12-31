@@ -430,7 +430,7 @@ export const TRADITIONS: Tradition[] = [
     key: 'salvation',
     label: 'The Salvation Army',
     includes: 'Salvation Army corps',
-    group: 'Other Christian traditions',
+    group: 'Other denominations',
     serviceNames: ['Holiness Meeting', 'Sunday Worship'],
     serviceWord: 'meeting',
     leader: 'Corps Officer',
@@ -448,7 +448,7 @@ export const TRADITIONS: Tradition[] = [
     key: 'other',
     label: 'Something else, or we’d rather not say',
     includes: 'Not listed, other, none',
-    group: 'Other Christian traditions',
+    group: 'Other denominations',
     facts: ['Starts with the general wording: Sunday, pastor, service. Change any of it as you go.'],
   },
 ]

@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { pinnedPackage } from './packageView'
 
 /** Demo content for the Growth and Social sections. Each part is only added when it's missing. */
 export const STARTER_EXTRAS = {
@@ -71,6 +72,23 @@ export async function loadStarterExtras(payload: Payload, opts: { reset?: boolea
     if (await empty('clips'))
       for (const [i, [title, detail, length]] of CLIPS.entries())
         await payload.create({ collection: 'clips', context: ctx, data: { title, detail, length, video: 'https://youtube.com/', date: day(1 + i * 7) } })
+    // Demo only: a few planned social posts, so the planner has something to show. A real church's planner starts empty.
+    if (!pinnedPackage() && (await empty('social-posts' as never))) {
+      const at = (days: number, hour: number) => {
+        const d = new Date(Date.now() + days * 86400000)
+        d.setUTCHours(hour + 5, 0, 0, 0)
+        return d.toISOString()
+      }
+      const posts: Array<[string, number, number, string, string, boolean]> = [
+        ['This Sunday: “Rooted,” week three. Bring a friend and come a few minutes early for coffee. Services at 10:30 AM.', -1, 9, 'approved', 'Tasha Bennett', true],
+        ['Youth Lock-In is two weeks away! Middle and high school, Friday 7 PM to Saturday 8 AM. Sign up on our website.', 1, 17, 'pending', 'Marcus Reed', true],
+        ['Neighbors Pantry is open Saturday from 9 to 11 AM. If you or someone you know needs groceries this week, come see us.', 2, 10, 'approved', 'Tasha Bennett', false],
+        ['“He restores my soul.” Psalm 23:3. A word for your week.', 4, 7, 'draft', 'Tasha Bennett', true],
+        ['Thank you to everyone who served at Fall Festival. 400 neighbors came through our doors.', -5, 12, 'posted', 'Tasha Bennett', true],
+      ]
+      for (const [caption, days, hour, status, writtenBy, onInstagram] of posts)
+        await payload.create({ collection: 'social-posts' as never, context: ctx, data: { caption, date: at(days, hour), status, writtenBy, onFacebook: true, onInstagram } as never })
+    }
   } catch (err) {
     payload.logger.warn(`Growth and Social demo content could not be loaded (${(err as Error).message}).`)
   }

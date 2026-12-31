@@ -2751,3 +2751,79 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-trad__alts button { border: 1px solid #d9d4ea; background: #fff; border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 13px; cursor: pointer; }
 .ch-trad__alts button:hover { border-color: #5b3fd9; color: #5b3fd9; }
 @media (prefers-reduced-motion: reduce) { .ch-trad__opt { transition: none; } .ch-trad__opt:hover { transform: none; } }
+
+/* Demo: the Denomination picker in the demo bars. */
+.kk-denom { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: inherit; margin-right: 10px; }
+.kk-denom select { font: inherit; font-weight: 600; color: #1c1633; background: #fff; border: 0; border-radius: 999px; padding: 5px 10px; max-width: 210px; }
+
+/* Social post planner */
+.ch-plan__how { background: #f4f1ff; border: 1px solid #dcd5fb; border-radius: 14px; padding: 14px 16px; margin: 0 0 22px; font-size: 15px; line-height: 1.5; max-width: 60em; }
+.ch-plan__block { margin: 0 0 28px; }
+.ch-plan__block h2 { font-size: 20px; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
+.ch-plan__block h2 span { font-size: 13px; font-weight: 800; background: #c2410c; color: #fff; border-radius: 999px; padding: 2px 9px; }
+.ch-plan__block > p { margin: 0 0 12px; color: #6c6885; font-size: 14.5px; }
+.ch-plan__none { background: #f4fbf6; border: 1px solid #cfe9d8; border-radius: 12px; padding: 12px 14px; color: #1f5b3a !important; }
+.ch-plan__block ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.ch-plan__post { background: #fff; border: 1.5px solid #e3dff0; border-radius: 16px; padding: 14px 16px; display: grid; gap: 10px; align-content: start; }
+.ch-plan__post.is-approved { border-color: #9bd3b0; }
+.ch-plan__post.is-pending { border-color: #f2c94c; background: #fffdf3; }
+.ch-plan__post.is-posted { opacity: .8; }
+.ch-plan__top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.ch-plan__top b { font-size: 15px; }
+.ch-plan__status { font-size: 12px; font-weight: 800; color: #4d4866; background: #f1eff7; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.is-approved .ch-plan__status { background: #dff5e7; color: #1f5b3a; }
+.is-pending .ch-plan__status { background: #fff3cf; color: #6b4a00; }
+.ch-plan__post > p { margin: 0; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.ch-plan__meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: #6c6885; }
+.ch-plan__meta i { font-style: normal; font-weight: 700; color: #3b2ea0; background: #efeaff; border-radius: 999px; padding: 2px 9px; }
+.ch-plan__row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ch-plan__row > a { font-weight: 700; font-size: 14px; }
+.ch-plan__act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ch-plan__act button { font: inherit; font-size: 14px; font-weight: 700; border: 1.5px solid #d9d4ea; background: #fff; border-radius: 999px; padding: 7px 14px; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+.ch-plan__act button:hover { border-color: #5b3fd9; transform: translateY(-1px); }
+.ch-plan__act button.is-main { background: #5b3fd9; border-color: #5b3fd9; color: #fff; }
+.ch-plan__note { font-size: 13px; color: #1f5b3a; }
+@media (prefers-reduced-motion: reduce) { .ch-plan__act button { transition: none; } .ch-plan__act button:hover { transform: none; } }
+
+/* Planner: write a post on the page, and posts that go out by themselves */
+.ch-plan__how.is-on { background: #f4fbf6; border-color: #cfe9d8; }
+.ch-plan__new { background: #fff; border: 1.5px solid #dcd5fb; border-radius: 18px; padding: 18px 20px; margin: 0 0 28px; max-width: 900px; display: grid; gap: 14px; box-shadow: 0 8px 24px rgba(28, 22, 51, .05); }
+.ch-plan__new h2 { margin: 0; font-size: 20px; }
+.ch-plan__field { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.ch-plan__field > span, .ch-plan__field > legend { font-size: 14px; font-weight: 800; padding: 0; }
+.ch-plan__field textarea, .ch-plan__field input[type='date'], .ch-plan__field input[type='time'] { font: inherit; font-size: 16px; border: 1.5px solid #d9d4ea; border-radius: 12px; padding: 10px 12px; width: 100%; background: #fff; color: inherit; }
+.ch-plan__field textarea:focus, .ch-plan__field input:focus { outline: 3px solid rgba(91, 63, 217, .25); border-color: #5b3fd9; }
+.ch-plan__field input[type='file'] { font-size: 14px; }
+.ch-plan__grid { display: grid; grid-template-columns: 1.3fr 1fr .8fr 1fr; gap: 14px; align-items: start; }
+.ch-plan__where { display: grid; gap: 6px; }
+.ch-plan__where label { display: flex; gap: 8px; align-items: center; font-size: 15px; font-weight: 600; }
+.ch-plan__where input { width: 18px; height: 18px; }
+.ch-plan__hint { margin: 0; font-size: 14px; color: #6b4a00; background: #fff3cf; border-radius: 10px; padding: 8px 12px; }
+.ch-plan__warn { font-size: 14px; color: #b42318; font-weight: 700; }
+.ch-plan__fine { margin: 0; font-size: 13.5px; color: #6c6885; }
+.ch-plan__svc { flex-basis: 100%; color: #1f5b3a; }
+.is-scheduled .ch-plan__status { background: #e5efff; color: #1d4f91; }
+.ch-plan__post.is-scheduled { border-color: #a9c7f5; }
+@media (max-width: 860px) { .ch-plan__grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .ch-plan__grid { grid-template-columns: 1fr; } }
+.ch-plan__pic { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; display: block; }
+
+/* Planner: connect Facebook and Instagram */
+.ch-plan__link { display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: #fff; border: 1.5px solid #dcd5fb; border-radius: 18px; padding: 18px 20px; margin: 0 0 16px; max-width: 900px; }
+.ch-plan__link.is-done { background: #f4fbf6; border-color: #cfe9d8; }
+.ch-plan__link > div:first-child { flex: 1 1 380px; display: grid; gap: 8px; }
+.ch-plan__link h2 { margin: 0; font-size: 20px; }
+.ch-plan__link p { margin: 0; font-size: 15px; }
+.ch-plan__ticks { list-style: none; margin: 0; padding: 0; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14.5px; font-weight: 700; color: #6c6885; }
+.ch-plan__ticks .is-on { color: #1f5b3a; }
+
+/* Planner: kinds of post */
+.ch-plan__kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.ch-plan__kinds button { text-align: left; display: grid; gap: 3px; padding: 12px 14px; border: 1.5px solid #d9d4ea; border-radius: 14px; background: #fff; color: inherit; cursor: pointer; font: inherit; }
+.ch-plan__kinds button b { font-size: 16px; }
+.ch-plan__kinds button span { font-size: 13px; color: #6c6885; line-height: 1.35; }
+.ch-plan__kinds button.is-on { border-color: #5b3fd9; background: #f3f0ff; box-shadow: inset 0 0 0 1px #5b3fd9; }
+.ch-plan__kinds button:focus-visible { outline: 3px solid rgba(91, 63, 217, .35); outline-offset: 2px; }
+.ch-plan__field small { font-size: 13px; color: #6c6885; overflow-wrap: anywhere; }
+.ch-plan__meta i.ch-plan__kind { background: #1c1633; color: #fff; }
+@media (max-width: 860px) { .ch-plan__kinds { grid-template-columns: 1fr 1fr; } }

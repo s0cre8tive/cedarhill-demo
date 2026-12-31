@@ -3,10 +3,13 @@ import { PACKAGES, type KitPackage } from '@/lib/packageView'
 import { LOOKS, type LookSlug } from '@/looks/looks'
 import { CHURCHES } from '@/churches/churches'
 import { KeepPlace } from '@/components/KeepPlace'
+import { DenominationPick } from '@/components/DenominationPick'
+import { DENOMINATION_COOKIE, demoDenomination } from '@/churches/current'
 import './pkgbar.css'
 
 /** Demo-only strip above the website: which package and sample church (design) you're viewing, with a switch for each. */
-export function PackageBar({ pkg, look = 'cedar', mine }: { pkg: KitPackage; look?: LookSlug; mine?: string }) {
+export async function PackageBar({ pkg, look = 'cedar', mine }: { pkg: KitPackage; look?: LookSlug; mine?: string }) {
+  const denomination = await demoDenomination()
   const current = PACKAGES.find((p) => p.id === pkg)!
   const design = LOOKS.find((l) => l.slug === look)!
   const here = look === 'cedar' ? '/' : `/look/${look}`
@@ -27,13 +30,15 @@ export function PackageBar({ pkg, look = 'cedar', mine }: { pkg: KitPackage; loo
         </span>
       </p>
       <div className="pkgbar__right">
+        {/* The samples in a denomination's words. A visitor's own set-up church follows its own setting instead. */}
+        {!mine && <DenominationPick value={denomination} cookie={DENOMINATION_COOKIE} />}
         <details className="pkgbar__looks">
           <summary>Design: {design.name}</summary>
           <div className="pkgbar__menu">
             {LOOKS.map((l) => (
               <a key={l.slug} href={`/look/${l.slug}`} aria-current={l.slug === look ? 'true' : undefined}>
                 <b>
-                  {l.name} · {l.tier}
+                  {l.name}
                 </b>
                 <small>
                   {CHURCHES[l.slug].name} · {l.blurb}
