@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import React from 'react'
 import { canEmail, emailService } from '../../lib/emailList'
 import { kitPackage } from '../../lib/package'
+import { pinnedPackage } from '../../lib/packageView'
 import { welcomeCanSend } from '../../lib/welcome'
 
 /**
@@ -138,6 +139,19 @@ export async function Connections(props: AdminViewServerProps) {
         ? [
             { name: 'Email list', does: 'People who sign up on your site are added to your Mailchimp or Kit list.', on: Boolean(list), state: list ? `Connected to ${list}` : 'Not connected', ...(list ? {} : { action: 'Ask us to connect it', href: 'mailto:getstarted@kingdomkit.co?subject=Connect%20our%20email%20list' }) },
             { name: 'Welcome emails', does: 'Three short emails to every first-time guest, sent by themselves over the first week.', on: Boolean((series as { on?: boolean } | null)?.on) && welcomeCanSend(), state: (series as { on?: boolean } | null)?.on ? (welcomeCanSend() ? 'On' : 'Switched on. Sends from your own church site, not from this demo') : 'Off', href: `${admin}/globals/welcome-series`, action: 'Edit the emails' },
+          ]
+        : []),
+      ...(growth
+        ? [
+            {
+              name: 'Planning Center',
+              does: 'Your Planning Center events, sign-ups and groups show on your site by themselves, each on its own page. Change something in Planning Center and your site follows.',
+              on: false,
+              state: pinnedPackage() ? 'Not connected yet' : 'Sample on this demo',
+              ...(pinnedPackage()
+                ? { action: 'Ask us to connect it', href: 'mailto:getstarted@kingdomkit.co?subject=Connect%20our%20Planning%20Center' }
+                : { action: 'See the sample pages', href: '/calendar', how: 'The sample has three pages: /calendar, /signups and /groups.' }),
+            },
           ]
         : []),
       { name: 'Google reviews', does: 'A “Leave us a Google review” button on your link page, so members can review you in one tap.', on: Boolean(x?.reviewLink), state: x?.reviewLink ? 'Connected' : 'Not connected', href: `${admin}/globals/site-extras`, action: x?.reviewLink ? 'Change the link' : 'Paste your review link' },
