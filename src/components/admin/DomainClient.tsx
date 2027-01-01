@@ -1,8 +1,19 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
-import type { DomainState, SiteDomain } from '../../lib/domain'
+import type { DomainState, NameLook, SiteDomain } from '../../lib/domain'
 
-type Look = { name: string; free: boolean | null }
+type Look = NameLook
+const OWNER = [
+  ['first', 'First name', 'given-name'],
+  ['last', 'Last name', 'family-name'],
+  ['email', 'Email', 'email'],
+  ['phone', 'Phone', 'tel'],
+  ['street', 'Street address', 'street-address'],
+  ['city', 'City', 'address-level2'],
+  ['state', 'State', 'address-level1'],
+  ['zip', 'ZIP code', 'postal-code'],
+] as const
+const usd = (n: number) => `$${n.toFixed(2)}`
 type Answer = { domains?: SiteDomain[]; address?: string | null; secure?: boolean; rebuilding?: boolean; error?: string; looks?: Look[]; sent?: boolean; sample?: boolean; confirm?: boolean; name?: string }
 const post = async (path: string, body: unknown) => {
   const r = await fetch(path, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -55,6 +66,10 @@ export function DomainClient({ start, address, mail }: { start: DomainState; add
   const [wish, setWish] = useState(['', '', ''])
   const [looks, setLooks] = useState<Look[]>([])
   const [sent, setSent] = useState<'no' | 'yes' | 'sample'>('no')
+  const [pick, setPick] = useState('')
+  const [owner, setOwner] = useState<Record<string, string>>({})
+  const open = looks.filter((l) => l.free === true)
+  const chosen = open.find((l) => l.name === pick) ?? (open.length === 1 ? open[0] : undefined)
   const main = domains.find((d) => !d.redirectsTo) ?? domains[0]
   const connected = domains.length > 0 && domains.every((d) => d.live)
   const stage: 'none' | 'waiting' | 'connected' | 'secure' = !main ? 'none' : !connected ? 'waiting' : secure ? 'secure' : 'connected'
@@ -258,27 +273,64 @@ export function DomainClient({ start, address, mail }: { start: DomainState; add
                 look(false)
               }}
             >
-              <p>Type up to three names you would like, best first. We show which look free, then you send them to us. We register the one you want in your church’s name and connect it for you.</p>
+              <p>Type up to three names you would like. We show which are available and what each costs a year. One standard address comes with your plan.</p>
               {wish.map((w, i) => {
                 const l = looks.find((x) => x.name === w.trim().toLowerCase().replace(/^www\./, ''))
                 return (
                   <div className="ch-dom__line" key={i}>
-                    <input type="text" inputMode="url" autoComplete="off" aria-label={`Choice ${i + 1}`} placeholder={['yourchurch.org', 'yourchurch.church', 'yourchurchcity.com'][i]} value={w} onChange={(e) => setWish(wish.map((x, j) => (j === i ? e.target.value : x)))} />
-                    {l && <span className={`ch-dom__look${l.free ? ' is-yes' : ''}`}>{l.free === true ? '✓ Looks free' : l.free === false ? 'Taken' : 'Could not check'}</span>}
+                    <input type="text" inputMode="url" autoComplete="off" aria-label={`Choice ${i + 1}`} placeholder={['yourchurch.org', 'yourchurch.church', 'yourchurchcity.com'][i]} value={w} onChange={(e) => { setWish(wish.map((x, j) => (j === i ? e.target.value : x))); setSent('no') }} />
+                    {l && (
+                      <span className={`ch-dom__look${l.free ? ' is-yes' : ''}`}>
+                        {l.free === true
+                          ? `✓ Available${l.included ? ' · included in your plan' : l.price !== undefined ? ` · ${usd(l.price)} the first year${l.renews !== undefined && l.renews !== l.price ? `, then ${usd(l.renews)} a year` : ', and each year after'}` : ''}`
+                          : l.free === false
+                            ? 'Taken'
+                            : 'Could not check'}
+                      </span>
+                    )}
                   </div>
                 )
               })}
               <div className="ch-dom__act">
-                <button type="submit" className="ch-btn ch-btn--line" disabled={Boolean(busy) || !wish.some((w) => w.trim())}>
-                  {busy === 'look' ? 'Looking…' : 'See which are free'}
-                </button>
-                <button type="button" className="ch-btn" disabled={Boolean(busy) || !wish.some((w) => w.trim()) || sent !== 'no'} onClick={() => look(true)}>
-                  {busy === 'send' ? 'Sending…' : sent === 'no' ? 'Send my choices to Kingdom Kit' : 'Sent'}
+                <button type="submit" className="ch-btn" disabled={Boolean(busy) || !wish.some((w) => w.trim())}>
+                  {busy === 'look' ? 'Checking…' : 'Check these names'}
                 </button>
               </div>
-              {sent === 'yes' && <p className="ch-dom__ok">Sent. We will write back to confirm the name and any cost before anything is bought.</p>}
-              {sent === 'sample' && <p className="ch-dom__ok">On a church’s own site, this sends your choices to Kingdom Kit. We confirm the name and any cost before anything is bought.</p>}
-              <p className="ch-dom__fine">“Looks free” is a first look, not a promise. Nothing is bought or charged from this screen.</p>
+              {open.length > 0 && (
+                <fieldset className="ch-dom__own">
+                  <legend>Which one do you want?</legend>
+                  {open.map((l) => (
+                    <label key={l.name} className="ch-dom__pick">
+                      <input type="radio" name="ch-dom-pick" checked={chosen?.name === l.name} onChange={() => setPick(l.name)} />
+                      <span>
+                        <b>{l.name}</b> · {l.included ? 'included in your plan' : l.price !== undefined ? `${usd(l.price)} the first year${l.renews !== undefined && l.renews !== l.price ? `, then ${usd(l.renews)} a year` : ''}. You pay what it costs us.` : 'we will confirm the cost'}
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              {chosen && (
+                <fieldset className="ch-dom__own">
+                  <legend>Who should own this address?</legend>
+                  <p className="ch-dom__fine">An address has to be registered to a real person or church, with a real mailing address. It is registered in this name, so it is yours to keep.</p>
+                  <div className="ch-dom__grid">
+                    {OWNER.map(([k, label, auto]) => (
+                      <label key={k}>
+                        {label}
+                        <input type={k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'text'} autoComplete={auto} value={owner[k] ?? ''} onChange={(e) => setOwner({ ...owner, [k]: e.target.value })} />
+                      </label>
+                    ))}
+                  </div>
+                  <div className="ch-dom__act">
+                    <button type="button" className="ch-btn" disabled={Boolean(busy) || sent !== 'no'} onClick={() => look(true)}>
+                      {busy === 'send' ? 'Sending…' : sent === 'no' ? `Ask for ${chosen.name}` : 'Sent'}
+                    </button>
+                  </div>
+                </fieldset>
+              )}
+              {sent === 'yes' && <p className="ch-dom__ok">Sent. We will register it in your church’s name and connect it for you, and write to you when it is live. Nothing is charged without your yes.</p>}
+              {sent === 'sample' && <p className="ch-dom__ok">On a church’s own site, this sends your choice to Kingdom Kit. We register it in your church’s name and connect it for you.</p>}
+              <p className="ch-dom__fine">Nothing is bought or charged from this screen. Prices are for one year and can change until the name is registered.</p>
             </form>
           )}
         </section>
@@ -294,7 +346,7 @@ export function DomainClient({ start, address, mail }: { start: DomainState; add
   async function look(send: boolean) {
     setBusy(send ? 'send' : 'look')
     setNote('')
-    const { ok, j } = await post('/api/domain-wish', { names: wish, send })
+    const { ok, j } = await post('/api/domain-wish', { names: wish, send, pick: chosen?.name, owner })
     if (j.looks) setLooks(j.looks)
     if (!ok || j.error) setNote(j.error || 'That did not work. Please try again.')
     else if (send) setSent(j.sample ? 'sample' : j.sent ? 'yes' : 'no')
