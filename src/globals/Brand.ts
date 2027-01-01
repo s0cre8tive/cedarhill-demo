@@ -54,6 +54,9 @@ export const Brand: GlobalConfig = {
       defaultValue: false,
       admin: { position: 'sidebar', description: 'Off: your site is a private draft that only signed-in staff can see; visitors get a short “coming soon” page. On: everyone can see it. The dashboard home page has a Publish button with a checklist.' },
     },
+    // The church's own website address and whether it is live. Filled in by the "Your website address" screen.
+    { name: 'siteDomain', type: 'text', admin: { hidden: true } },
+    { name: 'siteDomainLive', type: 'checkbox', defaultValue: false, admin: { hidden: true } },
     { name: 'oldSite', label: 'Website before Kingdom Kit', type: 'text', admin: { position: 'sidebar', readOnly: true, description: 'The address given at setup for the head start.' } },
     // The free website check's result for the old site, and for this one once it is live. Filled in by the setup and the dashboard.
     { name: 'checkBefore', type: 'json', admin: { hidden: true } },

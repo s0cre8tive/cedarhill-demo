@@ -47,6 +47,7 @@ import { firstRun } from './lib/firstRun'
 import { resetDemo } from './lib/demo'
 import { setupEndpoints } from './lib/setupEndpoints'
 import { aiWriterEndpoints } from './lib/aiWriter'
+import { domainEndpoints } from './lib/domain'
 import { AiUsage } from './collections/AiUsage'
 import { migrations } from './migrations'
 import { mailName } from './churches/pinned'
@@ -136,6 +137,8 @@ export default buildConfig({
         // Photos by where they show, and every outside tool on one screen.
         photos: { Component: '@/components/admin/Easy#Photos', path: '/photos' },
         connections: { Component: '@/components/admin/Easy#Connections', path: '/connections' },
+        // The church's own website address: connect one it owns, or ask Kingdom Kit for a new one.
+        domain: { Component: '@/components/admin/Easy#Domain', path: '/domain' },
         // Every line of built-in wording on the site, by section, with history.
         wording: { Component: '@/components/admin/Wording#WordingView', path: '/wording' },
         // Marketing: the social post planner.
@@ -184,6 +187,7 @@ export default buildConfig({
   endpoints: [
     ...setupEndpoints,
     ...aiWriterEndpoints,
+    ...domainEndpoints,
     {
       // POST /api/social-connect — office only. Answers with the page where the church links Facebook and Instagram.
       path: '/social-connect',
