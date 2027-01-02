@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { EditorProps } from '../lib/siteEditorServer'
 import { Writer } from './Writer'
+import { LOOKS } from '../looks/looks'
 import { BLOCK_KINDS, MAX_BLOCKS, MAX_GALLERY, MAX_PEOPLE, MAX_QUESTIONS, blockKey, cleanBlocks, cleanPages, labelOf, safeLink, slugify, videoEmbed, PAGE_LAYOUTS, RESERVED, type Block, type BlockType, type SitePage } from '../lib/blocks'
 
 /**
@@ -88,7 +89,7 @@ async function shrink(file: File): Promise<File> {
   }
 }
 
-export function SiteEditor({ ready, look, lines, plan, blocks: homeBlocks, pages, canPages, pageLimit, canAI, band, admin }: EditorProps) {
+export function SiteEditor({ ready, look, design, lines, plan, blocks: homeBlocks, pages, canPages, pageLimit, canAI, band, admin }: EditorProps) {
   const [on, setOn] = useState(false)
   /** The added page being looked at, if this is one. On a page, the sections are the page's own and their order is the page's. */
   const [here, setHere] = useState<SitePage | null>(null)
@@ -555,6 +556,17 @@ export function SiteEditor({ ready, look, lines, plan, blocks: homeBlocks, pages
 .kk-ed-dock .kk-ed-pill{position:static}
 .kk-ed-back{display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:999px;border:2px solid #1c1633;background:#fff;color:#1c1633;font-size:16px;font-weight:800;text-decoration:none;box-shadow:0 0 0 3px rgba(255,255,255,.7),0 12px 32px rgba(0,0,0,.4);transition:background-color .18s ease,transform .18s ease;animation:kk-ed-in .5s cubic-bezier(.2,.8,.2,1) .06s both}
 .kk-ed-back:hover{background:#f1eeff;transform:translateY(-2px)}
+.kk-ed-design{position:relative}
+.kk-ed-design__menu{position:absolute;left:0;bottom:calc(100% + 10px);width:min(380px,calc(100vw - 32px));max-height:min(520px,calc(100vh - 120px));overflow:auto;display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:18px;border:2px solid #1c1633;background:#fff;color:#1c1633;box-shadow:0 18px 48px rgba(0,0,0,.4);font-size:15px;animation:kk-ed-in .25s cubic-bezier(.2,.8,.2,1) both}
+.kk-ed-design__menu p{margin:4px 8px 8px;font-size:13.5px;line-height:1.4;color:#4a4468}
+.kk-ed-design__menu p[role=alert]{color:#a4161a;font-weight:700}
+.kk-ed-design__menu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer}
+.kk-ed-design__menu button:hover:not(:disabled),.kk-ed-design__menu button:focus-visible{background:#f1eeff;outline:none}
+.kk-ed-design__menu button[aria-current=true]{background:#1c1633;color:#fff}
+.kk-ed-design__menu button:disabled{opacity:.6;cursor:default}
+.kk-ed-design__menu b{display:block;font-weight:800}
+.kk-ed-design__menu small{display:block;font-size:13px;opacity:.8;line-height:1.35}
+@media (prefers-reduced-motion:reduce){.kk-ed-design__menu{animation:none}}
 .kk-ed-back:focus-visible{outline:3px solid #ffb08a;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.kk-ed-back{animation:none;transition:none}.kk-ed-back:hover{transform:none}}
 @keyframes kk-ed-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
@@ -689,6 +701,7 @@ html.kk-editing [data-kk-line].kk-pointed{outline:3px solid #ff8a5b!important;ou
               <span aria-hidden="true">☰</span> Text editor
             </button>
           )}
+          {ready && <DesignSwitch design={design} />}
           {ready ? (
             <button type="button" className="kk-ed-pill" onClick={() => setOn(true)}>
               <span aria-hidden="true">✎</span> Edit this page
@@ -1583,6 +1596,62 @@ function BannerPanel({ onClose, onSaved }: { onClose: () => void; onSaved: () =>
 }
 
 /** Signed-in staff looking at a page the editor is switched off for (the Spanish view): just the way back. */
+/**
+ * "Design": staff switch the whole site to another ready-made design without leaving it. The same setting as
+ * Service Times & Contact, Website design, so the two always agree. Words, photos, events and sermons stay.
+ */
+function DesignSwitch({ design }: { design: string }) {
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
+  const box = useRef<HTMLDivElement>(null)
+  const now = LOOKS.find((l) => l.slug === design)
+  useEffect(() => {
+    if (!open) return
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const away = (e: MouseEvent) => box.current && !box.current.contains(e.target as Node) && setOpen(false)
+    document.addEventListener('keydown', key)
+    document.addEventListener('mousedown', away)
+    return () => {
+      document.removeEventListener('keydown', key)
+      document.removeEventListener('mousedown', away)
+    }
+  }, [open])
+  async function pick(slug: string) {
+    if (slug === design) return setOpen(false)
+    setBusy(slug)
+    setError('')
+    try {
+      const r = await fetch('/api/globals/church-info', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ look: slug }) })
+      if (!r.ok) throw new Error((await r.json().catch(() => null))?.errors?.[0]?.message || 'The design could not be switched. Please try again.')
+      // The homepage of the new design: page addresses differ from one design to the next.
+      window.location.assign('/')
+    } catch (e) {
+      setError((e as Error).message)
+      setBusy('')
+    }
+  }
+  return (
+    <div className="kk-ed-design" ref={box}>
+      {open && (
+        <div className="kk-ed-design__menu" id="kk-ed-designs" aria-label="Website design">
+          <p>Pick any design. Your words, photos, events and sermons stay the same, and you can switch back any time.</p>
+          {error && <p role="alert">{error}</p>}
+          {LOOKS.map((l) => (
+            <button key={l.slug} type="button" aria-current={l.slug === design ? 'true' : undefined} disabled={Boolean(busy)} onClick={() => pick(l.slug)}>
+              <b>{busy === l.slug ? `Switching to ${l.name}…` : l.name}</b>
+              <small>{l.blurb}</small>
+            </button>
+          ))}
+        </div>
+      )}
+      <button type="button" className="kk-ed-back" aria-expanded={open} aria-controls="kk-ed-designs" onClick={() => setOpen((o) => !o)}>
+        <span aria-hidden="true">◐</span> Design{now ? `: ${now.name}` : ''}
+      </button>
+    </div>
+  )
+}
+
 export function DashboardLink({ admin }: { admin: string }) {
   return (
     <a

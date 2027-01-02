@@ -19,7 +19,8 @@ export { pinnedChurch }
 export const currentChurch = cache(async (): Promise<Church> => {
   // A real church: its own answers from Brand & Church Details, on top of the saved set it started from.
   const pinned = pinnedChurch()
-  if (pinned) return fromBrand(pinned, await savedBrand())
+  // The design staff picked goes along, so the church's own colors and fonts are written for the design on screen.
+  if (pinned) return fromBrand(pinned, await savedBrand(), await currentLook())
   // Demo: the sample church for the design in view, unless this visitor has run the setup and is looking at their own.
   const sample = CHURCHES[await currentLook()]
   // Demo: the "Denomination" picker shows the sample church the way a church of that denomination would see it.

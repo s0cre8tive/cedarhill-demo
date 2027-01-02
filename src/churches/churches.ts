@@ -72,6 +72,8 @@ export type ChurchColors = {
 
 export type Church = {
   slug: ChurchSlug
+  /** The design this church is shown in right now, when staff picked one other than the saved set it started from. Its own colors and fonts are fitted to this design. */
+  design?: string
   /** Full name: "Lantern Street Chapel" */
   name: string
   /** How people say it: "Lantern Street" */
