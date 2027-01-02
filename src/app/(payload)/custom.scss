@@ -2955,3 +2955,17 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-pray__row i.is-on { background: #dcf5e7; color: #14613a; }
 .ch-pray__row i.is-wait { background: #fff1d6; color: #6b4a00; }
 .ch-pray__row p { margin: 0; color: #5d5878; font-size: 15px; line-height: 1.5; }
+
+/* ---------- Welcome desk (Jan 2, 2027) ---------- */
+.ch-arr { max-width: 900px; }
+.ch-arr__hit { margin: 0 0 24px; padding: 28px; border-radius: 20px; background: #dcf5e7; border: 1px solid #bfe6d0; display: grid; gap: 8px; justify-items: start; }
+.ch-arr__hit h1 { margin: 0; font-size: clamp(30px, 6vw, 46px); line-height: 1.05; color: #0f3d26; overflow-wrap: anywhere; }
+.ch-arr__hit .ch-kicker { color: #14613a; }
+.ch-arr__hit.is-bad { background: #fff1d6; border-color: #f5cf7a; }
+.ch-arr__hit.is-bad h1 { color: #4d3600; }
+.ch-arr__plan { margin: 0; font-size: 19px; font-weight: 800; color: #0f3d26; }
+/* Totals on an event: how many are coming, and how they heard */
+.ch-heard { margin: 0 0 18px; padding: 16px 18px; border: 1px solid #e3e0ee; border-radius: 14px; background: #fff; }
+.ch-heard b { font-size: 17px; color: #1c1633; }
+.ch-heard ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.ch-heard li { padding: 5px 12px; border-radius: 999px; background: #f1eff8; font-size: 14px; font-weight: 700; color: #2b1f5e; }

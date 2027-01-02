@@ -27,7 +27,7 @@ export const WELCOME_DEFAULTS = [
 const step = (n: 1 | 2 | 3, label: string, d: (typeof WELCOME_DEFAULTS)[number]) => ({
   type: 'collapsible' as const,
   label,
-  admin: { initCollapsed: n !== 1 },
+  admin: { initCollapsed: n !== 1, ...(n === 1 ? { description: 'In any message, type {first} for the guest’s first name, {church} for your church’s name, {times} for your service times and {visit} for your Plan a Visit link.' } : {}) },
   fields: [
     ...(n === 1 ? [] : [{ name: `days${n}`, label: 'Days after the first email', type: 'number' as const, min: 1, max: 60, defaultValue: d.days, admin: { width: '30%' } }]),
     { name: `subject${n}`, label: 'Subject', type: 'text' as const, maxLength: 120, defaultValue: d.subject },
@@ -54,7 +54,7 @@ export const WelcomeSeries: GlobalConfig = {
     group: 'People',
     hidden: () => kitPackage() === 'chapel',
     description:
-      'Three short emails a first-time guest gets after filling in Plan a Visit, a Connect Card or Stay Connected: one right away, then two more over the next week. They go out by themselves so nobody waits to hear from you, and your team still follows up in person. Use {first} for the guest’s first name, {church} for your church’s name, {times} for your service times and {visit} for your Plan a Visit link.' + DEMO_NOTE,
+      'Three short emails for a first-time guest: one right away, then two more over the next week. They send themselves, and your team still follows up in person.' + DEMO_NOTE,
   },
   access: { read: isStaff, update: isStaff },
   hooks: { afterChange: logGlobal('Welcome emails', 'welcome-series') },
@@ -69,7 +69,7 @@ export const WelcomeSeries: GlobalConfig = {
         { name: 'visitSubject', label: 'Subject', type: 'text', maxLength: 120, defaultValue: VISIT_DEFAULTS.subject },
         { name: 'visitArrive', label: 'When to arrive', type: 'text', maxLength: 200, defaultValue: VISIT_DEFAULTS.arrive },
         { name: 'visitParking', label: 'Where to park', type: 'text', maxLength: 240, admin: { placeholder: 'Park in the lot behind the building. Guest spaces are by the front door.' } },
-        { name: 'hasWelcomeTeam', label: 'We have a welcome team or welcome desk', type: 'checkbox', defaultValue: false, admin: { description: 'On: the email tells guests where to check in and that someone will greet them. Off: it tells them to come in and sit anywhere. Only switch this on if someone is at the desk every week.' } },
+        { name: 'hasWelcomeTeam', label: 'We have a welcome team or welcome desk', type: 'checkbox', defaultValue: false, admin: { description: 'Tick this only if someone is at the desk every week. Guests are told where to check in, and get a welcome desk code your team can scan with a phone camera. Unticked, guests are told to come in and sit anywhere.' } },
         { name: 'visitDesk', label: 'Where guests check in', type: 'text', maxLength: 120, defaultValue: VISIT_DEFAULTS.desk, admin: { condition: (data) => Boolean(data?.hasWelcomeTeam) } },
         { name: 'visitKids', label: 'For guests bringing children', type: 'text', maxLength: 300, defaultValue: VISIT_DEFAULTS.kids, admin: { description: 'Only goes to guests who say they are bringing children.' } },
       ],

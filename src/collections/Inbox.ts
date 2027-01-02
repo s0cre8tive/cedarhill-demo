@@ -167,7 +167,7 @@ export const Inbox: CollectionConfig = {
             { name: 'phone', label: 'Phone', type: 'text', admin: { readOnly: true, width: '33%' } },
           ],
         },
-        { name: 'summary', label: 'Their answers', type: 'textarea', admin: { readOnly: true, rows: 12 } },
+        { name: 'summary', label: 'Their answers', type: 'textarea', admin: { readOnly: true, rows: 7 } },
         // Structured answers the system uses (connect card choices). Not shown to staff.
         { name: 'meta', type: 'json', admin: { hidden: true } },
         {
@@ -182,6 +182,18 @@ export const Inbox: CollectionConfig = {
           admin: { readOnly: true },
         },
       ],
+    },
+    {
+      name: 'arrivedAt',
+      label: 'Arrived',
+      type: 'date',
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'EEE, MMM d, h:mm a' },
+        condition: (data) => String(data?.formType) === 'visit' && Boolean(data?.arrivedAt),
+        description: 'Filled in when the welcome team scans this guest’s welcome desk code.',
+      },
     },
     {
       type: 'collapsible',

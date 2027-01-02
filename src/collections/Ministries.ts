@@ -32,6 +32,7 @@ export const Ministries: CollectionConfig = {
     { name: 'meets', label: 'When it meets', type: 'text', admin: { placeholder: 'e.g. Wednesdays · 7:00 PM' } },
     { name: 'about', label: 'A few sentences about it', type: 'textarea', admin: { components: aiHelp('text', 'about') } },
     { name: 'photo', label: 'Photo', type: 'upload', relationTo: 'media' },
+    { name: 'leaderName', label: 'Who leads it', type: 'text' },
     {
       type: 'collapsible',
       label: 'For people who say they are interested',
@@ -48,7 +49,6 @@ export const Ministries: CollectionConfig = {
         },
       ],
     },
-    { name: 'leaderName', label: 'Who leads it', type: 'text' },
     {
       name: 'order',
       label: 'Order on the page',

@@ -1,4 +1,5 @@
 import { AiField as AiField_835a94bfdd1b7030ed9db1a6934d7642 } from '@/components/admin/AiField'
+import { HeardTotals as HeardTotals_be92d3ff31e95dc9c7b7cb72b167414f } from '@/components/admin/HeardTotals'
 import { CommentPanel as CommentPanel_48a316a83b66097a21b375b008628619 } from '@/components/admin/CommentPanel'
 import { ListHelp as ListHelp_0b976f99efed0e8ebf410a062d249405 } from '@/components/admin/ListHelp'
 import { RecapActions as RecapActions_bf74cca341d4da9d5c8463741ddf44b0 } from '@/components/admin/RecapActions'
@@ -23,6 +24,7 @@ import { Photos as Photos_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/
 import { Connections as Connections_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/admin/Easy'
 import { Domain as Domain_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/admin/Easy'
 import { Prayer as Prayer_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/admin/Easy'
+import { Arrive as Arrive_949b5b9ae77c516b076d3b14b9ab98d1 } from '@/components/admin/Arrive'
 import { WordingView as WordingView_976abe1b674c89500c60298f066cf733 } from '@/components/admin/Wording'
 import { Planner as Planner_ad811e94098ca6ebcf1dc7c5d2d80bdb } from '@/components/admin/Guide'
 import { WebsitePages as WebsitePages_332b9ed41d5ea56abcb94102e426ae82 } from '@/components/admin/WebsitePages'
@@ -35,6 +37,7 @@ import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e
 /** @type import('payload').ImportMap */
 export const importMap = {
   "@/components/admin/AiField#AiField": AiField_835a94bfdd1b7030ed9db1a6934d7642,
+  "@/components/admin/HeardTotals#HeardTotals": HeardTotals_be92d3ff31e95dc9c7b7cb72b167414f,
   "@/components/admin/CommentPanel#CommentPanel": CommentPanel_48a316a83b66097a21b375b008628619,
   "@/components/admin/ListHelp#ListHelp": ListHelp_0b976f99efed0e8ebf410a062d249405,
   "@/components/admin/RecapActions#RecapActions": RecapActions_bf74cca341d4da9d5c8463741ddf44b0,
@@ -59,6 +62,7 @@ export const importMap = {
   "@/components/admin/Easy#Connections": Connections_4cfe7f9fe1d7f9b4e9e38c34e90b0724,
   "@/components/admin/Easy#Domain": Domain_4cfe7f9fe1d7f9b4e9e38c34e90b0724,
   "@/components/admin/Easy#Prayer": Prayer_4cfe7f9fe1d7f9b4e9e38c34e90b0724,
+  "@/components/admin/Arrive#Arrive": Arrive_949b5b9ae77c516b076d3b14b9ab98d1,
   "@/components/admin/Wording#WordingView": WordingView_976abe1b674c89500c60298f066cf733,
   "@/components/admin/Guide#Planner": Planner_ad811e94098ca6ebcf1dc7c5d2d80bdb,
   "@/components/admin/WebsitePages#WebsitePages": WebsitePages_332b9ed41d5ea56abcb94102e426ae82,

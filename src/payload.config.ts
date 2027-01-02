@@ -141,6 +141,8 @@ export default buildConfig({
         domain: { Component: '@/components/admin/Easy#Domain', path: '/domain' },
         // Prayer requests, apart from the general Inbox.
         prayer: { Component: '@/components/admin/Easy#Prayer', path: '/prayer' },
+        // Where the welcome team lands when they scan a guest's welcome desk code.
+        arrive: { Component: '@/components/admin/Arrive#Arrive', path: '/arrive' },
         // Every line of built-in wording on the site, by section, with history.
         wording: { Component: '@/components/admin/Wording#WordingView', path: '/wording' },
         // Marketing: the social post planner.

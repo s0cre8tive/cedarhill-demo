@@ -240,12 +240,12 @@ export async function Connections(props: AdminViewServerProps) {
         ? [
             {
               name: 'Planning Center',
-              does: 'Your Planning Center events, sign-ups and groups show on your site by themselves, each on its own page. Change something in Planning Center and your site follows.',
+              does: 'Your Planning Center events, sign-ups and groups show on your site by themselves.',
               on: false,
               state: pinnedPackage() ? 'Not connected yet' : 'Sample on this demo',
               ...(pinnedPackage()
                 ? { action: 'Ask us to connect it', href: 'mailto:getstarted@kingdomkit.co?subject=Connect%20our%20Planning%20Center' }
-                : { action: 'See the sample pages', href: '/calendar', how: 'The sample has three pages: /calendar, /signups and /groups.' }),
+                : { action: 'See the sample pages', href: '/calendar' }),
             },
           ]
         : []),

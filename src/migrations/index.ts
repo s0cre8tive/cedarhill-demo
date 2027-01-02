@@ -41,6 +41,7 @@ import * as migration_20261231_100000_giving_on_site from './20261231_100000_giv
 import * as migration_20261231_120000_site_domain from './20261231_120000_site_domain';
 import * as migration_20270101_200000_prayer_board_heard_ministry from './20270101_200000_prayer_board_heard_ministry';
 import * as migration_20270101_210000_prayer_board_off from './20270101_210000_prayer_board_off';
+import * as migration_20270102_160000_arrived_at from './20270102_160000_arrived_at';
 
 export const migrations = [
   {
@@ -257,5 +258,10 @@ export const migrations = [
     up: migration_20270101_210000_prayer_board_off.up,
     down: migration_20270101_210000_prayer_board_off.down,
     name: '20270101_210000_prayer_board_off',
+  },
+  {
+    up: migration_20270102_160000_arrived_at.up,
+    down: migration_20270102_160000_arrived_at.down,
+    name: '20270102_160000_arrived_at',
   },
 ];
