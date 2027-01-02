@@ -62,7 +62,7 @@ const initials = (name: string) =>
     .join('') || name.slice(0, 2).toUpperCase()
 
 /** A church built from the setup answers, on top of the design's own church for anything left blank. */
-export function fromBrand(base: Church, b: SavedBrand | null): Church {
+export function fromBrand(base: Church, b: SavedBrand | null, design: string = base.slug): Church {
   if (!b || !(b.name || b.setupDone)) return base
   const name = b.name?.trim() || base.name
   const short = b.short?.trim() || name.replace(/\s+(Church|Chapel|Fellowship|Ministries)$/i, '') || name
@@ -75,7 +75,8 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
   const [bg, ink, deep, dashMain, dashAccent] = [b.bg, b.ink, b.dark, b.dashMain, b.dashAccent].map(hexOf)
   const font = (k?: string | null) => (k && FONTS[k] ? k : null)
   // Only fonts this design offers (see fontsFor): a choice made for another design is set aside, not shown.
-  const { head, body } = fittingFonts(base.slug, b.fontHead, b.fontBody)
+  // The design in view decides, not the saved set the church started from, so the choice follows the church to another design.
+  const { head, body } = fittingFonts(design, b.fontHead, b.fontBody)
   // The dashboard puts white text on the main color and uses it for links on white, so it has to be dark enough.
   // Sample wording left in place must not name the sample church: swap in this church's own names.
   const own = (text: string) => (b.name ? text.split(base.name).join(name).split(base.short).join(short).split(base.town).join(b.town?.trim() || base.town) : text)
@@ -120,6 +121,7 @@ export function fromBrand(base: Church, b: SavedBrand | null): Church {
     tradition: asTradition(b.tradition),
     band: b.movingBand !== false,
     fromSetup: true,
+    design,
     beliefs: (() => {
       const items = (b.beliefs ?? []).map((x) => ({ title: x.title?.trim() || '', text: x.text?.trim() || '', refs: (x.refs ?? '').split(/\s*;\s*/).map((r) => r.trim()).filter(Boolean) })).filter((x) => x.text)
       return items.length ? { intro: b.beliefsIntro?.trim() || '', items } : undefined
