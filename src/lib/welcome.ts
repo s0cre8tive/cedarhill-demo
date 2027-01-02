@@ -1,4 +1,5 @@
 import type { Payload } from 'payload'
+import { codePage } from './visitCode'
 import { canEmail } from './emailList'
 import { pinnedPackage } from './packageView'
 import { kitPackage } from './package'
@@ -37,7 +38,7 @@ export type VisitAnswers = { service?: string; date?: string; children?: boolean
  * The email a guest gets after Plan a Visit: the service they picked, then what to expect.
  * A church with a welcome team sends guests to its desk; one without tells them to come on in. Pure.
  */
-export function visitConfirmation(series: Series | null, v: { first: string; church: string; address: string; times: string }, a: VisitAnswers) {
+export function visitConfirmation(series: Series | null, v: { first: string; church: string; address: string; times: string; code?: string }, a: VisitAnswers) {
   const say = (k: string, fallback = '') => (series && k in series ? String(series[k] ?? '').trim() : fallback)
   const picked = a.service && !/^not sure/i.test(a.service) ? a.service : ''
   let when = ''
@@ -50,7 +51,7 @@ export function visitConfirmation(series: Series | null, v: { first: string; chu
   if (parking) lines.push(`Parking: ${parking}`)
   lines.push(
     series?.hasWelcomeTeam
-      ? `When you arrive, check in at ${say('visitDesk', VISIT_DEFAULTS.desk) || VISIT_DEFAULTS.desk}. Someone from our welcome team will greet you and show you around.`
+      ? `When you arrive, check in at ${say('visitDesk', VISIT_DEFAULTS.desk) || VISIT_DEFAULTS.desk}. Someone from our welcome team will greet you and show you around.${v.code ? ` Show them your welcome desk code so we know you are here: ${v.code}` : ''}`
       : 'When you arrive, come on in and sit anywhere you like. Tell someone it is your first time. We would love to say hello.',
   )
   const kids = say('visitKids', VISIT_DEFAULTS.kids)
@@ -108,7 +109,9 @@ export async function welcomeOnArrival(payload: Payload, r: Response) {
   // Plan a Visit gets a confirmation built from the guest's own answers, in place of Email 1.
   if (r.formType === 'visit' && ctx.series.visitOn !== false) {
     const first = String(r.name || 'there').trim().split(/\s+/)[0]
-    const mail = visitConfirmation(ctx.series, { first, church: ctx.church, address: ctx.address, times: ctx.times }, (r.meta ?? {}) as VisitAnswers)
+    const site = (process.env.NEXT_PUBLIC_SERVER_URL || '').replace(/\/$/, '')
+    const code = ctx.series.hasWelcomeTeam && site ? codePage(site, r.id) : ''
+    const mail = visitConfirmation(ctx.series, { first, church: ctx.church, address: ctx.address, times: ctx.times, code }, (r.meta ?? {}) as VisitAnswers)
     const foot = `\n\n${ctx.church}${ctx.address ? `\n${ctx.address}` : ''}\n\nYou are getting this because you filled in a form on our website. Reply to this email if you would rather not hear from us again.`
     await payload.sendEmail({ to: r.email, subject: mail.subject, text: mail.body + foot })
     await payload.update({ collection: 'inbox', id: r.id, data: { welcomeStep: 1 } as never, context: { skipLog: true, noCrm: true } })

@@ -226,7 +226,7 @@ export interface Event {
    */
   capacity?: number | null;
   /**
-   * Everyone who signed up, how many each is bringing, and how they heard about it. Add up “How many coming” for your headcount.
+   * Everyone who signed up, how many each is bringing, and how they heard about it. The totals are just above.
    */
   signups?: {
     docs?: (number | Signup)[];
@@ -392,11 +392,11 @@ export interface Ministry {
   meets?: string | null;
   about?: string | null;
   photo?: (number | null) | Media;
+  leaderName?: string | null;
   requirements?: string | null;
   nextMeeting?: string | null;
   nextMeetingTime?: string | null;
   nextMeetingPlace?: string | null;
-  leaderName?: string | null;
   /**
    * 1 shows first.
    */
@@ -518,6 +518,10 @@ export interface Inbox {
     | boolean
     | null;
   visibility?: ('pastors' | 'team') | null;
+  /**
+   * Filled in when the welcome team scans this guest’s welcome desk code.
+   */
+  arrivedAt?: string | null;
   board?: boolean | null;
   boardOk?: boolean | null;
   /**
@@ -1192,11 +1196,11 @@ export interface MinistriesSelect<T extends boolean = true> {
   meets?: T;
   about?: T;
   photo?: T;
+  leaderName?: T;
   requirements?: T;
   nextMeeting?: T;
   nextMeetingTime?: T;
   nextMeetingPlace?: T;
-  leaderName?: T;
   order?: T;
   sample?: T;
   updatedAt?: T;
@@ -1424,6 +1428,7 @@ export interface InboxSelect<T extends boolean = true> {
   summary?: T;
   meta?: T;
   visibility?: T;
+  arrivedAt?: T;
   board?: T;
   boardOk?: T;
   boardName?: T;
@@ -2014,7 +2019,7 @@ export interface ChurchInfo {
 export interface SiteExtra {
   id: number;
   /**
-   * On: the prayer form asks each person whether to share their request on a public prayer board or keep it private, and your site has a page at /prayer-board. Nothing shows on the board until someone on your team has read it and said yes. Off: every request stays private and the page is hidden.
+   * Off (the usual setting): every prayer request is private, and your prayer form is unchanged. On: the prayer form also asks each person whether they want to share their request openly. It stays private unless they say yes. Shared requests show on a page at /prayer-board, and only after someone on your team has read the request and said yes.
    */
   prayerBoard?: boolean | null;
   /**
@@ -2110,7 +2115,7 @@ export interface Wording {
   createdAt?: string | null;
 }
 /**
- * Three short emails a first-time guest gets after filling in Plan a Visit, a Connect Card or Stay Connected: one right away, then two more over the next week. They go out by themselves so nobody waits to hear from you, and your team still follows up in person. Use {first} for the guest’s first name, {church} for your church’s name, {times} for your service times and {visit} for your Plan a Visit link. This shared demo never sends email, so a test form here shows 0 sent. On your own church site the emails go out.
+ * Three short emails for a first-time guest: one right away, then two more over the next week. They send themselves, and your team still follows up in person. This shared demo never sends email, so a test form here shows 0 sent. On your own church site the emails go out.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "welcome-series".
@@ -2129,7 +2134,7 @@ export interface WelcomeSery {
   visitArrive?: string | null;
   visitParking?: string | null;
   /**
-   * On: the email tells guests where to check in and that someone will greet them. Off: it tells them to come in and sit anywhere. Only switch this on if someone is at the desk every week.
+   * Tick this only if someone is at the desk every week. Guests are told where to check in, and get a welcome desk code your team can scan with a phone camera. Unticked, guests are told to come in and sit anywhere.
    */
   hasWelcomeTeam?: boolean | null;
   visitDesk?: string | null;

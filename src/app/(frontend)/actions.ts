@@ -87,7 +87,7 @@ const SKIP = new Set(['_started', 'service_date', 'website', 'consent', 'covenan
 const clean = (v: FormDataEntryValue | null, max = 2000) =>
   typeof v === 'string' ? v.trim().slice(0, max) : ''
 
-export type SubmitResult = { ok: true; first: string } | { ok: false; error: string }
+export type SubmitResult = { ok: true; first: string; code?: string } | { ok: false; error: string }
 
 export async function submitForm(type: FormType, formData: FormData): Promise<SubmitResult> {
   if (!LABELS[type]) return { ok: false, error: 'Unknown form.' }
@@ -175,9 +175,10 @@ export async function submitForm(type: FormType, formData: FormData): Promise<Su
   // Only when the church offers a board and this person chose it. It still waits for the team's yes.
   const board = type === 'prayer' && formData.get('share') === 'board' && (await prayerBoardOn())
 
+  let code = ''
   try {
     const payload = await getPayloadClient()
-    await payload.create({
+    const made = await payload.create({
       collection: 'inbox',
       data: {
         formType: type,
@@ -191,12 +192,17 @@ export async function submitForm(type: FormType, formData: FormData): Promise<Su
         ...(board ? { board: true, boardOk: false, boardName: anonymous ? 'Anonymous' : (name.split(/\s+/)[0] || 'Anonymous').slice(0, 40), boardText: clean(formData.get('request'), 600), prayed: 0 } : {}),
       },
     })
+    // Plan a Visit: a code to show at the welcome desk, for churches that have one.
+    if (type === 'visit') {
+      const { codePage, welcomeCodeOn } = await import('@/lib/visitCode')
+      if (await welcomeCodeOn(payload)) code = codePage('', made.id)
+    }
   } catch (err) {
     console.error('Form submit failed', err)
     return { ok: false, error: 'Something went wrong sending your form. Please try again, or call the church office.' }
   }
 
-  return { ok: true, first: anonymous ? '' : first || name.split(' ')[0] || '' }
+  return { ok: true, first: anonymous ? '' : first || name.split(' ')[0] || '', ...(code ? { code } : {}) }
 }
 
 /**

@@ -25,6 +25,7 @@ const Arrow = () => (
 export function FormClient({ type, label, submitLabel, fine, successTitle, successText, secondary, children }: Props) {
   const t = useT()
   const [sent, setSent] = useState<null | string>(null)
+  const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [pending, start] = useTransition()
   const [key, setKey] = useState(0)
@@ -41,6 +42,15 @@ export function FormClient({ type, label, submitLabel, fine, successTitle, succe
         </span>
         <h2>{t(successTitle).replace('{name}', sent || t('friend'))}</h2>
         <p>{t(successText)}</p>
+        {code && (
+          <div className="done-code">
+            <b>{t('Your welcome desk code')}</b>
+            <span>{t('Show it at the welcome desk when you arrive, so we know you are here. No code? Just tell us your name.')}</span>
+            <a className="btn btn-ink" href={code}>
+              {t('Show my code')}
+            </a>
+          </div>
+        )}
         <div className="done-btns">
           <a className="btn btn-ink" href="/">
             {t('Back to home')}
@@ -78,6 +88,7 @@ export function FormClient({ type, label, submitLabel, fine, successTitle, succe
         start(async () => {
           const res = await submitForm(type, fd)
           if (res.ok) {
+            setCode(res.code ?? '')
             setSent(res.first)
             try {
               window.scrollTo({ top: 0, behavior: 'smooth' })

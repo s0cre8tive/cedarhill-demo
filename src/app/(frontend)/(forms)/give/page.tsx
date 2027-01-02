@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getSiteInfo } from '@/lib/site'
 import { currentChurch } from '@/churches/current'
 import { FormShell } from '../FormShell'
+import { getT } from '@/lib/langServer'
 import { giveWay } from '@/lib/giving'
 import { viewHas } from '@/lib/viewPackage'
 import { GiveButton } from '@/components/GiveButton'
@@ -23,26 +24,27 @@ export default async function GivePage({ searchParams }: { searchParams: Promise
     const way = info.givingProvider ? giveWay(info.givingProvider) : null
     if (!way) redirect(info.givingLink && info.givingLink !== '/give' ? info.givingLink : '/')
     const over = way.kind !== 'link'
+    const t = await getT()
     return (
       <FormShell
         decor="glow"
         kicker="Give"
-        title={<>Give to {church.short}</>}
+        title={<>{t('Give to {short}')}</>}
         lede="Thank you for giving. Every gift helps us serve our neighbors."
         aside={
           <div className="info dark">
-            <h3>Your gift is secure</h3>
+            <h3>{t('Your gift is secure')}</h3>
             <p>
-              Giving is handled by {way.name}, our giving provider. {over ? 'Its secure form opens right here, over this page.' : 'The button opens its secure page in a new tab.'} We never see or store your card or bank details.
+              {t('Giving is handled by {provider}, our giving provider.').replace('{provider}', way.name)} {over ? t('Its secure form opens right here, over this page.') : t('The button opens its secure page in a new tab.')} {t('We never see or store your card or bank details.')}
             </p>
           </div>
         }
       >
         <div className="info">
-          <h3>{over ? 'Give without leaving this page' : `Give through ${way.name}`}</h3>
-          <p>{over ? 'Press the button and choose an amount. You can give once or set up a regular gift.' : 'Press the button, choose an amount, and you are done in a minute.'}</p>
+          <h3>{over ? t('Give without leaving this page') : t('Give through {provider}').replace('{provider}', way.name)}</h3>
+          <p>{over ? t('Press the button and choose an amount. You can give once or set up a regular gift.') : t('Press the button, choose an amount, and you are done in a minute.')}</p>
           <p>
-            <GiveButton way={way} label="Give now" />
+            <GiveButton way={way} label={t('Give now')} />
           </p>
         </div>
       </FormShell>

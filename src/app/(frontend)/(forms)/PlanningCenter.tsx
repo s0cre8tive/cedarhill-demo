@@ -1,7 +1,8 @@
 import React from 'react'
+import type { T } from '@/lib/lang'
 
 /** The note under every Planning Center page on the demo, and the links between the three pages. */
-export function PcAside({ current, sample }: { current: '/calendar' | '/signups' | '/groups'; sample: boolean }) {
+export function PcAside({ current, sample, t }: { current: '/calendar' | '/signups' | '/groups'; sample: boolean; t: T }) {
   const pages = [
     ['/calendar', 'Calendar'],
     ['/signups', 'Sign-ups'],
@@ -10,24 +11,24 @@ export function PcAside({ current, sample }: { current: '/calendar' | '/signups'
   return (
     <>
       <div className="info dark">
-        <h3>Always up to date</h3>
-        <p>This page fills itself in from Planning Center. When the church office adds or changes something there, it changes here. Nobody types it twice.</p>
+        <h3>{t('Always up to date')}</h3>
+        <p>{t('This page fills itself in from Planning Center. When the church office adds or changes something there, it changes here. Nobody types it twice.')}</p>
       </div>
       <div className="info">
-        <h3>More to explore</h3>
+        <h3>{t('More to explore')}</h3>
         {pages
           .filter(([href]) => href !== current)
           .map(([href, name]) => (
             <a key={href} className="trow" href={href}>
-              <b>{name}</b>
+              <b>{t(name)}</b>
               <span aria-hidden="true">→</span>
             </a>
           ))}
       </div>
       {sample && (
         <div className="info">
-          <h3>This is a sample</h3>
-          <p>These are made-up examples that show how the page looks. On a church’s own site, on Growth and up, the list comes from that church’s Planning Center.</p>
+          <h3>{t('This is a sample')}</h3>
+          <p>{t('These are made-up examples that show how the page looks. On a church’s own site, on Growth and up, the list comes from that church’s Planning Center.')}</p>
         </div>
       )}
     </>
@@ -47,12 +48,14 @@ export function PcCard({ title, top, lines, about, action }: { title: string; to
 }
 
 /** On the sample there is nowhere real to send people, so the button says so in place of opening anything. */
-export function PcButton({ link, label }: { link?: string; label: string }) {
+export function PcButton({ link, label, note }: { link?: string; label: string; note: string }) {
   return link ? (
     <a className="btn btn--violet" href={link} target="_blank" rel="noopener noreferrer">
       {label}
     </a>
   ) : (
-    <span className="pc-pill">{label} · opens the church’s Planning Center page</span>
+    <span className="pc-pill">
+      {label} · {note}
+    </span>
   )
 }
