@@ -32,7 +32,7 @@ export function AiField({ kind = 'text', field }: { kind?: string; field?: strin
   }, [])
   if (!on) return null
   return (
-    <div style={{ display: 'grid', marginTop: 10 }}>
+    <div style={{ display: 'grid', marginTop: 22 }}>
       <Writer kind={kind} about={kind === 'spanish' ? '' : about} source={source} getText={() => (typeof value === 'string' ? value : '')} onUse={(t) => setValue(t)} />
     </div>
   )
