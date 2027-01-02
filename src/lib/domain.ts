@@ -104,12 +104,13 @@ export async function domainState(payload: Payload): Promise<DomainState> {
   return { mode, domains: r.domains ?? [], published, secure: r.address ? await padlockOn(r.address) : false, rebuilding: r.rebuilding, error: r.error }
 }
 
-export type NameLook = { name: string; free: boolean | null; price?: number; renews?: number; premium?: boolean; included?: boolean }
+/** `price` and `renews` are what the name costs Kingdom Kit; `pay` and `payRenews` are what the church pays after the plan's share. */
+export type NameLook = { name: string; free: boolean | null; price?: number; renews?: number; pay?: number; payRenews?: number; premium?: boolean; included?: boolean }
 
 /**
- * One standard domain comes with the plan (Veronica, Jan 1, 2027). "Standard" means it costs Kingdom Kit no
- * more than this many dollars a year, to buy and to renew, and is not a premium name. Anything dearer is
- * charged to the church at what it costs Kingdom Kit. Change the line with DOMAIN_INCLUDED_UP_TO.
+ * The plan covers this many dollars a year of a church's domain (Veronica, Jan 1, 2027). A name that costs
+ * Kingdom Kit no more than this, to register and to renew, is included. For a dearer name the church pays only
+ * the part over it: a $38 name is $13 to the church. Change the amount with DOMAIN_INCLUDED_UP_TO.
  */
 export const includedUpTo = () => {
   const n = Number(env('DOMAIN_INCLUDED_UP_TO'))
@@ -133,7 +134,10 @@ export function readSearch(names: string[], body: unknown, limit = includedUpTo(
     const price = money(r.price)
     const renews = money(r.renewalPrice) ?? price
     const premium = r.premium === true || r.premium === 'true'
-    return { name, free: true, price, renews, premium, included: price !== undefined && renews !== undefined && !premium && price <= limit && renews <= limit }
+    const over = (n: number | undefined) => (n === undefined ? undefined : Math.max(0, Math.round((n - limit) * 100) / 100))
+    const pay = over(price)
+    const payRenews = over(renews)
+    return { name, free: true, price, renews, pay, payRenews, premium, included: pay === 0 && payRenews === 0 }
   })
 }
 
@@ -230,7 +234,7 @@ export const domainEndpoints: Endpoint[] = [
       const church = String(brand?.name ?? 'A church')
       const pick = cleanDomain(String(b.pick ?? ''))
       const say = (l: NameLook) =>
-        `${l.name}: ${l.free === true ? `available${l.price !== undefined ? `, $${l.price.toFixed(2)} to register, $${(l.renews ?? l.price).toFixed(2)} a year after` : ''}${l.premium ? ', premium name' : ''}${l.included ? ' (included in the plan)' : l.price !== undefined ? ' (church pays the cost)' : ''}` : l.free === false ? 'taken' : 'could not check'}${l.name === pick ? '  <-- THE ONE THEY WANT' : ''}`
+        `${l.name}: ${l.free === true ? `available${l.price !== undefined ? `, costs us $${l.price.toFixed(2)} to register, $${(l.renews ?? l.price).toFixed(2)} a year after` : ''}${l.premium ? ', premium name' : ''}${l.included ? ' (included in the plan)' : l.pay !== undefined ? ` (church pays $${l.pay.toFixed(2)} the first year, $${(l.payRenews ?? l.pay).toFixed(2)} a year after)` : ''}` : l.free === false ? 'taken' : 'could not check'}${l.name === pick ? '  <-- THE ONE THEY WANT' : ''}`
       const lines = looks.map(say)
       const who = [`${owner.first} ${owner.last}`, owner.email, owner.phone, owner.street, `${owner.city}, ${owner.state} ${owner.zip}`]
       try {

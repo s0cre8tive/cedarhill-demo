@@ -14,6 +14,15 @@ const OWNER = [
   ['zip', 'ZIP code', 'postal-code'],
 ] as const
 const usd = (n: number) => `$${n.toFixed(2)}`
+/** What the church pays for a name, after the part its plan covers. */
+const cost = (l: NameLook) => {
+  const first = l.pay ?? 0
+  const later = l.payRenews ?? first
+  if (first === later) return `${usd(first)} a year`
+  if (first === 0) return `free the first year, then ${usd(later)} a year`
+  if (later === 0) return `${usd(first)} the first year, then included in your plan`
+  return `${usd(first)} the first year, then ${usd(later)} a year`
+}
 type Answer = { domains?: SiteDomain[]; address?: string | null; secure?: boolean; rebuilding?: boolean; error?: string; looks?: Look[]; sent?: boolean; sample?: boolean; confirm?: boolean; name?: string }
 const post = async (path: string, body: unknown) => {
   const r = await fetch(path, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -273,7 +282,7 @@ export function DomainClient({ start, address, mail }: { start: DomainState; add
                 look(false)
               }}
             >
-              <p>Type up to three names you would like. We show which are available and what each costs a year. One standard address comes with your plan.</p>
+              <p>Type up to three names you would like. We show which are available. Most addresses are included in your plan. For a pricier one, your plan covers part and you pay the rest.</p>
               {wish.map((w, i) => {
                 const l = looks.find((x) => x.name === w.trim().toLowerCase().replace(/^www\./, ''))
                 return (
@@ -282,7 +291,7 @@ export function DomainClient({ start, address, mail }: { start: DomainState; add
                     {l && (
                       <span className={`ch-dom__look${l.free ? ' is-yes' : ''}`}>
                         {l.free === true
-                          ? `✓ Available${l.included ? ' · included in your plan' : l.price !== undefined ? ` · ${usd(l.price)} the first year${l.renews !== undefined && l.renews !== l.price ? `, then ${usd(l.renews)} a year` : ', and each year after'}` : ''}`
+                          ? `✓ Available${l.included ? ' · included in your plan' : l.pay !== undefined ? ` · ${cost(l)}` : ''}`
                           : l.free === false
                             ? 'Taken'
                             : 'Could not check'}
@@ -303,7 +312,7 @@ export function DomainClient({ start, address, mail }: { start: DomainState; add
                     <label key={l.name} className="ch-dom__pick">
                       <input type="radio" name="ch-dom-pick" checked={chosen?.name === l.name} onChange={() => setPick(l.name)} />
                       <span>
-                        <b>{l.name}</b> · {l.included ? 'included in your plan' : l.price !== undefined ? `${usd(l.price)} the first year${l.renews !== undefined && l.renews !== l.price ? `, then ${usd(l.renews)} a year` : ''}` : 'we will confirm the cost'}
+                        <b>{l.name}</b> · {l.included ? 'included in your plan' : l.pay !== undefined ? cost(l) : 'we will confirm the cost'}
                       </span>
                     </label>
                   ))}
@@ -330,7 +339,7 @@ export function DomainClient({ start, address, mail }: { start: DomainState; add
               )}
               {sent === 'yes' && <p className="ch-dom__ok">Sent. We will register it in your church’s name and connect it for you, and write to you when it is live. Nothing is charged without your yes.</p>}
               {sent === 'sample' && <p className="ch-dom__ok">On a church’s own site, this sends your choice to Kingdom Kit. We register it in your church’s name and connect it for you.</p>}
-              <p className="ch-dom__fine">Nothing is bought or charged from this screen. Prices are for one year and can change until the name is registered.</p>
+              <p className="ch-dom__fine">Nothing is bought or charged from this screen. Prices can change until the name is registered.</p>
             </form>
           )}
         </section>
