@@ -14,6 +14,13 @@ const ASKS: Array<[string, string]> = [
   ['clearer', 'Clearer'],
   ['fix', 'Fix spelling and grammar'],
 ]
+/** On Spanish text (the "Spanish wording" lines). */
+const SPANISH_ASKS: Array<[string, string]> = [
+  ['natural', 'More natural'],
+  ['warmer', 'Warmer'],
+  ['shorter', 'Shorter'],
+  ['accents', 'Fix spelling and accents'],
+]
 
 const CSS = `
 .kk-ed-ai,.kk-ed-aibox,.kk-ed-aibox *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;line-height:1.35}
@@ -42,6 +49,7 @@ export function Writer({
   onUse,
   onClose,
   about,
+  source,
 }: {
   /** What kind of text this is: heading, line, text, answer, lede, about, bio, tagline. */
   kind: string
@@ -50,6 +58,8 @@ export function Writer({
   onClose?: () => void
   /** Who or what the text is about, when the server cannot know it (a pastor's or ministry's name). */
   about?: string
+  /** For Spanish wording: the English line this Spanish stands for. */
+  source?: string
 }) {
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
@@ -58,17 +68,20 @@ export function Writer({
   const [err, setErr] = useState('')
   const last = useRef<{ ask?: string; note?: string }>({})
   /** Nothing written yet: the helper writes a first draft from a few facts instead of rewriting. */
-  const empty = !getText().trim()
+  const spanish = kind === 'spanish'
+  /** An empty Spanish line can be written straight from its English. */
+  const fromEnglish = spanish && !getText().trim() && Boolean(source?.trim())
+  const empty = !getText().trim() && !fromEnglish
 
   async function go(want: { ask?: string; note?: string }) {
     const text = getText().trim()
-    if (!text && !want.note?.trim()) return setErr('Tell the helper a few facts first, and it will write a first draft from them.')
-    if (text && !want.ask && !want.note?.trim()) return setErr('Pick one above, or type what you would like.')
+    if (!text && !fromEnglish && !want.note?.trim()) return setErr('Tell the helper a few facts first, and it will write a first draft from them.')
+    if ((text || fromEnglish) && !want.ask && !want.note?.trim()) return setErr('Pick one above, or type what you would like.')
     last.current = want
     setBusy(true)
     setErr('')
     try {
-      const res = await fetch('/api/ai-writer', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, kind, ask: text ? want.ask : undefined, note: want.note, about }) })
+      const res = await fetch('/api/ai-writer', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, kind, ask: text ? want.ask : undefined, note: want.note, about, source: spanish ? source : undefined }) })
       const j = (await res.json().catch(() => null)) as { text?: string; used?: number; limit?: number; error?: string } | null
       if (!res.ok || !j?.text) throw new Error(j?.error || 'The writing helper could not finish. Your text is unchanged.')
       setGot({ text: j.text, left: Math.max(0, (j.limit ?? 0) - (j.used ?? 0)), limit: j.limit ?? 0 })
@@ -102,11 +115,17 @@ export function Writer({
         <small>Nothing here yet. Tell the helper a few true things and it will write a first draft from them. It only uses what you tell it.</small>
       ) : (
         <div className="kk-ed-row">
-          {ASKS.map(([ask, label]) => (
-            <button key={ask} type="button" className="kk-ed-chipb" disabled={busy} onClick={() => go({ ask })}>
-              {label}
+          {fromEnglish ? (
+            <button type="button" className="kk-ed-chipb" disabled={busy} onClick={() => go({ ask: 'natural' })}>
+              Write the Spanish
             </button>
-          ))}
+          ) : (
+            (spanish ? SPANISH_ASKS : ASKS).map(([ask, label]) => (
+              <button key={ask} type="button" className="kk-ed-chipb" disabled={busy} onClick={() => go({ ask })}>
+                {label}
+              </button>
+            ))
+          )}
         </div>
       )}
       <div className="kk-ed-row">
@@ -114,7 +133,7 @@ export function Writer({
           type="text"
           value={note}
           maxLength={300}
-          placeholder={empty ? 'e.g. started in 2010, lots of young families, lively worship' : 'Or say it your way: “sound more joyful”'}
+          placeholder={empty ? 'e.g. started in 2010, lots of young families, lively worship' : spanish ? 'Or say it your way: “más alegre”' : 'Or say it your way: “sound more joyful”'}
           aria-label={empty ? 'A few facts for the first draft' : 'Tell the helper what you would like'}
           onChange={(e) => setNote(e.target.value)}
           onKeyDown={(e) => {
@@ -129,6 +148,7 @@ export function Writer({
           {empty ? 'Write a first draft' : 'Ask'}
         </button>
       </div>
+      {!got && !busy && <small>You can write to the helper in English or en español.</small>}
       {busy && <small role="status">Writing a suggestion…</small>}
       {err && (
         <small className="kk-ed-aierr" role="alert">
