@@ -22,6 +22,7 @@ import { Setup as Setup_994f01b8d3741757b6f44b535cd9675c } from '@/components/ad
 import { Photos as Photos_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/admin/Easy'
 import { Connections as Connections_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/admin/Easy'
 import { Domain as Domain_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/admin/Easy'
+import { Prayer as Prayer_4cfe7f9fe1d7f9b4e9e38c34e90b0724 } from '@/components/admin/Easy'
 import { WordingView as WordingView_976abe1b674c89500c60298f066cf733 } from '@/components/admin/Wording'
 import { Planner as Planner_ad811e94098ca6ebcf1dc7c5d2d80bdb } from '@/components/admin/Guide'
 import { WebsitePages as WebsitePages_332b9ed41d5ea56abcb94102e426ae82 } from '@/components/admin/WebsitePages'
@@ -57,6 +58,7 @@ export const importMap = {
   "@/components/admin/Easy#Photos": Photos_4cfe7f9fe1d7f9b4e9e38c34e90b0724,
   "@/components/admin/Easy#Connections": Connections_4cfe7f9fe1d7f9b4e9e38c34e90b0724,
   "@/components/admin/Easy#Domain": Domain_4cfe7f9fe1d7f9b4e9e38c34e90b0724,
+  "@/components/admin/Easy#Prayer": Prayer_4cfe7f9fe1d7f9b4e9e38c34e90b0724,
   "@/components/admin/Wording#WordingView": WordingView_976abe1b674c89500c60298f066cf733,
   "@/components/admin/Guide#Planner": Planner_ad811e94098ca6ebcf1dc7c5d2d80bdb,
   "@/components/admin/WebsitePages#WebsitePages": WebsitePages_332b9ed41d5ea56abcb94102e426ae82,

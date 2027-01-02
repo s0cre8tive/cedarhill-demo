@@ -5,7 +5,7 @@
  * Both are built from what is already on the site, so there is nothing for staff to keep up.
  * These functions are pure, so they can be tested without a site running.
  */
-export type FeedEvent = { id: string; title: string; date: string; time: string; location: string; details: string }
+export type FeedEvent = { id: string; title: string; date: string; time: string; location: string; details: string; link?: string }
 export type FeedSermon = { id: string; title: string; preacher: string; date: string; scripture: string; summary: string }
 
 /** "6:00 PM", "5:00 PM & 7:00 PM", "9–11 AM": the first clock time in the words, in 24-hour form. Null when there is none. */
@@ -59,7 +59,8 @@ export function calendarFile({ church, site, events, now = new Date() }: { churc
     if (e.location) lines.push(`LOCATION:${esc(e.location)}`)
     const about = [e.time && !t ? e.time : '', e.details].filter(Boolean).join('\n')
     if (about) lines.push(`DESCRIPTION:${esc(about)}`)
-    if (site) lines.push(`URL:${site.replace(/\/$/, '')}/events/${e.id}`)
+    if (e.link) lines.push(`URL:${e.link}`)
+    else if (site) lines.push(`URL:${site.replace(/\/$/, '')}/events/${e.id}`)
     lines.push('END:VEVENT')
   }
   lines.push('END:VCALENDAR')
@@ -94,4 +95,26 @@ ${items.join('\n')}
   </channel>
 </rss>
 `
+}
+
+/**
+ * An "Add to Google Calendar" link for one meeting. The time is the clock time the church wrote, with no time
+ * zone, so it lands at that time on the person's own calendar. With no clock time it is an all-day entry.
+ */
+export function googleCalendarLink(e: { title: string; date: string; time: string; location: string; details: string }): string {
+  const d = new Date(e.date)
+  if (Number.isNaN(d.getTime())) return ''
+  const day = (x: Date) => `${x.getUTCFullYear()}${two(x.getUTCMonth() + 1)}${two(x.getUTCDate())}`
+  const t = firstTime(e.time)
+  let dates: string
+  if (t) {
+    const end = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), t.h + 1, t.m))
+    dates = `${day(d)}T${two(t.h)}${two(t.m)}00/${day(end)}T${two(end.getUTCHours())}${two(end.getUTCMinutes())}00`
+  } else {
+    dates = `${day(d)}/${day(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1)))}`
+  }
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: e.title, dates })
+  if (e.location) q.set('location', e.location)
+  if (e.details) q.set('details', e.details)
+  return `https://calendar.google.com/calendar/render?${q.toString()}`
 }

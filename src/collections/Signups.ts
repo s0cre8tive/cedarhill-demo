@@ -9,7 +9,7 @@ export const Signups: CollectionConfig = {
     hideAPIURL: true,
     group: 'Sundays',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'what', 'guests', 'reminderSent', 'createdAt'],
+    defaultColumns: ['name', 'what', 'guests', 'heard', 'reminderSent', 'createdAt'],
     hidden: hiddenForVolunteers,
     listSearchableFields: ['name', 'email', 'phone', 'what'],
     description: 'Event and serve sign-ups from the website. Reminders go out automatically the day before.',
@@ -41,6 +41,7 @@ export const Signups: CollectionConfig = {
         { name: 'date', label: 'Date', type: 'date', admin: { width: '50%', readOnly: true, date: { pickerAppearance: 'dayOnly', displayFormat: 'EEE, MMM d' } } },
       ],
     },
+    { name: 'heard', label: 'How they heard about it', type: 'text', admin: { readOnly: true, description: 'Asked on event sign-ups.' } },
     { name: 'person', label: 'Person in People', type: 'relationship', relationTo: 'people', admin: { position: 'sidebar' } },
     {
       name: 'reminderSent',

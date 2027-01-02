@@ -139,6 +139,8 @@ export default buildConfig({
         connections: { Component: '@/components/admin/Easy#Connections', path: '/connections' },
         // The church's own website address: connect one it owns, or ask Kingdom Kit for a new one.
         domain: { Component: '@/components/admin/Easy#Domain', path: '/domain' },
+        // Prayer requests, apart from the general Inbox.
+        prayer: { Component: '@/components/admin/Easy#Prayer', path: '/prayer' },
         // Every line of built-in wording on the site, by section, with history.
         wording: { Component: '@/components/admin/Wording#WordingView', path: '/wording' },
         // Marketing: the social post planner.

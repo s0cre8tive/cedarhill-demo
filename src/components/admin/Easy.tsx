@@ -117,6 +117,71 @@ export async function Photos(props: AdminViewServerProps) {
   })
 }
 
+/** Prayer requests: their own screen, out of the general Inbox. */
+export async function Prayer(props: AdminViewServerProps) {
+  return frame(props, '/prayer', async (payload, admin) => {
+    const user = props.initPageResult.req.user
+    // Read as the signed-in person, so "Pastors only" requests stay with Pastor / Admin logins.
+    const res = await payload.find({ collection: 'inbox', where: { formType: { equals: 'prayer' } }, sort: '-createdAt', limit: 200, depth: 0, user, overrideAccess: false }).catch(() => null)
+    type Row = { id: number | string; name?: string | null; status?: string | null; summary?: string | null; visibility?: string | null; board?: boolean | null; boardOk?: boolean | null; prayed?: number | null; createdAt: string }
+    const rows = (res?.docs ?? []) as unknown as Row[]
+    const words = (r: Row) => {
+      const m = String(r.summary ?? '').match(/Prayer request: ([\s\S]*?)(?:\n[A-Z][^\n:]{2,40}: |$)/)
+      const t = (m ? m[1] : String(r.summary ?? '')).trim()
+      return t.length > 220 ? `${t.slice(0, 220)}…` : t
+    }
+    const groups = [
+      ['new', 'New'],
+      ['following-up', 'Praying and following up'],
+      ['done', 'Done'],
+    ] as const
+    const waiting = rows.filter((r) => r.board && !r.boardOk).length
+    return (
+      <>
+        <div className="ch-pipe__head">
+          <div>
+            <p className="ch-kicker">People and follow-up · Prayer requests</p>
+            <h1>Prayer requests</h1>
+            <p className="ch-welcome__sub">Every prayer request from your website, kept apart from the rest of the Inbox. Requests marked “Pastors only” show only to Pastor / Admin logins.</p>
+          </div>
+          <a className="ch-btn ch-btn--line" href="/prayer-board" target="_blank" rel="noopener noreferrer">
+            See the prayer board
+          </a>
+        </div>
+        {waiting > 0 && (
+          <p className="ch-dom__demo">
+            {waiting === 1 ? '1 request is' : `${waiting} requests are`} waiting for your yes before showing on the prayer board. Open each one, read it, and tick “Show this on the prayer board”.
+          </p>
+        )}
+        {rows.length === 0 && <p className="ch-dom__note">No prayer requests yet. When someone sends one from your website, it shows here.</p>}
+        {groups.map(([key, title]) => {
+          const list = rows.filter((r) => (r.status ?? 'new') === key)
+          if (!list.length) return null
+          return (
+            <section className="ch-pray" key={key} aria-label={title}>
+              <h2>
+                {title} <span>{list.length}</span>
+              </h2>
+              {list.map((r) => (
+                <a className="ch-pray__row" key={String(r.id)} href={`${admin}/collections/inbox/${r.id}`}>
+                  <div>
+                    <b>{r.name || 'Anonymous'}</b>
+                    <span>{new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })}</span>
+                    {r.visibility === 'pastors' && <i className="is-private">Pastors only</i>}
+                    {r.board && (r.boardOk ? <i className="is-on">On the board · {Number(r.prayed) || 0} prayed</i> : <i className="is-wait">Asked to share · waiting for your yes</i>)}
+                    {!r.board && <i>Private</i>}
+                  </div>
+                  <p>{words(r)}</p>
+                </a>
+              ))}
+            </section>
+          )
+        })}
+      </>
+    )
+  })
+}
+
 /** Your website address: connect the domain a church owns, or ask Kingdom Kit for a new one. */
 export async function Domain(props: AdminViewServerProps) {
   return frame(props, '/domain', async (payload) => {

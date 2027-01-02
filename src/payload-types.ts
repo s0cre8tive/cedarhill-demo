@@ -225,6 +225,9 @@ export interface Event {
    * Leave empty for no limit.
    */
   capacity?: number | null;
+  /**
+   * Everyone who signed up, how many each is bringing, and how they heard about it. Add up “How many coming” for your headcount.
+   */
   signups?: {
     docs?: (number | Signup)[];
     hasNextPage?: boolean;
@@ -261,6 +264,10 @@ export interface Signup {
   slot?: (number | null) | ServeSlot;
   guests?: number | null;
   date?: string | null;
+  /**
+   * Asked on event sign-ups.
+   */
+  heard?: string | null;
   person?: (number | null) | Person;
   /**
    * Checked automatically the day before.
@@ -385,6 +392,10 @@ export interface Ministry {
   meets?: string | null;
   about?: string | null;
   photo?: (number | null) | Media;
+  requirements?: string | null;
+  nextMeeting?: string | null;
+  nextMeetingTime?: string | null;
+  nextMeetingPlace?: string | null;
   leaderName?: string | null;
   /**
    * 1 shows first.
@@ -476,7 +487,7 @@ export interface FollowUp {
   createdAt: string;
 }
 /**
- * Everything people send from the website lands here. Mark each one as you follow up.
+ * Everything people send from the website lands here, except prayer requests, which have their own screen. Mark each one as you follow up.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "inbox".
@@ -507,6 +518,17 @@ export interface Inbox {
     | boolean
     | null;
   visibility?: ('pastors' | 'team') | null;
+  board?: boolean | null;
+  boardOk?: boolean | null;
+  /**
+   * First name only, or Anonymous.
+   */
+  boardName?: string | null;
+  prayed?: number | null;
+  /**
+   * Starts as what they wrote. You can shorten it.
+   */
+  boardText?: string | null;
   /**
    * Stays at 0 on this shared demo, which never sends email. On your own church site it counts up.
    */
@@ -1170,6 +1192,10 @@ export interface MinistriesSelect<T extends boolean = true> {
   meets?: T;
   about?: T;
   photo?: T;
+  requirements?: T;
+  nextMeeting?: T;
+  nextMeetingTime?: T;
+  nextMeetingPlace?: T;
   leaderName?: T;
   order?: T;
   sample?: T;
@@ -1398,6 +1424,11 @@ export interface InboxSelect<T extends boolean = true> {
   summary?: T;
   meta?: T;
   visibility?: T;
+  board?: T;
+  boardOk?: T;
+  boardName?: T;
+  prayed?: T;
+  boardText?: T;
   welcomeStep?: T;
   welcomeStop?: T;
   updatedAt?: T;
@@ -1442,6 +1473,7 @@ export interface SignupsSelect<T extends boolean = true> {
   slot?: T;
   guests?: T;
   date?: T;
+  heard?: T;
   person?: T;
   reminderSent?: T;
   updatedAt?: T;
@@ -1982,6 +2014,10 @@ export interface ChurchInfo {
 export interface SiteExtra {
   id: number;
   /**
+   * On: the prayer form asks each person whether to share their request on a public prayer board or keep it private, and your site has a page at /prayer-board. Nothing shows on the board until someone on your team has read it and said yes. Off: every request stays private and the page is hidden.
+   */
+  prayerBoard?: boolean | null;
+  /**
    * Shown next to posts and on the link-in-bio page.
    */
   handle?: string | null;
@@ -2223,6 +2259,7 @@ export interface ChurchInfoSelect<T extends boolean = true> {
  * via the `definition` "site-extras_select".
  */
 export interface SiteExtrasSelect<T extends boolean = true> {
+  prayerBoard?: T;
   handle?: T;
   instagram?: T;
   facebook?: T;

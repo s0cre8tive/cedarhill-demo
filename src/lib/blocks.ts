@@ -140,7 +140,7 @@ export type SitePage = {
 export const MAX_PAGES = 100
 /** Addresses the site already uses. A page cannot take one of these. */
 export const RESERVED = new Set([
-  'admin', 'api', 'cron', 'look', 'links', 'visit', 'connect', 'member', 'prayer', 'recap', 'salvation', 'serve', 'watch', 'events', 'articles', 'calendar', 'groups', 'signups',
+  'admin', 'api', 'cron', 'look', 'links', 'visit', 'connect', 'member', 'prayer', 'recap', 'salvation', 'serve', 'watch', 'events', 'articles', 'calendar', 'groups', 'signups', 'prayer-board', 'ministry-meeting',
   'not-in-package', 'sermons', 'new', 'home', 'give', 'media', 'churches', 'demo', 'logos', 'looks', 'favicon', 'tab-icon', 'robots', 'sitemap', 'next', 'static',
 ])
 export const slugify = (title: string) =>

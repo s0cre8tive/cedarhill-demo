@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useTransition } from 'react'
 import { useT } from '@/lib/LangClient'
 import { signUp } from '../actions'
+import { HEARD } from '@/lib/heard'
 import { Field } from './fields'
 
 type Props = {
@@ -80,6 +81,18 @@ export function SignUpForm({ kind, id, guests, submitLabel, compact }: Props) {
             {Array.from({ length: Math.max(1, Math.min(guests, 8)) }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
                 {n}
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
+      {kind === 'event' ? (
+        <Field label="How did you hear about this?" hint="optional">
+          <select className="inp" name="heard" defaultValue="">
+            <option value="">{t('Select one')}</option>
+            {HEARD.map((o) => (
+              <option key={o} value={o}>
+                {t(o)}
               </option>
             ))}
           </select>

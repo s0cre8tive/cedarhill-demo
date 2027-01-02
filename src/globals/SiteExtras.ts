@@ -18,6 +18,13 @@ export const SiteExtras: GlobalConfig = {
   hooks: { afterChange: logGlobal('Social, verse and neighborhoods', 'site-extras') },
   fields: [
     {
+      name: 'prayerBoard',
+      label: 'Offer a prayer board',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { description: 'On: the prayer form asks each person whether to share their request on a public prayer board or keep it private, and your site has a page at /prayer-board. Nothing shows on the board until someone on your team has read it and said yes. Off: every request stays private and the page is hidden.' },
+    },
+    {
       type: 'collapsible',
       label: 'Social profiles',
       fields: [

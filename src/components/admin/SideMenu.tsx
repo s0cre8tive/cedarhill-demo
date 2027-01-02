@@ -48,6 +48,7 @@ const MENU: Array<{ id: string; title: string; note: string; items: Item[] }> = 
     note: 'Who reached out, and who is following up',
     items: [
       { label: 'Inbox', href: col('inbox'), who: 'staff', weekly: true },
+      { label: 'Prayer requests', href: page('prayer'), who: 'staff', weekly: true },
       { label: 'Follow-up board', href: page('pipeline'), who: 'leader', weekly: true },
       { label: 'People', href: col('people'), who: 'leader' },
       { label: 'Follow-ups', href: col('follow-ups'), who: 'leader' },

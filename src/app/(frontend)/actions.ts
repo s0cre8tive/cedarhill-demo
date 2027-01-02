@@ -2,6 +2,8 @@
 
 import { headers } from 'next/headers'
 import { getPayloadClient } from '@/lib/site'
+import { HEARD } from '@/lib/heard'
+import { prayerBoardOn } from '@/lib/prayerBoard'
 
 /* Simple spam protection: max 5 submissions per person every 10 minutes. */
 const WINDOW = 10 * 60 * 1000
@@ -64,6 +66,7 @@ const LABELS: Record<FormType, Record<string, string>> = {
   },
   prayer: {
     category: 'Praying for',
+    share: 'Prayer board',
     request: 'Prayer request',
     callback: 'Wants someone to reach out',
     visibility: 'Who may see this',
@@ -147,6 +150,7 @@ export async function submitForm(type: FormType, formData: FormData): Promise<Su
     if (key === 'visit') answer = VISIT[values[0]] ?? answer
     if (key === 'wants') answer = values.map((v) => WANTS[v] ?? v).join(', ')
     if (key === 'visibility') answer = values[0] === 'pastors' ? 'Pastors only' : 'Pastors & prayer team'
+    if (key === 'share') answer = values[0] === 'board' ? 'Share on the prayer board' : 'Keep it private'
     lines.push(`${label}: ${answer}`)
   }
   if (anonymous) lines.unshift('Submitted anonymously')
@@ -168,6 +172,8 @@ export async function submitForm(type: FormType, formData: FormData): Promise<Su
         : undefined
 
   const visibility = type === 'prayer' && formData.get('visibility') === 'pastors' ? 'pastors' : 'team'
+  // Only when the church offers a board and this person chose it. It still waits for the team's yes.
+  const board = type === 'prayer' && formData.get('share') === 'board' && (await prayerBoardOn())
 
   try {
     const payload = await getPayloadClient()
@@ -182,6 +188,7 @@ export async function submitForm(type: FormType, formData: FormData): Promise<Su
         summary: lines.join('\n'),
         visibility,
         ...(meta ? { meta } : {}),
+        ...(board ? { board: true, boardOk: false, boardName: anonymous ? 'Anonymous' : (name.split(/\s+/)[0] || 'Anonymous').slice(0, 40), boardText: clean(formData.get('request'), 600), prayed: 0 } : {}),
       },
     })
   } catch (err) {
@@ -226,6 +233,11 @@ export async function submitInterest(formData: FormData): Promise<SubmitResult> 
       collection: 'inbox',
       data: { formType: 'interest', status: 'new', name: [first, last].filter(Boolean).join(' '), email, phone, summary: lines.join('\n'), visibility: 'team', meta: { interest: what } },
     })
+    // What to know and the next meeting, by email. Never holds up the form: a person still follows up.
+    if (email && what) {
+      const { sendInterestEmail } = await import('@/lib/interestMail')
+      await sendInterestEmail(payload, { first, email, what }).catch((err) => console.error('Interest email failed', err))
+    }
   } catch (err) {
     console.error('Interest form failed', err)
     return { ok: false, error: 'Something went wrong sending your form. Please try again, or call the church office.' }
@@ -256,11 +268,30 @@ export async function signUp(kind: 'event' | 'serve', id: string, formData: Form
   try {
     const payload = await getPayloadClient()
     const { signUpFor } = await import('@/lib/signups')
-    const res = await signUpFor(payload, kind, id, { name: `${first} ${last}`, email, phone, guests })
+    const heardRaw = clean(formData.get('heard'), 60)
+    const heard = (HEARD as readonly string[]).includes(heardRaw) ? heardRaw : ''
+    const res = await signUpFor(payload, kind, id, { name: `${first} ${last}`, email, phone, guests, heard })
     if (!res.ok) return res
     return { ok: true, first, what: res.what }
   } catch (err) {
     console.error('Sign-up failed', err)
     return { ok: false, error: 'Something went wrong. Please try again, or call the church office.' }
+  }
+}
+
+/** "I prayed" on the prayer board: adds one to that request's count. */
+export async function prayedFor(id: string): Promise<{ ok: boolean; prayed?: number }> {
+  const h = await headers()
+  const ip = (h.get('x-forwarded-for') || h.get('x-real-ip') || 'unknown').split(',')[0].trim()
+  if (tooMany(ip)) return { ok: false }
+  if (!/^\d{1,12}$/.test(String(id))) return { ok: false }
+  try {
+    const payload = await getPayloadClient()
+    const { addPrayer } = await import('@/lib/prayerBoard')
+    const prayed = await addPrayer(payload, id)
+    return prayed === null ? { ok: false } : { ok: true, prayed }
+  } catch (err) {
+    console.error('Prayer count failed', err)
+    return { ok: false }
   }
 }

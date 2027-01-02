@@ -5,6 +5,7 @@ import { FormShell, OtherSteps } from '../FormShell'
 import { FormClient } from '../FormClient'
 import { Chips, Field, Section } from '../fields'
 import { PrayerAbout } from './PrayerFields'
+import { prayerBoardOn } from '@/lib/prayerBoard'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Prayer request' }
@@ -12,6 +13,7 @@ export const metadata = { title: 'Prayer request' }
 export default async function PrayerPage() {
   const t = await getT()
   const { info } = await getSiteInfo()
+  const boardOn = await prayerBoardOn()
   const bible = info.services.find((s) => /group|bible|wednesday/i.test(s.name))
   return (
     <FormShell
@@ -71,6 +73,15 @@ export default async function PrayerPage() {
         </Section>
         <Section n="02" title={t('About you')}>
           <PrayerAbout />
+          {boardOn && (
+            <>
+              <Chips legend={t('Share this on our prayer board?')} name="share" options={[['private', 'Keep it private'], ['board', 'Share it on the prayer board']]} defaultValue="private" />
+              <p className="fine">
+                {t('The prayer board is a page on our website where others can read your request and pray. It shows your first name only, or Anonymous, and only after our team has read it.')}{' '}
+                <a href="/prayer-board">{t('See the prayer board')}</a>
+              </p>
+            </>
+          )}
           <Chips
             legend={t('Who may see this request?')}
             name="visibility"
