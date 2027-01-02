@@ -75,7 +75,7 @@ export default async function PrayerPage() {
           <PrayerAbout />
           {boardOn && (
             <>
-              <Chips legend={t('Share this on our prayer board?')} name="share" options={[['private', 'Keep it private'], ['board', 'Share it on the prayer board']]} defaultValue="private" />
+              <Chips legend={t('Your request is private. Would you like to share it openly?')} name="share" options={[['private', 'Keep it private'], ['board', 'Share it on the prayer board']]} defaultValue="private" />
               <p className="fine">
                 {t('The prayer board is a page on our website where others can read your request and pray. It shows your first name only, or Anonymous, and only after our team has read it.')}{' '}
                 <a href="/prayer-board">{t('See the prayer board')}</a>

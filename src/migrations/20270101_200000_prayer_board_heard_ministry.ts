@@ -9,8 +9,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "inbox" ADD COLUMN IF NOT EXISTS "board_name" varchar;
   ALTER TABLE "inbox" ADD COLUMN IF NOT EXISTS "board_text" varchar;
   ALTER TABLE "inbox" ADD COLUMN IF NOT EXISTS "prayed" numeric DEFAULT 0;
-  ALTER TABLE "site_extras" ADD COLUMN IF NOT EXISTS "prayer_board" boolean DEFAULT true;
-  ALTER TABLE "_site_extras_v" ADD COLUMN IF NOT EXISTS "version_prayer_board" boolean DEFAULT true;
+  ALTER TABLE "site_extras" ADD COLUMN IF NOT EXISTS "prayer_board" boolean DEFAULT false;
+  ALTER TABLE "_site_extras_v" ADD COLUMN IF NOT EXISTS "version_prayer_board" boolean DEFAULT false;
   ALTER TABLE "signups" ADD COLUMN IF NOT EXISTS "heard" varchar;
   ALTER TABLE "ministries" ADD COLUMN IF NOT EXISTS "requirements" varchar;
   ALTER TABLE "ministries" ADD COLUMN IF NOT EXISTS "next_meeting" timestamp(3) with time zone;

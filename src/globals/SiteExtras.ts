@@ -21,8 +21,8 @@ export const SiteExtras: GlobalConfig = {
       name: 'prayerBoard',
       label: 'Offer a prayer board',
       type: 'checkbox',
-      defaultValue: true,
-      admin: { description: 'On: the prayer form asks each person whether to share their request on a public prayer board or keep it private, and your site has a page at /prayer-board. Nothing shows on the board until someone on your team has read it and said yes. Off: every request stays private and the page is hidden.' },
+      defaultValue: false,
+      admin: { description: 'Off (the usual setting): every prayer request is private, and your prayer form is unchanged. On: the prayer form also asks each person whether they want to share their request openly. It stays private unless they say yes. Shared requests show on a page at /prayer-board, and only after someone on your team has read the request and said yes.' },
     },
     {
       type: 'collapsible',

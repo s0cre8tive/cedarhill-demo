@@ -7,6 +7,7 @@ import { canEmail, emailService } from '../../lib/emailList'
 import { kitPackage } from '../../lib/package'
 import { pinnedPackage } from '../../lib/packageView'
 import { domainState, KK_MAIL, siteAddress } from '../../lib/domain'
+import { prayerBoardOn } from '../../lib/prayerBoard'
 import { DomainClient } from './DomainClient'
 import { welcomeCanSend } from '../../lib/welcome'
 
@@ -135,18 +136,24 @@ export async function Prayer(props: AdminViewServerProps) {
       ['following-up', 'Praying and following up'],
       ['done', 'Done'],
     ] as const
-    const waiting = rows.filter((r) => r.board && !r.boardOk).length
+    const boardOn = await prayerBoardOn()
+    const waiting = boardOn ? rows.filter((r) => r.board && !r.boardOk).length : 0
     return (
       <>
         <div className="ch-pipe__head">
           <div>
             <p className="ch-kicker">People and follow-up · Prayer requests</p>
             <h1>Prayer requests</h1>
-            <p className="ch-welcome__sub">Every prayer request from your website, kept apart from the rest of the Inbox. Requests marked “Pastors only” show only to Pastor / Admin logins.</p>
+            <p className="ch-welcome__sub">
+              Every prayer request from your website, kept apart from the rest of the Inbox. All of them are private. Requests marked “Pastors only” show only to Pastor / Admin logins.
+              {boardOn ? ' A request shows on your prayer board only if the person asked to share it and you said yes.' : ''}
+            </p>
           </div>
-          <a className="ch-btn ch-btn--line" href="/prayer-board" target="_blank" rel="noopener noreferrer">
-            See the prayer board
-          </a>
+          {boardOn && (
+            <a className="ch-btn ch-btn--line" href="/prayer-board" target="_blank" rel="noopener noreferrer">
+              See the prayer board
+            </a>
+          )}
         </div>
         {waiting > 0 && (
           <p className="ch-dom__demo">
