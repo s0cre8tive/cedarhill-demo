@@ -2940,3 +2940,18 @@ html.ch-simple .ch-navmore, html.ch-simple .nav-group { display: none; }
 .ch-dom__grid label { display: grid; gap: 6px; font-size: 14px; }
 .ch-dom__grid input { font: inherit; font-size: 16px; padding: 11px 13px; border-radius: 12px; border: 1.5px solid #d9d4ea; background: #fff; color: #1c1633; min-width: 0; }
 @media (max-width: 640px) { .ch-dom__grid { grid-template-columns: 1fr; } }
+
+/* ---------- Prayer requests (Jan 1, 2027) ---------- */
+.ch-pray { margin: 0 0 22px; max-width: 900px; }
+.ch-pray h2 { font-size: 18px; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
+.ch-pray h2 span { font-size: 13px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: #f1eff8; color: #2b1f5e; }
+.ch-pray__row { display: block; padding: 16px 18px; margin: 0 0 10px; background: #fff; border: 1px solid #e3e0ee; border-radius: 14px; text-decoration: none; color: inherit; }
+.ch-pray__row:hover, .ch-pray__row:focus-visible { border-color: #5b3fd9; }
+.ch-pray__row div { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; }
+.ch-pray__row b { font-size: 16px; color: #1c1633; }
+.ch-pray__row span { font-size: 13.5px; color: #6b6685; }
+.ch-pray__row i { font-style: normal; font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #f1eff8; color: #5d5878; }
+.ch-pray__row i.is-private { background: #fde7e7; color: #8a1f1f; }
+.ch-pray__row i.is-on { background: #dcf5e7; color: #14613a; }
+.ch-pray__row i.is-wait { background: #fff1d6; color: #6b4a00; }
+.ch-pray__row p { margin: 0; color: #5d5878; font-size: 15px; line-height: 1.5; }

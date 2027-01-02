@@ -39,6 +39,8 @@ import * as migration_20261231_043500_media_spot_social from './20261231_043500_
 import * as migration_20261231_093000_visit_confirmation from './20261231_093000_visit_confirmation';
 import * as migration_20261231_100000_giving_on_site from './20261231_100000_giving_on_site';
 import * as migration_20261231_120000_site_domain from './20261231_120000_site_domain';
+import * as migration_20270101_200000_prayer_board_heard_ministry from './20270101_200000_prayer_board_heard_ministry';
+import * as migration_20270101_210000_prayer_board_off from './20270101_210000_prayer_board_off';
 
 export const migrations = [
   {
@@ -245,5 +247,15 @@ export const migrations = [
     up: migration_20261231_120000_site_domain.up,
     down: migration_20261231_120000_site_domain.down,
     name: '20261231_120000_site_domain',
+  },
+  {
+    up: migration_20270101_200000_prayer_board_heard_ministry.up,
+    down: migration_20270101_200000_prayer_board_heard_ministry.down,
+    name: '20270101_200000_prayer_board_heard_ministry',
+  },
+  {
+    up: migration_20270101_210000_prayer_board_off.up,
+    down: migration_20270101_210000_prayer_board_off.down,
+    name: '20270101_210000_prayer_board_off',
   },
 ];

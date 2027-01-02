@@ -102,7 +102,7 @@ export const Events: CollectionConfig = {
       type: 'join',
       collection: 'signups',
       on: 'event',
-      admin: { condition: (d) => Boolean(d?.signUp), defaultColumns: ['name', 'guests', 'email', 'phone', 'createdAt'] },
+      admin: { condition: (d) => Boolean(d?.signUp), defaultColumns: ['name', 'guests', 'heard', 'email', 'phone', 'createdAt'], description: 'Everyone who signed up, how many each is bringing, and how they heard about it. Add up “How many coming” for your headcount.' },
     },
     { name: 'link', label: 'Outside info link (optional)', type: 'text', admin: { placeholder: 'https://' } },
     { name: 'flyer', label: 'Flyer or photo (optional)', type: 'upload', relationTo: 'media' },

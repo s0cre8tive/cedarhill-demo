@@ -25,7 +25,7 @@ export async function taken(payload: Payload, kind: 'event' | 'serve', id: strin
   return kind === 'event' ? res.docs.reduce((n, s) => n + (s.guests ?? 1), 0) : res.docs.length
 }
 
-type Contact = { name: string; email: string; phone: string; guests: number }
+type Contact = { name: string; email: string; phone: string; guests: number; heard?: string }
 
 export async function signUpFor(payload: Payload, kind: 'event' | 'serve', id: string, c: Contact) {
   let what = ''
@@ -82,6 +82,7 @@ export async function signUpFor(payload: Payload, kind: 'event' | 'serve', id: s
       what: `${what} · ${detail}`,
       [field]: target,
       guests: kind === 'event' ? c.guests : 1,
+      ...(kind === 'event' && c.heard ? { heard: c.heard } : {}),
       date,
       person: found?.person.id,
     } as never,

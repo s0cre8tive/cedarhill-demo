@@ -36,9 +36,11 @@ export const Inbox: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'formType', 'status', 'createdAt'],
     description:
-      'Everything people send from the website lands here. Mark each one as you follow up.',
+      'Everything people send from the website lands here, except prayer requests, which have their own screen. Mark each one as you follow up.',
     listSearchableFields: ['name', 'email', 'phone'],
     hidden: hiddenForLeaders,
+    // Prayer requests have a screen of their own (People and follow-up > Prayer requests).
+    baseFilter: () => ({ formType: { not_equals: 'prayer' } }),
   },
   defaultSort: '-createdAt',
   access: {
@@ -179,6 +181,27 @@ export const Inbox: CollectionConfig = {
           ],
           admin: { readOnly: true },
         },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: 'Prayer board',
+      admin: {
+        initCollapsed: false,
+        condition: (data) => String(data?.formType) === 'prayer' && Boolean(data?.board),
+        description: 'This person asked to share their request on the prayer board. It shows there only after you tick the box below. Read it first, and take out anything that should stay private.',
+      },
+      fields: [
+        { name: 'board', type: 'checkbox', defaultValue: false, admin: { hidden: true } },
+        { name: 'boardOk', label: 'Show this on the prayer board', type: 'checkbox', defaultValue: false },
+        {
+          type: 'row',
+          fields: [
+            { name: 'boardName', label: 'Name shown', type: 'text', maxLength: 40, admin: { width: '34%', description: 'First name only, or Anonymous.' } },
+            { name: 'prayed', label: 'People who prayed', type: 'number', defaultValue: 0, min: 0, admin: { width: '33%', readOnly: true } },
+          ],
+        },
+        { name: 'boardText', label: 'Words shown on the board', type: 'textarea', maxLength: 600, admin: { rows: 5, description: 'Starts as what they wrote. You can shorten it.' } },
       ],
     },
     {
