@@ -109,6 +109,23 @@ export const TUTORIAL_SECTIONS: TutorialSection[] = [
           { at: 114, label: 'A tip from Sofía' },
         ],
       },
+      {
+        slug: 'help-me-write',
+        number: 2,
+        title: 'Help me write',
+        about: 'Sofía shows the writing helper: a first draft from a few facts when a box is empty, a warmer rewrite of something already written, and a more natural line of Spanish. You read every suggestion and decide whether to use it.',
+        length: '2 min',
+        video: '/kingdom-kit/tutorials/help-me-write.mp4',
+        poster: '/kingdom-kit/tutorials/help-me-write.jpg',
+        chapters: [
+          { at: 16, label: 'When a box is empty' },
+          { at: 29, label: 'A first draft from your facts' },
+          { at: 57, label: 'Improve what you already wrote' },
+          { at: 88, label: 'It works in Spanish too' },
+          { at: 104, label: 'Two things to know' },
+          { at: 117, label: 'Where to find it' },
+        ],
+      },
     ],
   },
 ]
