@@ -303,7 +303,7 @@ export function DomainClient({ start, address, mail }: { start: DomainState; add
                     <label key={l.name} className="ch-dom__pick">
                       <input type="radio" name="ch-dom-pick" checked={chosen?.name === l.name} onChange={() => setPick(l.name)} />
                       <span>
-                        <b>{l.name}</b> · {l.included ? 'included in your plan' : l.price !== undefined ? `${usd(l.price)} the first year${l.renews !== undefined && l.renews !== l.price ? `, then ${usd(l.renews)} a year` : ''}. You pay what it costs us.` : 'we will confirm the cost'}
+                        <b>{l.name}</b> · {l.included ? 'included in your plan' : l.price !== undefined ? `${usd(l.price)} the first year${l.renews !== undefined && l.renews !== l.price ? `, then ${usd(l.renews)} a year` : ''}` : 'we will confirm the cost'}
                       </span>
                     </label>
                   ))}
