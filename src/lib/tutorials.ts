@@ -85,6 +85,32 @@ export const TUTORIAL_SECTIONS: TutorialSection[] = [
   { id: 'sundays', title: 'Sundays', about: 'Check-in and the serve schedule.', tutorials: [] },
   { id: 'team', title: 'Your Team', about: 'Logins, roles, and talking with your team.', tutorials: [] },
   { id: 'marketing', title: 'Marketing', about: 'Social media, welcome emails, and your email list.', tutorials: [] },
+  {
+    id: 'enhanced-features',
+    title: 'Enhanced Features',
+    about: 'The extras that help your church reach more people.',
+    tutorials: [
+      {
+        slug: 'your-website-in-spanish',
+        number: 1,
+        title: 'Your website in Spanish',
+        about: 'Sofía shows how a visitor switches your site to Spanish with one word in the menu, how the site writes the Spanish for your own words, and where you correct a line so it sounds like your church.',
+        length: '2 min',
+        video: '/kingdom-kit/tutorials/your-website-in-spanish.mp4',
+        poster: '/kingdom-kit/tutorials/your-website-in-spanish.jpg',
+        chapters: [
+          { at: 15, label: 'Churches with more than one language' },
+          { at: 34, label: 'The Español switch' },
+          { at: 49, label: 'Your own words, in Spanish' },
+          { at: 67, label: 'Back to English' },
+          { at: 70, label: 'Where to check the Spanish' },
+          { at: 86, label: 'Correct a line' },
+          { at: 107, label: 'Your correction is kept' },
+          { at: 114, label: 'A tip from Sofía' },
+        ],
+      },
+    ],
+  },
 ]
 
 export const tutorialCount = () => TUTORIAL_SECTIONS.reduce((n, s) => n + s.tutorials.length, 0)
