@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isStaff, hiddenForLeaders } from '../access'
+import { aiHelp } from './aiHelp'
 
 /**
  * The Spanish for wording a church's staff typed themselves (an event, a sermon, a ministry, the About text).
@@ -38,7 +39,7 @@ export const Translations: CollectionConfig = {
   },
   fields: [
     { name: 'source', label: 'English (as written on the site)', type: 'textarea', required: true, admin: { readOnly: true } },
-    { name: 'es', label: 'Spanish', type: 'textarea', required: true, admin: { description: 'Change this if the Spanish reads wrong. It shows on the site within a minute of saving.' } },
+    { name: 'es', label: 'Spanish', type: 'textarea', required: true, admin: { description: 'Change this if the Spanish reads wrong. It shows on the site within a minute of saving.', components: aiHelp('spanish', 'es') } },
     { name: 'edited', label: 'Corrected by staff', type: 'checkbox', defaultValue: false, admin: { readOnly: true, position: 'sidebar' } },
     // Finds a line by its English text.
     { name: 'hash', type: 'text', required: true, unique: true, index: true, admin: { hidden: true } },
